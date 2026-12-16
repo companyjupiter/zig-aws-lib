@@ -1,0 +1,243 @@
+//! Regional S3 general-purpose buckets. Stream an already-hashed, open file.
+const std = @import("std");
+const api = @import("client.zig");
+const sig = @import("sigv4.zig");
+const S = []const u8;
+const Allocator = std.mem.Allocator;
+const fmt = std.fmt.allocPrint;
+const eq = std.mem.eql;
+pub const Object = struct { key: S, size: u64 };
+pub const Encryption = union(enum) {
+    bucket_default,
+    aes256,
+    kms: ?S,
+
+    fn add(e: Encryption, a: Allocator, headers: *std.ArrayList(std.http.Header)) !void {
+        const algorithm: S = switch (e) {
+            .bucket_default => return,
+            .aes256 => "AES256",
+            .kms => "aws:kms",
+        };
+        try headers.append(a, .{ .name = "x-amz-server-side-encryption", .value = algorithm });
+        if (e == .kms) if (e.kms) |id| {
+            if (id.len == 0) return error.InvalidKeyId;
+            try headers.append(a, .{ .name = "x-amz-server-side-encryption-aws-kms-key-id", .value = id });
+        };
+    }
+};
+pub const Bucket = struct {
+    client: *api.Client,
+    host: S,
+    root: S,
+
+    pub fn init(c: *api.Client, a: Allocator, name: S) !Bucket {
+        if (name.len < 3 or name.len > 63 or !std.ascii.isAlphanumeric(name[0]) or !std.ascii.isAlphanumeric(name[name.len - 1]) or std.mem.indexOf(u8, name, "..") != null)
+            return error.InvalidBucket;
+        for (name) |ch| if (!std.ascii.isLower(ch) and !std.ascii.isDigit(ch) and ch != '-' and ch != '.') return error.InvalidBucket;
+        // Dotted names do not match a single-label wildcard certificate.
+        const dotted = std.mem.indexOfScalar(u8, name, '.') != null;
+        return .{
+            .client = c,
+            .host = if (dotted) try fmt(a, "s3.{s}.amazonaws.com", .{c.region}) else try fmt(a, "{s}.s3.{s}.amazonaws.com", .{ name, c.region }),
+            .root = if (dotted) try fmt(a, "/{s}/", .{name}) else "/",
+        };
+    }
+    fn path(b: Bucket, a: Allocator, key: S) !S {
+        if (key.len == 0 or key.len > 1024) return error.InvalidKey;
+        return std.mem.concat(a, u8, &.{ b.root, try sig.escape(a, key, true) });
+    }
+    /// In-memory reads share the transport's 8 MiB limit. For larger objects use a download URL.
+    pub fn getObject(b: Bucket, a: Allocator, key: S) !S {
+        return (try b.client.request(a, .GetObject, .{ .host = b.host, .path = try b.path(a, key) })).body;
+    }
+
+    pub const Download = struct { expires_s: u32, version_id: ?S = null };
+    pub const Upload = struct {
+        expires_s: u32,
+        size: u64,
+        content_type: S,
+        sha256: [32]u8,
+        encryption: Encryption = .bucket_default,
+    };
+    pub const SignedUpload = struct { url: S, headers: []const std.http.Header };
+
+    pub fn presignDownload(b: Bucket, a: Allocator, key: S, options: Download) !S {
+        const now = std.Io.Timestamp.now(b.client.http.io, .real).toSeconds();
+        var headers = [_]std.http.Header{.{ .name = "host", .value = b.host }};
+        return b.presign(a, .GET, key, now, options.expires_s, options.version_id, &headers);
+    }
+
+    /// Send the returned headers unchanged. Content length, digest and write-once
+    /// semantics must travel with the URL and are bound by the same signature.
+    pub fn presignUpload(b: Bucket, a: Allocator, key: S, options: Upload) !SignedUpload {
+        const now = std.Io.Timestamp.now(b.client.http.io, .real).toSeconds();
+        const checksum = try a.alloc(u8, 44);
+        var headers: std.ArrayList(std.http.Header) = .empty;
+        try headers.appendSlice(a, &.{
+            .{ .name = "content-length", .value = try fmt(a, "{d}", .{options.size}) },
+            .{ .name = "content-type", .value = options.content_type },
+            .{ .name = "host", .value = b.host },
+            .{ .name = "if-none-match", .value = "*" },
+            .{ .name = "x-amz-checksum-sha256", .value = std.base64.standard.Encoder.encode(checksum, &options.sha256) },
+        });
+        try options.encryption.add(a, &headers);
+        return .{ .url = try b.presign(a, .PUT, key, now, options.expires_s, null, headers.items), .headers = headers.items };
+    }
+
+    fn presign(b: Bucket, a: Allocator, comptime method: std.http.Method, key: S, now: i64, ttl: u32, version: ?S, headers: []std.http.Header) !S {
+        if (ttl == 0 or ttl > 604800) return error.InvalidExpiry;
+        if (version) |v| if (v.len == 0 or v.len > 1024) return error.InvalidVersion;
+        var segments = std.mem.splitScalar(u8, key, '/');
+        while (segments.next()) |part| {
+            if (eq(u8, part, ".") or eq(u8, part, "..")) return error.InvalidKey;
+        }
+        const target = try b.path(a, key);
+        const block = try sig.canonicalHeaders(a, headers);
+        const date = try sig.timestamp(now);
+        const region = b.client.region;
+        const creds = try b.client.resolve(now);
+        try creds.validate();
+        if (creds.expiration_unix != 0 and now + ttl > creds.expiration_unix) return error.InvalidExpiry;
+        const scope = try fmt(a, "{s}/{s}/s3/aws4_request", .{ date[0..8], region });
+        var query = std.Io.Writer.Allocating.init(a);
+        try sig.writePresignFields(&query.writer, creds, scope, &date, ttl, block.names);
+        if (version) |v| {
+            try query.writer.writeAll("&versionId=");
+            try sig.writeEncoded(&query.writer, v, false);
+        }
+        const request = try fmt(a, "{s}\n{s}\n{s}\n{s}\n{s}\nUNSIGNED-PAYLOAD", .{ @tagName(method), target, query.written(), block.fields, block.names });
+        const message = try fmt(a, "AWS4-HMAC-SHA256\n{s}\n{s}\n{s}", .{ &date, scope, &sig.sha256(request) });
+        const digest = try sig.signature(creds.secret, date[0..8], region, "s3", message);
+        return fmt(a, "https://{s}{s}?{s}&X-Amz-Signature={s}", .{ b.host, target, query.written(), &digest });
+    }
+
+    pub fn listObjectsV2(b: Bucket, a: Allocator, prefix: S) ![]const Object {
+        var objects: std.ArrayList(Object) = .empty;
+        var seen: std.StringHashMapUnmanaged(void) = .empty;
+        const query = try fmt(a, "encoding-type=url&list-type=2&prefix={s}", .{try sig.escape(a, prefix, false)});
+        var next: ?S = null;
+        for (0..10000) |_| {
+            var page = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            defer page.deinit();
+            const tmp = page.allocator();
+            const target = if (next) |token| try fmt(tmp, "continuation-token={s}&{s}", .{ try sig.escape(tmp, token, false), query }) else query;
+            const response = try b.client.request(tmp, .ListObjectsV2, .{ .host = b.host, .path = b.root, .query = target });
+            const token = try parsePage(a, &objects, prefix, response.body) orelse return objects.items;
+            if ((try seen.getOrPut(a, token)).found_existing) return error.InvalidNextToken;
+            next = token;
+        }
+        return error.TooManyPages;
+    }
+
+    pub fn headObject(b: Bucket, a: Allocator, key: S) !struct { checksum: ?S, kind: ?S } {
+        const res = try b.client.request(a, .HeadObject, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .extra = &.{.{ .name = "x-amz-checksum-mode", .value = "ENABLED" }},
+        });
+        return .{ .checksum = res.checksum, .kind = res.checksum_type };
+    }
+    pub fn putObject(b: Bucket, a: Allocator, key: S, file: std.Io.File, sha: S, options: struct { mtime: ?S = null, once: bool = false, encryption: Encryption = .bucket_default }) !void {
+        var digest: [32]u8 = undefined;
+        if (sha.len != 64) return error.InvalidChecksum;
+        _ = try std.fmt.hexToBytes(&digest, sha);
+        var checksum: [44]u8 = undefined;
+        var headers: std.ArrayList(std.http.Header) = .empty;
+        try headers.append(a, .{ .name = "x-amz-checksum-sha256", .value = std.base64.standard.Encoder.encode(&checksum, &digest) });
+        if (options.once) try headers.append(a, .{ .name = "if-none-match", .value = "*" });
+        try options.encryption.add(a, &headers);
+        if (options.mtime) |date| try headers.append(a, .{ .name = "x-amz-meta-mtime", .value = date });
+        _ = try b.client.request(a, .PutObject, .{ .host = b.host, .path = try b.path(a, key), .extra = headers.items, .file = file, .hash = sha });
+    }
+    pub fn deleteObject(b: Bucket, a: Allocator, key: S) !void {
+        _ = try b.client.request(a, .DeleteObject, .{ .host = b.host, .path = try b.path(a, key) });
+    }
+};
+
+// Only the ListObjectsV2 subset. Encoded keys cannot contain XML markup.
+// A partial or contradictory listing must never drive a deletion.
+fn tag(xml: S, comptime name: S) !S {
+    const start = "<" ++ name ++ ">";
+    const end = "</" ++ name ++ ">";
+    const pos = std.mem.indexOf(u8, xml, start) orelse return error.InvalidList;
+    const rest = xml[pos + start.len ..];
+    const n = std.mem.indexOf(u8, rest, end) orelse return error.InvalidList;
+    if (std.mem.indexOfScalar(u8, rest[0..n], '<') != null or std.mem.indexOf(u8, rest[n..], start) != null) return error.InvalidList;
+    return rest[0..n];
+}
+
+fn parsePage(a: Allocator, objects: *std.ArrayList(Object), prefix: S, body: S) !?S {
+    var xml = std.mem.trim(u8, body, " \n\r\t");
+    if (std.mem.startsWith(u8, xml, "<?xml ")) {
+        const end = std.mem.indexOf(u8, xml, "?>") orelse return error.InvalidList;
+        xml = std.mem.trimStart(u8, xml[end + 2 ..], " \n\r\t");
+    }
+    if (!(std.mem.startsWith(u8, xml, "<ListBucketResult ") or std.mem.startsWith(u8, xml, "<ListBucketResult>")) or
+        !std.mem.endsWith(u8, xml, "</ListBucketResult>") or !eq(u8, try tag(xml, "EncodingType"), "url")) return error.InvalidList;
+    const count = try std.fmt.parseInt(usize, try tag(xml, "KeyCount"), 10);
+    const before = objects.items.len;
+    var entries = std.mem.splitSequence(u8, xml, "<Contents>");
+    _ = entries.first();
+    while (entries.next()) |part| {
+        const item = part[0 .. std.mem.indexOf(u8, part, "</Contents>") orelse return error.InvalidList];
+        const raw = try tag(item, "Key");
+        for (raw, 0..) |ch, i| {
+            if (ch == '&' or (ch == '%' and (i + 2 >= raw.len or !std.ascii.isHex(raw[i + 1]) or !std.ascii.isHex(raw[i + 2])))) return error.InvalidList;
+        }
+        const key = std.Uri.percentDecodeInPlace(try a.dupe(u8, raw));
+        if (!std.mem.startsWith(u8, key, prefix) or key.len > 1024 or !std.unicode.utf8ValidateSlice(key)) return error.InvalidList;
+        try objects.append(a, .{ .key = key, .size = try std.fmt.parseInt(u64, try tag(item, "Size"), 10) });
+    }
+    if (count != objects.items.len - before or count > 1000) return error.InvalidList;
+    const truncated = try tag(xml, "IsTruncated");
+    if (eq(u8, truncated, "false") and std.mem.indexOf(u8, xml, "<NextContinuationToken>") == null) return null;
+    if (!eq(u8, truncated, "true")) return error.InvalidList;
+    const token = try tag(xml, "NextContinuationToken");
+    if (token.len == 0 or token.len > 8192 or std.mem.indexOfScalar(u8, token, '&') != null) return error.InvalidNextToken;
+    return try a.dupe(u8, token);
+}
+
+test "a complete URL-encoded listing, malformed pages and missing continuation" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var entries: std.ArrayList(Object) = .empty;
+    const head = "<ListBucketResult><EncodingType>url</EncodingType><KeyCount>1</KeyCount><IsTruncated>true</IsTruncated>";
+    const tail = "</ListBucketResult>";
+    const item = "<Contents><Key>a%2F%ED%95%9C%2B%252F</Key><Size>7</Size></Contents>";
+    try std.testing.expectEqualStrings("t+/=", (try parsePage(a, &entries, "a/", head ++ item ++ "<NextContinuationToken>t+/=</NextContinuationToken>" ++ tail)).?);
+    try std.testing.expectEqualStrings("a/한+%2F", entries.items[0].key);
+    try std.testing.expectError(error.InvalidList, parsePage(a, &entries, "a/", head ++ item ++ tail));
+    try std.testing.expectError(error.InvalidList, parsePage(a, &entries, "a/", head ++ tail));
+    try std.testing.expectError(error.InvalidList, parsePage(a, &entries, "b/", head ++ item ++ tail));
+}
+
+test "AWS S3 query example and bounded temporary grants" {
+    const testing = std.testing;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var client = try api.Client.init(testing.allocator, testing.io, "us-east-1");
+    defer client.deinit();
+    client.credentials = .{ .access_key = "AKIAIOSFODNN7EXAMPLE", .secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" };
+    // AWS's 2013 reference uses the global endpoint, not a regional hostname.
+    const b: Bucket = .{ .client = &client, .host = "examplebucket.s3.amazonaws.com", .root = "/" };
+    var headers = [_]std.http.Header{.{ .name = "host", .value = b.host }};
+    const url = try b.presign(a, .GET, "test.txt", 1369353600, 86400, null, &headers);
+    try testing.expect(std.mem.endsWith(u8, url, "&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404"));
+    client.credentials.?.session_token = "s+/=";
+    const link = try b.presignDownload(a, "a b/+%.txt", .{ .expires_s = 30, .version_id = "v+/=" });
+    for ([_]S{ "a%20b/%2B%25.txt?", "X-Amz-Security-Token=s%2B%2F%3D&", "&versionId=v%2B%2F%3D&" }) |fragment|
+        try testing.expect(std.mem.indexOf(u8, link, fragment) != null);
+    const upload = try b.presignUpload(a, "new", .{ .expires_s = 60, .size = 99, .content_type = "text/plain", .sha256 = @splat(0) });
+    try testing.expect(std.mem.indexOf(u8, upload.url, "SignedHeaders=content-length%3Bcontent-type%3Bhost%3Bif-none-match%3Bx-amz-checksum-sha256&") != null);
+    try testing.expectEqualStrings("99", upload.headers[0].value);
+    const kms = try b.presignUpload(a, "new", .{ .expires_s = 60, .size = 99, .content_type = "text/plain", .sha256 = @splat(0), .encryption = .{ .kms = "alias/example" } });
+    try testing.expect(std.mem.indexOf(u8, kms.url, "x-amz-server-side-encryption%3Bx-amz-server-side-encryption-aws-kms-key-id&") != null);
+    try testing.expectEqualStrings("aws:kms", kms.headers[5].value);
+    try testing.expectEqualStrings("alias/example", kms.headers[6].value);
+    try testing.expectError(error.InvalidExpiry, b.presignDownload(a, "k", .{ .expires_s = 604801 }));
+    try testing.expectError(error.InvalidKey, b.presignDownload(a, "a/../x", .{ .expires_s = 1 }));
+    client.credentials.?.expiration_unix = 1369353610;
+    try testing.expectError(error.InvalidExpiry, b.presign(a, .GET, "k", 1369353600, 11, null, &headers));
+}

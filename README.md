@@ -1,1 +1,88 @@
 # zig-aws-lib
+
+Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패키지 식별자는 `zig_aws_lib`, 모듈 이름은 `aws`입니다. 외부 패키지와 AWS CLI가 필요 없습니다.
+
+## 시작하기
+
+```sh
+zig build test
+```
+
+단위 시험과 [사용 예제](example.zig) 컴파일에는 AWS 계정과 네트워크가 필요 없습니다. 압축 파일이 있다면 소비 프로젝트에서 다음 명령으로 의존성을 등록합니다.
+
+```sh
+zig fetch --save=zig_aws_lib /path/to/zig-aws-lib-0.3.0-dev.tar.gz
+```
+
+압축 파일 루트에 `build.zig`와 `build.zig.zon`이 있습니다. 직접 압축을 풀 때는 비어 있는 디렉터리를 지정하세요. 디렉터리로 연결하려면 소비 프로젝트 옆에 `zig-aws-lib`라는 이름으로 놓고 아래 의존성을 `build.zig.zon`에 추가합니다.
+
+```zig
+.dependencies = .{
+    .zig_aws_lib = .{ .path = "../zig-aws-lib" },
+},
+```
+
+소비 프로젝트의 `build.zig`에서 모듈을 연결합니다.
+
+```zig
+const dep = b.dependency("zig_aws_lib", .{ .target = target, .optimize = optimize });
+exe.root_module.addImport("aws", dep.module("aws"));
+```
+
+```zig
+const aws = @import("aws");
+```
+
+## 제공 기능
+
+| 모듈 | 기능 |
+| --- | --- |
+| [s3](s3.zig) | 일반 버킷의 목록·조회·체크섬·단일 파일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
+| [ssm](ssm.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
+| [secretsmanager](secretsmanager.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
+| [kms](kms.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
+| [iam](iam.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
+| [dynamodb](dynamodb.zig) | `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
+| [sts](sts.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
+| [ec2](ec2.zig) | `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
+| [bedrock](bedrock.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 `invokeModel`의 비스트리밍 JSON 요청과 응답 |
+| [costexplorer](costexplorer.zig) | [GetCostAndUsage](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html)의 기간·지표·필터·그룹·페이지 토큰. 금액과 단위는 원문 문자열로 유지 |
+| [sigv4](sigv4.zig) | 헤더 서명, URI 인코딩, 시각과 서명 키 계산. [AWS 서명 예제](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-query-string-auth.html)로 대조 |
+
+## 한 페이지씩 읽기
+
+인증을 설정한 `client`와 아레나 할당자 `a`가 있으면 다음과 같이 호출합니다. 페이지를 해제하기 전에 다음 요청에 쓸 토큰을 보관하세요.
+
+```zig
+const tables = try aws.dynamodb.listTables(&client, a, .{ .Limit = 10 });
+if (tables.LastEvaluatedTableName) |name| {
+    const next = try aws.dynamodb.listTables(&client, a, .{
+        .Limit = 10, .ExclusiveStartTableName = name,
+    });
+    for (next.TableNames) |table| std.debug.print("{s}\n", .{table});
+}
+```
+
+- DynamoDB의 항목 요청은 AWS 필드명을 가진 Zig 구조체나 `std.json.Value`로 전달합니다. 숫자는 `.{ .N = "42" }`처럼 표현합니다. Query와 Scan은 응답의 `LastEvaluatedKey`를 같은 작업의 `ExclusiveStartKey`에 전달합니다.
+- EC2는 `next_token`, Cost Explorer는 `NextPageToken`을 같은 요청에 넣어 다음 페이지를 받습니다. Cost Explorer는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표별 금액은 예를 들어 `result.Total.map.get("UnblendedCost")`로 조회합니다.
+- Bedrock은 인코딩 전 모델 ID와 요청 구조체를 받습니다. 응답은 `std.json.Value`입니다. 모델 호출과 비용 조회는 요금이 발생할 수 있습니다. 이 두 작업과 DynamoDB 쓰기, AssumeRole은 자동 재시도하지 않습니다.
+
+## 사용 계약
+
+- 클라이언트 한 개는 한 리전에서 순차 사용합니다. `Client.init` 후 `defer client.deinit()`을 등록합니다. AWS 상용 리전의 HTTPS 주소를 사용합니다.
+- `client.credentials`에 자격 증명을 제공하거나 `client.provider`에 갱신 가능한 [공급자](client.zig)를 연결합니다. 둘 다 지정하면 직접 제공한 값이 우선합니다. 둘 다 없으면 네트워크 접근 전에 `MissingCredentials`를 반환합니다. 자격 증명·공급자·리전 문자열의 수명은 호출자가 관리합니다. 환경 변수·로컬 프로필·메타데이터를 자동으로 조회하지 않습니다.
+- 요청과 응답에는 호출자가 제공한 아레나를 사용합니다. 버킷을 만든 아레나는 버킷의 수명 동안 유지합니다. 비밀값과 응답 본문은 짧은 수명의 전용 메모리에서 다루고 평문과 임시 URL을 로그에 남기지 마세요.
+- STS와 EC2 응답은 DTD가 없는 XML로 처리합니다. 루트 깊이를 0으로 세어 깊이 48, 문서당 요소 20만 개, 요소당 속성과 네임스페이스 선언 합계 64개까지 허용합니다. 크기 제한을 넘긴 EC2 요청은 `max_results`를 줄여 다시 호출하세요.
+- 0.2.0-dev에서 저수준 `Client.request`의 본문 필드가 `.json`에서 `.body`로 바뀌었습니다. 서비스별 함수에서는 직렬화를 직접 할 필요가 없습니다.
+- `getObject` 등 단일 응답은 최대 8 MiB입니다. 큰 다운로드는 임시 URL을 사용할 수 있습니다. 업로드는 단일 PUT이며 멀티파트 전송은 지원하지 않습니다. `putObject`에는 미리 연 파일과 SHA-256 소문자 16진 문자열을 전달합니다. PUT과 DELETE를 자동 재전송하지 않습니다.
+- 임시 URL의 유효 시간은 1~604800초입니다. 자격 증명의 만료 시각을 넘길 수 없습니다. 업로드할 때는 반환된 헤더와 값을 그대로 사용합니다. 길이, 콘텐츠 유형, 체크섬, 덮어쓰기 방지와 선택한 암호화 설정도 서명됩니다.
+- `kms.decrypt`는 원본 암호문 바이트와 암호화 당시 사용한 문맥을 받습니다. 문맥이 없으면 `null`을 넘깁니다. 일반 대칭 키와 상용 리전의 키 ARN을 지원합니다. 복호화 결과를 다 쓴 뒤 `std.crypto.secureZero`로 지웁니다.
+
+## 기존 전송 코드에 연결하기
+
+`sigv4.zig`와 `iam.zig`는 표준 라이브러리와 서로만 참조합니다. 네트워크, 환경 변수, 프로필이나 AWS CLI에 접근하지 않습니다. 오프라인 빌드는 같은 커밋의 두 파일과 LICENSE를 함께 고정할 수 있습니다.
+
+- 새 HTTP 호출에는 헤더 이름과 값, 자격 증명을 검사하는 `sigv4.authorization`을 사용합니다.
+- 이미 검증한 전송 계층에는 `sigv4.signPrepared`를 사용할 수 있습니다. 메서드와 인코딩된 경로·질의, 소문자로 정렬한 헤더, 임시 세션 헤더, 날짜와 서비스는 호출자가 준비합니다. 값 양끝 공백을 제거하며 서명 도중 할당이 실패하면 `OutOfMemory`를 반환합니다.
+- 고정 버퍼를 사용하는 경우 `credentialScope`, `stringToSign`, `deriveSigningKey`, `signWithKey`, `authorizationHeader`를 순서대로 사용할 수 있습니다. 출력 공간이 모자라면 `NoSpaceLeft`가 반환됩니다. 파생 키는 사용 후 지우세요.
+- ElastiCache 복제 그룹에는 `iam.elastiCache`, 서버리스 캐시에는 `iam.elastiCacheServerless`를 사용합니다. 서버리스 호출에는 캐시 이름을 넘깁니다.
