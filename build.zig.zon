@@ -1,0 +1,8 @@
+.{
+    .name = .zig_aws_lib,
+    .version = "0.3.0-dev",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0xae48843b43ffa9ca,
+    .dependencies = .{},
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "client.zig", "bedrock.zig", "costexplorer.zig", "dynamodb.zig", "ec2.zig", "query.zig", "sts.zig", "xml.zig", "iam.zig", "kms.zig", "s3.zig", "ssm.zig", "secretsmanager.zig", "sigv4.zig", "example.zig", "README.md", ".gitignore", "LICENSE" },
+}
