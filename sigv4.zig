@@ -4,7 +4,8 @@
 const std = @import("std");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
-pub const Header = std.http.Header;
+/// Wire-independent header for callers that do not use an HTTP client.
+pub const Header = struct { name: S, value: S };
 pub const algorithm = "AWS4-HMAC-SHA256";
 pub const terminator = "aws4_request";
 const fmt = std.fmt.allocPrint;
@@ -117,17 +118,21 @@ pub fn escape(a: Allocator, raw: S, comptime keep_slash: bool) !S {
     return out.written();
 }
 
-fn less(_: void, x: Header, y: Header) bool {
-    return std.mem.order(u8, x.name, y.name) == .lt;
-}
-
 const Block = struct { names: S, fields: S };
-pub fn canonicalHeaders(arena: Allocator, headers: []Header) !Block {
-    std.mem.sort(Header, headers, {}, less);
+/// Accept the transport's own mutable slice of name/value records. Sort it
+/// in place without allocating or casting to a particular HTTP implementation.
+pub fn canonicalHeaders(arena: Allocator, headers: anytype) !Block {
+    const T = @TypeOf(headers[0]);
+    const order = struct {
+        fn less(_: void, x: T, y: T) bool {
+            return std.mem.order(u8, x.name, y.name) == .lt;
+        }
+    };
+    std.mem.sort(T, headers, {}, order.less);
     return headerBlock(arena, headers, true);
 }
 
-fn headerBlock(arena: Allocator, headers: []const Header, comptime strict: bool) if (strict) error{ InvalidHeader, OutOfMemory, WriteFailed }!Block else error{WriteFailed}!Block {
+fn headerBlock(arena: Allocator, headers: anytype, comptime strict: bool) if (strict) error{ InvalidHeader, OutOfMemory, WriteFailed }!Block else error{WriteFailed}!Block {
     var names = std.Io.Writer.Allocating.init(arena);
     var canonical = std.Io.Writer.Allocating.init(arena);
     for (headers, 0..) |h, i| {
@@ -161,7 +166,7 @@ pub fn writePresignFields(w: *std.Io.Writer, creds: Credentials, scope: S, date:
     try writeEncoded(w, names, false);
 }
 
-pub fn authorization(arena: Allocator, method: std.http.Method, path: S, query: S, headers: []Header, hash: S, date: S, region: S, service: S, creds: Credentials) !S {
+pub fn authorization(arena: Allocator, method: anytype, path: S, query: S, headers: anytype, hash: S, date: S, region: S, service: S, creds: Credentials) !S {
     if (date.len != 16) return error.InvalidTime;
     try creds.validate();
     const block = try canonicalHeaders(arena, headers);
@@ -200,6 +205,12 @@ test "S3 GET test.txt with Range, AWS signing example" {
     };
     const example: Credentials = .{ .access_key = "AKIAIOSFODNN7EXAMPLE", .secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", .session_token = "" };
     const signed = try authorization(a, .GET, "/test.txt", "", &headers, &hash, date, "us-east-1", "s3", example);
+    const Method = enum { GET };
+    const Field = struct { value: S, name: S, marker: bool = true };
+    var custom: [headers.len]Field = undefined;
+    for (headers, 0..) |h, i| custom[headers.len - i - 1] = .{ .value = h.value, .name = h.name };
+    try std.testing.expectEqualStrings(signed, try authorization(a, Method.GET, "/test.txt", "", &custom, &hash, date, "us-east-1", "s3", example));
+    try std.testing.expectEqualStrings("host", custom[0].name);
     try std.testing.expectEqualStrings("AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41", signed);
     headers[0].value = "host\r\nother:x";
     try std.testing.expectError(error.InvalidHeader, authorization(a, .GET, "/test.txt", "", &headers, &hash, date, "us-east-1", "s3", example));
