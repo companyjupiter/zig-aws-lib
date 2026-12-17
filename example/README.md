@@ -547,6 +547,16 @@ cd ../athena-demo
 zig build run
 ```
 
+### Review Glue catalog tables
+
+Grant glue:GetDatabases, glue:GetTables and glue:GetPartitions. The report counts data columns separately from partition keys and walks all partition pages without printing values.
+
+```sh
+python3 example/new_app.py glue/get_tables ../glue-demo
+cd ../glue-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -721,6 +731,9 @@ zig build run
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |
 | [glue/create_database.zig](glue/create_database.zig) | `zig build example-glue-create-database` |
+| [glue/get_tables.zig](glue/get_tables.zig) | `zig build example-glue-get-tables` |
+| [glue/get_partitions.zig](glue/get_partitions.zig) | `zig build example-glue-get-partitions` |
+| [glue/get_table.zig](glue/get_table.zig) | `zig build example-glue-get-table` |
 | [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
 | [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |
 | [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |

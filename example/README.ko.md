@@ -547,6 +547,16 @@ cd ../athena-demo
 zig build run
 ```
 
+### Glue 카탈로그 테이블 확인
+
+glue:GetDatabases, glue:GetTables, glue:GetPartitions 권한으로 파티션 키를 제외한 데이터 열 수와 전체 파티션 수를 조회합니다. 파티션 값은 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py glue/get_tables ../glue-demo
+cd ../glue-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -721,6 +731,9 @@ zig build run
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |
 | [glue/create_database.zig](glue/create_database.zig) | `zig build example-glue-create-database` |
+| [glue/get_tables.zig](glue/get_tables.zig) | `zig build example-glue-get-tables` |
+| [glue/get_partitions.zig](glue/get_partitions.zig) | `zig build example-glue-get-partitions` |
+| [glue/get_table.zig](glue/get_table.zig) | `zig build example-glue-get-table` |
 | [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
 | [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |
 | [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |
