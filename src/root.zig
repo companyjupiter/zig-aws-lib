@@ -33,6 +33,7 @@ pub const dax = @import("services/dax/root.zig");
 pub const workspaces = @import("services/workspaces/root.zig");
 pub const redshiftserverless = @import("services/redshiftserverless/root.zig");
 pub const redshiftdata = @import("services/redshiftdata/root.zig");
+pub const applicationautoscaling = @import("services/applicationautoscaling/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -86,6 +87,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = workspaces;
     _ = redshiftserverless;
     _ = redshiftdata;
+    _ = applicationautoscaling;
     _ = sns;
     _ = sqs;
     _ = ssm;

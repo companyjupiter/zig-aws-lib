@@ -129,6 +129,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [workspaces](src/services/workspaces/root.zig) | Create, inspect and delete WorkSpaces IP access control groups and replace rules |
 | [redshiftserverless](src/services/redshiftserverless/root.zig) | Create, get, list and delete Redshift Serverless namespaces and workgroups |
 | [redshiftdata](src/services/redshiftdata/root.zig) | Run SQL, inspect and list statements and page through Redshift Data API results |
+| [applicationautoscaling](src/services/applicationautoscaling/root.zig) | Register, describe and deregister Application Auto Scaling targets |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |

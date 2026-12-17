@@ -187,6 +187,9 @@ zig build examples  # 전체 실행
 | [redshiftdata/describe_statement.zig](redshiftdata/describe_statement.zig) | `zig build example-redshiftdata-describe-statement` |
 | [redshiftdata/list_statements.zig](redshiftdata/list_statements.zig) | `zig build example-redshiftdata-list-statements` |
 | [redshiftdata/get_statement_result.zig](redshiftdata/get_statement_result.zig) | `zig build example-redshiftdata-get-statement-result` |
+| [applicationautoscaling/register_scalable_target.zig](applicationautoscaling/register_scalable_target.zig) | `zig build example-applicationautoscaling-register-scalable-target` |
+| [applicationautoscaling/describe_scalable_targets.zig](applicationautoscaling/describe_scalable_targets.zig) | `zig build example-applicationautoscaling-describe-scalable-targets` |
+| [applicationautoscaling/deregister_scalable_target.zig](applicationautoscaling/deregister_scalable_target.zig) | `zig build example-applicationautoscaling-deregister-scalable-target` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
