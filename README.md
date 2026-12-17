@@ -237,7 +237,7 @@ Using the library requires Zig alone. Running the full suite also requires Pytho
 
 - `zig build test` runs the unit, example, package installation and mutation checks.
 - `zig build unit` runs just the unit tests.
-- `zig build integration` installs an archive in a clean project and exercises seven SQS requests against a local HTTP server. It checks mutations in credential handling and the delete request field.
+- `zig build integration` installs an archive in a clean project and checks request bodies, targets and signing scopes against a local HTTP server. All five Step Functions operations use AWS JSON 1.0. It checks mutations in credential handling and the delete request field.
 - `zig build mutation` runs a host debug baseline and applies one targeted production mutation per test in temporary copies with up to three concurrent processes.
 
 Open a GitHub issue for each task before implementation and reference it in the commit. Update README.md and README.ko.md with every implementation change. For new public APIs, add an [example](example/), register it in the [catalog](example/catalog.zig) and [build steps](build.zig), and update both example guides.

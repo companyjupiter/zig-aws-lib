@@ -235,7 +235,7 @@ AWS Emulator 1.0.1295에서 Cost Explorer의 GetCostAndUsage와 Translate의 Lis
 
 - `zig build test`는 단위 테스트, 예제 실행, 패키지 설치와 뮤테이션 검사를 실행합니다.
 - `zig build unit`은 개발 중 단위 테스트만 빠르게 실행합니다.
-- `zig build integration`은 임시 프로젝트에 압축 패키지를 설치하고 로컬 HTTP 서버에서 SQS 요청 7종을 검사합니다. 인증 오류와 삭제 요청 필드를 바꾼 변이도 검출합니다.
+- `zig build integration`은 임시 프로젝트에 압축 패키지를 설치하고 로컬 HTTP 서버에서 요청 본문, 대상, 서명 범위를 대조합니다. Step Functions 5개 작업 모두 AWS JSON 1.0을 사용합니다. 인증 오류와 삭제 요청 필드를 바꾼 변이도 검출합니다.
 - `zig build mutation`은 호스트의 기본 디버그 설정에서 원본을 실행하고 각 테스트에 지정한 변이를 임시 복사본에 하나씩 적용합니다. 최대 세 프로세스가 동시에 실행됩니다.
 
 구현 계획은 작업별 GitHub 이슈로 먼저 등록하고 해당 번호를 커밋에 남깁니다. 구현이 바뀔 때마다 README.md와 README.ko.md를 함께 갱신합니다. 공개 API를 추가하면 [example/](example/)에 작업별 예제를 만들고 [목록](example/catalog.zig)과 [빌드 명령](build.zig)에 등록한 뒤 두 언어의 예제 문서를 갱신합니다.

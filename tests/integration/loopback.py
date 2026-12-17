@@ -17,6 +17,16 @@ INSTANCE = "arn:aws:sso:::instance/ssoins-0123456789abcdef"
 PERMISSION = "arn:aws:sso:::permissionSet/ssoins-0123456789abcdef/ps-0123456789abcdef"
 KEY = {"InstanceArn": INSTANCE, "PermissionSetArn": PERMISSION}
 DETAIL = {"PermissionSet": {"Name": "zig-demo", "PermissionSetArn": PERMISSION}}
+MACHINE = {"stateMachineArn": "arn:aws:states:us-east-1:123456789012:stateMachine:demo"}
+EXECUTION = {"executionArn": "arn:aws:states:us-east-1:123456789012:execution:demo:run"}
+DEFINITION = {"name": "demo", "roleArn": "arn:aws:iam::123456789012:role/demo", "definition": "{}"}
+STATES = [
+    ("CreateStateMachine", DEFINITION, MACHINE),
+    ("DescribeStateMachine", MACHINE, {**MACHINE, **DEFINITION}),
+    ("StartExecution", {**MACHINE, "input": "{}"}, EXECUTION),
+    ("DescribeExecution", EXECUTION, {**EXECUTION, **MACHINE, "status": "RUNNING"}),
+    ("DeleteStateMachine", MACHINE, {}),
+]
 CASES = [
     ("GetCostAndUsage", {"TimePeriod": PERIOD, "Metrics": ["UnblendedCost"], "Granularity": "DAILY"},
      {"ResultsByTime": [{"TimePeriod": PERIOD, "Total": {"UnblendedCost": {"Amount": "0.01230", "Unit": "USD"}}}]}),
@@ -26,6 +36,7 @@ CASES = [
     ("DescribePermissionSet", KEY, DETAIL),
     ("ListPermissionSets", {"InstanceArn": INSTANCE}, {"PermissionSets": [PERMISSION]}),
     ("DeletePermissionSet", KEY, {}),
+    *STATES,
     ("GetQueueUrl", {"QueueName": "jobs"}, {"QueueUrl": URL}),
     ("ListQueues", {"MaxResults": 1}, {"QueueUrls": [URL]}),
     ("GetQueueAttributes", {"QueueUrl": URL, "AttributeNames": ["VisibilityTimeout"]},
@@ -58,6 +69,9 @@ class Handler(BaseHTTPRequestHandler):
         if op.endswith(("PermissionSet", "PermissionSets")):
             host, service = "sso.us-east-1.amazonaws.com", "sso"
             target, version = "SWBExternalService.", "1.1"
+        if any(op == name for name, _, _ in STATES):
+            host, service = "states.us-east-1.amazonaws.com", "states"
+            target, version = "AWSStepFunctions.", "1.0"
         if (self.path != "/" or self.headers.get("Host") != host
                 or self.headers.get("X-Amz-Target") != target + op
                 or self.headers.get("Content-Type") != "application/x-amz-json-" + version
