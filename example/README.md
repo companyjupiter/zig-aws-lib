@@ -577,6 +577,16 @@ cd ../autoscaling-report
 zig build run
 ~~~
 
+### Review load balancer configuration
+
+Grant elasticloadbalancing:DescribeLoadBalancers, elasticloadbalancing:DescribeListeners and elasticloadbalancing:DescribeTargetGroups. The report lists ports and target groups per balancer without inferring routing rules.
+
+~~~sh
+python3 example/new_app.py elbv2/describe_load_balancers ../elbv2-report
+cd ../elbv2-report
+zig build run
+~~~
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1020,6 +1030,9 @@ zig build run
 | [autoscaling/describe_auto_scaling_groups.zig](autoscaling/describe_auto_scaling_groups.zig) | `zig build example-autoscaling-describe-auto-scaling-groups` |
 | [autoscaling/describe_policies.zig](autoscaling/describe_policies.zig) | `zig build example-autoscaling-describe-policies` |
 | [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
+| [elbv2/describe_load_balancers.zig](elbv2/describe_load_balancers.zig) | `zig build example-elbv2-describe-load-balancers` |
+| [elbv2/describe_listeners.zig](elbv2/describe_listeners.zig) | `zig build example-elbv2-describe-listeners` |
+| [elbv2/describe_target_groups.zig](elbv2/describe_target_groups.zig) | `zig build example-elbv2-describe-target-groups` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

@@ -83,6 +83,7 @@ pub const eks = @import("services/eks/root.zig");
 pub const batch = @import("services/batch/root.zig");
 pub const appconfig = @import("services/appconfig/root.zig");
 pub const autoscaling = @import("services/autoscaling/root.zig");
+pub const elbv2 = @import("services/elbv2/root.zig");
 pub const lambda = @import("services/lambda/root.zig");
 pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
@@ -171,6 +172,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = batch;
     _ = appconfig;
     _ = autoscaling;
+    _ = elbv2;
     _ = sns;
     _ = sqs;
     _ = ssm;

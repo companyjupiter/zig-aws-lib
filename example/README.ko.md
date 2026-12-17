@@ -577,6 +577,16 @@ cd ../autoscaling-report
 zig build run
 ~~~
 
+### 로드 밸런서 설정 확인
+
+elasticloadbalancing:DescribeLoadBalancers, elasticloadbalancing:DescribeListeners, elasticloadbalancing:DescribeTargetGroups 권한으로 로드 밸런서별 리스너 포트와 대상 그룹을 조회합니다.
+
+~~~sh
+python3 example/new_app.py elbv2/describe_load_balancers ../elbv2-report
+cd ../elbv2-report
+zig build run
+~~~
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1020,6 +1030,9 @@ zig build run
 | [autoscaling/describe_auto_scaling_groups.zig](autoscaling/describe_auto_scaling_groups.zig) | `zig build example-autoscaling-describe-auto-scaling-groups` |
 | [autoscaling/describe_policies.zig](autoscaling/describe_policies.zig) | `zig build example-autoscaling-describe-policies` |
 | [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
+| [elbv2/describe_load_balancers.zig](elbv2/describe_load_balancers.zig) | `zig build example-elbv2-describe-load-balancers` |
+| [elbv2/describe_listeners.zig](elbv2/describe_listeners.zig) | `zig build example-elbv2-describe-listeners` |
+| [elbv2/describe_target_groups.zig](elbv2/describe_target_groups.zig) | `zig build example-elbv2-describe-target-groups` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

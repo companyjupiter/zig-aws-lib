@@ -1165,6 +1165,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "autoscaling-describe-auto-scaling-groups").run(&client, a);
             std.debug.print("PASS EC2 Auto Scaling capacity and policies\n", .{});
         }
+        {
+            const elb = aws.elbv2;
+            const balancers = try elb.describeLoadBalancers(&client, a, null);
+            if (balancers.items.len != 1) return error.ExpectedLoadBalancer;
+            const listeners = try elb.describeListeners(&client, a, balancers.items[0].arn, null);
+            const targets = try elb.describeTargetGroups(&client, a, balancers.items[0].arn, null);
+            if (listeners.items.len != 1 or listeners.items[0].port != 80 or targets.items.len != 1 or !eq(u8, targets.items[0].name, "zig-demo")) return error.WrongBalancer;
+            try @field(catalog, "elbv2-describe-load-balancers").run(&client, a);
+            std.debug.print("PASS ELB listener and target group\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
