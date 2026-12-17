@@ -61,6 +61,31 @@ pub fn describeContinuousBackups(c: *api.Client, a: Allocator, name: []const u8)
     return reply.ContinuousBackupsDescription;
 }
 
+pub const Backup = struct { BackupArn: []const u8, BackupName: []const u8, BackupStatus: []const u8, BackupType: []const u8, BackupSizeBytes: ?u64 = null };
+pub const BackupOptions = struct { TableName: ?[]const u8 = null, Limit: u32 = 100, ExclusiveStartBackupArn: ?[]const u8 = null };
+pub const BackupPage = struct { BackupSummaries: []const Backup = &.{}, LastEvaluatedBackupArn: ?[]const u8 = null };
+fn validateBackupName(name: []const u8) !void {
+    if (name.len < 3 or name.len > 255) return error.InvalidBackupName;
+    for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, "_.-", ch) == null) return error.InvalidBackupName;
+}
+fn validateBackupLimit(limit: u32) !void {
+    if (limit == 0 or limit > 100) return error.InvalidBackupLimit;
+}
+/// Starts a billable on-demand backup. Creation is asynchronous.
+pub fn createBackup(c: *api.Client, a: Allocator, table: []const u8, name: []const u8) !Backup {
+    try validateBackupName(name);
+    return (try c.json(a, .CreateBackup, .{ .TableName = table, .BackupName = name }, struct { BackupDetails: Backup })).BackupDetails;
+}
+pub fn listBackups(c: *api.Client, a: Allocator, options: BackupOptions) !BackupPage {
+    try validateBackupLimit(options.Limit);
+    const page = try c.json(a, .ListBackups, options, BackupPage);
+    if (page.LastEvaluatedBackupArn) |next| if (next.len == 0 or std.mem.eql(u8, next, options.ExclusiveStartBackupArn orelse "")) return error.InvalidNextToken;
+    return page;
+}
+pub fn describeBackup(c: *api.Client, a: Allocator, arn: []const u8) !Backup {
+    const reply = try c.json(a, .DescribeBackup, .{ .BackupArn = arn }, struct { BackupDescription: struct { BackupDetails: Backup } });
+    return reply.BackupDescription.BackupDetails;
+}
 pub fn describeTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
     const result = try c.json(a, .DescribeTable, .{ .TableName = name }, struct { Table: Table });
     return result.Table;
@@ -132,4 +157,15 @@ test "DynamoDB TTL attribute length accepts one to 255 characters" {
     try validateTtl(.{ .Enabled = false, .AttributeName = "a" });
     try std.testing.expectError(error.InvalidTtlAttribute, validateTtl(.{ .Enabled = true, .AttributeName = &name }));
     try std.testing.expectError(error.InvalidTtlAttribute, validateTtl(.{ .Enabled = false, .AttributeName = "" }));
+}
+
+test "DynamoDB snapshot names reject separators" {
+    try validateBackupName("a-b_1.2");
+    try std.testing.expectError(error.InvalidBackupName, validateBackupName("a/b"));
+    try std.testing.expectError(error.InvalidBackupName, validateBackupName("ab"));
+}
+test "DynamoDB snapshot pages allow up to 100" {
+    try validateBackupLimit(100);
+    try std.testing.expectError(error.InvalidBackupLimit, validateBackupLimit(101));
+    try std.testing.expectError(error.InvalidBackupLimit, validateBackupLimit(0));
 }

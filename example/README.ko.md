@@ -437,6 +437,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### DynamoDB 백업 확인
+
+Example을 테이블명으로 교체하고 dynamodb:ListBackups와 dynamodb:DescribeBackup 권한으로 상태와 용량을 조회하세요. 별도 create_backup 예제는 비동기 백업을 시작하며 보관 비용이 발생할 수 있습니다.
+
+```sh
+python3 example/new_app.py dynamodb/list_backups ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -492,6 +502,9 @@ zig build run
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
 | [dynamodb/describe_time_to_live.zig](dynamodb/describe_time_to_live.zig) | `zig build example-dynamodb-describe-time-to-live` |
 | [dynamodb/describe_continuous_backups.zig](dynamodb/describe_continuous_backups.zig) | `zig build example-dynamodb-describe-continuous-backups` |
+| [dynamodb/list_backups.zig](dynamodb/list_backups.zig) | `zig build example-dynamodb-list-backups` |
+| [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
+| [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |

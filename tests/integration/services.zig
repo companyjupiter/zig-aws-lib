@@ -1042,6 +1042,16 @@ pub fn main(init: std.process.Init) !void {
             if ((try cw.listDashboards(&client, a, "zig-demo", null)).DashboardEntries.len != 0) return error.DashboardStillExists;
             std.debug.print("PASS CloudWatch dashboard lifecycle\n", .{});
         }
+        {
+            const db = aws.dynamodb;
+            const snapshot = try db.createBackup(&client, a, "Example", "zig-snapshot");
+            const snapshots = try db.listBackups(&client, a, .{ .TableName = "Example" });
+            if (snapshots.BackupSummaries.len != 1 or !eq(u8, snapshots.BackupSummaries[0].BackupArn, snapshot.BackupArn)) return error.WrongSnapshot;
+            const snapshot_info = try db.describeBackup(&client, a, snapshot.BackupArn);
+            if (!eq(u8, snapshot_info.BackupName, "zig-snapshot")) return error.WrongSnapshotName;
+            try @field(catalog, "dynamodb-list-backups").run(&client, a);
+            std.debug.print("PASS DynamoDB on-demand backup report\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
