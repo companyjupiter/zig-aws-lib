@@ -130,6 +130,9 @@ pub const Operation = enum {
     DeleteStack,
     CreateResolverRule,
     GetResolverRule,
+    ListHostedZones,
+    GetHostedZone,
+    ListResourceRecordSets,
     ListResolverRules,
     DeleteResolverRule,
     CreateParameterGroup,
@@ -725,6 +728,16 @@ const services = [_]Service{
             .{ .id = .DescribeStacks },
             .{ .id = .UpdateStack },
             .{ .id = .DeleteStack },
+        },
+    },
+    .{
+        .name = "route53",
+        .protocol = .rest,
+        .endpoint = .{ .global = .{ .host = "route53.amazonaws.com", .region = "us-east-1" } },
+        .operations = &.{
+            .{ .id = .ListHostedZones, .method = .GET, .retry = true },
+            .{ .id = .GetHostedZone, .method = .GET, .retry = true },
+            .{ .id = .ListResourceRecordSets, .method = .GET, .retry = true },
         },
     },
     .{

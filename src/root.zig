@@ -29,6 +29,7 @@ pub const codepipeline = @import("services/codepipeline/root.zig");
 pub const servicecatalog = @import("services/servicecatalog/root.zig");
 pub const personalize = @import("services/personalize/root.zig");
 pub const appstream = @import("services/appstream/root.zig");
+pub const route53 = @import("services/route53/root.zig");
 pub const route53resolver = @import("services/route53resolver/root.zig");
 pub const dax = @import("services/dax/root.zig");
 pub const workspaces = @import("services/workspaces/root.zig");
@@ -138,6 +139,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = cloudformation;
     _ = elasticbeanstalk;
     _ = ses;
+    _ = route53;
     _ = sns;
     _ = sqs;
     _ = ssm;

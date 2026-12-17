@@ -177,6 +177,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### Review Route 53 records
+
+The report lists record names and types in each hosted zone. Grant route53:ListHostedZones and route53:ListResourceRecordSets. Output can contain internal host names.
+
+```sh
+python3 example/new_app.py route53/list_hosted_zones ../dns-report
+cd ../dns-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -511,6 +521,9 @@ zig build run
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
+| [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
+| [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
+| [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

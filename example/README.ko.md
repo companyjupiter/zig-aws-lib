@@ -177,6 +177,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### Route 53 레코드 확인
+
+각 호스팅 영역의 레코드 이름과 유형을 출력합니다. route53:ListHostedZones와 route53:ListResourceRecordSets 권한이 필요합니다. 레코드 이름에 내부 호스트 이름이 포함될 수 있으니 출력 공유에 주의하세요.
+
+```sh
+python3 example/new_app.py route53/list_hosted_zones ../dns-report
+cd ../dns-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -511,6 +521,9 @@ zig build run
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
+| [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
+| [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
+| [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

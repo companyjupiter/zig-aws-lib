@@ -9,6 +9,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Route 53 global", "core/operations", '.host = "route53.amazonaws.com", .region = "us-east-1"', '.host = "route53.amazonaws.com", .region = "us-west-2"'),
+    ("Route 53 zone", "services/route53/root", 'prefix = "/hostedzone/"', 'prefix = "/zone/"'),
+    ("Route 53 record", "services/route53/root", '"identifier={s}&"', '"key={s}&"'),
+    ("Route 53 aliases", "services/route53/root", 'xml.optional(node, "AliasTarget")', 'xml.optional(node, "Other")'),
     ("Lambda ARN paths", "core/client", 'eq(u8, op.service(), "lambda")', 'op == .GetFunctionConfiguration'),
     ("Lambda aliases", "services/lambda/root", "alias.len > 128", "alias.len >= 128"),
     ("Lambda alias pagination", "services/lambda/root", "FunctionVersion={s}&{s}", "Version={s}&{s}"),
