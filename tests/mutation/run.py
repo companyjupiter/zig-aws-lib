@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Network Firewall selector', 'services/networkfirewall/root', '(self.FirewallPolicyName == null) == (self.FirewallPolicyArn == null)', '(self.FirewallPolicyName == null) != (self.FirewallPolicyArn == null)'),
     ('WAF lock token', 'services/wafv2/root', 'token.len != 36', 'token.len != 35'),
     ('Textract adapter', 'services/textract/root', 'name.len > 128', 'name.len >= 128'),
     ('Pricing page', 'services/pricing/root', 'size > maximum', 'size >= maximum'),

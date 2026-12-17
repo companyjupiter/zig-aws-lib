@@ -201,6 +201,10 @@ pub const Operation = enum {
     ListIPSets,
     UpdateIPSet,
     DeleteIPSet,
+    CreateFirewallPolicy,
+    DescribeFirewallPolicy,
+    ListFirewallPolicies,
+    DeleteFirewallPolicy,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -294,6 +298,7 @@ pub const Operation = enum {
             .DescribeServices, .GetAttributeValues, .GetProducts => "pricing",
             .CreateAdapter, .GetAdapter, .ListAdapters, .UpdateAdapter, .DeleteAdapter => "textract",
             .CreateIPSet, .GetIPSet, .ListIPSets, .UpdateIPSet, .DeleteIPSet => "wafv2",
+            .CreateFirewallPolicy, .DescribeFirewallPolicy, .ListFirewallPolicies, .DeleteFirewallPolicy => "network-firewall",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -358,6 +363,7 @@ pub const Operation = enum {
             .DescribeServices, .GetAttributeValues, .GetProducts => "AWSPriceListService." ++ @tagName(op),
             .CreateAdapter, .GetAdapter, .ListAdapters, .UpdateAdapter, .DeleteAdapter => "Textract." ++ @tagName(op),
             .CreateIPSet, .GetIPSet, .ListIPSets, .UpdateIPSet, .DeleteIPSet => "AWSWAF_20190729." ++ @tagName(op),
+            .CreateFirewallPolicy, .DescribeFirewallPolicy, .ListFirewallPolicies, .DeleteFirewallPolicy => "NetworkFirewall_20201112." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -366,7 +372,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
+            .CreateFirewallPolicy, .DescribeFirewallPolicy, .ListFirewallPolicies, .DeleteFirewallPolicy, .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository, .CreateApplication, .GetApplication, .ListApplications, .DeleteApplication, .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines, .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio, .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup, .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack, .CreateResolverRule, .GetResolverRule, .ListResolverRules, .DeleteResolverRule, .CreateParameterGroup, .DescribeParameterGroups, .DescribeParameters, .UpdateParameterGroup, .DeleteParameterGroup, .CreateIpGroup, .DescribeIpGroups, .UpdateRulesOfIpGroup, .DeleteIpGroup, .RedshiftCreateNamespace, .RedshiftGetNamespace, .RedshiftListNamespaces, .RedshiftDeleteNamespace, .RedshiftCreateWorkgroup, .RedshiftGetWorkgroup, .RedshiftListWorkgroups, .RedshiftDeleteWorkgroup, .ExecuteStatement, .DescribeStatement, .ListStatements, .GetStatementResult, .RegisterScalableTarget, .DescribeScalableTargets, .DeregisterScalableTarget, .CreateIdentityPool, .DescribeIdentityPool, .ListIdentityPools, .DeleteIdentityPool, .CreateSecurityConfiguration, .DescribeSecurityConfiguration, .ListSecurityConfigurations, .DeleteSecurityConfiguration, .ListInstances, .CreatePermissionSet, .DescribePermissionSet, .ListPermissionSets, .DeletePermissionSet, .CreateGroup, .DescribeGroup, .ListGroups, .DeleteGroup, .CreateServer, .DescribeServer, .ListServers, .DeleteServer, .CreateEndpoint, .DescribeEndpoints, .DeleteEndpoint, .DescribeReplicationInstances, .DescribeReplicationTasks, .ListServices, .ListServiceQuotas, .ListAWSDefaultServiceQuotas, .GetServiceQuota, .GetAWSDefaultServiceQuota, .DescribeServices, .GetAttributeValues, .GetProducts, .CreateAdapter, .GetAdapter, .ListAdapters, .UpdateAdapter, .DeleteAdapter, .CreateIPSet, .GetIPSet, .ListIPSets, .UpdateIPSet, .DeleteIPSet, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",

@@ -234,6 +234,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [wafv2/list_ip_sets.zig](wafv2/list_ip_sets.zig) | `zig build example-wafv2-list-ip-sets` |
 | [wafv2/update_ip_set.zig](wafv2/update_ip_set.zig) | `zig build example-wafv2-update-ip-set` |
 | [wafv2/delete_ip_set.zig](wafv2/delete_ip_set.zig) | `zig build example-wafv2-delete-ip-set` |
+| [networkfirewall/create_firewall_policy.zig](networkfirewall/create_firewall_policy.zig) | `zig build example-networkfirewall-create-firewall-policy` |
+| [networkfirewall/describe_firewall_policy.zig](networkfirewall/describe_firewall_policy.zig) | `zig build example-networkfirewall-describe-firewall-policy` |
+| [networkfirewall/list_firewall_policies.zig](networkfirewall/list_firewall_policies.zig) | `zig build example-networkfirewall-list-firewall-policies` |
+| [networkfirewall/delete_firewall_policy.zig](networkfirewall/delete_firewall_policy.zig) | `zig build example-networkfirewall-delete-firewall-policy` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

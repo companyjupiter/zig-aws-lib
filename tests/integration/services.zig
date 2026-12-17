@@ -595,6 +595,19 @@ pub fn main(init: std.process.Init) !void {
             try waf.deleteIPSet(&client, a, .{ .Name = key.Name, .Id = key.Id, .LockToken = token });
             std.debug.print("PASS WAF IP set lifecycle and lock token rotation\n", .{});
         }
+        {
+            const nfw = aws.networkfirewall;
+            const response = try nfw.createFirewallPolicy(&client, a, .{ .FirewallPolicyName = "zig-demo", .FirewallPolicy = .{ .StatelessDefaultActions = &.{"aws:forward_to_sfe"}, .StatelessFragmentDefaultActions = &.{"aws:forward_to_sfe"} } });
+            const arn = response.FirewallPolicyResponse.FirewallPolicyArn;
+            const stored = try nfw.describeFirewallPolicy(&client, a, .{ .FirewallPolicyArn = arn });
+            const policy = stored.FirewallPolicy orelse return error.MissingFirewallPolicy;
+            if (policy.StatelessDefaultActions.len != 1 or !eq(u8, policy.StatelessDefaultActions[0], "aws:forward_to_sfe")) return error.WrongPolicyAction;
+            const listing = try nfw.listFirewallPolicies(&client, a, .{});
+            if (listing.FirewallPolicies.len != 1 or !eq(u8, listing.FirewallPolicies[0].Arn, arn)) return error.MissingFirewallPolicy;
+            const removed = try nfw.deleteFirewallPolicy(&client, a, .{ .FirewallPolicyName = "zig-demo" });
+            if (!eq(u8, removed.FirewallPolicyArn, arn)) return error.WrongPolicy;
+            std.debug.print("PASS Network Firewall policy lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
