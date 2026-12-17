@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Cognito Identity list", "services/cognitoidentity/root", "self.MaxResults > 60", "self.MaxResults >= 60"),
+    ('Cognito Identity guest', 'services/cognitoidentity/root', 'AllowUnauthenticatedIdentities: bool = false', 'AllowUnauthenticatedIdentities: bool = true'),
     ('Application Auto Scaling capacity', 'services/applicationautoscaling/root', 'self.MinCapacity > self.MaxCapacity', 'self.MinCapacity >= self.MaxCapacity'),
     ('Redshift Data requires', 'services/redshiftdata/root', '(self.ClusterIdentifier == null) == (self.WorkgroupName == null)', '(self.ClusterIdentifier == null) != (self.WorkgroupName == null)'),
     ('Redshift Serverless names', 'services/redshiftserverless/root', 'name.len < 3', 'name.len <= 3'),
