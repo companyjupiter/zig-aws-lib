@@ -133,6 +133,11 @@ zig build examples  # 전체 실행
 | [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
 | [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
 | [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
+| [cloudmap/create_http_namespace.zig](cloudmap/create_http_namespace.zig) | `zig build example-cloudmap-create-http-namespace` |
+| [cloudmap/get_operation.zig](cloudmap/get_operation.zig) | `zig build example-cloudmap-get-operation` |
+| [cloudmap/get_namespace.zig](cloudmap/get_namespace.zig) | `zig build example-cloudmap-get-namespace` |
+| [cloudmap/list_namespaces.zig](cloudmap/list_namespaces.zig) | `zig build example-cloudmap-list-namespaces` |
+| [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
