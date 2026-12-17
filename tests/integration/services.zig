@@ -751,6 +751,19 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed_table.TableName, table_info.TableName)) return error.WrongTableDeleted;
             std.debug.print("PASS DynamoDB on-demand orders table lifecycle\n", .{});
         }
+        {
+            const rds = aws.rds;
+            const dbs = try rds.describeDBInstances(&client, a, .{ .instance_id = "zig-demo" });
+            if (dbs.items.len != 1 or !eq(u8, dbs.items[0].id, "zig-demo") or !eq(u8, dbs.items[0].engine, "postgres")) return error.BadDatabase;
+            const db_clusters = try rds.describeDBClusters(&client, a, .{ .cluster_id = "zig-cluster" });
+            if (db_clusters.items.len != 1 or !eq(u8, db_clusters.items[0].id, "zig-cluster")) return error.BadCluster;
+            const snapshots = try rds.describeDBSnapshots(&client, a, .{ .instance_id = dbs.items[0].id });
+            for (snapshots.items) |snap| {
+                if (eq(u8, snap.id, "zig-snapshot") and eq(u8, snap.instance_id, dbs.items[0].id)) break;
+            } else return error.BadSnapshot;
+            try @field(catalog, "rds-describe-db-instances").run(&client, a);
+            std.debug.print("PASS RDS instances, clusters and snapshots\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
