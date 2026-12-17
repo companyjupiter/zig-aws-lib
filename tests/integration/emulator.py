@@ -172,6 +172,14 @@ def services(base, port, cli, env):
     role = call("iam", "create-role", "--role-name", "Reader", "--assume-role-policy-document", json.dumps(trust))
     if "Role" in role:
         env["TEST_ROLE"] = role["Role"]["Arn"]
+    scheduler_trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
+                       "Principal": {"Service": "scheduler.amazonaws.com"}}]}
+    scheduler_role = call("iam", "create-role", "--role-name", "SchedulerDemo",
+                          "--assume-role-policy-document", json.dumps(scheduler_trust))
+    call("scheduler", "create-schedule-group", "--name", "zig-demo")
+    call("scheduler", "create-schedule", "--group-name", "zig-demo", "--name", "daily",
+         "--schedule-expression", "rate(1 day)", "--state", "DISABLED", "--flexible-time-window", "Mode=OFF",
+         "--target", json.dumps({"Arn": queue_arn, "RoleArn": scheduler_role["Role"]["Arn"]}))
     firehose_trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
                       "Principal": {"Service": "firehose.amazonaws.com"}}]}
     delivery_role = call("iam", "create-role", "--role-name", "FirehoseDelivery",

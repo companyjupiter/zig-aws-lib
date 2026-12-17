@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Scheduler group names", "services/scheduler/root", '"_.-"', '"_.-/"'),
+    ("Scheduler tokens", "services/scheduler/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("CloudWatch Logs retention", "services/cloudwatchlogs/root", "3288, 3653", "3288, 3652"),
     ("EFS marker", "services/efs/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("EFS pagination", "services/efs/root", "value.len == 0", "value.len == 1"),

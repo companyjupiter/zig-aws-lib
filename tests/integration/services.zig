@@ -951,6 +951,14 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "efs-describe-file-systems").run(&client, a);
             std.debug.print("PASS EFS inventory and access point\n", .{});
         }
+        {
+            const scheduler = aws.scheduler;
+            const group = try scheduler.getScheduleGroup(&client, a, "zig-demo");
+            const jobs = try scheduler.listSchedules(&client, a, group.Name, null);
+            if (jobs.Schedules.len != 1 or !eq(u8, jobs.Schedules[0].State, "DISABLED") or !eq(u8, jobs.Schedules[0].GroupName, group.Name)) return error.WrongSchedule;
+            try @field(catalog, "scheduler-list-schedule-groups").run(&client, a);
+            std.debug.print("PASS Scheduler disabled schedule\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

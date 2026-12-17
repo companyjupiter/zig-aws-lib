@@ -277,6 +277,9 @@ pub const Operation = enum {
     EfsDescribeFileSystems,
     DescribeMountTargets,
     DescribeAccessPoints,
+    ListScheduleGroups,
+    GetScheduleGroup,
+    ListSchedules,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1094,6 +1097,15 @@ const services = [_]Service{
             .{ .id = .EfsDescribeFileSystems, .method = .GET, .retry = true },
             .{ .id = .DescribeMountTargets, .method = .GET, .retry = true },
             .{ .id = .DescribeAccessPoints, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "scheduler",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListScheduleGroups, .method = .GET, .retry = true },
+            .{ .id = .GetScheduleGroup, .method = .GET, .retry = true },
+            .{ .id = .ListSchedules, .method = .GET, .retry = true },
         },
     },
     .{
