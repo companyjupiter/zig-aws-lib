@@ -299,6 +299,8 @@ pub const Operation = enum {
     DescribeScalingPlanResources,
     DeleteScalingPlan,
     PutMetricAlarm,
+    EnableAlarmActions,
+    DisableAlarmActions,
     DescribeAlarms,
     DeleteAlarms,
     PutMetricData,
@@ -1191,6 +1193,8 @@ const services = [_]Service{
         .protocol = .{ .json10 = "GraniteServiceVersion20100801" },
         .operations = &.{
             .{ .id = .PutMetricAlarm },
+            .{ .id = .EnableAlarmActions },
+            .{ .id = .DisableAlarmActions },
             .{ .id = .DescribeAlarms, .retry = true },
             .{ .id = .DeleteAlarms },
             .{ .id = .PutMetricData },

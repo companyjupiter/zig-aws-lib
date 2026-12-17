@@ -677,6 +677,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### 경보 작업 일시 중지 및 재개
+
+테스트 전용 zig-demo-high-jobs 지표 경보를 사용하세요. 앱은 작업 중지 전후에 ActionsEnabled를 확인합니다. 알림이 중단될 수 있습니다. 원래 활성 상태였다면 점검 후 enable_alarm_actions로 재개하세요. cloudwatch:DescribeAlarms와 해당 작업의 cloudwatch:DisableAlarmActions 또는 cloudwatch:EnableAlarmActions 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudwatch/disable_alarm_actions ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -783,6 +793,8 @@ zig build run
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
 | [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
+| [cloudwatch/enable_alarm_actions.zig](cloudwatch/enable_alarm_actions.zig) | `zig build example-cloudwatch-enable-alarm-actions` |
+| [cloudwatch/disable_alarm_actions.zig](cloudwatch/disable_alarm_actions.zig) | `zig build example-cloudwatch-disable-alarm-actions` |
 | [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
 | [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
 | [cloudwatch/list_dashboards.zig](cloudwatch/list_dashboards.zig) | `zig build example-cloudwatch-list-dashboards` |

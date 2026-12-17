@@ -163,6 +163,11 @@ pub fn main(init: std.process.Init) !void {
             if (alarms.MetricAlarms.len != 1) return error.MissingAlarm;
             const alarm = alarms.MetricAlarms[0];
             if (!eq(u8, alarm.MetricName orelse "", "Jobs") or alarm.Threshold != 40 or alarm.ActionsEnabled != false or alarm.StateValue.len == 0) return error.WrongAlarm;
+            try @field(catalog, "cloudwatch-enable-alarm-actions").run(&client, a);
+            if ((try aws.cloudwatch.describeAlarms(&client, a, query)).MetricAlarms[0].ActionsEnabled != true) return error.ExpectedEnabledActions;
+            try @field(catalog, "cloudwatch-disable-alarm-actions").run(&client, a);
+            if ((try aws.cloudwatch.describeAlarms(&client, a, query)).MetricAlarms[0].ActionsEnabled != false) return error.ExpectedDisabledActions;
+            std.debug.print("PASS CloudWatch alarm actions\n", .{});
             try @field(catalog, "cloudwatch-delete-alarms").run(&client, a);
             if ((try aws.cloudwatch.describeAlarms(&client, a, query)).MetricAlarms.len != 0) return error.AlarmStillExists;
             std.debug.print("PASS CloudWatch metric alarm lifecycle\n", .{});

@@ -677,6 +677,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### Pause and resume alarm actions
+
+Use only a disposable zig-demo-high-jobs metric alarm. The app checks ActionsEnabled before and after disabling actions. This can suppress notifications. Run enable_alarm_actions after maintenance if actions were previously enabled. Grant cloudwatch:DescribeAlarms and the corresponding cloudwatch:DisableAlarmActions or cloudwatch:EnableAlarmActions permission.
+
+```sh
+python3 example/new_app.py cloudwatch/disable_alarm_actions ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -783,6 +793,8 @@ zig build run
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
 | [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
+| [cloudwatch/enable_alarm_actions.zig](cloudwatch/enable_alarm_actions.zig) | `zig build example-cloudwatch-enable-alarm-actions` |
+| [cloudwatch/disable_alarm_actions.zig](cloudwatch/disable_alarm_actions.zig) | `zig build example-cloudwatch-disable-alarm-actions` |
 | [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
 | [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
 | [cloudwatch/list_dashboards.zig](cloudwatch/list_dashboards.zig) | `zig build example-cloudwatch-list-dashboards` |

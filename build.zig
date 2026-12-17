@@ -121,6 +121,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "lambda-get-function-configuration",
         "cloudwatch-put-metric-data",
         "cloudwatch-put-metric-alarm",
+        "cloudwatch-enable-alarm-actions",
+        "cloudwatch-disable-alarm-actions",
         "cloudwatch-describe-alarms",
         "cloudwatch-delete-alarms",
         "cloudwatch-list-dashboards",
