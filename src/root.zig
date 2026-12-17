@@ -1,6 +1,7 @@
 //! zig-aws-lib. All results use the caller's arena. No ambient credential lookup.
 pub const bedrock = @import("services/bedrock/root.zig");
 pub const cloudwatch = @import("services/cloudwatch/root.zig");
+pub const eventbridge = @import("services/eventbridge/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -22,6 +23,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = sigv4;
     _ = lambda;
     _ = cloudwatch;
+    _ = eventbridge;
     _ = sns;
     _ = sqs;
     _ = ssm;
