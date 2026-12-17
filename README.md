@@ -132,6 +132,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [applicationautoscaling](src/services/applicationautoscaling/root.zig) | Register, describe and deregister Application Auto Scaling targets |
 | [cognitoidentity](src/services/cognitoidentity/root.zig) | Create, describe, list and delete Cognito identity pools with guest access disabled by default |
 | [emr](src/services/emr/root.zig) | Create, describe, list and delete EMR security configurations |
+| [ssoadmin](src/services/ssoadmin/root.zig) | List IAM Identity Center instances and manage permission sets |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
@@ -202,7 +203,7 @@ Use `zig build localstack` for the existing LocalStack 3 checks. Both commands a
 
 After building the image, run `zig build services`. It runs the SQS scenario and [remaining examples](tests/integration/services.zig) in separate temporary containers. The AWS CLI creates fixtures and Zig calls the APIs. Checks include transferring data through presigned S3 URLs and comparing decrypted KMS plaintext. IAM token generation, the credential provider and SigV4 run locally.
 
-AWS Emulator 1.0.1295 returns NotImplemented for Cost Explorer GetCostAndUsage and Translate ListLanguages. Only these NotImplemented responses are marked SKIP. The local HTTP tests check the Translate signing scope, display language and pagination token. A [loopback HTTP check](tests/integration/loopback.py) verifies the request format, decimal precision and unit against fixed data. Bedrock responses are simulated.
+AWS Emulator 1.0.1295 returns NotImplemented for Cost Explorer GetCostAndUsage and Translate ListLanguages. The emulator also provides an account instance of IAM Identity Center. Permission sets require an organization instance, so the suite checks instance discovery and reports a skip for permission sets when the emulator explicitly rejects them. Local HTTP tests exercise all four permission set operations. The local HTTP tests check the Translate signing scope, display language and pagination token. A [loopback HTTP check](tests/integration/loopback.py) verifies the request format, decimal precision and unit against fixed data. Bedrock responses are simulated.
 
 ## Tests and contributions
 

@@ -18,6 +18,14 @@ pub fn main(init: std.process.Init) !void {
     if (!std.mem.eql(u8, metric.Amount, "0.01230") or !std.mem.eql(u8, metric.Unit, "USD")) return error.BadCost;
     const language_page = try aws.translate.listLanguages(&client, a, .{ .DisplayLanguageCode = "en", .MaxResults = 1 });
     if (language_page.Languages.len != 1 or !std.mem.eql(u8, language_page.Languages[0].LanguageCode, "ko") or !std.mem.eql(u8, language_page.Languages[0].LanguageName, "Korean") or !std.mem.eql(u8, language_page.NextToken orelse return error.MissingToken, "next")) return error.BadLanguage;
+    const sso = aws.ssoadmin;
+    const instance = "arn:aws:sso:::instance/ssoins-0123456789abcdef";
+    const created = try sso.createPermissionSet(&client, a, .{ .InstanceArn = instance, .Name = "zig-demo" });
+    const key = sso.Key{ .InstanceArn = instance, .PermissionSetArn = created.PermissionSetArn };
+    const detail = try sso.describePermissionSet(&client, a, key);
+    const listing = try sso.listPermissionSets(&client, a, .{ .InstanceArn = instance });
+    if (!std.mem.eql(u8, detail.Name, "zig-demo") or listing.PermissionSets.len != 1 or !std.mem.eql(u8, listing.PermissionSets[0], created.PermissionSetArn)) return error.BadPermissionSet;
+    try sso.deletePermissionSet(&client, a, key);
     const url = try sqs.getQueueUrl(&client, a, "jobs");
     const page = try sqs.listQueues(&client, a, .{ .MaxResults = 1 });
     if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.BadPage;

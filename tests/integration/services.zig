@@ -484,6 +484,29 @@ pub fn main(init: std.process.Init) !void {
             try emr.deleteSecurityConfiguration(&client, a, created.Name);
             std.debug.print("PASS EMR security configuration lifecycle\n", .{});
         }
+        {
+            const sso = aws.ssoadmin;
+            const instances = try sso.listInstances(&client, a, .{});
+            if (instances.Instances.len == 0) return error.MissingInstance;
+            const instance = instances.Instances[0];
+            std.debug.print("PASS Identity Center ListInstances\n", .{});
+            if (eq(u8, instance.InstanceArn, init.environ_map.get("ACCOUNT_INSTANCE_ARN") orelse "")) {
+                std.debug.print("SKIP Identity Center permission sets on account instance (covered by loopback)\n", .{});
+            } else {
+                const created = try sso.createPermissionSet(&client, a, .{ .InstanceArn = instance.InstanceArn, .Name = "zig-demo" });
+                const key = sso.Key{ .InstanceArn = instance.InstanceArn, .PermissionSetArn = created.PermissionSetArn };
+                const stored = try sso.describePermissionSet(&client, a, key);
+                if (!eq(u8, stored.Name, "zig-demo")) return error.WrongPermissionSet;
+                const listing = try sso.listPermissionSets(&client, a, .{ .InstanceArn = instance.InstanceArn });
+                var found = false;
+                for (listing.PermissionSets) |arn| {
+                    if (eq(u8, arn, key.PermissionSetArn)) found = true;
+                }
+                if (!found) return error.MissingPermissionSet;
+                try sso.deletePermissionSet(&client, a, key);
+                std.debug.print("PASS Identity Center permission set lifecycle\n", .{});
+            }
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
