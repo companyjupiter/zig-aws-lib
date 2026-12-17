@@ -508,6 +508,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ssm-delete-parameter",
         "ssm-describe-parameters",
         "ssm-list-parameter-tags",
+        "ssm-get-parameters",
         "ssm-get-parameter",
         "ssm-get-parameters-by-path",
         "sts-assume-role",

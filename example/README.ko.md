@@ -687,6 +687,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### 앱 필수 설정 확인
+
+src/operation.zig에서 names를 수정하고 ssm:GetParameters 권한을 부여하세요. 복호화 없이 두 설정의 이름과 유형만 출력하며 누락 시 IncompleteConfiguration 오류로 종료합니다.
+
+```sh
+python3 example/new_app.py ssm/get_parameters ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1180,6 +1190,7 @@ zig build run
 | [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |
 | [ssm/describe_parameters.zig](ssm/describe_parameters.zig) | `zig build example-ssm-describe-parameters` |
 | [ssm/list_parameter_tags.zig](ssm/list_parameter_tags.zig) | `zig build example-ssm-list-parameter-tags` |
+| [ssm/get_parameters.zig](ssm/get_parameters.zig) | `zig build example-ssm-get-parameters` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

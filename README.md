@@ -188,7 +188,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [elbv2](src/services/elbv2/root.zig) | Inspect load balancers, listeners and target groups |
 | [sns](src/services/sns/root.zig) | Review subscription confirmation and raw delivery settings. Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
-| [ssm](src/services/ssm/root.zig) | Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
+| [ssm](src/services/ssm/root.zig) | Read up to ten named parameters per request. Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
 | [secretsmanager](src/services/secretsmanager/root.zig) | Audit rotation and version stages without reading values. Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Inspect key states, usage and aliases. Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |
 | [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
