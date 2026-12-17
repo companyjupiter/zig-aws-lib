@@ -171,6 +171,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [dax/describe_parameters.zig](dax/describe_parameters.zig) | `zig build example-dax-describe-parameters` |
 | [dax/update_parameter_group.zig](dax/update_parameter_group.zig) | `zig build example-dax-update-parameter-group` |
 | [dax/delete_parameter_group.zig](dax/delete_parameter_group.zig) | `zig build example-dax-delete-parameter-group` |
+| [workspaces/create_ip_group.zig](workspaces/create_ip_group.zig) | `zig build example-workspaces-create-ip-group` |
+| [workspaces/describe_ip_groups.zig](workspaces/describe_ip_groups.zig) | `zig build example-workspaces-describe-ip-groups` |
+| [workspaces/update_rules_of_ip_group.zig](workspaces/update_rules_of_ip_group.zig) | `zig build example-workspaces-update-rules-of-ip-group` |
+| [workspaces/delete_ip_group.zig](workspaces/delete_ip_group.zig) | `zig build example-workspaces-delete-ip-group` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
