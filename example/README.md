@@ -150,6 +150,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [codepipeline/list_action_types.zig](codepipeline/list_action_types.zig) | `zig build example-codepipeline-list-action-types` |
 | [codepipeline/delete_custom_action_type.zig](codepipeline/delete_custom_action_type.zig) | `zig build example-codepipeline-delete-custom-action-type` |
 | [codepipeline/list_pipelines.zig](codepipeline/list_pipelines.zig) | `zig build example-codepipeline-list-pipelines` |
+| [servicecatalog/create_portfolio.zig](servicecatalog/create_portfolio.zig) | `zig build example-servicecatalog-create-portfolio` |
+| [servicecatalog/describe_portfolio.zig](servicecatalog/describe_portfolio.zig) | `zig build example-servicecatalog-describe-portfolio` |
+| [servicecatalog/list_portfolios.zig](servicecatalog/list_portfolios.zig) | `zig build example-servicecatalog-list-portfolios` |
+| [servicecatalog/delete_portfolio.zig](servicecatalog/delete_portfolio.zig) | `zig build example-servicecatalog-delete-portfolio` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

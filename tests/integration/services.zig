@@ -339,6 +339,16 @@ pub fn main(init: std.process.Init) !void {
             if (pipelines.pipelines.len != 0) return error.UnexpectedPipeline;
             std.debug.print("PASS CodePipeline custom action lifecycle and pipeline list\n", .{});
         }
+        {
+            const sc = aws.servicecatalog;
+            const created = try sc.createPortfolio(&client, a, .{ .DisplayName = "zig-demo", .ProviderName = "Demo", .IdempotencyToken = "zig-demo-1" });
+            const portfolio = try sc.describePortfolio(&client, a, created.Id);
+            if (!eq(u8, created.ARN, portfolio.ARN) or !eq(u8, portfolio.ProviderName, "Demo")) return error.WrongPortfolio;
+            const listing = try sc.listPortfolios(&client, a, .{});
+            if (listing.PortfolioDetails.len != 1 or !eq(u8, listing.PortfolioDetails[0].Id, created.Id)) return error.MissingPortfolio;
+            try sc.deletePortfolio(&client, a, created.Id);
+            std.debug.print("PASS Service Catalog portfolio lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
