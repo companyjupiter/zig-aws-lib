@@ -657,6 +657,16 @@ cd ../firehose-demo
 zig build run
 ```
 
+### Trace the latest Standard workflow run
+
+For each Standard workflow, print the latest run’s events newest first, without requesting input or output. Grant states:ListStateMachines, states:ListExecutions and states:GetExecutionHistory.
+
+```sh
+python3 example/new_app.py stepfunctions/get_execution_history ../stepfunctions-demo
+cd ../stepfunctions-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -807,6 +817,7 @@ zig build run
 | [kinesis/get_records.zig](kinesis/get_records.zig) | `zig build example-kinesis-get-records` |
 | [stepfunctions/create_state_machine.zig](stepfunctions/create_state_machine.zig) | `zig build example-stepfunctions-create-state-machine` |
 | [stepfunctions/list_state_machines.zig](stepfunctions/list_state_machines.zig) | `zig build example-stepfunctions-list-state-machines` |
+| [stepfunctions/get_execution_history.zig](stepfunctions/get_execution_history.zig) | `zig build example-stepfunctions-get-execution-history` |
 | [stepfunctions/list_executions.zig](stepfunctions/list_executions.zig) | `zig build example-stepfunctions-list-executions` |
 | [stepfunctions/describe_state_machine.zig](stepfunctions/describe_state_machine.zig) | `zig build example-stepfunctions-describe-state-machine` |
 | [stepfunctions/delete_state_machine.zig](stepfunctions/delete_state_machine.zig) | `zig build example-stepfunctions-delete-state-machine` |

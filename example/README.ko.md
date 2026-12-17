@@ -657,6 +657,16 @@ cd ../firehose-demo
 zig build run
 ```
 
+### Standard 워크플로 최신 실행 추적
+
+각 Standard 워크플로에서 가장 최근 실행의 이벤트를 최신순으로 표시합니다. 입출력 데이터는 요청하지 않습니다. states:ListStateMachines, states:ListExecutions, states:GetExecutionHistory 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py stepfunctions/get_execution_history ../stepfunctions-demo
+cd ../stepfunctions-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -807,6 +817,7 @@ zig build run
 | [kinesis/get_records.zig](kinesis/get_records.zig) | `zig build example-kinesis-get-records` |
 | [stepfunctions/create_state_machine.zig](stepfunctions/create_state_machine.zig) | `zig build example-stepfunctions-create-state-machine` |
 | [stepfunctions/list_state_machines.zig](stepfunctions/list_state_machines.zig) | `zig build example-stepfunctions-list-state-machines` |
+| [stepfunctions/get_execution_history.zig](stepfunctions/get_execution_history.zig) | `zig build example-stepfunctions-get-execution-history` |
 | [stepfunctions/list_executions.zig](stepfunctions/list_executions.zig) | `zig build example-stepfunctions-list-executions` |
 | [stepfunctions/describe_state_machine.zig](stepfunctions/describe_state_machine.zig) | `zig build example-stepfunctions-describe-state-machine` |
 | [stepfunctions/delete_state_machine.zig](stepfunctions/delete_state_machine.zig) | `zig build example-stepfunctions-delete-state-machine` |

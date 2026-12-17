@@ -165,6 +165,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "kinesis-get-records",
         "stepfunctions-create-state-machine",
         "stepfunctions-list-state-machines",
+        "stepfunctions-get-execution-history",
         "stepfunctions-list-executions",
         "stepfunctions-describe-state-machine",
         "stepfunctions-delete-state-machine",
