@@ -840,6 +840,20 @@ pub fn main(init: std.process.Init) !void {
             if ((try ses.listTemplates(&client, a, .{})).items.len != 0) return error.TemplateStillExists;
             std.debug.print("PASS SES template lifecycle and sending quota\n", .{});
         }
+        {
+            const dns = aws.route53;
+            const zone = try dns.getHostedZone(&client, a, init.environ_map.get("TEST_ZONE_ID") orelse return error.NoTestZone);
+            if (!eq(u8, zone.name, "zig.example.com.")) return error.WrongHostedZone;
+            const zones = try dns.listHostedZones(&client, a, .{});
+            for (zones.items) |item| {
+                if (eq(u8, item.id, zone.id)) break;
+            } else return error.MissingHostedZone;
+            const ns_page = try dns.listResourceRecordSets(&client, a, zone.id, .{ .max_items = 1 });
+            const soa_page = try dns.listResourceRecordSets(&client, a, zone.id, .{ .max_items = 1, .cursor = ns_page.next orelse return error.MissingRecordCursor });
+            if (ns_page.items.len != 1 or soa_page.items.len != 1 or eq(u8, ns_page.items[0].record_type, soa_page.items[0].record_type) or soa_page.next != null or ns_page.items[0].values.len == 0) return error.WrongRecordSet;
+            try @field(catalog, "route53-list-hosted-zones").run(&client, a);
+            std.debug.print("PASS Route 53 hosted zones and compound record cursor\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

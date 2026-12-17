@@ -109,6 +109,8 @@ def services(base, port, cli, env):
     platform = call("elasticbeanstalk", "list-available-solution-stacks")["SolutionStacks"][0]
     call("elasticbeanstalk", "create-environment", "--application-name", "zig-demo", "--environment-name",
          "zig-test", "--version-label", "v1", "--solution-stack-name", platform)
+    env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
+                               "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")

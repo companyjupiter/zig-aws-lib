@@ -323,6 +323,15 @@ test "Lambda ARN paths escape percent signs again when signing" {
         try std.testing.expectEqualStrings("/functions/arn%253Aaws%253Alambda/aliases", canonical);
     }
 }
+test "Route 53 global requests sign in Virginia" {
+    inline for ([_]Operation{ .ListHostedZones, .GetHostedZone, .ListResourceRecordSets }) |op| {
+        const host = try op.host(std.testing.allocator, "ap-northeast-2");
+        defer std.testing.allocator.free(host);
+        try std.testing.expectEqualStrings("route53.amazonaws.com", host);
+        try std.testing.expectEqualStrings("us-east-1", op.region("ap-northeast-2"));
+        try std.testing.expectEqualStrings("route53", op.service());
+    }
+}
 test "SES uses the email endpoint with ses signing" {
     const op = Operation.GetSendQuota;
     const host = try op.host(std.testing.allocator, "us-east-1");
