@@ -397,6 +397,16 @@ cd ../codebuild-demo
 zig build run
 ```
 
+### Review X-Ray insight settings
+
+Grant xray:GetGroups and xray:GetGroup to check insight and notification settings for every group.
+
+```sh
+python3 example/new_app.py xray/get_groups ../xray-report
+cd ../xray-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -792,6 +802,9 @@ zig build run
 | [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
 | [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |
 | [iot/list_thing_principals.zig](iot/list_thing_principals.zig) | `zig build example-iot-list-thing-principals` |
+| [xray/get_groups.zig](xray/get_groups.zig) | `zig build example-xray-get-groups` |
+| [xray/get_group.zig](xray/get_group.zig) | `zig build example-xray-get-group` |
+| [xray/get_sampling_rules.zig](xray/get_sampling_rules.zig) | `zig build example-xray-get-sampling-rules` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
