@@ -128,6 +128,11 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [sagemaker/describe_model.zig](sagemaker/describe_model.zig) | `zig build example-sagemaker-describe-model` |
 | [sagemaker/list_models.zig](sagemaker/list_models.zig) | `zig build example-sagemaker-list-models` |
 | [sagemaker/delete_model.zig](sagemaker/delete_model.zig) | `zig build example-sagemaker-delete-model` |
+| [firehose/create_delivery_stream.zig](firehose/create_delivery_stream.zig) | `zig build example-firehose-create-delivery-stream` |
+| [firehose/describe_delivery_stream.zig](firehose/describe_delivery_stream.zig) | `zig build example-firehose-describe-delivery-stream` |
+| [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
+| [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
+| [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

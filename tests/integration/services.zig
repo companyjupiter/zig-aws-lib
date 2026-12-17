@@ -267,6 +267,23 @@ pub fn main(init: std.process.Init) !void {
             try sm.deleteModel(&client, a, "zig-demo");
             std.debug.print("PASS SageMaker model lifecycle\n", .{});
         }
+        {
+            const fh = aws.firehose;
+            const arn = try fh.createDeliveryStream(&client, a, "zig-demo", .{ .BucketARN = "arn:aws:s3:::examplebucket", .RoleARN = init.environ_map.get("FIREHOSE_ROLE") orelse return error.MissingFirehoseRole });
+            var stream = try fh.describeDeliveryStream(&client, a, "zig-demo");
+            for (0..20) |_| {
+                if (!eq(u8, stream.DeliveryStreamStatus, "CREATING")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+                stream = try fh.describeDeliveryStream(&client, a, "zig-demo");
+            }
+            if (!eq(u8, stream.DeliveryStreamARN, arn) or !eq(u8, stream.DeliveryStreamStatus, "ACTIVE")) return error.WrongDeliveryStream;
+            const listing = try fh.listDeliveryStreams(&client, a, .{});
+            if (listing.DeliveryStreamNames.len != 1 or !eq(u8, listing.DeliveryStreamNames[0], "zig-demo")) return error.MissingStream;
+            const result = try fh.putRecord(&client, a, "zig-demo", "hello\n");
+            if (result.RecordId.len == 0) return error.MissingRecordId;
+            try fh.deleteDeliveryStream(&client, a, "zig-demo");
+            std.debug.print("PASS Firehose delivery stream lifecycle and PutRecord\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

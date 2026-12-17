@@ -116,6 +116,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [tagging](src/services/tagging/root.zig) | Find resources by tag and list tag keys and values |
 | [config](src/services/config/root.zig) | Put, describe and delete AWS Config managed rules |
 | [sagemaker](src/services/sagemaker/root.zig) | Create, describe, list and delete SageMaker models |
+| [firehose](src/services/firehose/root.zig) | Manage S3 delivery streams and send binary records |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
