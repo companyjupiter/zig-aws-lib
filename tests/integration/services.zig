@@ -976,6 +976,20 @@ pub fn main(init: std.process.Init) !void {
         if (!eq(u8, bus.EventBusArn, info.Arn)) return error.BadBus;
         const sent_events = try aws.eventbridge.putEvents(&client, a, &.{.{ .Source = "zig.demo", .DetailType = "Job", .Detail = "{}", .EventBusName = info.Name }});
         if (sent_events.hasFailures()) return error.EventRejected;
+        {
+            const events = aws.eventbridge;
+            const rule_arn = try events.putRule(&client, a, .{ .Name = "zig-demo-jobs", .EventBusName = info.Name, .EventPattern = "{\"source\":[\"zig.demo\"]}" });
+            const rule = try events.describeRule(&client, a, "zig-demo-jobs", info.Name);
+            if (!eq(u8, rule.Arn, rule_arn) or !eq(u8, rule.State, "DISABLED")) return error.BadRule;
+            const rules = try events.listRules(&client, a, .{ .EventBusName = info.Name, .NamePrefix = "zig-demo-" });
+            if (rules.Rules.len != 1 or !eq(u8, rules.Rules[0].Name, rule.Name)) return error.MissingRule;
+            const destinations = try events.listTargetsByRule(&client, a, .{ .Rule = "zig-demo-target" });
+            if (destinations.Targets.len != 1 or !eq(u8, destinations.Targets[0].Id, "jobs") or !std.mem.endsWith(u8, destinations.Targets[0].Arn, ":zig-subscriptions")) return error.WrongRuleTarget;
+            try @field(catalog, "eventbridge-list-rules").run(&client, a);
+            try events.deleteRule(&client, a, rule.Name, info.Name);
+            if ((try events.listRules(&client, a, .{ .EventBusName = info.Name })).Rules.len != 0) return error.RuleStillExists;
+            std.debug.print("PASS EventBridge disabled rules and SQS targets\n", .{});
+        }
         try aws.eventbridge.deleteEventBus(&client, a, info.Name);
         std.debug.print("PASS EventBridge bus lifecycle and publish\n", .{});
         const first = try aws.lambda.listFunctions(&client, a, .{ .MaxItems = 1 });

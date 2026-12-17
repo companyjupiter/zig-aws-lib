@@ -148,6 +148,9 @@ def services(base, port, cli, env):
     account = call("sts", "get-caller-identity")["Account"]
     queue = call("sqs", "create-queue", "--queue-name", "zig-subscriptions")["QueueUrl"]
     queue_arn = call("sqs", "get-queue-attributes", "--queue-url", queue, "--attribute-names", "QueueArn")["Attributes"]["QueueArn"]
+    call("events", "put-rule", "--name", "zig-demo-target", "--event-pattern", json.dumps({"source": ["zig.demo"]}),
+         "--state", "DISABLED")
+    call("events", "put-targets", "--rule", "zig-demo-target", "--targets", json.dumps([{"Id": "jobs", "Arn": queue_arn}]))
     policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "sns.amazonaws.com"},
               "Action": "sqs:SendMessage", "Resource": queue_arn,
               "Condition": {"ArnEquals": {"aws:SourceArn": f"arn:aws:sns:us-east-1:{account}:zig-demo"}}}]}
