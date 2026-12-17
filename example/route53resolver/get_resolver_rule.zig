@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try aws.route53resolver.getResolverRule(client, a, "rslvr-rr-example");
+    const result = try aws.route53resolver.getResolverRule(client, a, "rslvr-rr-example");
+    std.debug.print("Id: {s}\n", .{result.Id});
 }

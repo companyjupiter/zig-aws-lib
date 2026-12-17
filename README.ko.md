@@ -4,6 +4,18 @@
 
 Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패키지 식별자는 `zig_aws_lib`, 모듈 이름은 `aws`입니다. 외부 패키지와 AWS CLI가 필요 없습니다.
 
+## 내 앱에서 사용하기
+
+[SQS 조회 앱](example/application/src/main.zig)은 리전과 임시 자격 증명을 환경에서 읽고 큐 이름으로 URL과 메시지 가시성 제한 시간을 조회합니다. [서비스별 예제](example/README.ko.md)에서 원하는 파일을 선택해 독립 실행 프로젝트를 생성할 수도 있습니다.
+
+```sh
+python3 example/new_app.py dynamodb/get_item ../lookup
+cd ../lookup
+zig build run
+```
+
+기본 실행은 사용법만 출력합니다. 실제 호출 전 [설정과 주의 사항](example/README.ko.md)을 확인하세요.
+
 ## 1분 안에 실행하기
 
 Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](example/README.ko.md)를 실행할 수 있습니다.

@@ -4,6 +4,18 @@ English · [한국어](README.ko.md)
 
 An AWS client built with the Zig 0.17.1 standard library. The package is called `zig_aws_lib` and exports the `aws` module. No AWS CLI or third-party packages are required.
 
+## Use the library in your app
+
+The [SQS CLI](example/application/src/main.zig) reads the region and credentials from the environment and resolves a queue name to its URL and visibility timeout. Generate a separate project from any file in the [service index](example/README.md).
+
+```sh
+python3 example/new_app.py dynamodb/get_item ../lookup
+cd ../lookup
+zig build run
+```
+
+The default run prints usage. Read the [configuration and safety notes](example/README.md) before making requests.
+
 ## Run an example
 
 With repository read access, clone the project and pick a command from the [example index](example/README.md).

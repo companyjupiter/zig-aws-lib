@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try client.json(a, .ListTables, .{ .Limit = 5 }, aws.dynamodb.Tables);
+    const result = try client.json(a, .ListTables, .{ .Limit = 5 }, aws.dynamodb.Tables);
+    std.debug.print("Tables: {d}\n", .{result.TableNames.len});
 }

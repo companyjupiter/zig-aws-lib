@@ -21,6 +21,7 @@ pub fn main(init: std.process.Init) !void {
         client.credentials = .{ .access_key = "test", .secret = "test" };
     }
 
+    if (try @import("app").inspect(&client, a, config.queue) != 30) return error.BadAppTimeout;
     const url = try sqs.getQueueUrl(&client, a, config.queue);
     const page = try sqs.listQueues(&client, a, .{ .QueueNamePrefix = config.queue });
     if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.UnexpectedQueue;

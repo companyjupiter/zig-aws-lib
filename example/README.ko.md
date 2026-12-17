@@ -17,6 +17,36 @@ zig build examples  # 전체 실행
 
 각 파일의 `run`은 클라이언트와 아레나 할당자를 받습니다. S3 파일 업로드 예제는 작업 디렉터리의 `build.zig`를 읽어 체크섬을 계산합니다. DynamoDB 예제는 문자열 파티션 키 `pk`를 가정합니다.
 
+## 실제 앱에서 호출하기
+
+저장소 루트에서 아래 명령으로 [SQS 앱](application/src/main.zig)을 빌드합니다. [조회 로직](application/src/operation.zig)은 큐 이름으로 URL을 찾고 가시성 제한 시간을 초 단위 정수로 반환합니다. 기존 큐와 `sqs:GetQueueUrl`, `sqs:GetQueueAttributes` 권한이 필요합니다.
+
+```sh
+(cd example/application && zig build run)
+```
+
+기본 실행은 사용법만 표시합니다. 실제 AWS에 연결하려면 셸에 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`를 설정하고 임시 자격 증명에는 `AWS_SESSION_TOKEN`도 설정하세요. 아래 리전과 jobs를 실제 값으로 바꾸세요. 키는 코드에 넣지 마세요.
+
+```sh
+(cd example/application && AWS_REGION=us-east-1 zig build run -- --live jobs)
+```
+
+### 원하는 예제로 새 앱 만들기
+
+아래 표의 경로에서 확장자를 빼고 첫 번째 인수로 사용하세요. Python 3는 파일을 생성할 때만 필요합니다. 두 번째 인수에는 저장소 밖의 새 경로를 지정하세요.
+
+```sh
+python3 example/new_app.py sqs/send_message ../sender
+cd ../sender
+zig build run
+```
+
+**실제 AWS 호출은 비용이 들거나 리소스를 변경·삭제할 수 있습니다.** 먼저 `src/operation.zig`의 대상과 입력을 확인하세요. 발송 예제의 QueueUrl과 MessageBody를 바꾼 뒤 큐와 같은 리전에서 `AWS_REGION=us-east-1 zig build run -- --live`를 실행하면 메시지 ID를 확인할 수 있습니다. 생성한 앱은 상대 경로로 라이브러리를 참조합니다. 앱을 옮기면 `build.zig.zon`의 경로도 수정하세요.
+
+기존 앱에서는 [빌드 설정](application/build.zig)으로 aws 모듈을 연결하고 원하는 파일을 src/operation.zig로 복사하세요. 초기화한 클라이언트와 요청별 아레나 할당자를 `try @import("operation.zig").run(&client, arena.allocator());`에 전달합니다. 응답을 다 사용한 후 아레나를 해제하세요.
+
+## 서비스별 예제
+
 | 예제 | 실행 명령 |
 | --- | --- |
 | [bedrock/converse.zig](bedrock/converse.zig) | `zig build example-bedrock-converse` |

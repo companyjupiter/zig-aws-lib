@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try aws.redshiftserverless.getNamespace(client, a, "zig-demo");
+    const result = try aws.redshiftserverless.getNamespace(client, a, "zig-demo");
+    std.debug.print("namespaceName: {s}\n", .{result.namespaceName});
 }
