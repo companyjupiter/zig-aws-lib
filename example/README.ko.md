@@ -211,6 +211,11 @@ zig build examples  # 전체 실행
 | [transfer/describe_server.zig](transfer/describe_server.zig) | `zig build example-transfer-describe-server` |
 | [transfer/list_servers.zig](transfer/list_servers.zig) | `zig build example-transfer-list-servers` |
 | [transfer/delete_server.zig](transfer/delete_server.zig) | `zig build example-transfer-delete-server` |
+| [dms/create_endpoint.zig](dms/create_endpoint.zig) | `zig build example-dms-create-endpoint` |
+| [dms/describe_endpoints.zig](dms/describe_endpoints.zig) | `zig build example-dms-describe-endpoints` |
+| [dms/delete_endpoint.zig](dms/delete_endpoint.zig) | `zig build example-dms-delete-endpoint` |
+| [dms/describe_replication_instances.zig](dms/describe_replication_instances.zig) | `zig build example-dms-describe-replication-instances` |
+| [dms/describe_replication_tasks.zig](dms/describe_replication_tasks.zig) | `zig build example-dms-describe-replication-tasks` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
