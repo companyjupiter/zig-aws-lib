@@ -637,6 +637,16 @@ cd ../cognito-demo
 zig build run
 ```
 
+### Audit Kinesis stream tags
+
+The report pages through streams and counts tags without printing values. Live use requires kinesis:ListStreams and kinesis:ListTagsForStream. The separate write examples overwrite or remove demo-owner on zig-demo. Use a disposable stream.
+
+```sh
+python3 example/new_app.py kinesis/list_tags_for_stream ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -773,6 +783,9 @@ zig build run
 | [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
+| [kinesis/add_tags_to_stream.zig](kinesis/add_tags_to_stream.zig) | `zig build example-kinesis-add-tags-to-stream` |
+| [kinesis/remove_tags_from_stream.zig](kinesis/remove_tags_from_stream.zig) | `zig build example-kinesis-remove-tags-from-stream` |
+| [kinesis/list_tags_for_stream.zig](kinesis/list_tags_for_stream.zig) | `zig build example-kinesis-list-tags-for-stream` |
 | [kinesis/list_streams.zig](kinesis/list_streams.zig) | `zig build example-kinesis-list-streams` |
 | [kinesis/describe_stream_summary.zig](kinesis/describe_stream_summary.zig) | `zig build example-kinesis-describe-stream-summary` |
 | [kinesis/list_shards.zig](kinesis/list_shards.zig) | `zig build example-kinesis-list-shards` |

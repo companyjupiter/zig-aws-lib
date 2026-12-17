@@ -64,6 +64,7 @@ CASES = [
     ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),
     ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),
+    ("Kinesis tag pages", "services/kinesis/root", "if (!page.HasMoreTags) return;", "if (page.HasMoreTags) return;"),
     ("Kinesis stream pages", "services/kinesis/root", "if (!page.HasMoreStreams) return;", "if (page.HasMoreStreams) return;"),
     ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),
     ("OpenSearch domain paths", "services/opensearch/root", 'name.len < 3', 'name.len < 2'),

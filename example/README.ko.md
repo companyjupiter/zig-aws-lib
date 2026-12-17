@@ -637,6 +637,16 @@ cd ../cognito-demo
 zig build run
 ```
 
+### Kinesis 스트림별 태그 수 확인
+
+스트림과 태그를 끝까지 조회해 값은 출력하지 않고 개수만 표시합니다. 실행 권한은 kinesis:ListStreams와 kinesis:ListTagsForStream입니다. 별도 쓰기 예제는 zig-demo의 demo-owner를 덮어쓰거나 삭제하므로 테스트용 스트림을 사용하세요.
+
+```sh
+python3 example/new_app.py kinesis/list_tags_for_stream ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -773,6 +783,9 @@ zig build run
 | [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
+| [kinesis/add_tags_to_stream.zig](kinesis/add_tags_to_stream.zig) | `zig build example-kinesis-add-tags-to-stream` |
+| [kinesis/remove_tags_from_stream.zig](kinesis/remove_tags_from_stream.zig) | `zig build example-kinesis-remove-tags-from-stream` |
+| [kinesis/list_tags_for_stream.zig](kinesis/list_tags_for_stream.zig) | `zig build example-kinesis-list-tags-for-stream` |
 | [kinesis/list_streams.zig](kinesis/list_streams.zig) | `zig build example-kinesis-list-streams` |
 | [kinesis/describe_stream_summary.zig](kinesis/describe_stream_summary.zig) | `zig build example-kinesis-describe-stream-summary` |
 | [kinesis/list_shards.zig](kinesis/list_shards.zig) | `zig build example-kinesis-list-shards` |
