@@ -57,6 +57,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### 플랜별 리소스 확인
+
+조회 앱은 각 플랜의 이름과 버전을 사용해 리소스 상태를 조회합니다. 별도 생성 예제는 app=demo 태그와 ECS 클러스터 demo의 api 서비스를 가정합니다. 실제 생성 전 대상과 최소·최대 작업 수를 확인하세요. 용량 변경에 비용이 발생할 수 있습니다.
+
+```sh
+python3 example/new_app.py autoscalingplans/describe_scaling_plans ../scaling-report
+cd ../scaling-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -350,6 +360,10 @@ zig build run
 | [directoryservice/describe_directories.zig](directoryservice/describe_directories.zig) | `zig build example-directoryservice-describe-directories` |
 | [directoryservice/get_directory_limits.zig](directoryservice/get_directory_limits.zig) | `zig build example-directoryservice-get-directory-limits` |
 | [directoryservice/list_log_subscriptions.zig](directoryservice/list_log_subscriptions.zig) | `zig build example-directoryservice-list-log-subscriptions` |
+| [autoscalingplans/create_scaling_plan.zig](autoscalingplans/create_scaling_plan.zig) | `zig build example-autoscalingplans-create-scaling-plan` |
+| [autoscalingplans/describe_scaling_plans.zig](autoscalingplans/describe_scaling_plans.zig) | `zig build example-autoscalingplans-describe-scaling-plans` |
+| [autoscalingplans/describe_scaling_plan_resources.zig](autoscalingplans/describe_scaling_plan_resources.zig) | `zig build example-autoscalingplans-describe-scaling-plan-resources` |
+| [autoscalingplans/delete_scaling_plan.zig](autoscalingplans/delete_scaling_plan.zig) | `zig build example-autoscalingplans-delete-scaling-plan` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -57,6 +57,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### Inspect resources by scaling plan
+
+This report passes each plan name and version to the resource query. The separate creation example assumes an ECS service named api in cluster demo tagged app=demo. Check the target and task count bounds before creating a plan. Scaling can incur costs.
+
+```sh
+python3 example/new_app.py autoscalingplans/describe_scaling_plans ../scaling-report
+cd ../scaling-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -350,6 +360,10 @@ zig build run
 | [directoryservice/describe_directories.zig](directoryservice/describe_directories.zig) | `zig build example-directoryservice-describe-directories` |
 | [directoryservice/get_directory_limits.zig](directoryservice/get_directory_limits.zig) | `zig build example-directoryservice-get-directory-limits` |
 | [directoryservice/list_log_subscriptions.zig](directoryservice/list_log_subscriptions.zig) | `zig build example-directoryservice-list-log-subscriptions` |
+| [autoscalingplans/create_scaling_plan.zig](autoscalingplans/create_scaling_plan.zig) | `zig build example-autoscalingplans-create-scaling-plan` |
+| [autoscalingplans/describe_scaling_plans.zig](autoscalingplans/describe_scaling_plans.zig) | `zig build example-autoscalingplans-describe-scaling-plans` |
+| [autoscalingplans/describe_scaling_plan_resources.zig](autoscalingplans/describe_scaling_plan_resources.zig) | `zig build example-autoscalingplans-describe-scaling-plan-resources` |
+| [autoscalingplans/delete_scaling_plan.zig](autoscalingplans/delete_scaling_plan.zig) | `zig build example-autoscalingplans-delete-scaling-plan` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

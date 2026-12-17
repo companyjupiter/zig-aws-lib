@@ -222,6 +222,10 @@ pub const Operation = enum {
     DescribeDirectories,
     GetDirectoryLimits,
     ListLogSubscriptions,
+    CreateScalingPlan,
+    DescribeScalingPlans,
+    DescribeScalingPlanResources,
+    DeleteScalingPlan,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -360,6 +364,16 @@ comptime {
 }
 
 const services = [_]Service{
+    .{
+        .name = "autoscaling-plans",
+        .protocol = .{ .json11 = "AnyScaleScalingPlannerFrontendService" },
+        .operations = &.{
+            .{ .id = .CreateScalingPlan },
+            .{ .id = .DescribeScalingPlans },
+            .{ .id = .DescribeScalingPlanResources },
+            .{ .id = .DeleteScalingPlan },
+        },
+    },
     .{
         .name = "ds",
         .protocol = .{ .json11 = "DirectoryService_20150416" },

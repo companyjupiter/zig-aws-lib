@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Scaling plan next", "services/autoscalingplans/root", "token.len == 0 or std.mem.eql", "token.len == 0 and std.mem.eql"),
+    ('Scaling plan instructions', 'services/autoscalingplans/root', 'item.MinCapacity > item.MaxCapacity', 'item.MinCapacity >= item.MaxCapacity'),
     ("SSM writes", "services/ssm/root", "input.Type != .SecureString", "input.Type == .SecureString"),
     ("Directory Service cursors", "services/directoryservice/root", "value.len == 0 or std.mem.eql", "value.len == 0 and std.mem.eql"),
     ('Directory Service identifiers', 'services/directoryservice/root', 'id.len != 12', 'id.len != 13'),
