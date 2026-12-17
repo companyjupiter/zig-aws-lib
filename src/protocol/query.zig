@@ -11,6 +11,7 @@ pub const Field = struct { S, ?S };
 
 pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []const Field) !*const Element {
     const version = switch (op) {
+        .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "2010-03-31",
         .DescribeInstances => "2016-11-15",
         .AssumeRole, .GetCallerIdentity => "2011-06-15",
         else => @compileError("Not an AWS Query operation"),

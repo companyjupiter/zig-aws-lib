@@ -48,6 +48,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
+| [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
+| [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
+| [sns/delete_topic.zig](sns/delete_topic.zig) | `zig build example-sns-delete-topic` |
 | [sqs/get_queue_url.zig](sqs/get_queue_url.zig) | `zig build example-sqs-get-queue-url` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
