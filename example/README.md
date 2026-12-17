@@ -417,6 +417,16 @@ cd ../group-report
 zig build run
 ```
 
+### Count dashboard widgets
+
+Grant cloudwatch:ListDashboards and cloudwatch:GetDashboard for this read-only report. Use a disposable dashboard for put_dashboard and delete_dashboards. They replace or delete zig-demo across the account.
+
+```sh
+python3 example/new_app.py cloudwatch/list_dashboards ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -515,6 +525,10 @@ zig build run
 | [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
 | [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
 | [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
+| [cloudwatch/list_dashboards.zig](cloudwatch/list_dashboards.zig) | `zig build example-cloudwatch-list-dashboards` |
+| [cloudwatch/get_dashboard.zig](cloudwatch/get_dashboard.zig) | `zig build example-cloudwatch-get-dashboard` |
+| [cloudwatch/put_dashboard.zig](cloudwatch/put_dashboard.zig) | `zig build example-cloudwatch-put-dashboard` |
+| [cloudwatch/delete_dashboards.zig](cloudwatch/delete_dashboards.zig) | `zig build example-cloudwatch-delete-dashboards` |
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/put_rule.zig](eventbridge/put_rule.zig) | `zig build example-eventbridge-put-rule` |
 | [eventbridge/describe_rule.zig](eventbridge/describe_rule.zig) | `zig build example-eventbridge-describe-rule` |

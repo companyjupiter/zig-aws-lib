@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CloudWatch dashboard names", "services/cloudwatch/root", "name.len > 255", "name.len >= 255"),
     ("Resource Groups page size", "services/resourcegroups/root", "options.MaxResults > 50", "options.MaxResults >= 50"),
     ("Resource Groups pagination", "services/resourcegroups/root", "token.len == 0", "token.len == 1"),
     ("X-Ray group names", "services/xray/root", "count > 32", "count >= 32"),
@@ -60,7 +61,7 @@ CASES = [
     ('SES template bodies', 'services/ses/root', 'input.text == null and input.html == null', 'input.text == null or input.html == null'),
     ('SES template pages', 'services/ses/root', 'size > 100', 'size >= 100'),
     ("CloudWatch alarm periods", "services/cloudwatch/root", "self.Period != 20", "self.Period != 21"),
-    ("CloudWatch alarm requests", "services/cloudwatch/root", "names.len > 100", "names.len >= 100"),
+    ("CloudWatch alarm requests", "services/cloudwatch/root", "names.len > 100) return error.InvalidAlarmCount", "names.len >= 100) return error.InvalidAlarmCount"),
     ('Beanstalk page', 'services/elasticbeanstalk/root', 'n > 1000', 'n >= 1000'),
     ('Beanstalk environment', 'services/elasticbeanstalk/root', 'q.text(a, node, "VersionLabel")', 'q.text(a, node, "EnvironmentName")'),
     ("SNS subscriptions", "services/sns/root", '!std.mem.startsWith(u8, endpoint, "arn:")', 'std.mem.startsWith(u8, endpoint, "arn:")'),

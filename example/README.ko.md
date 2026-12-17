@@ -417,6 +417,16 @@ cd ../group-report
 zig build run
 ```
 
+### 대시보드별 위젯 수 확인
+
+읽기 전용 보고서에 cloudwatch:ListDashboards와 cloudwatch:GetDashboard 권한이 필요합니다. put_dashboard와 delete_dashboards는 계정의 zig-demo 대시보드 전체를 덮어쓰거나 삭제하므로 테스트용 이름을 사용하세요.
+
+```sh
+python3 example/new_app.py cloudwatch/list_dashboards ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -515,6 +525,10 @@ zig build run
 | [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
 | [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
 | [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
+| [cloudwatch/list_dashboards.zig](cloudwatch/list_dashboards.zig) | `zig build example-cloudwatch-list-dashboards` |
+| [cloudwatch/get_dashboard.zig](cloudwatch/get_dashboard.zig) | `zig build example-cloudwatch-get-dashboard` |
+| [cloudwatch/put_dashboard.zig](cloudwatch/put_dashboard.zig) | `zig build example-cloudwatch-put-dashboard` |
+| [cloudwatch/delete_dashboards.zig](cloudwatch/delete_dashboards.zig) | `zig build example-cloudwatch-delete-dashboards` |
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/put_rule.zig](eventbridge/put_rule.zig) | `zig build example-eventbridge-put-rule` |
 | [eventbridge/describe_rule.zig](eventbridge/describe_rule.zig) | `zig build example-eventbridge-describe-rule` |
