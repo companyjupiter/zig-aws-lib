@@ -114,6 +114,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [tagging](src/services/tagging/root.zig) | 태그로 리소스 검색 및 태그 키·값 목록 조회 |
 | [config](src/services/config/root.zig) | AWS Config 관리형 규칙 등록·조회·삭제 |
 | [sagemaker](src/services/sagemaker/root.zig) | SageMaker 모델 생성·상세 조회·목록 조회·삭제 |
+| [firehose](src/services/firehose/root.zig) | S3 대상 전송 스트림 관리 및 바이너리 레코드 전송 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
