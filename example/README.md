@@ -183,6 +183,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [redshiftserverless/get_workgroup.zig](redshiftserverless/get_workgroup.zig) | `zig build example-redshiftserverless-get-workgroup` |
 | [redshiftserverless/list_workgroups.zig](redshiftserverless/list_workgroups.zig) | `zig build example-redshiftserverless-list-workgroups` |
 | [redshiftserverless/delete_workgroup.zig](redshiftserverless/delete_workgroup.zig) | `zig build example-redshiftserverless-delete-workgroup` |
+| [redshiftdata/execute_statement.zig](redshiftdata/execute_statement.zig) | `zig build example-redshiftdata-execute-statement` |
+| [redshiftdata/describe_statement.zig](redshiftdata/describe_statement.zig) | `zig build example-redshiftdata-describe-statement` |
+| [redshiftdata/list_statements.zig](redshiftdata/list_statements.zig) | `zig build example-redshiftdata-list-statements` |
+| [redshiftdata/get_statement_result.zig](redshiftdata/get_statement_result.zig) | `zig build example-redshiftdata-get-statement-result` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
