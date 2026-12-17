@@ -128,7 +128,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [comprehend](src/services/comprehend/root.zig) | Detect dominant languages, sentiment, key phrases and entities in text |
 | [cloudtrail](src/services/cloudtrail/root.zig) | Inspect trail logging and event selectors. List and describe trails and look up events with filters and pagination |
 | [tagging](src/services/tagging/root.zig) | Find resources by tag and list tag keys and values |
-| [config](src/services/config/root.zig) | Put, describe and delete AWS Config managed rules |
+| [config](src/services/config/root.zig) | Inspect recorder status and S3 delivery channels. Put, describe and delete AWS Config managed rules |
 | [sagemaker](src/services/sagemaker/root.zig) | Create, describe, list and delete SageMaker models |
 | [firehose](src/services/firehose/root.zig) | Manage S3 delivery streams and send binary records |
 | [cloudmap](src/services/cloudmap/root.zig) | Manage HTTP namespaces and inspect asynchronous Cloud Map operations |

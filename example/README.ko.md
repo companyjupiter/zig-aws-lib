@@ -517,6 +517,16 @@ cd ../cloudtrail-demo
 zig build run
 ```
 
+### AWS Config 기록 상태 확인
+
+config:DescribeConfigurationRecorders, config:DescribeConfigurationRecorderStatus, config:DescribeDeliveryChannels 권한으로 레코더 이름별 작동 상태를 확인하고 리전의 전송 대상을 별도로 표시합니다.
+
+```sh
+python3 example/new_app.py config/describe_configuration_recorders ../config-demo
+cd ../config-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -726,6 +736,9 @@ zig build run
 | [tagging/get_tag_keys.zig](tagging/get_tag_keys.zig) | `zig build example-tagging-get-tag-keys` |
 | [tagging/get_tag_values.zig](tagging/get_tag_values.zig) | `zig build example-tagging-get-tag-values` |
 | [config/put_config_rule.zig](config/put_config_rule.zig) | `zig build example-config-put-config-rule` |
+| [config/describe_configuration_recorders.zig](config/describe_configuration_recorders.zig) | `zig build example-config-describe-configuration-recorders` |
+| [config/describe_configuration_recorder_status.zig](config/describe_configuration_recorder_status.zig) | `zig build example-config-describe-configuration-recorder-status` |
+| [config/describe_delivery_channels.zig](config/describe_delivery_channels.zig) | `zig build example-config-describe-delivery-channels` |
 | [config/describe_config_rules.zig](config/describe_config_rules.zig) | `zig build example-config-describe-config-rules` |
 | [config/delete_config_rule.zig](config/delete_config_rule.zig) | `zig build example-config-delete-config-rule` |
 | [sagemaker/create_model.zig](sagemaker/create_model.zig) | `zig build example-sagemaker-create-model` |

@@ -318,6 +318,15 @@ pub fn main(init: std.process.Init) !void {
         }
         {
             const rules = aws.config;
+            {
+                const recorders = try rules.describeConfigurationRecorders(&client, a, null);
+                if (recorders.len != 1 or !eq(u8, recorders[0].name, "default")) return error.WrongRecorder;
+                const statuses = try rules.describeConfigurationRecorderStatus(&client, a, &.{recorders[0].name});
+                if (statuses.len != 1 or statuses[0].recording) return error.WrongRecordingStatus;
+                if ((try rules.describeDeliveryChannels(&client, a, null)).len != 0) return error.UnexpectedChannel;
+                try @field(catalog, "config-describe-configuration-recorders").run(&client, a);
+                std.debug.print("PASS AWS Config recorder and channels\n", .{});
+            }
             try rules.putConfigRule(&client, a, .{ .ConfigRuleName = "zig-demo", .Source = .{ .SourceIdentifier = "S3_BUCKET_VERSIONING_ENABLED" } });
             const results = try rules.describeConfigRules(&client, a, .{ .ConfigRuleNames = &.{"zig-demo"} });
             if (results.ConfigRules.len != 1 or !eq(u8, results.ConfigRules[0].ConfigRuleName, "zig-demo") or !eq(u8, results.ConfigRules[0].Source.SourceIdentifier orelse return error.MissingIdentifier, "S3_BUCKET_VERSIONING_ENABLED")) return error.WrongRule;
