@@ -172,6 +172,15 @@ pub fn main(init: std.process.Init) !void {
             if (!found) return error.MissingCluster;
             const batch = try ecs.describeClusters(&client, a, &.{cluster.clusterArn});
             if (batch.failures.len != 0 or batch.clusters.len != 1 or !eq(u8, batch.clusters[0].clusterName, "zig-demo")) return error.WrongCluster;
+            {
+                const services = try ecs.listServices(&client, a, "zig-app", .{});
+                if (services.serviceArns.len != 1) return error.MissingEcsService;
+                const info = try ecs.describeServices(&client, a, "zig-app", services.serviceArns);
+                if (info.services.len != 1 or !eq(u8, info.services[0].serviceName, "api") or info.services[0].desiredCount != 0) return error.WrongService;
+                if ((try ecs.listTasks(&client, a, "zig-app", .{})).taskArns.len != 0) return error.UnexpectedTask;
+                try @field(catalog, "ecs-list-services").run(&client, a);
+                std.debug.print("PASS ECS service and task inventory\n", .{});
+            }
             const removed = try ecs.deleteCluster(&client, a, cluster.clusterArn);
             if (!eq(u8, removed.clusterArn, cluster.clusterArn)) return error.WrongCluster;
             std.debug.print("PASS ECS cluster lifecycle\n", .{});

@@ -10,6 +10,30 @@ pub const ListOptions = struct { maxResults: ?u32 = null, nextToken: ?S = null }
 pub const Page = struct { clusterArns: []const S = &.{}, nextToken: ?S = null };
 pub const Failure = struct { arn: ?S = null, reason: ?S = null, detail: ?S = null };
 pub const Batch = struct { clusters: []const Cluster = &.{}, failures: []const Failure = &.{} };
+pub const Services = struct { serviceArns: []const S = &.{}, nextToken: ?S = null };
+pub const Tasks = struct { taskArns: []const S = &.{}, nextToken: ?S = null };
+pub const ServiceBatch = struct { services: []const struct { serviceName: S, serviceArn: S, status: S, desiredCount: u32, runningCount: u32, pendingCount: u32 } = &.{}, failures: []const Failure = &.{} };
+fn checkServices(names: []const S) !void {
+    if (names.len == 0 or names.len > 10) return error.InvalidBatchSize;
+}
+fn progress(previous: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, previous orelse "")) return error.InvalidNextToken;
+}
+pub fn listServices(c: *Client, a: A, cluster: S, options: ListOptions) !Services {
+    const page = try c.json(a, .EcsListServices, .{ .cluster = cluster, .maxResults = options.maxResults, .nextToken = options.nextToken }, Services);
+    try progress(options.nextToken, page.nextToken);
+    return page;
+}
+pub fn describeServices(c: *Client, a: A, cluster: S, names: []const S) !ServiceBatch {
+    try checkServices(names);
+    return c.json(a, .EcsDescribeServices, .{ .cluster = cluster, .services = names }, ServiceBatch);
+}
+/// By default ECS returns tasks with desired status RUNNING.
+pub fn listTasks(c: *Client, a: A, cluster: S, options: ListOptions) !Tasks {
+    const page = try c.json(a, .EcsListTasks, .{ .cluster = cluster, .maxResults = options.maxResults, .nextToken = options.nextToken }, Tasks);
+    try progress(options.nextToken, page.nextToken);
+    return page;
+}
 fn checkClusters(clusters: []const S) !void {
     if (clusters.len == 0 or clusters.len > 100) return error.InvalidBatchSize;
 }
@@ -26,7 +50,9 @@ pub fn createCluster(c: *Client, a: A, name: S) !Cluster {
 }
 
 pub fn listClusters(c: *Client, a: A, options: ListOptions) !Page {
-    return c.json(a, .ListClusters, options, Page);
+    const page = try c.json(a, .ListClusters, options, Page);
+    try progress(options.nextToken, page.nextToken);
+    return page;
 }
 
 pub fn describeClusters(c: *Client, a: A, clusters: []const S) !Batch {
@@ -37,4 +63,16 @@ pub fn describeClusters(c: *Client, a: A, clusters: []const S) !Batch {
 pub fn deleteCluster(c: *Client, a: A, cluster: S) !Cluster {
     const r = try c.json(a, .DeleteCluster, .{ .cluster = cluster }, Response);
     return r.cluster;
+}
+
+test "ECS service batches accept one through ten" {
+    const names: [11]S = @splat("demo");
+    try checkServices(names[0..10]);
+    try std.testing.expectError(error.InvalidBatchSize, checkServices(&names));
+    try std.testing.expectError(error.InvalidBatchSize, checkServices(&.{}));
+}
+test "ECS cursors must advance" {
+    try progress("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
 }

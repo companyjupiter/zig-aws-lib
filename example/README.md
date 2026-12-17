@@ -447,6 +447,16 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### Check ECS service capacity
+
+Grant ecs:ListClusters, ecs:ListServices, ecs:DescribeServices and ecs:ListTasks. The report compares running and desired counts per service. The cluster total includes standalone tasks with desired status RUNNING.
+
+```sh
+python3 example/new_app.py ecs/list_services ../ecs-demo
+cd ../ecs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -610,6 +620,9 @@ zig build run
 | [cognito/describe_user_pool.zig](cognito/describe_user_pool.zig) | `zig build example-cognito-describe-user-pool` |
 | [cognito/delete_user_pool.zig](cognito/delete_user_pool.zig) | `zig build example-cognito-delete-user-pool` |
 | [ecs/create_cluster.zig](ecs/create_cluster.zig) | `zig build example-ecs-create-cluster` |
+| [ecs/list_services.zig](ecs/list_services.zig) | `zig build example-ecs-list-services` |
+| [ecs/describe_services.zig](ecs/describe_services.zig) | `zig build example-ecs-describe-services` |
+| [ecs/list_tasks.zig](ecs/list_tasks.zig) | `zig build example-ecs-list-tasks` |
 | [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |
