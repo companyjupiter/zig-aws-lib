@@ -104,6 +104,11 @@ def services(base, port, cli, env):
          "--engine", "redis", "--num-cache-clusters", "1")
     template = {"Resources": {"Jobs": {"Type": "AWS::SQS::Queue"}}}
     call("cloudformation", "create-stack", "--stack-name", "zig-demo", "--template-body", json.dumps(template))
+    call("elasticbeanstalk", "create-application", "--application-name", "zig-demo")
+    call("elasticbeanstalk", "create-application-version", "--application-name", "zig-demo", "--version-label", "v1")
+    platform = call("elasticbeanstalk", "list-available-solution-stacks")["SolutionStacks"][0]
+    call("elasticbeanstalk", "create-environment", "--application-name", "zig-demo", "--environment-name",
+         "zig-test", "--version-label", "v1", "--solution-stack-name", platform)
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")

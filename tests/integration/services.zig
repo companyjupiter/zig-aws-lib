@@ -807,6 +807,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "cloudformation-describe-stacks").run(&client, a);
             std.debug.print("PASS CloudFormation stacks, resources and events\n", .{});
         }
+        {
+            const eb = aws.elasticbeanstalk;
+            const applications = try eb.describeApplications(&client, a, "zig-demo");
+            if (applications.len != 1 or !eq(u8, applications[0].name, "zig-demo")) return error.MissingBeanstalkApp;
+            const versions = try eb.describeApplicationVersions(&client, a, .{ .application = applications[0].name });
+            if (versions.items.len != 1 or !eq(u8, versions.items[0].label, "v1")) return error.BadApplicationVersion;
+            const environments = try eb.describeEnvironments(&client, a, .{ .application = applications[0].name });
+            if (environments.items.len != 1 or !eq(u8, environments.items[0].name, "zig-test") or !eq(u8, environments.items[0].version orelse "", versions.items[0].label)) return error.BadEnvironment;
+            try @field(catalog, "elasticbeanstalk-describe-applications").run(&client, a);
+            std.debug.print("PASS Elastic Beanstalk application versions and deployments\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

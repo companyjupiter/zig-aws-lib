@@ -15,6 +15,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         .Subscribe, .Unsubscribe, .ListSubscriptionsByTopic, .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "2010-03-31",
         .DescribeCacheClusters, .DescribeReplicationGroups, .DescribeCacheSubnetGroups => "2015-02-02",
         .ListStacks, .CloudFormationDescribeStacks, .ListStackResources, .DescribeStackEvents => "2010-05-15",
+        .DescribeApplications, .DescribeApplicationVersions, .DescribeEnvironments => "2010-12-01",
         .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSnapshots => "2014-10-31",
         .DescribeInstances => "2016-11-15",
         .AssumeRole, .GetCallerIdentity => "2011-06-15",

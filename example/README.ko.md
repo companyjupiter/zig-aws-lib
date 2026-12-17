@@ -137,6 +137,16 @@ cd ../sns-demo
 zig build run
 ```
 
+### Elastic Beanstalk 배포 확인
+
+애플리케이션별로 버전 레이블을 대조해 환경과 버전 상태를 표시합니다. elasticbeanstalk:DescribeApplications, elasticbeanstalk:DescribeApplicationVersions, elasticbeanstalk:DescribeEnvironments 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py elasticbeanstalk/describe_applications ../elasticbeanstalk-report
+cd ../elasticbeanstalk-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -457,6 +467,9 @@ zig build run
 | [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |
 | [sns/list_subscriptions_by_topic.zig](sns/list_subscriptions_by_topic.zig) | `zig build example-sns-list-subscriptions-by-topic` |
 | [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
+| [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
+| [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
+| [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

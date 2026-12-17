@@ -137,6 +137,16 @@ cd ../sns-demo
 zig build run
 ```
 
+### Inspect Elastic Beanstalk deployments
+
+The report matches deployed version labels within each application. Grant elasticbeanstalk:DescribeApplications, elasticbeanstalk:DescribeApplicationVersions and elasticbeanstalk:DescribeEnvironments.
+
+```sh
+python3 example/new_app.py elasticbeanstalk/describe_applications ../elasticbeanstalk-report
+cd ../elasticbeanstalk-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -457,6 +467,9 @@ zig build run
 | [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |
 | [sns/list_subscriptions_by_topic.zig](sns/list_subscriptions_by_topic.zig) | `zig build example-sns-list-subscriptions-by-topic` |
 | [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
+| [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
+| [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
+| [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
