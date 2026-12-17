@@ -22,11 +22,16 @@ pub fn build(b: *std.Build) void {
         }),
     });
     const mutations = b.addSystemCommand(&.{"python3"});
-    mutations.addFileArg(b.path("tools/mutate.py"));
+    mutations.addFileArg(b.path("tests/mutation/run.py"));
     mutations.addArg(b.graph.zig_exe);
     b.step("mutation", "Check one targeted mutation per Zig test").dependOn(&mutations.step);
     b.step("unit", "Run only Zig unit tests").dependOn(&tests.step);
+    const integration = b.addSystemCommand(&.{"python3"});
+    integration.addFileArg(b.path("tests/integration/package.py"));
+    integration.addArg(b.graph.zig_exe);
+    b.step("integration", "Install and run the package in a clean consumer").dependOn(&integration.step);
     const check = b.step("test", "Run unit and mutation tests and compile examples");
+    check.dependOn(&integration.step);
     check.dependOn(&mutations.step);
     check.dependOn(&tests.step);
     const run_examples = b.addRunArtifact(example);

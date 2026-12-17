@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1] / "src"
+ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
     ("SSM parameter", "services/ssm/root", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
@@ -45,7 +45,7 @@ def run(sources):
             (Path(directory) / name).parent.mkdir(parents=True, exist_ok=True)
             (Path(directory) / name).write_text(source, encoding="utf-8")
         return subprocess.run(
-            [sys.argv[1] if len(sys.argv) > 1 else "zig", "test", "--dep", "transport",
+            [sys.argv[1] if len(sys.argv) > 1 else "zig", "test", "--cache-dir", ".zig-cache", "--dep", "transport",
              "-Mroot=root.zig", "-Mtransport=options.zig"],
             cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", timeout=180,
