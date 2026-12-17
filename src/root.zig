@@ -73,6 +73,7 @@ pub const apigatewayv2 = @import("services/apigatewayv2/root.zig");
 pub const opensearch = @import("services/opensearch/root.zig");
 pub const kinesisvideo = @import("services/kinesisvideo/root.zig");
 pub const backup = @import("services/backup/root.zig");
+pub const efs = @import("services/efs/root.zig");
 pub const lambda = @import("services/lambda/root.zig");
 pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
@@ -151,6 +152,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = opensearch;
     _ = kinesisvideo;
     _ = backup;
+    _ = efs;
     _ = sns;
     _ = sqs;
     _ = ssm;

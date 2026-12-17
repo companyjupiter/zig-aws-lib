@@ -940,6 +940,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "backup-list-backup-vaults").run(&client, a);
             std.debug.print("PASS AWS Backup vault inventory and empty recovery list\n", .{});
         }
+        {
+            const efs = aws.efs;
+            const systems = try efs.describeFileSystems(&client, a, null);
+            if (systems.FileSystems.len != 1) return error.ExpectedEfs;
+            const efs_id = systems.FileSystems[0].FileSystemId;
+            const targets = try efs.describeMountTargets(&client, a, efs_id, null);
+            const access = try efs.describeAccessPoints(&client, a, efs_id, null);
+            if (targets.MountTargets.len != 0 or access.AccessPoints.len != 1) return error.WrongEfsConfiguration;
+            try @field(catalog, "efs-describe-file-systems").run(&client, a);
+            std.debug.print("PASS EFS inventory and access point\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

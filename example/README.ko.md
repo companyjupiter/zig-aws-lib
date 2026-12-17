@@ -277,6 +277,16 @@ cd ../vault-report
 zig build run
 ```
 
+### EFS 사용량 확인
+
+elasticfilesystem 서비스의 DescribeFileSystems, DescribeMountTargets, DescribeAccessPoints 권한으로 파일 시스템별 사용량과 연결 구성을 확인합니다.
+
+```sh
+python3 example/new_app.py efs/describe_file_systems ../efs-report
+cd ../efs-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -645,6 +655,9 @@ zig build run
 | [backup/list_backup_vaults.zig](backup/list_backup_vaults.zig) | `zig build example-backup-list-backup-vaults` |
 | [backup/describe_backup_vault.zig](backup/describe_backup_vault.zig) | `zig build example-backup-describe-backup-vault` |
 | [backup/list_recovery_points_by_backup_vault.zig](backup/list_recovery_points_by_backup_vault.zig) | `zig build example-backup-list-recovery-points-by-backup-vault` |
+| [efs/describe_file_systems.zig](efs/describe_file_systems.zig) | `zig build example-efs-describe-file-systems` |
+| [efs/describe_mount_targets.zig](efs/describe_mount_targets.zig) | `zig build example-efs-describe-mount-targets` |
+| [efs/describe_access_points.zig](efs/describe_access_points.zig) | `zig build example-efs-describe-access-points` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

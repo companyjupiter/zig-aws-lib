@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("EFS marker", "services/efs/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
+    ("EFS pagination", "services/efs/root", "value.len == 0", "value.len == 1"),
     ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),
     ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),
