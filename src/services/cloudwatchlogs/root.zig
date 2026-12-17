@@ -3,6 +3,29 @@ const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const EventFilter = struct {
+    logGroupName: S,
+    filterPattern: ?S = null,
+    logStreamNamePrefix: ?S = null,
+    startTime: ?i64 = null,
+    endTime: ?i64 = null,
+    nextToken: ?S = null,
+    limit: ?u32 = null,
+};
+pub const FilteredEvent = struct { logStreamName: S, timestamp: i64, message: S, eventId: ?S = null, ingestionTime: ?i64 = null };
+pub const FilteredEvents = struct { events: []const FilteredEvent = &.{}, nextToken: ?S = null };
+fn validateEventFilter(options: EventFilter) !void {
+    if (options.limit) |n| if (n == 0 or n > 10000) return error.InvalidPageSize;
+    if ((options.startTime orelse 0) < 0 or (options.endTime orelse std.math.maxInt(i64)) < (options.startTime orelse 0)) return error.InvalidTimeRange;
+}
+/// Continue with nextToken even when a page contains no matching events.
+pub fn filterLogEvents(c: *Client, a: A, options: EventFilter) !FilteredEvents {
+    try validateEventFilter(options);
+    const page = try c.json(a, .FilterLogEvents, options, FilteredEvents);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+
 pub const Event = struct { timestamp: i64, message: S };
 pub const Query = struct { logGroupName: S, logStreamName: S, startFromHead: ?bool = null, nextToken: ?S = null, limit: ?u32 = null, startTime: ?i64 = null, endTime: ?i64 = null };
 pub const Page = struct { events: []const Event, nextForwardToken: ?S = null, nextBackwardToken: ?S = null };
@@ -144,4 +167,16 @@ test "CloudWatch Logs filter samples allow one through fifty events" {
     try checkMessageCount(50);
     try std.testing.expectError(error.InvalidMessageCount, checkMessageCount(0));
     try std.testing.expectError(error.InvalidMessageCount, checkMessageCount(51));
+}
+
+test "CloudWatch Logs event search bounds" {
+    var options = EventFilter{ .logGroupName = "group", .limit = 10000, .startTime = 2, .endTime = 3 };
+    try validateEventFilter(options);
+    options.limit = 10001;
+    try std.testing.expectError(error.InvalidPageSize, validateEventFilter(options));
+    options.limit = 0;
+    try std.testing.expectError(error.InvalidPageSize, validateEventFilter(options));
+    options.limit = null;
+    options.endTime = 1;
+    try std.testing.expectError(error.InvalidTimeRange, validateEventFilter(options));
 }

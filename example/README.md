@@ -667,6 +667,16 @@ cd ../stepfunctions-demo
 zig build run
 ```
 
+### Count errors across log streams
+
+Set logGroupName and filterPattern in src/operation.zig. The app counts ERROR matches across zig-demo without logging messages. Set startTime and endTime in Unix milliseconds to narrow the search. Requires logs:FilterLogEvents.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/filter_log_events ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -801,6 +811,7 @@ zig build run
 | [cloudwatchlogs/delete_log_group.zig](cloudwatchlogs/delete_log_group.zig) | `zig build example-cloudwatchlogs-delete-log-group` |
 | [cloudwatchlogs/create_log_stream.zig](cloudwatchlogs/create_log_stream.zig) | `zig build example-cloudwatchlogs-create-log-stream` |
 | [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
+| [cloudwatchlogs/filter_log_events.zig](cloudwatchlogs/filter_log_events.zig) | `zig build example-cloudwatchlogs-filter-log-events` |
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
 | [kinesis/add_tags_to_stream.zig](kinesis/add_tags_to_stream.zig) | `zig build example-kinesis-add-tags-to-stream` |

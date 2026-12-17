@@ -88,6 +88,7 @@ pub const @"cloudwatchlogs-create-log-group" = @import("cloudwatchlogs/create_lo
 pub const @"cloudwatchlogs-delete-log-group" = @import("cloudwatchlogs/delete_log_group.zig");
 pub const @"cloudwatchlogs-create-log-stream" = @import("cloudwatchlogs/create_log_stream.zig");
 pub const @"cloudwatchlogs-put-log-events" = @import("cloudwatchlogs/put_log_events.zig");
+pub const @"cloudwatchlogs-filter-log-events" = @import("cloudwatchlogs/filter_log_events.zig");
 pub const @"cloudwatchlogs-get-log-events" = @import("cloudwatchlogs/get_log_events.zig");
 pub const @"kinesis-create-stream" = @import("kinesis/create_stream.zig");
 pub const @"kinesis-add-tags-to-stream" = @import("kinesis/add_tags_to_stream.zig");

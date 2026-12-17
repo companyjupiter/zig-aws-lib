@@ -667,6 +667,16 @@ cd ../stepfunctions-demo
 zig build run
 ```
 
+### 로그 스트림 전체 오류 집계
+
+src/operation.zig에서 logGroupName과 filterPattern을 설정하세요. 기본값은 zig-demo 전체의 ERROR 건수이며 메시지는 출력하지 않습니다. startTime과 endTime을 Unix 밀리초로 지정해 범위를 좁힐 수 있습니다. logs:FilterLogEvents 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/filter_log_events ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -801,6 +811,7 @@ zig build run
 | [cloudwatchlogs/delete_log_group.zig](cloudwatchlogs/delete_log_group.zig) | `zig build example-cloudwatchlogs-delete-log-group` |
 | [cloudwatchlogs/create_log_stream.zig](cloudwatchlogs/create_log_stream.zig) | `zig build example-cloudwatchlogs-create-log-stream` |
 | [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
+| [cloudwatchlogs/filter_log_events.zig](cloudwatchlogs/filter_log_events.zig) | `zig build example-cloudwatchlogs-filter-log-events` |
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
 | [kinesis/add_tags_to_stream.zig](kinesis/add_tags_to_stream.zig) | `zig build example-kinesis-add-tags-to-stream` |
