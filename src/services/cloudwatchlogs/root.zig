@@ -45,6 +45,31 @@ fn checkLimit(limit: ?u32) !void {
 fn checkToken(current: ?S, next: ?S) !void {
     if (next) |token| if (token.len == 0 or std.mem.eql(u8, current orelse "", token)) return error.InvalidNextToken;
 }
+pub const FilterOptions = struct { logGroupName: S, filterNamePrefix: ?S = null, nextToken: ?S = null, limit: ?u32 = null };
+pub const MetricFilters = struct { metricFilters: []const struct { filterName: S, filterPattern: S, metricTransformations: []const struct { metricName: S, metricNamespace: S, metricValue: S } = &.{} } = &.{}, nextToken: ?S = null };
+pub const SubscriptionFilters = struct { subscriptionFilters: []const struct { filterName: S, filterPattern: S, destinationArn: S } = &.{}, nextToken: ?S = null };
+pub const Match = struct { eventNumber: u32, eventMessage: S };
+pub fn describeMetricFilters(c: *Client, a: A, options: FilterOptions) !MetricFilters {
+    try checkLimit(options.limit);
+    const page = try c.json(a, .DescribeMetricFilters, options, MetricFilters);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+pub fn describeSubscriptionFilters(c: *Client, a: A, options: FilterOptions) !SubscriptionFilters {
+    try checkLimit(options.limit);
+    const page = try c.json(a, .DescribeSubscriptionFilters, options, SubscriptionFilters);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+fn checkMessageCount(count: usize) !void {
+    if (count == 0 or count > 50) return error.InvalidMessageCount;
+}
+/// Sends sample messages to the regional Logs endpoint.
+pub fn testMetricFilter(c: *Client, a: A, pattern: S, messages: []const S) ![]const Match {
+    try checkMessageCount(messages.len);
+    return (try c.json(a, .TestMetricFilter, .{ .filterPattern = pattern, .logEventMessages = messages }, struct { matches: []const Match = &.{} })).matches;
+}
+
 pub fn describeLogGroups(c: *Client, a: A, options: GroupOptions) !Groups {
     try checkLimit(options.limit);
     const page = try c.json(a, .DescribeLogGroups, options, Groups);
@@ -112,4 +137,11 @@ test "CloudWatch Logs retention accepts discrete day counts" {
     try validateRetention(3653);
     try std.testing.expectError(error.InvalidRetentionDays, validateRetention(0));
     try std.testing.expectError(error.InvalidRetentionDays, validateRetention(2));
+}
+
+test "CloudWatch Logs filter samples allow one through fifty events" {
+    try checkMessageCount(1);
+    try checkMessageCount(50);
+    try std.testing.expectError(error.InvalidMessageCount, checkMessageCount(0));
+    try std.testing.expectError(error.InvalidMessageCount, checkMessageCount(51));
 }

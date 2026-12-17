@@ -1274,6 +1274,15 @@ pub fn main(init: std.process.Init) !void {
         try k.deleteStream(&client, a, "zig-demo");
         std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;
+        {
+            const filters = try logs.describeMetricFilters(&client, a, .{ .logGroupName = "filter-report" });
+            if (filters.metricFilters.len != 1) return error.ExpectedMetricFilter;
+            const matches = try logs.testMetricFilter(&client, a, filters.metricFilters[0].filterPattern, &.{ "ERROR sample", "INFO other" });
+            if (matches.len != 1 or !eq(u8, matches[0].eventMessage, "ERROR sample")) return error.WrongFilterMatch;
+            if ((try logs.describeSubscriptionFilters(&client, a, .{ .logGroupName = "filter-report" })).subscriptionFilters.len != 0) return error.UnexpectedSubscription;
+            try @field(catalog, "cloudwatchlogs-describe-metric-filters").run(&client, a);
+            std.debug.print("PASS CloudWatch Logs filters and sample matching\n", .{});
+        }
         try logs.createLogGroup(&client, a, "zig-demo");
         try logs.createLogStream(&client, a, "zig-demo", "jobs");
         const stamp: i64 = @intCast(std.Io.Timestamp.now(client.http.io, .real).toMilliseconds());

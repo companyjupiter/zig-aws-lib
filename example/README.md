@@ -597,6 +597,16 @@ cd ../acm-demo
 zig build run
 ```
 
+### Review log filters
+
+Grant logs:DescribeLogGroups, logs:DescribeMetricFilters and logs:DescribeSubscriptionFilters to report metrics and subscription destinations. The separate TestMetricFilter example sends synthetic messages only.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/describe_metric_filters ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -721,6 +731,9 @@ zig build run
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
 | [cloudwatchlogs/put_retention_policy.zig](cloudwatchlogs/put_retention_policy.zig) | `zig build example-cloudwatchlogs-put-retention-policy` |
 | [cloudwatchlogs/delete_retention_policy.zig](cloudwatchlogs/delete_retention_policy.zig) | `zig build example-cloudwatchlogs-delete-retention-policy` |
+| [cloudwatchlogs/describe_metric_filters.zig](cloudwatchlogs/describe_metric_filters.zig) | `zig build example-cloudwatchlogs-describe-metric-filters` |
+| [cloudwatchlogs/describe_subscription_filters.zig](cloudwatchlogs/describe_subscription_filters.zig) | `zig build example-cloudwatchlogs-describe-subscription-filters` |
+| [cloudwatchlogs/test_metric_filter.zig](cloudwatchlogs/test_metric_filter.zig) | `zig build example-cloudwatchlogs-test-metric-filter` |
 | [cloudwatchlogs/describe_log_groups.zig](cloudwatchlogs/describe_log_groups.zig) | `zig build example-cloudwatchlogs-describe-log-groups` |
 | [cloudwatchlogs/describe_log_streams.zig](cloudwatchlogs/describe_log_streams.zig) | `zig build example-cloudwatchlogs-describe-log-streams` |
 | [cloudwatchlogs/delete_log_stream.zig](cloudwatchlogs/delete_log_stream.zig) | `zig build example-cloudwatchlogs-delete-log-stream` |
