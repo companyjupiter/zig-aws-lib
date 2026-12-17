@@ -249,6 +249,16 @@ pub fn main(init: std.process.Init) !void {
                 if (eq(u8, item.CertificateArn, arn)) found = true;
             }
             if (!found) return error.MissingCertificate;
+            {
+                const team_tag = acm.Tag{ .Key = "team", .Value = "demo" };
+                try acm.addTagsToCertificate(&client, a, arn, &.{team_tag});
+                const tags = try acm.listTagsForCertificate(&client, a, arn);
+                if (tags.len != 1 or !eq(u8, tags[0].Key, "team") or !eq(u8, tags[0].Value orelse "", "demo")) return error.MissingCertificateTag;
+                try @field(catalog, "acm-list-tags-for-certificate").run(&client, a);
+                try acm.removeTagsFromCertificate(&client, a, arn, &.{team_tag});
+                if ((try acm.listTagsForCertificate(&client, a, arn)).len != 0) return error.UnexpectedCertificateTag;
+                std.debug.print("PASS ACM certificate tag lifecycle\n", .{});
+            }
             try acm.deleteCertificate(&client, a, arn);
             std.debug.print("PASS ACM certificate lifecycle\n", .{});
         }
