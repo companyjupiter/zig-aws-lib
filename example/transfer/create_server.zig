@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try aws.transfer.createServer(client, a, .{});
+    const result = try aws.transfer.createServer(client, a, .{});
+    std.debug.print("createServer result: {s}\n", .{result});
 }

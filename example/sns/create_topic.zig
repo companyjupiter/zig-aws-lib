@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try aws.sns.createTopic(client, a, "zig-demo");
+    const result = try aws.sns.createTopic(client, a, "zig-demo");
+    std.debug.print("createTopic result: {s}\n", .{result});
 }

@@ -2,5 +2,6 @@ const std = @import("std");
 const aws = @import("aws");
 
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
-    _ = try aws.personalize.listDatasetGroups(client, a, .{});
+    const result = try aws.personalize.listDatasetGroups(client, a, .{});
+    std.debug.print("datasetGroups: {d}\n", .{result.datasetGroups.len});
 }

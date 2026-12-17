@@ -17,6 +17,36 @@ The [runner](main.zig) verifies that service calls return MissingCredentials bef
 
 Each run function takes a client and an arena allocator. The S3 file example hashes build.zig in the working directory. DynamoDB examples assume a string partition key named pk.
 
+## Run a real application
+
+From the repository root, build the [SQS CLI](application/src/main.zig). Its [lookup function](application/src/operation.zig) resolves the queue URL and returns the visibility timeout in seconds. Use an existing queue with `sqs:GetQueueUrl` and `sqs:GetQueueAttributes` permissions.
+
+```sh
+(cd example/application && zig build run)
+```
+
+The default run prints usage. For real requests, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in your shell, plus `AWS_SESSION_TOKEN` for temporary credentials. Replace the region and jobs with your values. Keep keys out of source files.
+
+```sh
+(cd example/application && AWS_REGION=us-east-1 zig build run -- --live jobs)
+```
+
+### Turn any example into an app
+
+Pass a path from the table without its extension and a new directory outside the checkout. Only generation requires Python 3.
+
+```sh
+python3 example/new_app.py sqs/send_message ../sender
+cd ../sender
+zig build run
+```
+
+**Live requests can incur costs, change resources or delete data.** Review the target and inputs in `src/operation.zig`. For the sender, replace QueueUrl and MessageBody, then run `AWS_REGION=us-east-1 zig build run -- --live` in the queue's region to see the message ID. Update the relative library path in `build.zig.zon` if you move the app.
+
+In an existing project, use the [build configuration](application/build.zig) to import aws and copy the chosen file to src/operation.zig. Pass an initialized client and a per-request arena to `try @import("operation.zig").run(&client, arena.allocator());`. Release the arena after consuming the response.
+
+## Service examples
+
 | Source | Command |
 | --- | --- |
 | [bedrock/converse.zig](bedrock/converse.zig) | `zig build example-bedrock-converse` |

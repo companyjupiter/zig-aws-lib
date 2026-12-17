@@ -22,7 +22,11 @@ def exercise(tmp, port, mutation, env):
     (tmp / "options.zig").write_text(
         f'pub const loopback = true; pub const tls = {str(official).lower()}; pub const port: u16 = {port}; pub const queue = "{name}";')
     shutil.copytree(HERE.parents[1] / "src", tmp / "src")
-    if mutation == "flush":
+    app = tmp / "operation.zig"
+    shutil.copyfile(HERE.parents[1] / "example/application/src/operation.zig", app)
+    if mutation == "app":
+        app.write_text(app.read_text().replace("seconds, 10", "seconds, 16"))
+    elif mutation == "flush":
         path = tmp / "src/core/client.zig"
         source = path.read_text()
         target = "if (method.requestHasBody()) try req.connection.?.flush();"
@@ -38,11 +42,11 @@ def exercise(tmp, port, mutation, env):
         path.write_text(source.replace(target, ".VisibilityTimeout = @max(seconds, 30)"))
     result = subprocess.run([
         sys.argv[1], "run", "--cache-dir", ".zig-cache", "--dep", "aws", "--dep", "transport",
-        f"-Mroot={HERE / 'emulator.zig'}", "--dep", "transport", "-Maws=src/root.zig",
-        "-Mtransport=options.zig",
+        "--dep", "app", f"-Mroot={HERE / 'emulator.zig'}", "--dep", "transport", "-Maws=src/root.zig",
+        "-Mtransport=options.zig", "--dep", "aws", "-Mapp=operation.zig",
     ], cwd=tmp, env=env, capture_output=True, text=True, timeout=180)
     if mutation:
-        expected = "AwsTimeout" if mutation == "flush" else "NotRedelivered"
+        expected = {"flush": "AwsTimeout", "visibility": "NotRedelivered", "app": "BadAppTimeout"}[mutation]
         if result.returncode == 0 or f"error: {expected}" not in result.stderr:
             sys.exit(f"Expected {expected} for {mutation} mutation\n" + result.stderr)
         print(f"Detected {mutation} mutation")
@@ -184,7 +188,7 @@ try:
             options = ["--attributes", "FifoQueue=true"] if queue.endswith(".fifo") else []
             subprocess.run([*cli, "sqs", "create-queue", "--queue-name", queue, *options],
                            env=env, stdout=subprocess.DEVNULL, check=True, timeout=30)
-        mutations = [None, "visibility"]
+        mutations = [None, "app", "visibility"]
         if official:
             mutations.append("flush")
         for mutation in mutations:
