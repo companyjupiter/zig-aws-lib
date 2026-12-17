@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Route 53 Resolver page', 'services/route53resolver/root', 'size > 100', 'size >= 100'),
     ("AppStream endpoint", "core/client", '"appstream2"', '"appstream"'),
     ('AppStream stack', 'services/appstream/root', 'name.len > 101', 'name.len >= 101'),
     ('Personalize group', 'services/personalize/root', 'name.len > 63', 'name.len >= 63'),

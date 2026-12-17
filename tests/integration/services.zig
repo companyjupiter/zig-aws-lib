@@ -374,6 +374,21 @@ pub fn main(init: std.process.Init) !void {
             try appstream.deleteStack(&client, a, stack.Name);
             std.debug.print("PASS AppStream stack lifecycle\n", .{});
         }
+        {
+            const resolver = aws.route53resolver;
+            const rule = try resolver.createResolverRule(&client, a, .{ .CreatorRequestId = "zig-demo-1", .Name = "zig-demo", .DomainName = "zig.example.com" });
+            const retrieved = try resolver.getResolverRule(&client, a, rule.Id);
+            if (!eq(u8, retrieved.Arn, rule.Arn) or !eq(u8, retrieved.RuleType, "SYSTEM")) return error.WrongResolverRule;
+            const listing = try resolver.listResolverRules(&client, a, .{});
+            var found = false;
+            for (listing.ResolverRules) |item| {
+                if (eq(u8, item.Id, rule.Id)) found = true;
+            }
+            if (!found) return error.MissingResolverRule;
+            const deleted = try resolver.deleteResolverRule(&client, a, rule.Id);
+            if (!eq(u8, deleted.Id, rule.Id)) return error.WrongResolverRule;
+            std.debug.print("PASS Route 53 Resolver rule lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
