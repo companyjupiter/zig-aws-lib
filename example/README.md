@@ -111,6 +111,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [translate/translate_text.zig](translate/translate_text.zig) | `zig build example-translate-translate-text` |
 | [translate/list_languages.zig](translate/list_languages.zig) | `zig build example-translate-list-languages` |
 | [translate/list_terminologies.zig](translate/list_terminologies.zig) | `zig build example-translate-list-terminologies` |
+| [comprehend/detect_dominant_language.zig](comprehend/detect_dominant_language.zig) | `zig build example-comprehend-detect-dominant-language` |
+| [comprehend/detect_sentiment.zig](comprehend/detect_sentiment.zig) | `zig build example-comprehend-detect-sentiment` |
+| [comprehend/detect_key_phrases.zig](comprehend/detect_key_phrases.zig) | `zig build example-comprehend-detect-key-phrases` |
+| [comprehend/detect_entities.zig](comprehend/detect_entities.zig) | `zig build example-comprehend-detect-entities` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

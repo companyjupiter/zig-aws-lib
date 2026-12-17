@@ -111,6 +111,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [rekognition](src/services/rekognition/root.zig) | Create, describe, list and delete Rekognition collections |
 | [transcribe](src/services/transcribe/root.zig) | Create, get, list and delete custom vocabularies |
 | [translate](src/services/translate/root.zig) | Translate text and list supported languages and custom terminologies |
+| [comprehend](src/services/comprehend/root.zig) | Detect dominant languages, sentiment, key phrases and entities in text |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
