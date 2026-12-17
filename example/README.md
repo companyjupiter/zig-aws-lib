@@ -337,6 +337,16 @@ cd ../ecr-demo
 zig build run
 ```
 
+### Check rotation without reading secrets
+
+Grant secretsmanager:ListSecrets, secretsmanager:DescribeSecret and secretsmanager:ListSecretVersionIds. The report prints aggregate counts only. It needs no GetSecretValue permission.
+
+```sh
+python3 example/new_app.py secretsmanager/list_secrets ../secretsmanager-demo
+cd ../secretsmanager-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -418,6 +428,9 @@ zig build run
 | [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
 | [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
+| [secretsmanager/list_secrets.zig](secretsmanager/list_secrets.zig) | `zig build example-secretsmanager-list-secrets` |
+| [secretsmanager/describe_secret.zig](secretsmanager/describe_secret.zig) | `zig build example-secretsmanager-describe-secret` |
+| [secretsmanager/list_secret_version_ids.zig](secretsmanager/list_secret_version_ids.zig) | `zig build example-secretsmanager-list-secret-version-ids` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
 | [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |

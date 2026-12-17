@@ -976,6 +976,14 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "iot-list-things").run(&client, a);
             std.debug.print("PASS IoT device and empty principal list\n", .{});
         }
+        {
+            const secrets = aws.secretsmanager;
+            const metadata = try secrets.describeSecret(&client, a, "app/database");
+            const versions = try secrets.listSecretVersionIds(&client, a, metadata.ARN, .{});
+            if (versions.Versions.len != 1 or versions.Versions[0].VersionStages.len != 1 or !eq(u8, versions.Versions[0].VersionStages[0], "AWSCURRENT")) return error.ExpectedCurrentVersion;
+            try @field(catalog, "secretsmanager-list-secrets").run(&client, a);
+            std.debug.print("PASS Secrets Manager rotation and version stages\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
