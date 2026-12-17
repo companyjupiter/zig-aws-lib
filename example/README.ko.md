@@ -647,6 +647,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### Firehose 소유자 누락 확인
+
+owner 태그가 없거나 비어 있는 전송 스트림을 표시합니다. firehose:ListDeliveryStreams와 firehose:ListTagsForDeliveryStream 권한이 필요합니다. 쓰기 예제는 zig-demo의 owner를 변경하거나 삭제하므로 테스트용 스트림을 사용하세요.
+
+```sh
+python3 example/new_app.py firehose/list_tags_for_delivery_stream ../firehose-demo
+cd ../firehose-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -884,6 +894,9 @@ zig build run
 | [sagemaker/delete_model.zig](sagemaker/delete_model.zig) | `zig build example-sagemaker-delete-model` |
 | [firehose/create_delivery_stream.zig](firehose/create_delivery_stream.zig) | `zig build example-firehose-create-delivery-stream` |
 | [firehose/describe_delivery_stream.zig](firehose/describe_delivery_stream.zig) | `zig build example-firehose-describe-delivery-stream` |
+| [firehose/tag_delivery_stream.zig](firehose/tag_delivery_stream.zig) | `zig build example-firehose-tag-delivery-stream` |
+| [firehose/untag_delivery_stream.zig](firehose/untag_delivery_stream.zig) | `zig build example-firehose-untag-delivery-stream` |
+| [firehose/list_tags_for_delivery_stream.zig](firehose/list_tags_for_delivery_stream.zig) | `zig build example-firehose-list-tags-for-delivery-stream` |
 | [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
 | [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
 | [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
