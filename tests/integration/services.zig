@@ -109,6 +109,13 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const bus = try aws.eventbridge.createEventBus(&client, a, "zig-demo");
+        const info = try aws.eventbridge.describeEventBus(&client, a, "zig-demo");
+        if (!eq(u8, bus.EventBusArn, info.Arn)) return error.BadBus;
+        const sent_events = try aws.eventbridge.putEvents(&client, a, &.{.{ .Source = "zig.demo", .DetailType = "Job", .Detail = "{}", .EventBusName = info.Name }});
+        if (sent_events.hasFailures()) return error.EventRejected;
+        try aws.eventbridge.deleteEventBus(&client, a, info.Name);
+        std.debug.print("PASS EventBridge bus lifecycle and publish\n", .{});
         const first = try aws.lambda.listFunctions(&client, a, .{ .MaxItems = 1 });
         if (first.Functions.len != 1) return error.BadLambdaPage;
         const second = try aws.lambda.listFunctions(&client, a, .{ .Marker = first.NextMarker orelse return error.MissingMarker, .MaxItems = 1 });
