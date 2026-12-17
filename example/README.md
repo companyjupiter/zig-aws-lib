@@ -242,6 +242,9 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [datasync/describe_location_s3.zig](datasync/describe_location_s3.zig) | `zig build example-datasync-describe-location-s3` |
 | [datasync/list_locations.zig](datasync/list_locations.zig) | `zig build example-datasync-list-locations` |
 | [datasync/delete_location.zig](datasync/delete_location.zig) | `zig build example-datasync-delete-location` |
+| [fsx/create_file_system.zig](fsx/create_file_system.zig) | `zig build example-fsx-create-file-system` |
+| [fsx/describe_file_systems.zig](fsx/describe_file_systems.zig) | `zig build example-fsx-describe-file-systems` |
+| [fsx/delete_file_system.zig](fsx/delete_file_system.zig) | `zig build example-fsx-delete-file-system` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
