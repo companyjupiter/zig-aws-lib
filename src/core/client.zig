@@ -19,6 +19,8 @@ pub const Operation = enum {
     ListTopics,
     Publish,
     DeleteTopic,
+    PutMetricData,
+    ListMetrics,
     ListFunctions,
     GetFunctionConfiguration,
     GetQueueUrl,
@@ -67,6 +69,7 @@ pub const Operation = enum {
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "dynamodb",
+            .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
             .GetCallerIdentity, .AssumeRole => "sts",
@@ -84,6 +87,7 @@ pub const Operation = enum {
             .GetSecretValue => "secretsmanager." ++ @tagName(op),
             .Decrypt => "TrentService." ++ @tagName(op),
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "DynamoDB_20120810." ++ @tagName(op),
+            .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
         };
@@ -91,7 +95,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage => "application/x-amz-json-1.0",
+            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
@@ -115,7 +119,7 @@ pub const Operation = enum {
     fn attempts(comptime op: Operation) usize {
         // Only replay a read known to be safe. Billing and inference calls are single shot.
         return switch (op) {
-            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .ListTopics => 3,
+            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .ListTopics, .ListMetrics => 3,
             else => 1,
         };
     }

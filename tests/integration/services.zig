@@ -105,6 +105,10 @@ pub fn main(init: std.process.Init) !void {
     if (init.environ_map.get("TEST_MUTANT") == null) try topics(&client, init.arena.allocator());
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();
+        try aws.cloudwatch.putMetricData(&client, a, "Demo", &.{.{ .MetricName = "Jobs", .Value = 42, .Unit = "Count" }});
+        const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
+        if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
+        std.debug.print("PASS CloudWatch publish and list\n", .{});
         const first = try aws.lambda.listFunctions(&client, a, .{ .MaxItems = 1 });
         if (first.Functions.len != 1) return error.BadLambdaPage;
         const second = try aws.lambda.listFunctions(&client, a, .{ .Marker = first.NextMarker orelse return error.MissingMarker, .MaxItems = 1 });

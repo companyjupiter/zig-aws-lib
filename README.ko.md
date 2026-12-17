@@ -94,6 +94,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | --- | --- |
 | [s3](src/services/s3/root.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
 | [lambda](src/services/lambda/root.zig) | NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
+| [cloudwatch](src/services/cloudwatch/root.zig) | 사용자 지정 지표 값을 전송하고 NextToken으로 지표 목록을 탐색합니다. |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
