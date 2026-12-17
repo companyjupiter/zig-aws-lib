@@ -203,6 +203,15 @@ pub fn main(init: std.process.Init) !void {
                 if (eq(u8, item.Name, "zig_demo")) found = true;
             }
             if (!found) return error.MissingDatabase;
+            {
+                const tables = try glue.getTables(&client, a, "zig_catalog", .{});
+                if (tables.TableList.len != 1) return error.ExpectedGlueTable;
+                const catalog_table = try glue.getTable(&client, a, "zig_catalog", tables.TableList[0].Name);
+                const partitions = try glue.getPartitions(&client, a, "zig_catalog", catalog_table.Name, .{});
+                if (catalog_table.PartitionKeys.len != 1 or partitions.Partitions.len != 1 or partitions.Partitions[0].Values.len != 1 or !eq(u8, partitions.Partitions[0].Values[0], "2026-01-01")) return error.WrongGluePartition;
+                try @field(catalog, "glue-get-tables").run(&client, a);
+                std.debug.print("PASS Glue table and partition report\n", .{});
+            }
             try glue.deleteDatabase(&client, a, "zig_demo");
             std.debug.print("PASS Glue database lifecycle\n", .{});
         }

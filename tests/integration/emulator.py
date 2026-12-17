@@ -154,6 +154,11 @@ def services(base, port, cli, env):
          "--parameters", "ParameterName=log_statement,ParameterValue=all,ApplyMethod=immediate")
     call("athena", "create-named-query", "--name", "zig-demo", "--database", "default",
          "--work-group", "primary", "--query-string", "SELECT 1")
+    call("glue", "create-database", "--database-input", "Name=zig_catalog")
+    call("glue", "create-table", "--database-name", "zig_catalog", "--table-input",
+         "Name=orders,StorageDescriptor={Columns=[{Name=id,Type=string}]},PartitionKeys=[{Name=day,Type=string}]")
+    call("glue", "create-partition", "--database-name", "zig_catalog", "--table-name", "orders",
+         "--partition-input", "Values=[2026-01-01],StorageDescriptor={Columns=[{Name=id,Type=string}]}")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
