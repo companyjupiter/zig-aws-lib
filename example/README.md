@@ -697,6 +697,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### Check key rotation by alias
+
+Set alias in src/operation.zig to an alias for a symmetric KMS key. The report resolves it to a key ARN and reads the rotation schedule without changing it. Grant kms:DescribeKey and kms:GetKeyRotationStatus.
+
+```sh
+python3 example/new_app.py kms/get_key_rotation_status ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -771,6 +781,7 @@ zig build run
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
 | [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/get_key_rotation_status.zig](kms/get_key_rotation_status.zig) | `zig build example-kms-get-key-rotation-status` |
 | [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
 | [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |

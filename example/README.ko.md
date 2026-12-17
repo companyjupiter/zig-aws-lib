@@ -697,6 +697,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### 별칭으로 키 자동 교체 확인
+
+src/operation.zig에 대칭 KMS 키의 별칭을 지정하세요. 키 ARN을 조회한 뒤 설정 변경 없이 자동 교체 여부와 일정을 표시합니다. kms:DescribeKey와 kms:GetKeyRotationStatus 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py kms/get_key_rotation_status ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -771,6 +781,7 @@ zig build run
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
 | [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/get_key_rotation_status.zig](kms/get_key_rotation_status.zig) | `zig build example-kms-get-key-rotation-status` |
 | [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
 | [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |

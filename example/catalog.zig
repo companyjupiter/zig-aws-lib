@@ -28,6 +28,7 @@ pub const @"iam-elasti-cache" = @import("iam/elasti_cache.zig");
 pub const @"iam-elasti-cache-serverless" = @import("iam/elasti_cache_serverless.zig");
 pub const @"iam-rds" = @import("iam/rds.zig");
 pub const @"kms-list-keys" = @import("kms/list_keys.zig");
+pub const @"kms-get-key-rotation-status" = @import("kms/get_key_rotation_status.zig");
 pub const @"kms-describe-key" = @import("kms/describe_key.zig");
 pub const @"kms-list-aliases" = @import("kms/list_aliases.zig");
 pub const @"kms-encrypt" = @import("kms/encrypt.zig");
