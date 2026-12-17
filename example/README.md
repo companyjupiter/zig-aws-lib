@@ -437,6 +437,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### Review DynamoDB snapshots
+
+Replace Example with a table name. Grant dynamodb:ListBackups and dynamodb:DescribeBackup to report status and size. The separate create_backup example starts an asynchronous backup and can incur ongoing storage charges.
+
+```sh
+python3 example/new_app.py dynamodb/list_backups ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -492,6 +502,9 @@ zig build run
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
 | [dynamodb/describe_time_to_live.zig](dynamodb/describe_time_to_live.zig) | `zig build example-dynamodb-describe-time-to-live` |
 | [dynamodb/describe_continuous_backups.zig](dynamodb/describe_continuous_backups.zig) | `zig build example-dynamodb-describe-continuous-backups` |
+| [dynamodb/list_backups.zig](dynamodb/list_backups.zig) | `zig build example-dynamodb-list-backups` |
+| [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
+| [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |
