@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SQS tags keep", "services/sqs/root", "return error.DuplicateTagKey", "return error.EmptyTags"),
     ("SSM metadata page", "services/ssm/root", "size > 50", "size >= 50"),
     ("KMS inventory page", "services/kms/root", "limit > 1000", "limit >= 1000"),
     ("KMS truncated pages", "services/kms/root", "if (!truncated) return;", "if (truncated) return;"),

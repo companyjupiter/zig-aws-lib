@@ -35,6 +35,38 @@ pub fn getQueueUrl(client: *Client, a: Allocator, name: S) !S {
     return result.QueueUrl;
 }
 
+pub const Tag = struct { key: S, value: S };
+pub const Tags = std.json.ArrayHashMap(S);
+
+fn tagMap(a: Allocator, tags: []const Tag) !Tags {
+    if (tags.len == 0) return error.EmptyTags;
+    var result: Tags = .{};
+    errdefer result.deinit(a);
+    for (tags) |tag| {
+        if (tag.key.len == 0) return error.EmptyTagKey;
+        if (result.map.contains(tag.key)) return error.DuplicateTagKey;
+        try result.map.put(a, tag.key, tag.value);
+    }
+    return result;
+}
+/// Existing values for the supplied keys are replaced.
+pub fn tagQueue(c: *Client, a: Allocator, url: S, tags: []const Tag) !void {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    var values = try tagMap(a, tags);
+    defer values.deinit(a);
+    return c.json(a, .TagQueue, .{ .QueueUrl = url, .Tags = values }, void);
+}
+pub fn untagQueue(c: *Client, a: Allocator, url: S, keys: []const S) !void {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    if (keys.len == 0) return error.EmptyTags;
+    for (keys) |key| if (key.len == 0) return error.EmptyTagKey;
+    return c.json(a, .UntagQueue, .{ .QueueUrl = url, .TagKeys = keys }, void);
+}
+pub fn listQueueTags(c: *Client, a: Allocator, url: S) !Tags {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    return (try c.json(a, .ListQueueTags, .{ .QueueUrl = url }, struct { Tags: Tags = .{} })).Tags;
+}
+
 pub const ListOptions = struct {
     QueueNamePrefix: ?S = null,
     NextToken: ?S = null,
@@ -231,4 +263,14 @@ test "SQS creation counts the FIFO suffix within the 80 byte name limit" {
     for ([_]S{ "", ".fifo", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ ".fifo", "bad.queue", "a/b" }) |invalid| try std.testing.expectError(error.InvalidQueueName, createQueue(&client, a, invalid));
     try std.testing.expectError(error.InvalidQueueUrl, deleteQueue(&client, a, ""));
     try std.testing.expectError(error.MissingCredentials, deleteQueue(&client, a, "queue"));
+}
+
+test "SQS tags keep case and reject duplicate keys" {
+    const a = std.testing.allocator;
+    const tag = Tag{ .key = "team", .value = "demo" };
+    try std.testing.expectError(error.DuplicateTagKey, tagMap(a, &.{ tag, tag }));
+    var values = try tagMap(a, &.{ tag, .{ .key = "Team", .value = "" } });
+    defer values.deinit(a);
+    try std.testing.expectEqualStrings("demo", values.map.get("team").?);
+    try std.testing.expectEqualStrings("", values.map.get("Team").?);
 }

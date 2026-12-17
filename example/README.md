@@ -367,6 +367,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### Review queue ownership
+
+Grant sqs:ListQueues and sqs:ListQueueTags to report the team tag across all pages. The separate tag_queue and untag_queue examples overwrite or remove team on zig-demo. Use a test queue.
+
+```sh
+python3 example/new_app.py sqs/list_queue_tags ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -765,6 +775,9 @@ zig build run
 | [sqs/create_fifo_queue.zig](sqs/create_fifo_queue.zig) | `zig build example-sqs-create-fifo-queue` |
 | [sqs/delete_queue.zig](sqs/delete_queue.zig) | `zig build example-sqs-delete-queue` |
 | [sqs/get_queue_url.zig](sqs/get_queue_url.zig) | `zig build example-sqs-get-queue-url` |
+| [sqs/list_queue_tags.zig](sqs/list_queue_tags.zig) | `zig build example-sqs-list-queue-tags` |
+| [sqs/tag_queue.zig](sqs/tag_queue.zig) | `zig build example-sqs-tag-queue` |
+| [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
