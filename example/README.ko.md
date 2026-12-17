@@ -41,9 +41,11 @@ cd ../sender
 zig build run
 ```
 
-**실제 AWS 호출은 비용이 들거나 리소스를 변경·삭제할 수 있습니다.** 먼저 `src/operation.zig`의 대상과 입력을 확인하세요. 발송 예제의 QueueUrl과 MessageBody를 바꾼 뒤 큐와 같은 리전에서 `AWS_REGION=us-east-1 zig build run -- --live`를 실행하면 메시지 ID를 확인할 수 있습니다. 생성한 앱은 상대 경로로 라이브러리를 참조합니다. 앱을 옮기면 `build.zig.zon`의 경로도 수정하세요.
+**실제 AWS 호출은 비용이 들거나 리소스를 변경·삭제할 수 있습니다.** 먼저 `src/operation.zig`의 대상과 입력을 확인하세요. 발송 예제의 큐 이름 jobs와 MessageBody를 바꾼 뒤 큐와 같은 리전에서 `AWS_REGION=us-east-1 zig build run -- --live`를 실행하면 메시지 ID를 확인할 수 있습니다. 생성한 앱은 상대 경로로 라이브러리를 참조합니다. 앱을 옮기면 `build.zig.zon`의 경로도 수정하세요.
 
 기존 앱에서는 [빌드 설정](application/build.zig)으로 aws 모듈을 연결하고 원하는 파일을 src/operation.zig로 복사하세요. 초기화한 클라이언트와 요청별 아레나 할당자를 `try @import("operation.zig").run(&client, arena.allocator());`에 전달합니다. 응답을 다 사용한 후 아레나를 해제하세요.
+
+큐 이름으로 URL을 조회하므로 발송 앱에는 sqs:GetQueueUrl과 sqs:SendMessage 권한이 필요합니다. create_queue는 같은 이름과 속성의 기존 큐 URL을 반환할 수 있습니다. delete_queue는 남은 메시지까지 삭제하므로 테스트용 큐인지 먼저 확인하세요.
 
 ### 월별 비용 예산 확인
 
@@ -303,6 +305,9 @@ zig build run
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
 | [sns/delete_topic.zig](sns/delete_topic.zig) | `zig build example-sns-delete-topic` |
+| [sqs/create_queue.zig](sqs/create_queue.zig) | `zig build example-sqs-create-queue` |
+| [sqs/create_fifo_queue.zig](sqs/create_fifo_queue.zig) | `zig build example-sqs-create-fifo-queue` |
+| [sqs/delete_queue.zig](sqs/delete_queue.zig) | `zig build example-sqs-delete-queue` |
 | [sqs/get_queue_url.zig](sqs/get_queue_url.zig) | `zig build example-sqs-get-queue-url` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |

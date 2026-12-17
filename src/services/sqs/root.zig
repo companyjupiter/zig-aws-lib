@@ -4,11 +4,33 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
-pub fn getQueueUrl(client: *Client, a: Allocator, name: S) !S {
+fn validateQueueName(name: S) !void {
     if (name.len == 0 or name.len > 80) return error.InvalidQueueName;
     const base = if (std.mem.endsWith(u8, name, ".fifo")) name[0 .. name.len - 5] else name;
     if (base.len == 0) return error.InvalidQueueName;
     for (base) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidQueueName;
+}
+
+/// Names ending in .fifo create FIFO queues. Other names create standard queues.
+/// AWS may return an existing queue with matching attributes.
+pub fn createQueue(client: *Client, a: Allocator, name: S) !S {
+    try validateQueueName(name);
+    const Result = struct { QueueUrl: S };
+    const result = if (std.mem.endsWith(u8, name, ".fifo"))
+        try client.json(a, .CreateQueue, .{ .QueueName = name, .Attributes = .{ .FifoQueue = "true" } }, Result)
+    else
+        try client.json(a, .CreateQueue, .{ .QueueName = name }, Result);
+    return result.QueueUrl;
+}
+
+/// Deletion also removes any remaining messages.
+pub fn deleteQueue(client: *Client, a: Allocator, url: S) !void {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    return client.json(a, .DeleteQueue, .{ .QueueUrl = url }, void);
+}
+
+pub fn getQueueUrl(client: *Client, a: Allocator, name: S) !S {
+    try validateQueueName(name);
     const result = try client.json(a, .GetQueueUrl, .{ .QueueName = name }, struct { QueueUrl: S });
     return result.QueueUrl;
 }
@@ -196,4 +218,17 @@ test "SQS receipts and visibility limits are checked before transport" {
     try validateVisibility(0);
     try validateVisibility(43200);
     try std.testing.expectError(error.InvalidVisibilityTimeout, validateVisibility(43201));
+}
+
+test "SQS creation counts the FIFO suffix within the 80 byte name limit" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    try std.testing.expectError(error.MissingCredentials, createQueue(&client, a, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ ".fifo"));
+    try std.testing.expectError(error.MissingCredentials, createQueue(&client, a, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+    for ([_]S{ "", ".fifo", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ ".fifo", "bad.queue", "a/b" }) |invalid| try std.testing.expectError(error.InvalidQueueName, createQueue(&client, a, invalid));
+    try std.testing.expectError(error.InvalidQueueUrl, deleteQueue(&client, a, ""));
+    try std.testing.expectError(error.MissingCredentials, deleteQueue(&client, a, "queue"));
 }

@@ -157,7 +157,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [globalaccelerator](src/services/globalaccelerator/root.zig) | 표준 액셀러레이터 생성·조회·목록·삭제 |
 | [budgets](src/services/budgets/root.zig) | 월별 비용 예산 생성, 예산 한도와 실제 지출 조회, 목록 및 삭제 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
-| [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
+| [sqs](src/services/sqs/root.zig) | 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
 | [kms](src/services/kms/root.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
