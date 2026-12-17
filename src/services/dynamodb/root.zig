@@ -10,6 +10,44 @@ pub const Get = types.Get;
 pub const Write = types.Write;
 pub const Page = types.Page;
 
+pub const Key = types.Key;
+pub const CreateOptions = types.CreateOptions;
+pub const Table = types.Table;
+
+fn validateCreate(input: CreateOptions) !void {
+    if (input.name.len < 3 or input.name.len > 255) return error.InvalidTableName;
+    for (input.name) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, "_.-", ch) == null) return error.InvalidTableName;
+    if (input.partition_key.name.len == 0 or input.partition_key.name.len > 255) return error.InvalidKeyName;
+    if (input.sort_key) |key| {
+        if (key.name.len == 0 or key.name.len > 255) return error.InvalidKeyName;
+        if (std.mem.eql(u8, key.name, input.partition_key.name)) return error.DuplicateKey;
+    }
+}
+
+/// Creates an on-demand table. Wait for ACTIVE before accessing items.
+pub fn createTable(c: *api.Client, a: Allocator, input: CreateOptions) !Table {
+    try validateCreate(input);
+    var attrs: [2]types.Attribute = undefined;
+    var schema: [2]types.Schema = undefined;
+    const keys = [_]Key{ input.partition_key, input.sort_key orelse input.partition_key };
+    const count: usize = if (input.sort_key == null) 1 else 2;
+    for (keys[0..count], 0..) |key, i| {
+        attrs[i] = .{ .AttributeName = key.name, .AttributeType = @tagName(key.kind) };
+        schema[i] = .{ .AttributeName = key.name, .KeyType = if (i == 0) "HASH" else "RANGE" };
+    }
+    const result = try c.json(a, .CreateTable, .{ .TableName = input.name, .BillingMode = "PAY_PER_REQUEST", .KeySchema = schema[0..count], .AttributeDefinitions = attrs[0..count] }, struct { TableDescription: Table });
+    return result.TableDescription;
+}
+pub fn describeTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
+    const result = try c.json(a, .DescribeTable, .{ .TableName = name }, struct { Table: Table });
+    return result.Table;
+}
+/// Removes the entire table and all items.
+pub fn deleteTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
+    const result = try c.json(a, .DeleteTable, .{ .TableName = name }, struct { TableDescription: Table });
+    return result.TableDescription;
+}
+
 pub fn listTables(c: *api.Client, a: Allocator, options: Options) !Tables {
     if (options.Limit == 0 or options.Limit > 100) return error.InvalidPageSize;
     const page = try c.json(a, .ListTables, options, Tables);
@@ -45,4 +83,21 @@ test "DynamoDB request validation never queries the network without an identity"
     try std.testing.expectError(error.InvalidPageSize, listTables(&client, a, .{ .Limit = 101 }));
     inline for (.{ getItem, putItem, updateItem, deleteItem, query, scan }) |call|
         try std.testing.expectError(error.MissingCredentials, call(&client, a, .{ .TableName = "example" }));
+}
+
+test "DynamoDB on-demand table names start at three characters" {
+    var input: CreateOptions = .{ .name = "abc", .partition_key = .{ .name = "pk" } };
+    try validateCreate(input);
+    for ([_][]const u8{ "ab", "a/b", "bad name" }) |name| {
+        input.name = name;
+        try std.testing.expectError(error.InvalidTableName, validateCreate(input));
+    }
+}
+test "DynamoDB sort and partition keys must differ" {
+    var input: CreateOptions = .{ .name = "demo", .partition_key = .{ .name = "pk" }, .sort_key = .{ .name = "sk", .kind = .N } };
+    try validateCreate(input);
+    input.sort_key = .{ .name = "pk" };
+    try std.testing.expectError(error.DuplicateKey, validateCreate(input));
+    input.sort_key = .{ .name = "" };
+    try std.testing.expectError(error.InvalidKeyName, validateCreate(input));
 }

@@ -743,6 +743,14 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed.repositoryArn, created.repositoryArn)) return error.WrongPublicDeletion;
             std.debug.print("PASS ECR Public repository lifecycle and image inventory\n", .{});
         }
+        {
+            try @field(catalog, "dynamodb-create-table").run(&client, a);
+            const table_info = try aws.dynamodb.describeTable(&client, a, "zig-order-demo");
+            if (table_info.KeySchema.len != 2 or !eq(u8, table_info.KeySchema[0].KeyType, "HASH") or !eq(u8, table_info.KeySchema[1].KeyType, "RANGE") or !eq(u8, table_info.KeySchema[1].AttributeName, "sk")) return error.BadTableKeys;
+            const removed_table = try aws.dynamodb.deleteTable(&client, a, table_info.TableName);
+            if (!eq(u8, removed_table.TableName, table_info.TableName)) return error.WrongTableDeleted;
+            std.debug.print("PASS DynamoDB on-demand orders table lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

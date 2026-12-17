@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("DynamoDB on-demand", "services/dynamodb/root", "input.name.len < 3", "input.name.len <= 3"),
+    ("DynamoDB sort", "services/dynamodb/root", "if (std.mem.eql(u8, key.name, input.partition_key.name))", "if (!std.mem.eql(u8, key.name, input.partition_key.name))"),
     ("ECR Public signing", "core/operations", '"api.ecr-public"', '"api.ecr"'),
     ("ECR Public page", "services/ecrpublic/root", "size > 1000", "size >= 1000"),
     ("ECR Public filters", "services/ecrpublic/root", "filtered and", "filtered or"),

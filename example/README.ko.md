@@ -87,6 +87,16 @@ cd ../public-images
 zig build run
 ```
 
+### DynamoDB 주문 저장
+
+문자열 파티션 키와 숫자 정렬 키로 zig-order-demo를 생성합니다. ACTIVE 상태를 기다려 주문을 조건부로 저장하고 강력한 일관성으로 읽어 확인합니다. 실행 후에도 테이블이 남아 비용이 발생할 수 있습니다. 직접 만든 테이블인지 확인한 뒤 dynamodb/delete_table로 정리하세요.
+
+```sh
+python3 example/new_app.py dynamodb/create_table ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -140,6 +150,9 @@ zig build run
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
+| [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
+| [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |
+| [dynamodb/delete_table.zig](dynamodb/delete_table.zig) | `zig build example-dynamodb-delete-table` |
 | [dynamodb/list_tables.zig](dynamodb/list_tables.zig) | `zig build example-dynamodb-list-tables` |
 | [dynamodb/put_item.zig](dynamodb/put_item.zig) | `zig build example-dynamodb-put-item` |
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
