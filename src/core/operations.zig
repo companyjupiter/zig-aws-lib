@@ -260,6 +260,9 @@ pub const Operation = enum {
     GetApi,
     GetRoutes,
     GetStages,
+    ListDomainNames,
+    DescribeDomain,
+    ListVersions,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1033,6 +1036,15 @@ const services = [_]Service{
             .{ .id = .GetApi, .method = .GET, .retry = true },
             .{ .id = .GetRoutes, .method = .GET, .retry = true },
             .{ .id = .GetStages, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "es",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListDomainNames, .method = .GET, .retry = true },
+            .{ .id = .DescribeDomain, .method = .GET, .retry = true },
+            .{ .id = .ListVersions, .method = .GET, .retry = true },
         },
     },
     .{
