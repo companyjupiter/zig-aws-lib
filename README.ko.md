@@ -124,7 +124,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [transcribe](src/services/transcribe/root.zig) | 사용자 지정 어휘 생성·조회·목록 조회·삭제 |
 | [translate](src/services/translate/root.zig) | 텍스트 번역, 지원 언어 및 사용자 지정 용어 목록 조회 |
 | [comprehend](src/services/comprehend/root.zig) | 텍스트의 주요 언어·감정·핵심 문구·개체 분석 |
-| [cloudtrail](src/services/cloudtrail/root.zig) | 추적 목록과 설정 조회, 필터 및 페이지 토큰을 이용한 이벤트 검색 |
+| [cloudtrail](src/services/cloudtrail/root.zig) | 추적별 로깅 상태와 이벤트 선택기 조회. 추적 목록과 설정 조회, 필터 및 페이지 토큰을 이용한 이벤트 검색 |
 | [tagging](src/services/tagging/root.zig) | 태그로 리소스 검색 및 태그 키·값 목록 조회 |
 | [config](src/services/config/root.zig) | AWS Config 관리형 규칙 등록·조회·삭제 |
 | [sagemaker](src/services/sagemaker/root.zig) | SageMaker 모델 생성·상세 조회·목록 조회·삭제 |

@@ -179,6 +179,15 @@ def services(base, port, cli, env):
         if "CiphertextBlob" in result:
             env["TEST_CIPHER"] = result["CiphertextBlob"]
     account = call("sts", "get-caller-identity")["Account"]
+    call("s3api", "create-bucket", "--bucket", "zig-demo-trails")
+    principal = {"Service": "cloudtrail.amazonaws.com"}
+    trail_policy = {"Version": "2012-10-17", "Statement": [
+        {"Effect": "Allow", "Principal": principal, "Action": "s3:GetBucketAcl", "Resource": "arn:aws:s3:::zig-demo-trails"},
+        {"Effect": "Allow", "Principal": principal, "Action": "s3:PutObject",
+         "Resource": f"arn:aws:s3:::zig-demo-trails/AWSLogs/{account}/*",
+         "Condition": {"StringEquals": {"s3:x-amz-acl": "bucket-owner-full-control"}}}]}
+    call("s3api", "put-bucket-policy", "--bucket", "zig-demo-trails", "--policy", json.dumps(trail_policy))
+    call("cloudtrail", "create-trail", "--name", "zig-demo", "--s3-bucket-name", "zig-demo-trails")
     queue = call("sqs", "create-queue", "--queue-name", "zig-subscriptions")["QueueUrl"]
     queue_arn = call("sqs", "get-queue-attributes", "--queue-url", queue, "--attribute-names", "QueueArn")["Attributes"]["QueueArn"]
     call("events", "put-rule", "--name", "zig-demo-target", "--event-pattern", json.dumps({"source": ["zig.demo"]}),

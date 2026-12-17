@@ -507,6 +507,16 @@ cd ../batch-report
 zig build run
 ```
 
+### CloudTrail 로깅 확인
+
+cloudtrail:DescribeTrails, cloudtrail:GetTrailStatus, cloudtrail:GetEventSelectors 권한으로 현재 리전에서 생성한 추적의 로깅 상태와 전달 오류 여부, 선택기 수를 확인합니다. 이벤트 본문은 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py cloudtrail/get_trail_status ../cloudtrail-demo
+cd ../cloudtrail-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -707,6 +717,8 @@ zig build run
 | [comprehend/detect_sentiment.zig](comprehend/detect_sentiment.zig) | `zig build example-comprehend-detect-sentiment` |
 | [comprehend/detect_key_phrases.zig](comprehend/detect_key_phrases.zig) | `zig build example-comprehend-detect-key-phrases` |
 | [comprehend/detect_entities.zig](comprehend/detect_entities.zig) | `zig build example-comprehend-detect-entities` |
+| [cloudtrail/get_trail_status.zig](cloudtrail/get_trail_status.zig) | `zig build example-cloudtrail-get-trail-status` |
+| [cloudtrail/get_event_selectors.zig](cloudtrail/get_event_selectors.zig) | `zig build example-cloudtrail-get-event-selectors` |
 | [cloudtrail/list_trails.zig](cloudtrail/list_trails.zig) | `zig build example-cloudtrail-list-trails` |
 | [cloudtrail/describe_trails.zig](cloudtrail/describe_trails.zig) | `zig build example-cloudtrail-describe-trails` |
 | [cloudtrail/lookup_events.zig](cloudtrail/lookup_events.zig) | `zig build example-cloudtrail-lookup-events` |

@@ -102,6 +102,8 @@ pub const Operation = enum {
     DetectKeyPhrases,
     DetectEntities,
     ListTrails,
+    GetTrailStatus,
+    GetEventSelectors,
     DescribeTrails,
     LookupEvents,
     GetResources,
@@ -728,6 +730,8 @@ const services = [_]Service{
         .protocol = .{ .json11 = "com.amazonaws.cloudtrail.v20131101.CloudTrail_20131101" },
         .operations = &.{
             .{ .id = .ListTrails },
+            .{ .id = .GetTrailStatus, .retry = true },
+            .{ .id = .GetEventSelectors, .retry = true },
             .{ .id = .DescribeTrails },
             .{ .id = .LookupEvents },
         },

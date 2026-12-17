@@ -295,7 +295,13 @@ pub fn main(init: std.process.Init) !void {
             const ct = aws.cloudtrail;
             const trails = try ct.listTrails(&client, a, null);
             const described_trails = try ct.describeTrails(&client, a, .{});
-            if (trails.Trails.len != 0 or described_trails.trailList.len != 0) return error.UnexpectedTrail;
+            if (trails.Trails.len != 1 or described_trails.trailList.len != 1) return error.UnexpectedTrail;
+            const trail_id = trails.Trails[0].TrailARN;
+            const trail_status = try ct.getTrailStatus(&client, a, trail_id);
+            const selectors = try ct.getEventSelectors(&client, a, trail_id);
+            if (trail_status.IsLogging or selectors.EventSelectors.len != 1 or selectors.EventSelectors[0].IncludeManagementEvents != true) return error.WrongTrailSettings;
+            try @field(catalog, "cloudtrail-get-trail-status").run(&client, a);
+            std.debug.print("PASS CloudTrail logging and event selectors\n", .{});
             const events_page = try ct.lookupEvents(&client, a, .{ .MaxResults = 1, .LookupAttributes = &.{.{ .AttributeKey = "EventName", .AttributeValue = "CreateBucket" }} });
             if (events_page.Events.len > 1) return error.InvalidPage;
             for (events_page.Events) |event| if (!eq(u8, event.EventName, "CreateBucket")) return error.WrongEvent;

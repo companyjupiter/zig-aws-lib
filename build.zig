@@ -215,6 +215,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "comprehend-detect-sentiment",
         "comprehend-detect-key-phrases",
         "comprehend-detect-entities",
+        "cloudtrail-get-trail-status",
+        "cloudtrail-get-event-selectors",
         "cloudtrail-list-trails",
         "cloudtrail-describe-trails",
         "cloudtrail-lookup-events",

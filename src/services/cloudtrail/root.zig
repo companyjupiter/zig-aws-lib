@@ -4,6 +4,24 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const Status = struct { IsLogging: bool, LatestDeliveryTime: ?f64 = null, LatestDeliveryError: ?S = null };
+pub const Selectors = struct {
+    TrailARN: S,
+    EventSelectors: []const struct { ReadWriteType: ?S = null, IncludeManagementEvents: ?bool = null, DataResources: []const struct { Type: S, Values: []const S = &.{} } = &.{} } = &.{},
+    AdvancedEventSelectors: []const struct { Name: ?S = null, FieldSelectors: []const struct { Field: S, Equals: []const S = &.{}, StartsWith: []const S = &.{}, EndsWith: []const S = &.{}, NotEquals: []const S = &.{}, NotStartsWith: []const S = &.{}, NotEndsWith: []const S = &.{} } = &.{} } = &.{},
+};
+fn validateTrail(id: S) !void {
+    if (std.mem.startsWith(u8, id, "arn:")) return;
+    if (id.len < 3 or id.len > 128) return error.InvalidTrailName;
+}
+pub fn getTrailStatus(c: *Client, a: A, id: S) !Status {
+    try validateTrail(id);
+    return c.json(a, .GetTrailStatus, .{ .Name = id }, Status);
+}
+pub fn getEventSelectors(c: *Client, a: A, id: S) !Selectors {
+    try validateTrail(id);
+    return c.json(a, .GetEventSelectors, .{ .TrailName = id }, Selectors);
+}
 pub const Trail = struct { Name: S, TrailARN: S, HomeRegion: ?S = null, S3BucketName: ?S = null, S3KeyPrefix: ?S = null, IsMultiRegionTrail: ?bool = null, LogFileValidationEnabled: ?bool = null };
 pub const Page = struct { Trails: []const Trail, NextToken: ?S = null };
 pub const DescribeOptions = struct { trailNameList: ?[]const S = null, includeShadowTrails: ?bool = null };
@@ -43,4 +61,12 @@ pub fn describeTrails(c: *Client, a: A, options: DescribeOptions) !Description {
 pub fn lookupEvents(c: *Client, a: A, options: LookupOptions) !Events {
     try options.validate();
     return c.json(a, .LookupEvents, options, Events);
+}
+
+test "CloudTrail status accepts names of three to 128 characters" {
+    const name: [129]u8 = @splat('a');
+    try validateTrail("abc");
+    try validateTrail(name[0..128]);
+    try std.testing.expectError(error.InvalidTrailName, validateTrail("ab"));
+    try std.testing.expectError(error.InvalidTrailName, validateTrail(&name));
 }
