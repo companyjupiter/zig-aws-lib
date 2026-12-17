@@ -26,3 +26,22 @@ pub fn deleteRepository(c: *Client, a: A, name: S) !Repository {
 pub fn listImages(c: *Client, a: A, options: ListOptions) !Images {
     return c.json(a, .ListImages, options, Images);
 }
+
+pub const Details = struct { imageDetails: []const struct { imageDigest: S, imageTags: []const S = &.{}, imageSizeInBytes: ?u64 = null }, nextToken: ?S = null };
+pub const Scanning = struct { scanType: S, rules: []const struct { scanFrequency: S, repositoryFilters: []const struct { filter: S, filterType: S } } = &.{} };
+fn validateOptions(options: ListOptions) !void {
+    if (options.maxResults) |limit| if (limit == 0 or limit > 1000) return error.InvalidPageSize;
+}
+pub fn describeImages(c: *Client, a: A, options: ListOptions) !Details {
+    try validateOptions(options);
+    const page = try c.json(a, .DescribeImages, options, Details);
+    if (page.nextToken) |next| if (@import("std").mem.eql(u8, next, options.nextToken orelse "")) return error.InvalidNextToken;
+    return page;
+}
+pub fn getRegistryScanningConfiguration(c: *Client, a: A) !Scanning {
+    return (try c.json(a, .GetRegistryScanningConfiguration, struct {}{}, struct { scanningConfiguration: Scanning })).scanningConfiguration;
+}
+test "ECR private image pages allow one to 1000 entries" {
+    try validateOptions(.{ .repositoryName = "demo", .maxResults = 1000 });
+    for ([_]u32{ 0, 1001 }) |limit| try @import("std").testing.expectError(error.InvalidPageSize, validateOptions(.{ .repositoryName = "demo", .maxResults = limit }));
+}

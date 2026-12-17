@@ -1006,6 +1006,14 @@ pub fn main(init: std.process.Init) !void {
         if (repos.repositories.len != 1 or !eq(u8, repo.repositoryArn, repos.repositories[0].repositoryArn)) return error.BadRepository;
         const images = try ecr.listImages(&client, a, .{ .repositoryName = repo.repositoryName });
         if (images.imageIds.len != 0) return error.UnexpectedImage;
+        {
+            const details = try ecr.describeImages(&client, a, .{ .repositoryName = "zig-image" });
+            if (details.imageDetails.len != 1 or details.imageDetails[0].imageTags.len != 1 or !eq(u8, details.imageDetails[0].imageTags[0], "demo")) return error.WrongImageTag;
+            const scanning = try ecr.getRegistryScanningConfiguration(&client, a);
+            if (!eq(u8, scanning.scanType, "BASIC")) return error.WrongScanningType;
+            try @field(catalog, "ecr-get-registry-scanning-configuration").run(&client, a);
+            std.debug.print("PASS ECR tag and registry scanning report\n", .{});
+        }
         const deleted_repo = try ecr.deleteRepository(&client, a, repo.repositoryName);
         if (!eq(u8, repo.repositoryArn, deleted_repo.repositoryArn)) return error.WrongRepository;
         std.debug.print("PASS ECR repository lifecycle and image list\n", .{});

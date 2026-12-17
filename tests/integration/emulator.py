@@ -138,6 +138,9 @@ def services(base, port, cli, env):
     call("schemas", "create-schema", "--registry-name", "zig-demo", "--schema-name", "Order",
          "--type", "JSONSchemaDraft4", "--content", '{"type":"object"}')
     call("iot", "create-thing", "--thing-name", "zig-demo")
+    call("ecr", "create-repository", "--repository-name", "zig-image")
+    call("ecr", "put-image", "--repository-name", "zig-image", "--image-tag", "demo",
+         "--image-manifest", json.dumps({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.manifest.v1+json", "layers": []}))
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

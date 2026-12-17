@@ -327,6 +327,16 @@ cd ../iot-report
 zig build run
 ```
 
+### Review ECR image tags and scanning rules
+
+Grant ecr:GetRegistryScanningConfiguration, ecr:DescribeRepositories and ecr:DescribeImages. The report lists registry rules and image tags. It does not start a scan or report vulnerability findings.
+
+```sh
+python3 example/new_app.py ecr/get_registry_scanning_configuration ../ecr-demo
+cd ../ecr-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -457,6 +467,8 @@ zig build run
 | [ecr/create_repository.zig](ecr/create_repository.zig) | `zig build example-ecr-create-repository` |
 | [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
 | [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
+| [ecr/describe_images.zig](ecr/describe_images.zig) | `zig build example-ecr-describe-images` |
+| [ecr/get_registry_scanning_configuration.zig](ecr/get_registry_scanning_configuration.zig) | `zig build example-ecr-get-registry-scanning-configuration` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
 | [codebuild/list_projects.zig](codebuild/list_projects.zig) | `zig build example-codebuild-list-projects` |
