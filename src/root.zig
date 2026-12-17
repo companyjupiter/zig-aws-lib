@@ -43,6 +43,7 @@ pub const dms = @import("services/dms/root.zig");
 pub const servicequotas = @import("services/servicequotas/root.zig");
 pub const pricing = @import("services/pricing/root.zig");
 pub const textract = @import("services/textract/root.zig");
+pub const wafv2 = @import("services/wafv2/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -106,6 +107,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = servicequotas;
     _ = pricing;
     _ = textract;
+    _ = wafv2;
     _ = sns;
     _ = sqs;
     _ = ssm;

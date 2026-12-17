@@ -229,6 +229,11 @@ zig build examples  # 전체 실행
 | [textract/list_adapters.zig](textract/list_adapters.zig) | `zig build example-textract-list-adapters` |
 | [textract/update_adapter.zig](textract/update_adapter.zig) | `zig build example-textract-update-adapter` |
 | [textract/delete_adapter.zig](textract/delete_adapter.zig) | `zig build example-textract-delete-adapter` |
+| [wafv2/create_ip_set.zig](wafv2/create_ip_set.zig) | `zig build example-wafv2-create-ip-set` |
+| [wafv2/get_ip_set.zig](wafv2/get_ip_set.zig) | `zig build example-wafv2-get-ip-set` |
+| [wafv2/list_ip_sets.zig](wafv2/list_ip_sets.zig) | `zig build example-wafv2-list-ip-sets` |
+| [wafv2/update_ip_set.zig](wafv2/update_ip_set.zig) | `zig build example-wafv2-update-ip-set` |
+| [wafv2/delete_ip_set.zig](wafv2/delete_ip_set.zig) | `zig build example-wafv2-delete-ip-set` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
