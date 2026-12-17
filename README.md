@@ -2,13 +2,25 @@
 
 Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패키지 식별자는 `zig_aws_lib`, 모듈 이름은 `aws`입니다. 외부 패키지와 AWS CLI가 필요 없습니다.
 
-## 시작하기
+## 1분 안에 실행하기
+
+Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](examples/quickstart/main.zig)를 실행할 수 있습니다.
+
+```sh
+git clone https://github.com/companyjupiter/zig-aws-lib.git
+cd zig-aws-lib/examples/quickstart
+zig build run
+```
+
+예제는 가짜 자격 증명으로 다운로드 URL을 로컬에서 서명한 뒤 길이만 출력합니다. AWS 계정이나 네트워크 연결은 실행에 필요 없습니다. 저장소 루트에서 아래 명령으로 전체 테스트를 실행합니다.
 
 ```sh
 zig build test
 ```
 
-단위 시험과 [사용 예제](example.zig) 컴파일에는 AWS 계정과 네트워크가 필요 없습니다. 압축 파일이 있다면 소비 프로젝트에서 다음 명령으로 의존성을 등록합니다.
+## 내 프로젝트에 추가하기
+
+라이브러리 압축 파일이 있다면 프로젝트 루트에서 다음 명령으로 의존성을 등록합니다.
 
 ```sh
 zig fetch --save=zig_aws_lib /path/to/zig-aws-lib-0.3.0-dev.tar.gz
@@ -33,11 +45,27 @@ exe.root_module.addImport("aws", dep.module("aws"));
 const aws = @import("aws");
 ```
 
+## S3에 문자열 올리기
+
+인증을 설정한 클라이언트와 아레나 할당자를 전달합니다. 다음 함수는 실제로 S3에 쓰며, 같은 키가 이미 있으면 덮어쓰지 않습니다. 버킷 리전과 클라이언트 리전을 일치시키세요.
+
+```zig
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) !void {
+    const bucket = try aws.s3.Bucket.init(client, a, name);
+    try bucket.putBytes(a, "hello.txt", "Hello, Zig!", .{ .once = true });
+}
+```
+
+`putBytes`는 문자열과 바이너리 데이터(`[]const u8`)를 받으며 SHA-256을 자동 계산합니다. 호출이 끝날 때까지 데이터를 변경하지 마세요. `putObject`와 동일하게 `.encryption`과 `.mtime`을 지원합니다. 두 함수 모두 기본값은 덮어쓰기 허용입니다.
+
 ## 제공 기능
 
 | 모듈 | 기능 |
 | --- | --- |
-| [s3](s3.zig) | 일반 버킷의 목록·조회·체크섬·단일 파일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
+| [s3](s3.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
 | [ssm](ssm.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](secretsmanager.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
 | [kms](kms.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |

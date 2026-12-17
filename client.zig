@@ -110,7 +110,7 @@ pub const Input = struct {
     host: S,
     path: S = "/",
     query: S = "",
-    body: []u8 = &.{},
+    body: S = "",
     file: ?Io.File = null,
     hash: ?S = null,
     extra: []const Header = &.{},
@@ -178,8 +178,11 @@ pub const Client = struct {
         const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
         const creds = try c.resolve(now);
         const date = try sig.timestamp(now);
-        const digest = sig.sha256(input.body);
-        const hash = input.hash orelse &digest;
+        var digest: [64]u8 = undefined;
+        const hash = input.hash orelse blk: {
+            digest = sig.sha256(input.body);
+            break :blk &digest;
+        };
         var headers: std.ArrayList(Header) = .empty;
         try headers.appendSlice(a, &.{
             .{ .name = "host", .value = input.host },
@@ -256,7 +259,10 @@ pub const Client = struct {
             try body.end();
             if ((try file.stat(c.http.io)).size != length) return error.FileChanged;
         } else if (method.requestHasBody()) {
-            try req.sendBodyComplete(input.body);
+            req.transfer_encoding = .{ .content_length = input.body.len };
+            var body = try req.sendBody(&.{});
+            try body.writer.writeAll(input.body);
+            try body.end();
         } else try req.sendBodiless();
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };

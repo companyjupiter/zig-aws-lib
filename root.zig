@@ -33,6 +33,9 @@ test "region and endpoint checks precede credentials and transport" {
     try std.testing.expectError(error.InvalidEndpoint, client.request(a, .GetParameter, .{ .host = "ssm.us-east-1.amazonaws.com.example.org" }));
     try std.testing.expectError(error.InvalidTarget, client.request(a, .HeadObject, .{ .host = bucket.host, .path = "/key?unsigned" }));
     try std.testing.expectError(error.MissingCredentials, secretsmanager.getSecretValue(&client, a, "example"));
+    try std.testing.expectError(error.InvalidKey, bucket.putBytes(a, "", "hello", .{}));
+    try std.testing.expectError(error.InvalidKeyId, bucket.putBytes(a, "key", "", .{ .encryption = .{ .kms = "" } }));
+    try std.testing.expectError(error.MissingCredentials, bucket.putBytes(a, "key", "hello", .{ .once = true }));
     try std.testing.expectError(error.MissingCredentials, bucket.getObject(a, "example"));
     try std.testing.expectError(error.MissingCredentials, ssm.getParameter(&client, a, "/example", false));
     try std.testing.expectError(error.MissingCredentials, sts.getCallerIdentity(&client, a));

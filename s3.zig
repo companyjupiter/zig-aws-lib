@@ -1,4 +1,4 @@
-//! Regional S3 general-purpose buckets. Stream an already-hashed, open file.
+//! Regional S3 general-purpose buckets. Upload bytes or stream an already-hashed, open file.
 const std = @import("std");
 const api = @import("client.zig");
 const sig = @import("sigv4.zig");
@@ -137,17 +137,38 @@ pub const Bucket = struct {
         });
         return .{ .checksum = res.checksum, .kind = res.checksum_type };
     }
-    pub fn putObject(b: Bucket, a: Allocator, key: S, file: std.Io.File, sha: S, options: struct { mtime: ?S = null, once: bool = false, encryption: Encryption = .bucket_default }) !void {
+    pub const PutOptions = struct {
+        mtime: ?S = null,
+        once: bool = false,
+        encryption: Encryption = .bucket_default,
+    };
+
+    /// Borrow bytes for this call. The same digest signs and checks the payload.
+    pub fn putBytes(b: Bucket, a: Allocator, key: S, bytes: S, options: PutOptions) !void {
+        var digest: [32]u8 = undefined;
+        std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
+        const sha = std.fmt.bytesToHex(digest, .lower);
+        return b.put(a, key, .{ .host = b.host, .body = bytes, .hash = &sha }, &digest, options);
+    }
+
+    pub fn putObject(b: Bucket, a: Allocator, key: S, file: std.Io.File, sha: S, options: PutOptions) !void {
         var digest: [32]u8 = undefined;
         if (sha.len != 64) return error.InvalidChecksum;
         _ = try std.fmt.hexToBytes(&digest, sha);
+        return b.put(a, key, .{ .host = b.host, .file = file, .hash = sha }, &digest, options);
+    }
+
+    fn put(b: Bucket, a: Allocator, key: S, source: api.Input, digest: *const [32]u8, options: PutOptions) !void {
         var checksum: [44]u8 = undefined;
         var headers: std.ArrayList(std.http.Header) = .empty;
-        try headers.append(a, .{ .name = "x-amz-checksum-sha256", .value = std.base64.standard.Encoder.encode(&checksum, &digest) });
+        try headers.append(a, .{ .name = "x-amz-checksum-sha256", .value = std.base64.standard.Encoder.encode(&checksum, digest) });
         if (options.once) try headers.append(a, .{ .name = "if-none-match", .value = "*" });
         try options.encryption.add(a, &headers);
         if (options.mtime) |date| try headers.append(a, .{ .name = "x-amz-meta-mtime", .value = date });
-        _ = try b.client.request(a, .PutObject, .{ .host = b.host, .path = try b.path(a, key), .extra = headers.items, .file = file, .hash = sha });
+        var input = source;
+        input.path = try b.path(a, key);
+        input.extra = headers.items;
+        _ = try b.client.request(a, .PutObject, input);
     }
     pub fn deleteObject(b: Bucket, a: Allocator, key: S) !void {
         _ = try b.client.request(a, .DeleteObject, .{ .host = b.host, .path = try b.path(a, key) });
