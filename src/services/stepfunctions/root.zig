@@ -7,6 +7,29 @@ pub const Created = struct { stateMachineArn: S };
 pub const Machine = struct { stateMachineArn: S, name: S, roleArn: S, definition: S, status: ?S = null };
 pub const Started = struct { executionArn: S };
 pub const Execution = struct { executionArn: S, stateMachineArn: S, status: S, input: ?S = null, output: ?S = null, cause: ?S = null, @"error": ?S = null };
+pub const Options = struct { maxResults: u32 = 100, nextToken: ?S = null };
+pub const Machines = struct { stateMachines: []const struct { stateMachineArn: S, name: S, type: S }, nextToken: ?S = null };
+pub const Executions = struct { executions: []const struct { executionArn: S, name: S, status: S, stateMachineArn: S }, nextToken: ?S = null };
+fn checkPageSize(size: u32) !void {
+    if (size > 1000) return error.InvalidPageSize;
+}
+fn checkToken(previous: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, previous orelse "")) return error.InvalidNextToken;
+}
+pub fn listStateMachines(c: *Client, a: A, options: Options) !Machines {
+    try checkPageSize(options.maxResults);
+    const page = try c.json(a, .ListStateMachines, options, Machines);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+/// List executions of a Standard workflow. Express workflows do not support this API.
+pub fn listExecutions(c: *Client, a: A, arn: S, options: Options) !Executions {
+    try checkPageSize(options.maxResults);
+    const page = try c.json(a, .ListExecutions, .{ .stateMachineArn = arn, .maxResults = options.maxResults, .nextToken = options.nextToken }, Executions);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+
 pub fn createStateMachine(c: *Client, a: A, name: S, role: S, definition: S) !Created {
     return c.json(a, .CreateStateMachine, .{ .name = name, .roleArn = role, .definition = definition }, Created);
 }
@@ -31,4 +54,16 @@ test "Step Functions input accepts exactly 256 KiB" {
     defer std.testing.allocator.free(bytes);
     try checkInput(bytes[0..262144]);
     try std.testing.expectError(error.InputTooLarge, checkInput(bytes));
+}
+
+test "Step Functions page size allows zero through 1000" {
+    try checkPageSize(0);
+    try checkPageSize(1000);
+    try std.testing.expectError(error.InvalidPageSize, checkPageSize(1001));
+}
+test "Step Functions listing requires cursor progress" {
+    try checkToken(null, null);
+    try checkToken("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, checkToken("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, checkToken("a", ""));
 }

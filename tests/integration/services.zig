@@ -1059,6 +1059,14 @@ pub fn main(init: std.process.Init) !void {
         const execution = try sf.startExecution(&client, a, machine.stateMachineArn, "{}");
         const details = try sf.describeExecution(&client, a, execution.executionArn);
         if (!eq(u8, details.stateMachineArn, machine.stateMachineArn) or !(eq(u8, details.status, "RUNNING") or eq(u8, details.status, "SUCCEEDED"))) return error.BadExecution;
+        {
+            const machines = try sf.listStateMachines(&client, a, .{});
+            if (machines.stateMachines.len != 1 or !eq(u8, machines.stateMachines[0].type, "STANDARD")) return error.ExpectedStandardWorkflow;
+            const runs = try sf.listExecutions(&client, a, machines.stateMachines[0].stateMachineArn, .{});
+            if (runs.executions.len != 1 or !eq(u8, runs.executions[0].executionArn, execution.executionArn)) return error.WrongWorkflowRun;
+            try @field(catalog, "stepfunctions-list-state-machines").run(&client, a);
+            std.debug.print("PASS Step Functions execution inventory\n", .{});
+        }
         try sf.deleteStateMachine(&client, a, machine.stateMachineArn);
         std.debug.print("PASS Step Functions lifecycle\n", .{});
         const k = aws.kinesis;

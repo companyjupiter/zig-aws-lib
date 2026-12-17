@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Step Functions page size", "services/stepfunctions/root", "size > 1000", "size >= 1000"),
+    ("Step Functions listing", "services/stepfunctions/root", "token.len == 0", "token.len == 1"),
     ("SQS tags keep", "services/sqs/root", "return error.DuplicateTagKey", "return error.EmptyTags"),
     ("SSM metadata page", "services/ssm/root", "size > 50", "size >= 50"),
     ("KMS inventory page", "services/kms/root", "limit > 1000", "limit >= 1000"),

@@ -40,6 +40,8 @@ pub const Operation = enum {
     GetShardIterator,
     GetRecords,
     CreateStateMachine,
+    ListStateMachines,
+    ListExecutions,
     DescribeStateMachine,
     DeleteStateMachine,
     StartExecution,
@@ -550,6 +552,8 @@ const services = [_]Service{
         .protocol = .{ .json10 = "AWSStepFunctions" },
         .operations = &.{
             .{ .id = .CreateStateMachine },
+            .{ .id = .ListStateMachines, .retry = true },
+            .{ .id = .ListExecutions, .retry = true },
             .{ .id = .DescribeStateMachine },
             .{ .id = .DeleteStateMachine },
             .{ .id = .StartExecution },
