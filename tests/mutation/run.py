@@ -66,6 +66,8 @@ CASES = [
     ("ECR endpoint", "core/client", '"api.ecr"', '"ecr"'),
     ("Step Functions signs", "core/client", 'DescribeExecution => "application/x-amz-json-1.0"', 'DescribeExecution => "application/x-amz-json-1.1"'),
     ("Step Functions input", "services/stepfunctions/root", "input.len > 262144", "input.len >= 262144"),
+    ("Kinesis DescribeStream", "services/kinesis/root", "if (options.Limit) |limit| if (limit == 0 or limit > 10000)", "if (options.Limit) |limit| if (limit == 0 or limit >= 10000)"),
+    ("Kinesis shard pages", "services/kinesis/root", "std.mem.eql(u8, shard.ShardId, id)", "!std.mem.eql(u8, shard.ShardId, id)"),
     ("Kinesis binary", "services/kinesis/root", "std.base64.standard.Encoder", "std.base64.url_safe.Encoder"),
     ("Log events reject", "services/cloudwatchlogs/root", "event.timestamp < previous", "event.timestamp <= previous"),
     ("EventBridge detects", "services/eventbridge/root", "entry.ErrorCode != null", "entry.ErrorCode == null"),

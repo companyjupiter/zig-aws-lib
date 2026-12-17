@@ -37,6 +37,12 @@ CASES = [
     ("ListPermissionSets", {"InstanceArn": INSTANCE}, {"PermissionSets": [PERMISSION]}),
     ("DeletePermissionSet", KEY, {}),
     *STATES,
+    ("DescribeStream", {"StreamName": "stream-A"},
+     {"StreamDescription": {"StreamName": "stream-A", "StreamStatus": "ACTIVE",
+                            "Shards": [{"ShardId": "shard-A"}], "HasMoreShards": True}}),
+    ("DescribeStream", {"StreamName": "stream-A", "ExclusiveStartShardId": "shard-A", "Limit": 1},
+     {"StreamDescription": {"StreamName": "stream-A", "StreamStatus": "ACTIVE",
+                            "Shards": [{"ShardId": "shard-B"}], "HasMoreShards": False}}),
     ("GetQueueUrl", {"QueueName": "jobs"}, {"QueueUrl": URL}),
     ("ListQueues", {"MaxResults": 1}, {"QueueUrls": [URL]}),
     ("GetQueueAttributes", {"QueueUrl": URL, "AttributeNames": ["VisibilityTimeout"]},
@@ -72,6 +78,9 @@ class Handler(BaseHTTPRequestHandler):
         if any(op == name for name, _, _ in STATES):
             host, service = "states.us-east-1.amazonaws.com", "states"
             target, version = "AWSStepFunctions.", "1.0"
+        if op == "DescribeStream":
+            host, service = "kinesis.us-east-1.amazonaws.com", "kinesis"
+            target, version = "Kinesis_20131202.", "1.1"
         if (self.path != "/" or self.headers.get("Host") != host
                 or self.headers.get("X-Amz-Target") != target + op
                 or self.headers.get("Content-Type") != "application/x-amz-json-" + version

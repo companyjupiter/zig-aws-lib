@@ -103,6 +103,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "cloudwatchlogs-get-log-events",
         "kinesis-create-stream",
         "kinesis-describe-stream",
+        "kinesis-describe-stream-page",
         "kinesis-delete-stream",
         "kinesis-put-record",
         "kinesis-get-shard-iterator",

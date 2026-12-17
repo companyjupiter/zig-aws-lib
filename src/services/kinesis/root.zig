@@ -13,9 +13,35 @@ pub fn createStream(c: *Client, a: A, name: S, count: u32) !void {
     return c.json(a, .CreateStream, .{ .StreamName = name, .ShardCount = count }, void);
 }
 pub fn describeStream(c: *Client, a: A, name: S) !Description {
-    const response = try c.json(a, .DescribeStream, .{ .StreamName = name }, struct { StreamDescription: Description });
+    return describeStreamPage(c, a, name, .{});
+}
+
+pub const DescribeOptions = struct {
+    ExclusiveStartShardId: ?S = null,
+    Limit: ?u32 = null,
+};
+
+/// When HasMoreShards is true, use the last ShardId as the next ExclusiveStartShardId.
+pub fn describeStreamPage(c: *Client, a: A, name: S, options: DescribeOptions) !Description {
+    if (options.Limit) |limit| if (limit == 0 or limit > 10000) return error.InvalidLimit;
+    if (options.ExclusiveStartShardId) |id| if (id.len == 0 or id.len > 128) return error.InvalidShardId;
+    const response = try c.json(a, .DescribeStream, .{
+        .StreamName = name,
+        .ExclusiveStartShardId = options.ExclusiveStartShardId,
+        .Limit = options.Limit,
+    }, struct { StreamDescription: Description });
+    try validatePage(response.StreamDescription, options.ExclusiveStartShardId);
     return response.StreamDescription;
 }
+
+fn validatePage(page: Description, previous: ?S) !void {
+    if (page.HasMoreShards and page.Shards.len == 0) return error.InvalidShardPage;
+    for (page.Shards) |shard| {
+        if (shard.ShardId.len == 0 or shard.ShardId.len > 128) return error.InvalidShardPage;
+        if (previous) |id| if (std.mem.eql(u8, shard.ShardId, id)) return error.InvalidShardPage;
+    }
+}
+
 pub fn deleteStream(c: *Client, a: A, name: S) !void {
     return c.json(a, .DeleteStream, .{ .StreamName = name }, void);
 }
@@ -50,4 +76,28 @@ test "Kinesis binary record encoding uses standard padded base64" {
     const raw = "\xff\x00";
     try std.testing.expectEqualStrings("/wA=", try encode(a, raw));
     try std.testing.expectEqualStrings(raw, try decode(a, "/wA="));
+}
+
+test "Kinesis DescribeStream validates limits before transport" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var c = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer c.deinit();
+    for ([_]u32{ 0, 10001 }) |n| try std.testing.expectError(error.InvalidLimit, describeStreamPage(&c, a, "demo", .{ .Limit = n }));
+    for ([_]u32{ 1, 10000 }) |n| try std.testing.expectError(error.MissingCredentials, describeStreamPage(&c, a, "demo", .{ .Limit = n }));
+    try std.testing.expectError(error.InvalidShardId, describeStreamPage(&c, a, "demo", .{ .ExclusiveStartShardId = "" }));
+}
+
+test "Kinesis shard pages must advance past the exclusive cursor" {
+    var page = Description{ .StreamName = "demo", .StreamStatus = "ACTIVE", .HasMoreShards = true, .Shards = &.{} };
+    try std.testing.expectError(error.InvalidShardPage, validatePage(page, null));
+    page.Shards = &.{.{ .ShardId = "" }};
+    try std.testing.expectError(error.InvalidShardPage, validatePage(page, null));
+    page.Shards = &.{.{ .ShardId = "shard-A" }};
+    try std.testing.expectError(error.InvalidShardPage, validatePage(page, "shard-A"));
+    try validatePage(page, null);
+    page.Shards = &.{};
+    page.HasMoreShards = false;
+    try validatePage(page, "shard-A");
 }
