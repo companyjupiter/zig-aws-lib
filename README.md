@@ -114,6 +114,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [comprehend](src/services/comprehend/root.zig) | Detect dominant languages, sentiment, key phrases and entities in text |
 | [cloudtrail](src/services/cloudtrail/root.zig) | List and describe trails and look up events with filters and pagination |
 | [tagging](src/services/tagging/root.zig) | Find resources by tag and list tag keys and values |
+| [config](src/services/config/root.zig) | Put, describe and delete AWS Config managed rules |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |

@@ -93,6 +93,8 @@ def services(base, port, cli, env):
     role = call("iam", "create-role", "--role-name", "Reader", "--assume-role-policy-document", json.dumps(trust))
     if "Role" in role:
         env["TEST_ROLE"] = role["Role"]["Arn"]
+    call("configservice", "put-configuration-recorder", "--configuration-recorder",
+         json.dumps({"name": "default", "roleARN": f"arn:aws:iam::{account}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"}))
     with zipfile.ZipFile(base / "function.zip", "w") as archive:
         archive.writestr("demo.py", "def handler(event, context): return event")
     for name in ("zig-demo", "zig-extra"):
