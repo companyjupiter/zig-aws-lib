@@ -507,6 +507,16 @@ cd ../batch-report
 zig build run
 ```
 
+### Review CloudTrail logging
+
+Grant cloudtrail:DescribeTrails, cloudtrail:GetTrailStatus and cloudtrail:GetEventSelectors. The report uses home-region trails and summarizes logging, delivery errors and selector counts without printing event contents.
+
+```sh
+python3 example/new_app.py cloudtrail/get_trail_status ../cloudtrail-demo
+cd ../cloudtrail-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -707,6 +717,8 @@ zig build run
 | [comprehend/detect_sentiment.zig](comprehend/detect_sentiment.zig) | `zig build example-comprehend-detect-sentiment` |
 | [comprehend/detect_key_phrases.zig](comprehend/detect_key_phrases.zig) | `zig build example-comprehend-detect-key-phrases` |
 | [comprehend/detect_entities.zig](comprehend/detect_entities.zig) | `zig build example-comprehend-detect-entities` |
+| [cloudtrail/get_trail_status.zig](cloudtrail/get_trail_status.zig) | `zig build example-cloudtrail-get-trail-status` |
+| [cloudtrail/get_event_selectors.zig](cloudtrail/get_event_selectors.zig) | `zig build example-cloudtrail-get-event-selectors` |
 | [cloudtrail/list_trails.zig](cloudtrail/list_trails.zig) | `zig build example-cloudtrail-list-trails` |
 | [cloudtrail/describe_trails.zig](cloudtrail/describe_trails.zig) | `zig build example-cloudtrail-describe-trails` |
 | [cloudtrail/lookup_events.zig](cloudtrail/lookup_events.zig) | `zig build example-cloudtrail-lookup-events` |

@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CloudTrail status", "services/cloudtrail/root", "id.len < 3", "id.len <= 3"),
     ("Batch inventory", "services/batch/root", "limit > 100", "limit >= 100"),
     ("Batch cursors", "services/batch/root", "token.len == 0", "token.len == 1"),
     ("S3 tags preserve", "services/s3/inventory", 'xml.text(a, entry.element, "Value")', 'xml.text(a, entry.element, "Key")'),
