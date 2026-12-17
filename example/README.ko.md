@@ -327,6 +327,16 @@ cd ../iot-report
 zig build run
 ```
 
+### ECR 이미지 태그와 검사 규칙 확인
+
+ecr:GetRegistryScanningConfiguration, ecr:DescribeRepositories, ecr:DescribeImages 권한으로 검사 규칙과 이미지 태그를 조회합니다. 취약점 검사를 시작하거나 검사 결과를 조회하지 않습니다.
+
+```sh
+python3 example/new_app.py ecr/get_registry_scanning_configuration ../ecr-demo
+cd ../ecr-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -457,6 +467,8 @@ zig build run
 | [ecr/create_repository.zig](ecr/create_repository.zig) | `zig build example-ecr-create-repository` |
 | [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
 | [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
+| [ecr/describe_images.zig](ecr/describe_images.zig) | `zig build example-ecr-describe-images` |
+| [ecr/get_registry_scanning_configuration.zig](ecr/get_registry_scanning_configuration.zig) | `zig build example-ecr-get-registry-scanning-configuration` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
 | [codebuild/list_projects.zig](codebuild/list_projects.zig) | `zig build example-codebuild-list-projects` |

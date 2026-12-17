@@ -145,6 +145,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ecr-create-repository",
         "ecr-describe-repositories",
         "ecr-delete-repository",
+        "ecr-describe-images",
+        "ecr-get-registry-scanning-configuration",
         "ecr-list-images",
         "codebuild-create-project",
         "codebuild-list-projects",
