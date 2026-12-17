@@ -287,6 +287,16 @@ cd ../efs-report
 zig build run
 ```
 
+### CloudWatch Logs 보존 기간 확인
+
+읽기 전용 앱은 zig-로 시작하는 그룹의 보존 기간과 스트림을 표시합니다. logs:DescribeLogGroups와 logs:DescribeLogStreams 권한이 필요합니다. 별도 쓰기 예제는 테스트 그룹 zig-demo에서 실행하세요. 7일이 지난 이벤트는 삭제될 수 있으며 정책을 해제하면 무기한 보관됩니다.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/describe_log_groups ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -389,6 +399,8 @@ zig build run
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
 | [eventbridge/delete_event_bus.zig](eventbridge/delete_event_bus.zig) | `zig build example-eventbridge-delete-event-bus` |
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
+| [cloudwatchlogs/put_retention_policy.zig](cloudwatchlogs/put_retention_policy.zig) | `zig build example-cloudwatchlogs-put-retention-policy` |
+| [cloudwatchlogs/delete_retention_policy.zig](cloudwatchlogs/delete_retention_policy.zig) | `zig build example-cloudwatchlogs-delete-retention-policy` |
 | [cloudwatchlogs/describe_log_groups.zig](cloudwatchlogs/describe_log_groups.zig) | `zig build example-cloudwatchlogs-describe-log-groups` |
 | [cloudwatchlogs/describe_log_streams.zig](cloudwatchlogs/describe_log_streams.zig) | `zig build example-cloudwatchlogs-describe-log-streams` |
 | [cloudwatchlogs/delete_log_stream.zig](cloudwatchlogs/delete_log_stream.zig) | `zig build example-cloudwatchlogs-delete-log-stream` |

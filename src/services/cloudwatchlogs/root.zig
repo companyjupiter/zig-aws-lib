@@ -7,6 +7,22 @@ pub const Event = struct { timestamp: i64, message: S };
 pub const Query = struct { logGroupName: S, logStreamName: S, startFromHead: ?bool = null, nextToken: ?S = null, limit: ?u32 = null, startTime: ?i64 = null, endTime: ?i64 = null };
 pub const Page = struct { events: []const Event, nextForwardToken: ?S = null, nextBackwardToken: ?S = null };
 
+fn validateRetention(days: u32) !void {
+    switch (days) {
+        1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653 => {},
+        else => return error.InvalidRetentionDays,
+    }
+}
+/// Events older than this policy can be deleted.
+pub fn putRetentionPolicy(c: *Client, a: A, group: S, days: u32) !void {
+    try validateRetention(days);
+    return c.json(a, .PutRetentionPolicy, .{ .logGroupName = group, .retentionInDays = days }, void);
+}
+/// Keep log events indefinitely. Previously deleted events cannot be restored.
+pub fn deleteRetentionPolicy(c: *Client, a: A, group: S) !void {
+    return c.json(a, .DeleteRetentionPolicy, .{ .logGroupName = group }, void);
+}
+
 pub fn createLogGroup(c: *Client, a: A, group: S) !void {
     return c.json(a, .CreateLogGroup, .{ .logGroupName = group }, void);
 }
@@ -88,4 +104,12 @@ test "Log inventory cursors must advance" {
     try checkToken("a", "b");
     try std.testing.expectError(error.InvalidNextToken, checkToken("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, checkToken("a", ""));
+}
+
+test "CloudWatch Logs retention accepts discrete day counts" {
+    try validateRetention(1);
+    try validateRetention(7);
+    try validateRetention(3653);
+    try std.testing.expectError(error.InvalidRetentionDays, validateRetention(0));
+    try std.testing.expectError(error.InvalidRetentionDays, validateRetention(2));
 }

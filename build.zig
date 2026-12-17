@@ -117,6 +117,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "eventbridge-describe-event-bus",
         "eventbridge-delete-event-bus",
         "eventbridge-put-events",
+        "cloudwatchlogs-put-retention-policy",
+        "cloudwatchlogs-delete-retention-policy",
         "cloudwatchlogs-describe-log-groups",
         "cloudwatchlogs-describe-log-streams",
         "cloudwatchlogs-delete-log-stream",

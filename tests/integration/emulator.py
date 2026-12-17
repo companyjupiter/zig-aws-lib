@@ -126,6 +126,13 @@ def services(base, port, cli, env):
     call("kinesisvideo", "create-stream", "--stream-name", "zig-demo", "--data-retention-in-hours", "24")
     call("backup", "create-backup-vault", "--backup-vault-name", "zig-demo")
     fs_id = call("efs", "create-file-system", "--creation-token", "zig-demo")["FileSystemId"]
+    for _ in range(30):
+        systems = call("efs", "describe-file-systems", "--file-system-id", fs_id)["FileSystems"]
+        if systems and systems[0]["LifeCycleState"] == "available":
+            break
+        time.sleep(0.25)
+    else:
+        sys.exit("EFS fixture did not become available")
     call("efs", "create-access-point", "--file-system-id", fs_id, "--client-token", "zig-demo")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
