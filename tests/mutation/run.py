@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('CodePipeline artifact', 'services/codepipeline/root', 'self.minimumCount > self.maximumCount', 'self.minimumCount >= self.maximumCount'),
     ('CodeDeploy application', 'services/codedeploy/root', 'name.len > 100', 'name.len >= 100'),
     ("CodeCommit and ECR", "core/client", "CodeCommit_20150413.CreateRepository", "CodeCommit_20150413.DeleteRepository"),
     ('CodeCommit names', 'services/codecommit/root', 'name.len > 100', 'name.len >= 100'),

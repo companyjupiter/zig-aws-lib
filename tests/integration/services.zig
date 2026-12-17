@@ -328,6 +328,17 @@ pub fn main(init: std.process.Init) !void {
             try deploy.deleteApplication(&client, a, "zig-demo");
             std.debug.print("PASS CodeDeploy application lifecycle\n", .{});
         }
+        {
+            const cp = aws.codepipeline;
+            const action = try cp.createCustomActionType(&client, a, .{ .category = "Build", .provider = "ZigBuild", .version = "1", .inputArtifactDetails = .{ .minimumCount = 1, .maximumCount = 1 }, .outputArtifactDetails = .{ .minimumCount = 0, .maximumCount = 1 } });
+            if (!eq(u8, action.id.owner, "Custom") or !eq(u8, action.id.provider, "ZigBuild")) return error.WrongAction;
+            const actions = try cp.listActionTypes(&client, a, .{ .actionOwnerFilter = "Custom" });
+            if (actions.actionTypes.len != 1 or !eq(u8, actions.actionTypes[0].id.provider, "ZigBuild")) return error.MissingAction;
+            try cp.deleteCustomActionType(&client, a, .{ .category = "Build", .provider = "ZigBuild", .version = "1" });
+            const pipelines = try cp.listPipelines(&client, a, .{});
+            if (pipelines.pipelines.len != 0) return error.UnexpectedPipeline;
+            std.debug.print("PASS CodePipeline custom action lifecycle and pipeline list\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

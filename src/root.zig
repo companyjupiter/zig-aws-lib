@@ -24,6 +24,7 @@ pub const firehose = @import("services/firehose/root.zig");
 pub const cloudmap = @import("services/cloudmap/root.zig");
 pub const codecommit = @import("services/codecommit/root.zig");
 pub const codedeploy = @import("services/codedeploy/root.zig");
+pub const codepipeline = @import("services/codepipeline/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -68,6 +69,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = cloudmap;
     _ = codecommit;
     _ = codedeploy;
+    _ = codepipeline;
     _ = sns;
     _ = sqs;
     _ = ssm;
