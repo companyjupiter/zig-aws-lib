@@ -407,6 +407,16 @@ cd ../xray-report
 zig build run
 ```
 
+### 그룹별 리소스 집계
+
+resource-groups:ListGroups와 resource-groups:ListGroupResources 권한으로 그룹별 리소스 수를 유형별로 집계합니다. 쿼리 오류가 있으면 집계를 중단합니다.
+
+```sh
+python3 example/new_app.py resourcegroups/list_groups ../group-report
+cd ../group-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -805,6 +815,9 @@ zig build run
 | [xray/get_groups.zig](xray/get_groups.zig) | `zig build example-xray-get-groups` |
 | [xray/get_group.zig](xray/get_group.zig) | `zig build example-xray-get-group` |
 | [xray/get_sampling_rules.zig](xray/get_sampling_rules.zig) | `zig build example-xray-get-sampling-rules` |
+| [resourcegroups/list_groups.zig](resourcegroups/list_groups.zig) | `zig build example-resourcegroups-list-groups` |
+| [resourcegroups/get_group.zig](resourcegroups/get_group.zig) | `zig build example-resourcegroups-get-group` |
+| [resourcegroups/list_group_resources.zig](resourcegroups/list_group_resources.zig) | `zig build example-resourcegroups-list-group-resources` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

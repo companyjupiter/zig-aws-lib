@@ -78,6 +78,7 @@ pub const scheduler = @import("services/scheduler/root.zig");
 pub const schemas = @import("services/schemas/root.zig");
 pub const iot = @import("services/iot/root.zig");
 pub const xray = @import("services/xray/root.zig");
+pub const resourcegroups = @import("services/resourcegroups/root.zig");
 pub const lambda = @import("services/lambda/root.zig");
 pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
@@ -161,6 +162,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = schemas;
     _ = iot;
     _ = xray;
+    _ = resourcegroups;
     _ = sns;
     _ = sqs;
     _ = ssm;

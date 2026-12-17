@@ -142,6 +142,9 @@ def services(base, port, cli, env):
     call("ecr", "put-image", "--repository-name", "zig-image", "--image-tag", "demo",
          "--image-manifest", json.dumps({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.manifest.v1+json", "layers": []}))
     call("xray", "create-group", "--group-name", "zig-demo", "--filter-expression", "responsetime > 1")
+    query = {"ResourceTypeFilters": ["AWS::AllSupported"], "TagFilters": [{"Key": "team", "Values": ["zig-inventory"]}]}
+    call("resource-groups", "create-group", "--name", "zig-demo", "--resource-query",
+         json.dumps({"Type": "TAG_FILTERS_1_0", "Query": json.dumps(query)}))
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

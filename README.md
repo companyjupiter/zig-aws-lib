@@ -180,6 +180,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [schemas](src/services/schemas/root.zig) | Inspect EventBridge schema registries and schema version counts |
 | [iot](src/services/iot/root.zig) | Inspect IoT Core things and count attached principals |
 | [xray](src/services/xray/root.zig) | Review X-Ray groups, insight notifications and sampling rules |
+| [resourcegroups](src/services/resourcegroups/root.zig) | Count resources by group and resource type |
 | [sns](src/services/sns/root.zig) | Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

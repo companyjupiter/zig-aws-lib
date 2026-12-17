@@ -407,6 +407,16 @@ cd ../xray-report
 zig build run
 ```
 
+### Count resources by group
+
+Grant resource-groups:ListGroups and resource-groups:ListGroupResources to count resources by type in each group. Query errors stop the report.
+
+```sh
+python3 example/new_app.py resourcegroups/list_groups ../group-report
+cd ../group-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -805,6 +815,9 @@ zig build run
 | [xray/get_groups.zig](xray/get_groups.zig) | `zig build example-xray-get-groups` |
 | [xray/get_group.zig](xray/get_group.zig) | `zig build example-xray-get-group` |
 | [xray/get_sampling_rules.zig](xray/get_sampling_rules.zig) | `zig build example-xray-get-sampling-rules` |
+| [resourcegroups/list_groups.zig](resourcegroups/list_groups.zig) | `zig build example-resourcegroups-list-groups` |
+| [resourcegroups/get_group.zig](resourcegroups/get_group.zig) | `zig build example-resourcegroups-get-group` |
+| [resourcegroups/list_group_resources.zig](resourcegroups/list_group_resources.zig) | `zig build example-resourcegroups-list-group-resources` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
