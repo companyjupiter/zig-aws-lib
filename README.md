@@ -162,6 +162,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [budgets](src/services/budgets/root.zig) | Create monthly cost budgets, inspect limits and actual spend, list and delete budgets |
 | [codeconnections](src/services/codeconnections/root.zig) | Create, inspect, filter and delete connections to source providers |
 | [directoryservice](src/services/directoryservice/root.zig) | Inspect directory inventory, account limits and log subscriptions |
+| [autoscalingplans](src/services/autoscalingplans/root.zig) | Create target tracking plans using predefined metrics, list plans and resources, and delete a plan version |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

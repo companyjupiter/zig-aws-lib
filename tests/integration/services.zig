@@ -714,6 +714,23 @@ pub fn main(init: std.process.Init) !void {
             if ((try ssm.getParametersByPath(&client, a, "/zig-demo", false)).len != 0) return error.ParameterStillExists;
             std.debug.print("PASS SSM parameter creation, update and removal\n", .{});
         }
+        {
+            const plans = aws.autoscalingplans;
+            const version = try @field(catalog, "autoscalingplans-create-scaling-plan").create(&client, a);
+            const plan = for (0..80) |_| {
+                const result = try plans.describeScalingPlans(&client, a, .{ .ScalingPlanNames = &.{"zig-demo"} });
+                if (result.ScalingPlans.len != 1 or result.ScalingPlans[0].ScalingPlanVersion != version) return error.WrongScalingPlan;
+                const current = result.ScalingPlans[0];
+                if (eq(u8, current.StatusCode, "Active")) break current;
+                if (!eq(u8, current.StatusCode, "CreationInProgress")) return error.ScalingPlanCreationFailed;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.ScalingPlanCreationTimeout;
+            const tracked = try plans.describeScalingPlanResources(&client, a, .{ .ScalingPlanName = plan.ScalingPlanName, .ScalingPlanVersion = plan.ScalingPlanVersion });
+            if (tracked.ScalingPlanResources.len != 1 or !eq(u8, tracked.ScalingPlanResources[0].ResourceId, "service/demo/api")) return error.WrongScalingResource;
+            try @field(catalog, "autoscalingplans-describe-scaling-plans").run(&client, a);
+            try plans.deleteScalingPlan(&client, a, plan.ScalingPlanName, version);
+            std.debug.print("PASS Auto Scaling Plans ECS target tracking lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
