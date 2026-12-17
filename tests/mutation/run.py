@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Lambda tag queries", "services/lambda/root", "sig.escape(a, key, false)", "sig.escape(a, key, true)"),
     ("CloudWatch dashboard names", "services/cloudwatch/root", "name.len > 255", "name.len >= 255"),
     ("Resource Groups page size", "services/resourcegroups/root", "options.MaxResults > 50", "options.MaxResults >= 50"),
     ("Resource Groups pagination", "services/resourcegroups/root", "token.len == 0", "token.len == 1"),

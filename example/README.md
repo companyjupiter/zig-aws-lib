@@ -427,6 +427,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### Review Lambda ownership
+
+Grant lambda:ListFunctions and lambda:ListTags to report the team tag across all pages. The separate write examples overwrite or remove team on zig-demo. Use a test function.
+
+```sh
+python3 example/new_app.py lambda/list_tags ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -519,6 +529,9 @@ zig build run
 | [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |
 | [lambda/list_aliases.zig](lambda/list_aliases.zig) | `zig build example-lambda-list-aliases` |
 | [lambda/get_alias.zig](lambda/get_alias.zig) | `zig build example-lambda-get-alias` |
+| [lambda/list_tags.zig](lambda/list_tags.zig) | `zig build example-lambda-list-tags` |
+| [lambda/tag_resource.zig](lambda/tag_resource.zig) | `zig build example-lambda-tag-resource` |
+| [lambda/untag_resource.zig](lambda/untag_resource.zig) | `zig build example-lambda-untag-resource` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |

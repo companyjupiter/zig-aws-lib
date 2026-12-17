@@ -1188,6 +1188,16 @@ pub fn main(init: std.process.Init) !void {
         const second = try aws.lambda.listFunctions(&client, a, .{ .Marker = first.NextMarker orelse return error.MissingMarker, .MaxItems = 1 });
         if (second.Functions.len != 1 or eq(u8, first.Functions[0].FunctionArn, second.Functions[0].FunctionArn)) return error.RepeatedFunction;
         const cfg = try aws.lambda.getFunctionConfiguration(&client, a, "zig-demo");
+        {
+            try aws.lambda.tagResource(&client, a, cfg.FunctionArn, &.{ .{ .key = "team", .value = "demo" }, .{ .key = "env", .value = "test" } });
+            const tags = try aws.lambda.listTags(&client, a, cfg.FunctionArn);
+            if (!eq(u8, tags.map.get("team") orelse "", "demo")) return error.MissingFunctionTag;
+            try @field(catalog, "lambda-list-tags").run(&client, a);
+            try aws.lambda.untagResource(&client, a, cfg.FunctionArn, &.{ "team", "env" });
+            const remaining = try aws.lambda.listTags(&client, a, cfg.FunctionArn);
+            if (remaining.map.contains("team") or remaining.map.contains("env")) return error.UnexpectedFunctionTag;
+            std.debug.print("PASS Lambda function tags\n", .{});
+        }
         const by_arn = try aws.lambda.getFunctionConfiguration(&client, a, cfg.FunctionArn);
         if (!eq(u8, by_arn.FunctionName, "zig-demo")) return error.WrongFunction;
         {
