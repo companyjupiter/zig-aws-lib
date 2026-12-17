@@ -162,6 +162,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [appstream/describe_stacks.zig](appstream/describe_stacks.zig) | `zig build example-appstream-describe-stacks` |
 | [appstream/update_stack.zig](appstream/update_stack.zig) | `zig build example-appstream-update-stack` |
 | [appstream/delete_stack.zig](appstream/delete_stack.zig) | `zig build example-appstream-delete-stack` |
+| [route53resolver/create_resolver_rule.zig](route53resolver/create_resolver_rule.zig) | `zig build example-route53resolver-create-resolver-rule` |
+| [route53resolver/get_resolver_rule.zig](route53resolver/get_resolver_rule.zig) | `zig build example-route53resolver-get-resolver-rule` |
+| [route53resolver/list_resolver_rules.zig](route53resolver/list_resolver_rules.zig) | `zig build example-route53resolver-list-resolver-rules` |
+| [route53resolver/delete_resolver_rule.zig](route53resolver/delete_resolver_rule.zig) | `zig build example-route53resolver-delete-resolver-rule` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
