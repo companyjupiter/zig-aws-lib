@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('CodeDeploy application', 'services/codedeploy/root', 'name.len > 100', 'name.len >= 100'),
     ("CodeCommit and ECR", "core/client", "CodeCommit_20150413.CreateRepository", "CodeCommit_20150413.DeleteRepository"),
     ('CodeCommit names', 'services/codecommit/root', 'name.len > 100', 'name.len >= 100'),
     ('Cloud Map page', 'services/cloudmap/root', 'size > 100', 'size >= 100'),

@@ -318,6 +318,16 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, deleted, created.repositoryId)) return error.WrongCodeCommitRepository;
             std.debug.print("PASS CodeCommit repository lifecycle\n", .{});
         }
+        {
+            const deploy = aws.codedeploy;
+            const id = try deploy.createApplication(&client, a, .{ .applicationName = "zig-demo", .computePlatform = .Lambda });
+            const app = try deploy.getApplication(&client, a, "zig-demo");
+            if (!eq(u8, id, app.applicationId) or !eq(u8, app.computePlatform, "Lambda")) return error.WrongApplication;
+            const apps = try deploy.listApplications(&client, a, null);
+            if (apps.applications.len != 1 or !eq(u8, apps.applications[0], "zig-demo")) return error.MissingApplication;
+            try deploy.deleteApplication(&client, a, "zig-demo");
+            std.debug.print("PASS CodeDeploy application lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
