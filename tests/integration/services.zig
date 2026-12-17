@@ -650,6 +650,19 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed.directConnectGatewayId, gateway.directConnectGatewayId)) return error.WrongDxGateway;
             std.debug.print("PASS Direct Connect gateway lifecycle and inventory\n", .{});
         }
+        {
+            const ga = aws.globalaccelerator;
+            const created = try ga.createAccelerator(&client, a, .{ .Name = "zig-demo", .IdempotencyToken = "zig-demo-1" });
+            const arn_ga = created.AcceleratorArn;
+            const detail = try ga.describeAccelerator(&client, a, arn_ga);
+            if (!eq(u8, detail.Name, "zig-demo") or detail.Enabled or !eq(u8, detail.AcceleratorArn, arn_ga)) return error.WrongAccelerator;
+            const accelerators = try ga.listAccelerators(&client, a, .{ .MaxResults = 10 });
+            for (accelerators.Accelerators) |item| {
+                if (eq(u8, item.AcceleratorArn, arn_ga)) break;
+            } else return error.MissingAccelerator;
+            try ga.deleteAccelerator(&client, a, arn_ga);
+            std.debug.print("PASS Global Accelerator lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
