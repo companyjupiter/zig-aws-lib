@@ -107,6 +107,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [ecs](src/services/ecs/root.zig) | Create, list, describe and delete ECS clusters |
 | [glue](src/services/glue/root.zig) | Create, get, list and delete Glue Data Catalog databases |
 | [athena](src/services/athena/root.zig) | Create, get, list and delete Athena workgroups |
+| [acm](src/services/acm/root.zig) | Request, describe, list and delete ACM certificates |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
