@@ -152,6 +152,8 @@ def services(base, port, cli, env):
          "--db-parameter-group-family", "postgres16", "--description", "Demo")
     call("rds", "modify-db-parameter-group", "--db-parameter-group-name", "zig-demo",
          "--parameters", "ParameterName=log_statement,ParameterValue=all,ApplyMethod=immediate")
+    call("athena", "create-named-query", "--name", "zig-demo", "--database", "default",
+         "--work-group", "primary", "--query-string", "SELECT 1")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

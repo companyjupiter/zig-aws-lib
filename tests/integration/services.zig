@@ -217,6 +217,15 @@ pub fn main(init: std.process.Init) !void {
                 if (eq(u8, item.Name, "zig_demo")) found = true;
             }
             if (!found) return error.MissingWorkGroup;
+            {
+                const ids = try athena.listNamedQueries(&client, a, "primary", null);
+                if (ids.NamedQueryIds.len != 1) return error.ExpectedNamedQuery;
+                const saved = try athena.getNamedQuery(&client, a, ids.NamedQueryIds[0]);
+                const results = try athena.batchGetNamedQuery(&client, a, ids.NamedQueryIds);
+                if (!eq(u8, saved.Name, "zig-demo") or results.NamedQueries.len != 1 or results.UnprocessedNamedQueryIds.len != 0 or !eq(u8, results.NamedQueries[0].NamedQueryId, saved.NamedQueryId)) return error.WrongNamedQuery;
+                try @field(catalog, "athena-list-named-queries").run(&client, a);
+                std.debug.print("PASS Athena saved query inventory\n", .{});
+            }
             try athena.deleteWorkGroup(&client, a, "zig_demo");
             std.debug.print("PASS Athena workgroup lifecycle\n", .{});
         }

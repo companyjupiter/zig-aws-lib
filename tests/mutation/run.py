@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Athena named query batches", "services/athena/root", "ids.len > 50", "ids.len >= 50"),
+    ("Athena list tokens", "services/athena/root", "token.len == 0", "token.len == 1"),
     ("SNS attribute maps", "services/sns/root", "return error.DuplicateAttribute", "return error.MissingField"),
     ("Config recorder and channel", "services/config/root", "length > 256", "length >= 256"),
     ("CloudTrail status", "services/cloudtrail/root", "id.len < 3", "id.len <= 3"),
