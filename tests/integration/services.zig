@@ -990,6 +990,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "secretsmanager-list-secrets").run(&client, a);
             std.debug.print("PASS Secrets Manager rotation and version stages\n", .{});
         }
+        {
+            const inventory = try aws.ssm.describeParameters(&client, a, .{});
+            for (inventory.Parameters) |parameter| {
+                if (!eq(u8, parameter.Name, "/app/region")) continue;
+                const tags = try aws.ssm.listParameterTags(&client, a, parameter.Name);
+                if (tags.len != 1 or !eq(u8, tags[0].Key, "team") or !eq(u8, tags[0].Value, "demo")) return error.WrongParameterTags;
+                break;
+            } else return error.MissingRegionParameter;
+            try @field(catalog, "ssm-describe-parameters").run(&client, a);
+            std.debug.print("PASS SSM parameter metadata and tags\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
