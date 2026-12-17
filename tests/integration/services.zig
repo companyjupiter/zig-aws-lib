@@ -109,6 +109,18 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const cognito = aws.cognito;
+        const pool = try cognito.createUserPool(&client, a, "zig-demo");
+        const detail = try cognito.describeUserPool(&client, a, pool.Id);
+        if (!eq(u8, detail.Name, "zig-demo") or !eq(u8, detail.Id, pool.Id)) return error.WrongPool;
+        const pools = try cognito.listUserPools(&client, a, .{});
+        var found_pool = false;
+        for (pools.UserPools) |item| {
+            if (eq(u8, item.Id, pool.Id)) found_pool = true;
+        }
+        if (!found_pool) return error.MissingPool;
+        try cognito.deleteUserPool(&client, a, pool.Id);
+        std.debug.print("PASS Cognito user pool lifecycle\n", .{});
         const cb = aws.codebuild;
         try @field(catalog, "codebuild-create-project").run(&client, a);
         const projects = try cb.listProjects(&client, a, null);
