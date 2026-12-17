@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CodeBuild listing", "services/codebuild/root", "token.len == 0", "token.len == 1"),
     ("Step Functions page size", "services/stepfunctions/root", "size > 1000", "size >= 1000"),
     ("Step Functions listing", "services/stepfunctions/root", "token.len == 0", "token.len == 1"),
     ("SQS tags keep", "services/sqs/root", "return error.DuplicateTagKey", "return error.EmptyTags"),

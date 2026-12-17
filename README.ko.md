@@ -114,7 +114,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [kinesis](src/services/kinesis/root.zig) | 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
 | [stepfunctions](src/services/stepfunctions/root.zig) | 상태 머신과 Standard 워크플로 실행 목록 조회. 상태 머신 생성·조회·삭제 및 실행 시작·조회 |
 | [ecr](src/services/ecr/root.zig) | 이미지 태그 및 레지스트리 검사 규칙 조회. 저장소 생성·조회, 빈 저장소 삭제 및 이미지 ID 목록 조회 |
-| [codebuild](src/services/codebuild/root.zig) | 빌드 프로젝트 생성·목록 조회·일괄 조회·삭제 |
+| [codebuild](src/services/codebuild/root.zig) | 빌드 시작 및 결과·누락 ID 조회. 빌드 프로젝트 생성·목록 조회·일괄 조회·삭제 |
 | [cognito](src/services/cognito/root.zig) | Cognito 사용자 풀 생성·목록 조회·상세 조회·삭제 |
 | [ecs](src/services/ecs/root.zig) | ECS 클러스터 생성·목록 조회·일괄 조회·삭제 |
 | [glue](src/services/glue/root.zig) | Glue 데이터 카탈로그 데이터베이스 생성·조회·목록 조회·삭제 |

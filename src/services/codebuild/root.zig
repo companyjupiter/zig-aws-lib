@@ -11,12 +11,35 @@ pub const Project = struct { name: S, arn: S, serviceRole: S, source: Source, en
 pub const Page = struct { projects: []const S = &.{}, nextToken: ?S = null };
 pub const Batch = struct { projects: []const Project = &.{}, projectsNotFound: []const S = &.{} };
 
+pub const Build = struct { id: S, projectName: S, buildStatus: S, currentPhase: ?S = null };
+pub const BuildIds = struct { ids: []const S = &.{}, nextToken: ?S = null };
+pub const Builds = struct { builds: []const Build = &.{}, buildsNotFound: []const S = &.{} };
+fn checkCursor(previous: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, previous orelse "")) return error.InvalidNextToken;
+}
+/// Starts one build. Do not retry blindly after a timeout.
+pub fn startBuild(c: *Client, a: A, project: S) !Build {
+    if (project.len == 0) return error.InvalidProject;
+    return (try c.json(a, .StartBuild, .{ .projectName = project }, struct { build: Build })).build;
+}
+pub fn listBuildsForProject(c: *Client, a: A, project: S, next: ?S) !BuildIds {
+    if (project.len == 0) return error.InvalidProject;
+    const page = try c.json(a, .ListBuildsForProject, .{ .projectName = project, .nextToken = next }, BuildIds);
+    try checkCursor(next, page.nextToken);
+    return page;
+}
+pub fn batchGetBuilds(c: *Client, a: A, ids: []const S) !Builds {
+    try checkNames(ids);
+    return c.json(a, .BatchGetBuilds, .{ .ids = ids }, Builds);
+}
 pub fn createProject(c: *Client, a: A, options: CreateOptions) !Project {
     const result = try c.json(a, .CreateProject, options, struct { project: Project });
     return result.project;
 }
 pub fn listProjects(c: *Client, a: A, next: ?S) !Page {
-    return c.json(a, .ListProjects, .{ .nextToken = next }, Page);
+    const page = try c.json(a, .ListProjects, .{ .nextToken = next }, Page);
+    try checkCursor(next, page.nextToken);
+    return page;
 }
 fn checkNames(names: []const S) !void {
     if (names.len == 0 or names.len > 100) return error.InvalidBatchSize;
@@ -34,4 +57,11 @@ test "CodeBuild project batch accepts one to 100 names" {
     try checkNames(names[0..1]);
     try std.testing.expectError(error.InvalidBatchSize, checkNames(&names));
     try std.testing.expectError(error.InvalidBatchSize, checkNames(&.{}));
+}
+
+test "CodeBuild listing cursors advance" {
+    try checkCursor(null, null);
+    try checkCursor("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, checkCursor("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, checkCursor("a", ""));
 }

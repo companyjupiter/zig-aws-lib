@@ -1033,6 +1033,15 @@ pub fn main(init: std.process.Init) !void {
         if (!found_project) return error.MissingProject;
         const builds = try cb.batchGetProjects(&client, a, &.{"zig-demo"});
         if (builds.projects.len != 1 or !eq(u8, builds.projects[0].name, "zig-demo")) return error.WrongProject;
+        {
+            const started_build = try cb.startBuild(&client, a, "zig-demo");
+            const build_ids = try cb.listBuildsForProject(&client, a, started_build.projectName, null);
+            if (build_ids.ids.len != 1 or !eq(u8, build_ids.ids[0], started_build.id)) return error.WrongBuildId;
+            const batch = try cb.batchGetBuilds(&client, a, &.{ started_build.id, "zig-demo:12345678-1234-1234-1234-123456789012" });
+            if (batch.builds.len != 1 or batch.buildsNotFound.len != 1 or !eq(u8, batch.builds[0].id, started_build.id)) return error.WrongBuildBatch;
+            try @field(catalog, "codebuild-list-builds-for-project").run(&client, a);
+            std.debug.print("PASS CodeBuild results and missing ID\n", .{});
+        }
         try cb.deleteProject(&client, a, "zig-demo");
         std.debug.print("PASS CodeBuild project lifecycle\n", .{});
         const ecr = aws.ecr;

@@ -116,7 +116,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [kinesis](src/services/kinesis/root.zig) | List streams and shards and inspect retention. Create, describe and delete streams, write records and read from shard iterators. Pass the last shard ID to `describeStreamPage` as `ExclusiveStartShardId` while `HasMoreShards` is true. Set `Limit` to 1–10,000 or omit it. |
 | [stepfunctions](src/services/stepfunctions/root.zig) | List state machines and Standard workflow executions. Create, describe and delete state machines, start and inspect executions |
 | [ecr](src/services/ecr/root.zig) | Report image tags and registry scanning rules. Create, describe and delete empty repositories, list image IDs |
-| [codebuild](src/services/codebuild/root.zig) | Create, list, batch read and delete build projects |
+| [codebuild](src/services/codebuild/root.zig) | Start builds and report build statuses and missing IDs. Create, list, batch read and delete build projects |
 | [cognito](src/services/cognito/root.zig) | Create, list, describe and delete Cognito user pools |
 | [ecs](src/services/ecs/root.zig) | Create, list, describe and delete ECS clusters |
 | [glue](src/services/glue/root.zig) | Create, get, list and delete Glue Data Catalog databases |
