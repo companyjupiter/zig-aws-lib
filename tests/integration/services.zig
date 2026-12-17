@@ -967,6 +967,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "schemas-list-registries").run(&client, a);
             std.debug.print("PASS EventBridge registry and schema versions\n", .{});
         }
+        {
+            const devices = try aws.iot.listThings(&client, a, null);
+            if (devices.things.len != 1) return error.MissingDevice;
+            const device = try aws.iot.describeThing(&client, a, devices.things[0].thingName);
+            const principals = try aws.iot.listThingPrincipals(&client, a, device.thingName, null);
+            if (!eq(u8, device.thingName, "zig-demo") or device.version != 1 or principals.principals.len != 0) return error.WrongDevice;
+            try @field(catalog, "iot-list-things").run(&client, a);
+            std.debug.print("PASS IoT device and empty principal list\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

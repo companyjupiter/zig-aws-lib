@@ -317,6 +317,16 @@ cd ../schema-report
 zig build run
 ```
 
+### Review IoT device registrations
+
+Grant iot:ListThings and iot:ListThingPrincipals to report registry versions and attached principal counts per device.
+
+```sh
+python3 example/new_app.py iot/list_things ../iot-report
+cd ../iot-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -696,6 +706,9 @@ zig build run
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |
 | [schemas/list_schemas.zig](schemas/list_schemas.zig) | `zig build example-schemas-list-schemas` |
+| [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
+| [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |
+| [iot/list_thing_principals.zig](iot/list_thing_principals.zig) | `zig build example-iot-list-thing-principals` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

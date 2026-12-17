@@ -283,6 +283,9 @@ pub const Operation = enum {
     ListRegistries,
     DescribeRegistry,
     ListSchemas,
+    ListThings,
+    DescribeThing,
+    ListThingPrincipals,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1118,6 +1121,15 @@ const services = [_]Service{
             .{ .id = .ListRegistries, .method = .GET, .retry = true },
             .{ .id = .DescribeRegistry, .method = .GET, .retry = true },
             .{ .id = .ListSchemas, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "iot",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListThings, .method = .GET, .retry = true },
+            .{ .id = .DescribeThing, .method = .GET, .retry = true },
+            .{ .id = .ListThingPrincipals, .method = .GET, .retry = true },
         },
     },
     .{
