@@ -332,6 +332,7 @@ fn errorCode(a: Allocator, reply: Reply) !S {
     const Known = enum {
         AccessDenied,
         AccessDeniedException,
+        NotImplemented,
         QueueDoesNotExist,
         ReceiptHandleIsInvalid,
         InvalidMessageContents,

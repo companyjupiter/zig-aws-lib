@@ -1,6 +1,7 @@
 """Run only against a disposable AWS Emulator or LocalStack container on a random loopback port."""
 from pathlib import Path
 import configparser
+import json
 import os
 import shutil
 import subprocess
@@ -63,7 +64,54 @@ def setup_aws(container, port, directory, env):
             "--region", "us-east-1", "--no-cli-pager"]
 
 
-official = sys.argv[2] == "emulator"
+def services(base, port, cli, env):
+    env.pop("TEST_MUTANT", None)
+    def call(service, operation, *args):
+        result = subprocess.run([*cli, service, operation, *args, "--output", "json"], env=env,
+                                text=True, capture_output=True, timeout=45)
+        if result.returncode:
+            sys.exit(f"Emulator setup failed: {service} {operation}")
+        return json.loads(result.stdout or "{}")
+
+    call("s3api", "create-bucket", "--bucket", "examplebucket")
+    (base / "build.zig").write_text("// example payload\n")
+    call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))
+    call("dynamodb", "create-table", "--table-name", "Example", "--attribute-definitions",
+         "AttributeName=pk,AttributeType=S", "--key-schema", "AttributeName=pk,KeyType=HASH", "--billing-mode", "PAY_PER_REQUEST")
+    call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1")
+    call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
+    key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")
+    if key:
+        env["TEST_KEY"] = key
+        result = call("kms", "encrypt", "--key-id", key, "--plaintext", "Zml4dHVyZQ==", "--encryption-context", "app=demo")
+        if "CiphertextBlob" in result:
+            env["TEST_CIPHER"] = result["CiphertextBlob"]
+    account = call("sts", "get-caller-identity")["Account"]
+    trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
+             "Principal": {"AWS": f"arn:aws:iam::{account}:root"}}]}
+    role = call("iam", "create-role", "--role-name", "Reader", "--assume-role-policy-document", json.dumps(trust))
+    if "Role" in role:
+        env["TEST_ROLE"] = role["Role"]["Arn"]
+    (base / "options.zig").write_text(f"pub const loopback = true; pub const tls = true; pub const port: u16 = {port};")
+    command = [sys.argv[1], "run", "--cache-dir", ".zig-cache", "--dep", "aws", "--dep", "transport",
+                    "--dep", "catalog", f"-Mroot={HERE / 'services.zig'}", "--dep", "transport",
+                    "-Maws=src/root.zig", "-Mtransport=options.zig",
+                    "--dep", "aws", f"-Mcatalog={HERE.parents[1] / 'example/catalog.zig'}"]
+    shutil.copytree(HERE.parents[1] / "src", base / "src")
+    subprocess.run(command, cwd=base, env=env, check=True, timeout=300)
+    path = base / "src/services/ssm/root.zig"
+    code = path.read_text()
+    if code.count(".Name = name,") != 1:
+        sys.exit("Stale SSM mutation")
+    path.write_text(code.replace(".Name = name,", '.Name = "/app/missing",'))
+    result = subprocess.run(command, cwd=base, env={**env, "TEST_MUTANT": "ssm"},
+                            capture_output=True, text=True, timeout=150)
+    if result.returncode == 0 or "FAIL ssm-get-parameter Aws ParameterNotFound" not in result.stderr:
+        sys.exit("SSM mutation not detected: " + result.stderr)
+    print("Detected SSM name mutation")
+
+
+official = sys.argv[2] != "localstack"
 if official:
     image = os.environ.get("AWS_EMULATOR_IMAGE", "aws-emulator:latest")
     internal = "9297"
@@ -90,6 +138,9 @@ try:
         base = Path(directory)
         env = {k: v for k, v in os.environ.items() if not k.startswith("AWS_")}
         cli = setup_aws(container, port, base, env) if official else ["docker", "exec", container, "awslocal"]
+        if sys.argv[2] == "service-examples":
+            services(base, port, cli, env)
+            sys.exit(0)
         for queue in ("jobs", "mutant", "orders.fifo"):
             options = ["--attributes", "FifoQueue=true"] if queue.endswith(".fifo") else []
             subprocess.run([*cli, "sqs", "create-queue", "--queue-name", queue, *options],

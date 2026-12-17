@@ -160,6 +160,12 @@ The [scenario](tests/integration/emulator.zig) checks queue discovery, Unicode d
 
 Use `zig build localstack` for the existing LocalStack 3 checks. Both commands are separate from `zig build test`. Neither validates live AWS IAM permissions.
 
+### Check all APIs
+
+After building the image, run `zig build services`. It runs the SQS scenario and [remaining examples](tests/integration/services.zig) in separate temporary containers. The AWS CLI creates fixtures and Zig calls the APIs. Checks include transferring data through presigned S3 URLs and comparing decrypted KMS plaintext. IAM token generation, the credential provider and SigV4 run locally.
+
+AWS Emulator 1.0.1295 returns NotImplemented for Cost Explorer GetCostAndUsage. Only this response is marked SKIP. A [loopback HTTP check](tests/integration/loopback.py) verifies the request format, decimal precision and unit against fixed data. Bedrock responses are simulated.
+
 ## Tests and contributions
 
 Using the library requires Zig alone. Running the full suite also requires Python 3.9 or later.

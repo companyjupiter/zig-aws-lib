@@ -29,18 +29,22 @@ pub fn build(b: *std.Build) void {
     const integration = b.addSystemCommand(&.{"python3"});
     integration.addFileArg(b.path("tests/integration/package.py"));
     integration.addArg(b.graph.zig_exe);
-    const sqs = b.addSystemCommand(&.{"python3"});
-    sqs.addFileArg(b.path("tests/integration/sqs.py"));
-    sqs.addArg(b.graph.zig_exe);
-    const integration_step = b.step("integration", "Check package installation and SQS on loopback");
+    const loopback = b.addSystemCommand(&.{"python3"});
+    loopback.addFileArg(b.path("tests/integration/loopback.py"));
+    loopback.addArg(b.graph.zig_exe);
+    const integration_step = b.step("integration", "Check package installation and local HTTP contracts");
     integration_step.dependOn(&integration.step);
-    integration_step.dependOn(&sqs.step);
-    for ([_][]const u8{ "emulator", "localstack" }) |name| {
+    integration_step.dependOn(&loopback.step);
+    const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
+    all_services.dependOn(integration_step);
+    for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
         const runner = b.addSystemCommand(&.{"python3"});
         runner.addFileArg(b.path("tests/integration/emulator.py"));
         runner.addArg(b.graph.zig_exe);
         runner.addArg(name);
-        b.step(name, b.fmt("Exercise SQS with {s} in Docker", .{name})).dependOn(&runner.step);
+        if (!std.mem.eql(u8, name, "localstack")) all_services.dependOn(&runner.step);
+        if (!std.mem.eql(u8, name, "service-examples"))
+            b.step(name, b.fmt("Exercise SQS with {s} in Docker", .{name})).dependOn(&runner.step);
     }
     const check = b.step("test", "Run unit, mutation, package and example checks");
     check.dependOn(integration_step);
