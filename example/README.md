@@ -216,6 +216,11 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [dms/delete_endpoint.zig](dms/delete_endpoint.zig) | `zig build example-dms-delete-endpoint` |
 | [dms/describe_replication_instances.zig](dms/describe_replication_instances.zig) | `zig build example-dms-describe-replication-instances` |
 | [dms/describe_replication_tasks.zig](dms/describe_replication_tasks.zig) | `zig build example-dms-describe-replication-tasks` |
+| [servicequotas/list_services.zig](servicequotas/list_services.zig) | `zig build example-servicequotas-list-services` |
+| [servicequotas/list_service_quotas.zig](servicequotas/list_service_quotas.zig) | `zig build example-servicequotas-list-service-quotas` |
+| [servicequotas/list_aws_default_service_quotas.zig](servicequotas/list_aws_default_service_quotas.zig) | `zig build example-servicequotas-list-aws-default-service-quotas` |
+| [servicequotas/get_service_quota.zig](servicequotas/get_service_quota.zig) | `zig build example-servicequotas-get-service-quota` |
+| [servicequotas/get_aws_default_service_quota.zig](servicequotas/get_aws_default_service_quota.zig) | `zig build example-servicequotas-get-aws-default-service-quota` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

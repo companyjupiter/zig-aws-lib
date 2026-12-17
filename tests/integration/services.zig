@@ -546,6 +546,19 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed.EndpointArn, created.EndpointArn)) return error.WrongDmsEndpoint;
             std.debug.print("PASS DMS S3 endpoint lifecycle and replication lists\n", .{});
         }
+        {
+            const quotas = aws.servicequotas;
+            const services_page = try quotas.listServices(&client, a, .{ .MaxResults = 1 });
+            const next_page = try quotas.listServices(&client, a, .{ .MaxResults = 1, .NextToken = services_page.NextToken orelse return error.MissingServiceToken });
+            if (services_page.Services.len != 1 or next_page.Services.len != 1 or eq(u8, services_page.Services[0].ServiceCode, next_page.Services[0].ServiceCode)) return error.RepeatedService;
+            const applied = try quotas.listServiceQuotas(&client, a, .{ .ServiceCode = "ec2", .MaxResults = 1 });
+            const defaults = try quotas.listAWSDefaultServiceQuotas(&client, a, .{ .ServiceCode = "ec2", .MaxResults = 1 });
+            if (applied.Quotas.len != 1 or defaults.Quotas.len != 1) return error.MissingQuota;
+            const current = try quotas.getServiceQuota(&client, a, .{ .ServiceCode = "ec2", .QuotaCode = applied.Quotas[0].QuotaCode });
+            const baseline = try quotas.getAWSDefaultServiceQuota(&client, a, .{ .ServiceCode = "ec2", .QuotaCode = defaults.Quotas[0].QuotaCode });
+            if (!eq(u8, current.QuotaCode, applied.Quotas[0].QuotaCode) or !eq(u8, baseline.QuotaCode, defaults.Quotas[0].QuotaCode)) return error.WrongQuota;
+            std.debug.print("PASS Service Quotas pagination and applied and default quotas\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
