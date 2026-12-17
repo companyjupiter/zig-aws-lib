@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("ACM tag lists", "services/acm/root", "tags.len > 50", "tags.len >= 50"),
     ("ELB listeners", "services/elbv2/root", '"Port"', '"MissingPort"'),
     ("Auto Scaling activities", "services/autoscaling/root", '"StatusCode"', '"ActivityId"'),
     ("AppConfig application IDs", "services/appconfig/root", "id.len < 4", "id.len < 3"),

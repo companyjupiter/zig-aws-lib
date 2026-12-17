@@ -121,7 +121,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [ecs](src/services/ecs/root.zig) | Inspect service capacity and task counts. Create, list, describe and delete ECS clusters |
 | [glue](src/services/glue/root.zig) | Inspect table schemas and count partitions. Create, get, list and delete Glue Data Catalog databases |
 | [athena](src/services/athena/root.zig) | Inspect saved queries by workgroup. Create, get, list and delete Athena workgroups |
-| [acm](src/services/acm/root.zig) | Request, describe, list and delete ACM certificates |
+| [acm](src/services/acm/root.zig) | Inspect and manage certificate tags. Request, describe, list and delete ACM certificates |
 | [rekognition](src/services/rekognition/root.zig) | Create, describe, list and delete Rekognition collections |
 | [transcribe](src/services/transcribe/root.zig) | Create, get, list and delete custom vocabularies |
 | [translate](src/services/translate/root.zig) | Translate text and list supported languages and custom terminologies |

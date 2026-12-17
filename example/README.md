@@ -587,6 +587,16 @@ cd ../elbv2-report
 zig build run
 ~~~
 
+### Review ACM certificate ownership
+
+Grant acm:ListCertificates and acm:ListTagsForCertificate. The report uses the default certificate filters. Replace the placeholder ARN with a test certificate in the write examples, which set or remove team=demo.
+
+```sh
+python3 example/new_app.py acm/list_tags_for_certificate ../acm-demo
+cd ../acm-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -776,6 +786,9 @@ zig build run
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
 | [acm/request_certificate.zig](acm/request_certificate.zig) | `zig build example-acm-request-certificate` |
 | [acm/describe_certificate.zig](acm/describe_certificate.zig) | `zig build example-acm-describe-certificate` |
+| [acm/list_tags_for_certificate.zig](acm/list_tags_for_certificate.zig) | `zig build example-acm-list-tags-for-certificate` |
+| [acm/add_tags_to_certificate.zig](acm/add_tags_to_certificate.zig) | `zig build example-acm-add-tags-to-certificate` |
+| [acm/remove_tags_from_certificate.zig](acm/remove_tags_from_certificate.zig) | `zig build example-acm-remove-tags-from-certificate` |
 | [acm/list_certificates.zig](acm/list_certificates.zig) | `zig build example-acm-list-certificates` |
 | [acm/delete_certificate.zig](acm/delete_certificate.zig) | `zig build example-acm-delete-certificate` |
 | [rekognition/create_collection.zig](rekognition/create_collection.zig) | `zig build example-rekognition-create-collection` |

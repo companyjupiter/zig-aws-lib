@@ -587,6 +587,16 @@ cd ../elbv2-report
 zig build run
 ~~~
 
+### ACM 인증서 담당 팀 확인
+
+acm:ListCertificates와 acm:ListTagsForCertificate 권한으로 기본 필터에 해당하는 인증서의 담당 팀을 조회합니다. team=demo를 설정하거나 삭제하는 예제에서는 ARN을 테스트 인증서의 값으로 교체하세요.
+
+```sh
+python3 example/new_app.py acm/list_tags_for_certificate ../acm-demo
+cd ../acm-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -776,6 +786,9 @@ zig build run
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
 | [acm/request_certificate.zig](acm/request_certificate.zig) | `zig build example-acm-request-certificate` |
 | [acm/describe_certificate.zig](acm/describe_certificate.zig) | `zig build example-acm-describe-certificate` |
+| [acm/list_tags_for_certificate.zig](acm/list_tags_for_certificate.zig) | `zig build example-acm-list-tags-for-certificate` |
+| [acm/add_tags_to_certificate.zig](acm/add_tags_to_certificate.zig) | `zig build example-acm-add-tags-to-certificate` |
+| [acm/remove_tags_from_certificate.zig](acm/remove_tags_from_certificate.zig) | `zig build example-acm-remove-tags-from-certificate` |
 | [acm/list_certificates.zig](acm/list_certificates.zig) | `zig build example-acm-list-certificates` |
 | [acm/delete_certificate.zig](acm/delete_certificate.zig) | `zig build example-acm-delete-certificate` |
 | [rekognition/create_collection.zig](rekognition/create_collection.zig) | `zig build example-rekognition-create-collection` |
