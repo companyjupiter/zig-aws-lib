@@ -124,6 +124,10 @@ zig build examples  # 전체 실행
 | [config/put_config_rule.zig](config/put_config_rule.zig) | `zig build example-config-put-config-rule` |
 | [config/describe_config_rules.zig](config/describe_config_rules.zig) | `zig build example-config-describe-config-rules` |
 | [config/delete_config_rule.zig](config/delete_config_rule.zig) | `zig build example-config-delete-config-rule` |
+| [sagemaker/create_model.zig](sagemaker/create_model.zig) | `zig build example-sagemaker-create-model` |
+| [sagemaker/describe_model.zig](sagemaker/describe_model.zig) | `zig build example-sagemaker-describe-model` |
+| [sagemaker/list_models.zig](sagemaker/list_models.zig) | `zig build example-sagemaker-list-models` |
+| [sagemaker/delete_model.zig](sagemaker/delete_model.zig) | `zig build example-sagemaker-delete-model` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
