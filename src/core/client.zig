@@ -13,6 +13,13 @@ pub const Provider = @import("credentials.zig").Provider;
 const json_protocol = @import("../protocol/json.zig");
 
 pub const Operation = enum {
+    GetQueueUrl,
+    ListQueues,
+    GetQueueAttributes,
+    SendMessage,
+    ReceiveMessage,
+    ChangeMessageVisibility,
+    DeleteMessage,
     GetParameter,
     GetParametersByPath,
     GetSecretValue,
@@ -47,6 +54,7 @@ pub const Operation = enum {
     }
     fn service(comptime op: Operation) S {
         return switch (op) {
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage => "sqs",
             .GetParameter, .GetParametersByPath => "ssm",
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
@@ -61,6 +69,7 @@ pub const Operation = enum {
 
     fn target(comptime op: Operation) ?S {
         return switch (op) {
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage => "AmazonSQS." ++ @tagName(op),
             .GetParameter, .GetParametersByPath => "AmazonSSM." ++ @tagName(op),
             .GetSecretValue => "secretsmanager." ++ @tagName(op),
             .Decrypt => "TrentService." ++ @tagName(op),
@@ -72,7 +81,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "application/x-amz-json-1.0",
+            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .GetCostAndUsage => "application/x-amz-json-1.1",
             .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
@@ -96,7 +105,7 @@ pub const Operation = enum {
     fn attempts(comptime op: Operation) usize {
         // Only replay a read known to be safe. Billing and inference calls are single shot.
         return switch (op) {
-            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances => 3,
+            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes => 3,
             else => 1,
         };
     }
@@ -159,6 +168,8 @@ pub const Client = struct {
         if (comptime op.target() == null and !op.bedrock()) @compileError("Expected a JSON operation");
         const body = try json_protocol.encode(a, input);
         const reply = try c.request(a, op, .{ .host = try op.host(a, c.region), .path = path, .body = body });
+        // SQS DeleteMessage and ChangeMessageVisibility can return HTTP 200 without a body.
+        if (Output == void) return;
         return json_protocol.decode(Output, a, reply.body);
     }
 
@@ -313,6 +324,11 @@ fn errorCode(a: Allocator, reply: Reply) !S {
     const Known = enum {
         AccessDenied,
         AccessDeniedException,
+        QueueDoesNotExist,
+        ReceiptHandleIsInvalid,
+        InvalidMessageContents,
+        MessageNotInflight,
+        RequestThrottled,
         InvalidKeyId,
         ExpiredToken,
         ExpiredTokenException,
@@ -352,4 +368,16 @@ test "service errors expose static codes without the message or header detail" {
         .error_type = "private",
         .body = "<Code>also-private</Code>",
     }));
+}
+
+test "SQS transport uses regional JSON targets and avoids replaying message operations" {
+    inline for (.{ Operation.GetQueueUrl, Operation.ListQueues, Operation.GetQueueAttributes, Operation.SendMessage, Operation.ReceiveMessage, Operation.ChangeMessageVisibility, Operation.DeleteMessage }) |op| {
+        try std.testing.expectEqualStrings("AmazonSQS." ++ @tagName(op), op.target().?);
+        try std.testing.expectEqualStrings("sqs", op.service());
+        try std.testing.expectEqualStrings("application/x-amz-json-1.0", op.contentType().?);
+        try std.testing.expectEqual(std.http.Method.POST, op.method());
+    }
+    inline for (.{ Operation.SendMessage, Operation.ReceiveMessage, Operation.ChangeMessageVisibility, Operation.DeleteMessage }) |op| {
+        try std.testing.expectEqual(1, op.attempts());
+    }
 }

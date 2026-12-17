@@ -67,6 +67,25 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 
 `putBytes` takes a string or binary slice (`[]const u8`) and computes SHA-256. Keep the bytes unchanged until the call returns. Both upload methods support `.encryption` and `.mtime` and allow overwrites by default.
 
+## Process SQS messages
+
+Use a queue in the same region as your configured client. This code receives live messages and deletes each one only after your application’s `processJob` succeeds. An empty poll returns an empty slice.
+
+```zig
+const url = try aws.sqs.getQueueUrl(&client, a, "jobs");
+const messages = try aws.sqs.receiveMessage(&client, a, .{
+    .QueueUrl = url,
+    .WaitTimeSeconds = 10,
+    .MaxNumberOfMessages = 5,
+});
+for (messages) |message| {
+    try processJob(message.Body);
+    try aws.sqs.deleteMessage(&client, a, url, message.ReceiptHandle);
+}
+```
+
+For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationId`. Use the latest `ReceiptHandle` with `changeMessageVisibility` for longer jobs. Send, receive, delete and visibility changes are never replayed automatically. Run `zig build example-sqs-receive-message` for an offline example.
+
 ## Source layout
 
 [src/root.zig](src/root.zig) exports the public API. [Core](src/core) contains the client, credentials and signing. [Protocol](src/protocol) handles JSON, Query and XML. Each [service](src/services) exposes its API through root.zig.
@@ -76,6 +95,7 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 | Module | Operations |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
+| [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
 | [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Decrypt with a symmetric key and verify the returned key against a trusted ARN. |
@@ -131,7 +151,7 @@ Using the library requires Zig alone. Running the full suite also requires Pytho
 
 - `zig build test` runs the unit, example, package installation and mutation checks.
 - `zig build unit` runs just the unit tests.
-- `zig build integration` installs an archive in a clean project and checks that it detects an incorrect credential error.
+- `zig build integration` installs an archive in a clean project and exercises seven SQS requests against a local HTTP server. It checks mutations in credential handling and the delete request field.
 - `zig build mutation` runs a host debug baseline and applies one targeted production mutation per test in temporary copies with up to three concurrent processes.
 
 Open a GitHub issue for each task before implementation and reference it in the commit. Update README.md and README.ko.md with every implementation change. For new public APIs, add an [example](example/), register it in the [catalog](example/catalog.zig) and [build steps](build.zig), and update both example guides.

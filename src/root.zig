@@ -12,10 +12,12 @@ pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
 pub const sigv4 = @import("core/sigv4.zig");
 pub const s3 = @import("services/s3/root.zig");
+pub const sqs = @import("services/sqs/root.zig");
 pub const ssm = @import("services/ssm/root.zig");
 test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = sigv4;
+    _ = sqs;
     _ = ssm;
     _ = iam;
     _ = kms;

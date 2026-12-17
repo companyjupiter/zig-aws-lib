@@ -1,0 +1,199 @@
+//! Regional SQS JSON requests. Queue URLs travel in the body, never as HTTP endpoints.
+const std = @import("std");
+const Client = @import("../../core/client.zig").Client;
+const S = []const u8;
+const Allocator = std.mem.Allocator;
+
+pub fn getQueueUrl(client: *Client, a: Allocator, name: S) !S {
+    if (name.len == 0 or name.len > 80) return error.InvalidQueueName;
+    const base = if (std.mem.endsWith(u8, name, ".fifo")) name[0 .. name.len - 5] else name;
+    if (base.len == 0) return error.InvalidQueueName;
+    for (base) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidQueueName;
+    const result = try client.json(a, .GetQueueUrl, .{ .QueueName = name }, struct { QueueUrl: S });
+    return result.QueueUrl;
+}
+
+pub const ListOptions = struct {
+    QueueNamePrefix: ?S = null,
+    NextToken: ?S = null,
+    MaxResults: u16 = 1000,
+};
+pub const Page = struct { QueueUrls: []const S = &.{}, NextToken: ?S = null };
+
+pub fn listQueues(client: *Client, a: Allocator, options: ListOptions) !Page {
+    if (options.MaxResults == 0 or options.MaxResults > 1000) return error.InvalidPageSize;
+    const page = try client.json(a, .ListQueues, options, Page);
+    if (page.NextToken) |next| {
+        if (next.len == 0 or std.mem.eql(u8, next, options.NextToken orelse "")) return error.InvalidNextToken;
+    }
+    return page;
+}
+
+pub const Attributes = std.json.ArrayHashMap(S);
+
+pub fn getQueueAttributes(client: *Client, a: Allocator, url: S, names: []const S) !Attributes {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    if (names.len == 0) return error.MissingAttributeNames;
+    const result = try client.json(a, .GetQueueAttributes, .{ .QueueUrl = url, .AttributeNames = names }, struct { Attributes: Attributes = .{} });
+    return result.Attributes;
+}
+
+pub const Send = struct {
+    QueueUrl: S,
+    MessageBody: S,
+    DelaySeconds: ?u16 = null,
+    MessageGroupId: ?S = null,
+    MessageDeduplicationId: ?S = null,
+};
+
+pub const Sent = struct {
+    MessageId: S,
+    MD5OfMessageBody: S,
+    SequenceNumber: ?S = null,
+};
+
+fn validateId(id: S) !void {
+    if (id.len == 0 or id.len > 128) return error.InvalidMessageId;
+    for (id) |byte| if (byte < 33 or byte > 126) return error.InvalidMessageId;
+}
+
+fn validateSend(input: Send) !void {
+    if (input.QueueUrl.len == 0) return error.InvalidQueueUrl;
+    const fifo = std.mem.endsWith(u8, input.QueueUrl, ".fifo");
+    if (fifo and input.MessageGroupId == null) return error.MissingMessageGroup;
+    if (input.DelaySeconds) |delay| if (fifo or delay > 900) return error.InvalidDelay;
+    if (input.MessageGroupId) |group| try validateId(group);
+    if (input.MessageDeduplicationId) |dedup| {
+        if (!fifo) return error.InvalidDeduplicationId;
+        try validateId(dedup);
+    }
+    const body = input.MessageBody;
+    if (body.len == 0 or body.len > 1024 * 1024) return error.InvalidMessageSize;
+    const view = std.unicode.Utf8View.init(body) catch return error.InvalidMessageContents;
+    var chars = view.iterator();
+    while (chars.nextCodepoint()) |ch| switch (ch) {
+        9, 10, 13, 0x20...0xd7ff, 0xe000...0xfffd, 0x10000...0x10ffff => {},
+        else => return error.InvalidMessageContents,
+    };
+}
+
+pub fn sendMessage(client: *Client, a: Allocator, input: Send) !Sent {
+    try validateSend(input);
+    return client.json(a, .SendMessage, input, Sent);
+}
+
+pub const Receive = struct {
+    QueueUrl: S,
+    MaxNumberOfMessages: u8 = 1,
+    WaitTimeSeconds: ?u8 = null,
+    VisibilityTimeout: ?u16 = null,
+    ReceiveRequestAttemptId: ?S = null,
+};
+pub const Message = struct {
+    MessageId: S,
+    ReceiptHandle: S,
+    Body: S,
+    MD5OfBody: S,
+};
+const Received = struct { Messages: []const Message = &.{} };
+
+fn validateReceive(input: Receive) !void {
+    if (input.QueueUrl.len == 0) return error.InvalidQueueUrl;
+    if (input.MaxNumberOfMessages == 0 or input.MaxNumberOfMessages > 10) return error.InvalidMessageCount;
+    if (input.WaitTimeSeconds) |wait| if (wait > 20) return error.InvalidWaitTime;
+    if (input.VisibilityTimeout) |seconds| try validateVisibility(seconds);
+    if (input.ReceiveRequestAttemptId) |id| {
+        if (!std.mem.endsWith(u8, input.QueueUrl, ".fifo")) return error.InvalidAttemptId;
+        try validateId(id);
+    }
+}
+
+fn validateVisibility(seconds: u16) !void {
+    if (seconds > 43200) return error.InvalidVisibilityTimeout;
+}
+
+pub fn receiveMessage(client: *Client, a: Allocator, input: Receive) ![]const Message {
+    try validateReceive(input);
+    const result = try client.json(a, .ReceiveMessage, input, Received);
+    return result.Messages;
+}
+
+fn checkReceipt(url: S, receipt: S) !void {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    if (receipt.len == 0) return error.InvalidReceiptHandle;
+}
+
+/// Use the receipt handle from the latest successful receive, not the message ID.
+pub fn deleteMessage(client: *Client, a: Allocator, url: S, receipt: S) !void {
+    try checkReceipt(url, receipt);
+    return client.json(a, .DeleteMessage, .{ .QueueUrl = url, .ReceiptHandle = receipt }, void);
+}
+
+pub fn changeMessageVisibility(client: *Client, a: Allocator, url: S, receipt: S, seconds: u16) !void {
+    try checkReceipt(url, receipt);
+    try validateVisibility(seconds);
+    return client.json(a, .ChangeMessageVisibility, .{ .QueueUrl = url, .ReceiptHandle = receipt, .VisibilityTimeout = seconds }, void);
+}
+
+test "SQS queue discovery validates names and page sizes before signing" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    try std.testing.expectError(error.InvalidQueueName, getQueueUrl(&client, a, "bad/name"));
+    try std.testing.expectError(error.MissingCredentials, getQueueUrl(&client, a, "jobs.fifo"));
+    try std.testing.expectError(error.InvalidPageSize, listQueues(&client, a, .{ .MaxResults = 1001 }));
+    try std.testing.expectError(error.MissingCredentials, listQueues(&client, a, .{}));
+    try std.testing.expectError(error.MissingAttributeNames, getQueueAttributes(&client, a, "queue", &.{}));
+}
+
+test "SQS send enforces body characters and delay limits" {
+    var input = Send{ .QueueUrl = "jobs", .MessageBody = "안녕\t🚀", .DelaySeconds = 900 };
+    try validateSend(input);
+    input.DelaySeconds = 901;
+    try std.testing.expectError(error.InvalidDelay, validateSend(input));
+    input.DelaySeconds = null;
+    for ([_]S{ "\x00", "\xff", "\u{ffff}" }) |bad| {
+        input.MessageBody = bad;
+        try std.testing.expectError(error.InvalidMessageContents, validateSend(input));
+    }
+    input.MessageBody = "";
+    try std.testing.expectError(error.InvalidMessageSize, validateSend(input));
+}
+
+test "SQS FIFO requires a group and rejects per-message delay" {
+    var input = Send{ .QueueUrl = "jobs.fifo", .MessageBody = "job" };
+    try std.testing.expectError(error.MissingMessageGroup, validateSend(input));
+    const long: [129]u8 = @splat(97);
+    input.MessageGroupId = &long;
+    try std.testing.expectError(error.InvalidMessageId, validateSend(input));
+    input.MessageGroupId = long[0..128];
+    input.MessageDeduplicationId = "job-42";
+    try validateSend(input);
+    input.DelaySeconds = 0;
+    try std.testing.expectError(error.InvalidDelay, validateSend(input));
+}
+
+test "SQS receive validates long polls and accepts empty pages" {
+    var input = Receive{ .QueueUrl = "jobs", .WaitTimeSeconds = 20, .MaxNumberOfMessages = 10 };
+    try validateReceive(input);
+    input.WaitTimeSeconds = 21;
+    try std.testing.expectError(error.InvalidWaitTime, validateReceive(input));
+    input.WaitTimeSeconds = null;
+    input.MaxNumberOfMessages = 11;
+    try std.testing.expectError(error.InvalidMessageCount, validateReceive(input));
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const page = try @import("../../protocol/json.zig").decode(Received, arena.allocator(), "{}");
+    try std.testing.expectEqual(0, page.Messages.len);
+}
+
+test "SQS receipts and visibility limits are checked before transport" {
+    try checkReceipt("queue", "handle");
+    try std.testing.expectError(error.InvalidReceiptHandle, checkReceipt("queue", ""));
+    try std.testing.expectError(error.InvalidQueueUrl, checkReceipt("", "handle"));
+    try validateVisibility(0);
+    try validateVisibility(43200);
+    try std.testing.expectError(error.InvalidVisibilityTimeout, validateVisibility(43201));
+}
