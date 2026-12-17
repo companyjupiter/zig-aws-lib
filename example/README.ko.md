@@ -387,6 +387,16 @@ cd ../stepfunctions-demo
 zig build run
 ```
 
+### CodeBuild 결과 확인
+
+읽기 전용 보고서에 codebuild:ListProjects, codebuild:ListBuildsForProject, codebuild:BatchGetBuilds 권한이 필요합니다. 별도 start_build 예제는 zig-demo 빌드를 실행하며 비용이 발생할 수 있습니다.
+
+```sh
+python3 example/new_app.py codebuild/list_builds_for_project ../codebuild-demo
+cd ../codebuild-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -529,6 +539,9 @@ zig build run
 | [ecr/get_registry_scanning_configuration.zig](ecr/get_registry_scanning_configuration.zig) | `zig build example-ecr-get-registry-scanning-configuration` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
+| [codebuild/list_builds_for_project.zig](codebuild/list_builds_for_project.zig) | `zig build example-codebuild-list-builds-for-project` |
+| [codebuild/batch_get_builds.zig](codebuild/batch_get_builds.zig) | `zig build example-codebuild-batch-get-builds` |
+| [codebuild/start_build.zig](codebuild/start_build.zig) | `zig build example-codebuild-start-build` |
 | [codebuild/list_projects.zig](codebuild/list_projects.zig) | `zig build example-codebuild-list-projects` |
 | [codebuild/batch_get_projects.zig](codebuild/batch_get_projects.zig) | `zig build example-codebuild-batch-get-projects` |
 | [codebuild/delete_project.zig](codebuild/delete_project.zig) | `zig build example-codebuild-delete-project` |
