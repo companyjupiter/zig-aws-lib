@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('SageMaker model', 'services/sagemaker/root', 'name.len > 63', 'name.len >= 63'),
     ('Config rule', 'services/config/root', 'names.len > 25', 'names.len > 26'),
     ('Tagging resource', 'services/tagging/root', 'size > 100', 'size >= 100'),
     ('CloudTrail lookup', 'services/cloudtrail/root', 'attrs.len > 1', 'attrs.len > 2'),

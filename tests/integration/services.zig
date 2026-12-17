@@ -257,6 +257,16 @@ pub fn main(init: std.process.Init) !void {
             try rules.deleteConfigRule(&client, a, "zig-demo");
             std.debug.print("PASS Config managed rule lifecycle\n", .{});
         }
+        {
+            const sm = aws.sagemaker;
+            const arn = try sm.createModel(&client, a, .{ .ModelName = "zig-demo", .PrimaryContainer = .{ .Image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/demo:latest" }, .ExecutionRoleArn = "arn:aws:iam::123456789012:role/demo" });
+            const model = try sm.describeModel(&client, a, "zig-demo");
+            if (!eq(u8, arn, model.ModelArn) or !eq(u8, model.ModelName, "zig-demo")) return error.WrongModel;
+            const models = try sm.listModels(&client, a, .{ .NameContains = "zig" });
+            if (models.Models.len != 1 or !eq(u8, arn, models.Models[0].ModelArn)) return error.MissingModel;
+            try sm.deleteModel(&client, a, "zig-demo");
+            std.debug.print("PASS SageMaker model lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

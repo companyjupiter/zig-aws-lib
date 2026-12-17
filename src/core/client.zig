@@ -91,6 +91,10 @@ pub const Operation = enum {
     PutConfigRule,
     DescribeConfigRules,
     DeleteConfigRule,
+    CreateModel,
+    DescribeModel,
+    ListModels,
+    DeleteModel,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -159,6 +163,7 @@ pub const Operation = enum {
             .ListTrails, .DescribeTrails, .LookupEvents => "cloudtrail",
             .GetResources, .GetTagKeys, .GetTagValues => "tagging",
             .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule => "config",
+            .CreateModel, .DescribeModel, .ListModels, .DeleteModel => "sagemaker",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -195,6 +200,7 @@ pub const Operation = enum {
             .ListTrails, .DescribeTrails, .LookupEvents => "com.amazonaws.cloudtrail.v20131101.CloudTrail_20131101." ++ @tagName(op),
             .GetResources, .GetTagKeys, .GetTagValues => "ResourceGroupsTaggingAPI_20170126." ++ @tagName(op),
             .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule => "StarlingDoveService." ++ @tagName(op),
+            .CreateModel, .DescribeModel, .ListModels, .DeleteModel => "SageMaker." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -204,7 +210,7 @@ pub const Operation = enum {
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
-            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .GetCostAndUsage => "application/x-amz-json-1.1",
+            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
             else => null,
@@ -217,6 +223,7 @@ pub const Operation = enum {
 
     pub fn host(comptime op: Operation, a: Allocator, client_region: S) !S {
         const prefix = switch (op) {
+            .CreateModel, .DescribeModel, .ListModels, .DeleteModel => "api.sagemaker",
             .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages => "api.ecr",
             else => if (op.bedrock()) "bedrock-runtime" else op.service(),
         };
