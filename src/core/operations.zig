@@ -312,6 +312,9 @@ pub const Operation = enum {
     EksListClusters,
     DescribeCluster,
     ListNodegroups,
+    DescribeJobQueues,
+    DescribeJobDefinitions,
+    DescribeComputeEnvironments,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1217,6 +1220,15 @@ const services = [_]Service{
             .{ .id = .EksListClusters, .method = .GET, .retry = true },
             .{ .id = .DescribeCluster, .method = .GET, .retry = true },
             .{ .id = .ListNodegroups, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "batch",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .DescribeJobQueues, .retry = true },
+            .{ .id = .DescribeJobDefinitions, .retry = true },
+            .{ .id = .DescribeComputeEnvironments, .retry = true },
         },
     },
     .{
