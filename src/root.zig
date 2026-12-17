@@ -10,6 +10,7 @@ pub const codebuild = @import("services/codebuild/root.zig");
 pub const cognito = @import("services/cognito/root.zig");
 pub const ecs = @import("services/ecs/root.zig");
 pub const glue = @import("services/glue/root.zig");
+pub const athena = @import("services/athena/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -40,6 +41,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = cognito;
     _ = ecs;
     _ = glue;
+    _ = athena;
     _ = sns;
     _ = sqs;
     _ = ssm;

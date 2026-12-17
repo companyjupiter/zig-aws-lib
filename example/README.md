@@ -92,6 +92,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
 | [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |
 | [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |
+| [athena/create_work_group.zig](athena/create_work_group.zig) | `zig build example-athena-create-work-group` |
+| [athena/get_work_group.zig](athena/get_work_group.zig) | `zig build example-athena-get-work-group` |
+| [athena/list_work_groups.zig](athena/list_work_groups.zig) | `zig build example-athena-list-work-groups` |
+| [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

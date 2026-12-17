@@ -138,6 +138,20 @@ pub fn main(init: std.process.Init) !void {
             try glue.deleteDatabase(&client, a, "zig_demo");
             std.debug.print("PASS Glue database lifecycle\n", .{});
         }
+        {
+            const athena = aws.athena;
+            try athena.createWorkGroup(&client, a, .{ .Name = "zig_demo", .Description = "Demo" });
+            const group = try athena.getWorkGroup(&client, a, "zig_demo");
+            if (!eq(u8, group.Name, "zig_demo") or !eq(u8, group.Description orelse return error.MissingDescription, "Demo")) return error.WrongWorkGroup;
+            const listing = try athena.listWorkGroups(&client, a, .{});
+            var found = false;
+            for (listing.WorkGroups) |item| {
+                if (eq(u8, item.Name, "zig_demo")) found = true;
+            }
+            if (!found) return error.MissingWorkGroup;
+            try athena.deleteWorkGroup(&client, a, "zig_demo");
+            std.debug.print("PASS Athena workgroup lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
