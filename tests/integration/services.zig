@@ -152,6 +152,20 @@ pub fn main(init: std.process.Init) !void {
             try athena.deleteWorkGroup(&client, a, "zig_demo");
             std.debug.print("PASS Athena workgroup lifecycle\n", .{});
         }
+        {
+            const acm = aws.acm;
+            const arn = try acm.requestCertificate(&client, a, .{ .DomainName = "zig.example.com" });
+            const cert = try acm.describeCertificate(&client, a, arn);
+            if (!eq(u8, cert.CertificateArn, arn) or !eq(u8, cert.DomainName, "zig.example.com")) return error.WrongCertificate;
+            const listing = try acm.listCertificates(&client, a, .{});
+            var found = false;
+            for (listing.CertificateSummaryList) |item| {
+                if (eq(u8, item.CertificateArn, arn)) found = true;
+            }
+            if (!found) return error.MissingCertificate;
+            try acm.deleteCertificate(&client, a, arn);
+            std.debug.print("PASS ACM certificate lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
