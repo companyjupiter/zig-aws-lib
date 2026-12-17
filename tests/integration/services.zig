@@ -1061,6 +1061,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "dynamodb-list-backups").run(&client, a);
             std.debug.print("PASS DynamoDB on-demand backup report\n", .{});
         }
+        {
+            const eks = aws.eks;
+            const eks_clusters = try eks.listClusters(&client, a, null);
+            if (eks_clusters.clusters.len != 1) return error.ExpectedEksCluster;
+            const eks_info = try eks.describeCluster(&client, a, eks_clusters.clusters[0]);
+            if (!eq(u8, eks_info.name, "zig-demo") or eks_info.version == null) return error.WrongEksCluster;
+            if ((try eks.listNodegroups(&client, a, eks_info.name, null)).nodegroups.len != 0) return error.UnexpectedNodegroup;
+            try @field(catalog, "eks-list-clusters").run(&client, a);
+            std.debug.print("PASS EKS cluster version and managed node groups\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
