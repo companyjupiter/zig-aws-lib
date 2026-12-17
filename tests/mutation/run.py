@@ -1,0 +1,98 @@
+"""Run one targeted production mutation per named Zig test, outside the checkout."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2] / "src"
+# Unique test prefix, source module, original expression, replacement.
+CASES = [
+    ("SSM parameter", "services/ssm/root", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
+    ("region and endpoint", "services/s3/bucket", "key.len == 0 or key.len > 1024", "key.len > 1024"),
+    ("S3 GET", "core/sigv4", "0123456789ABCDEF", "0123456789abcdef"),
+    ("raw key reduction", "core/sigv4", "secret.len > seed.len", "secret.len >= seed.len"),
+    ("prepared headers", "core/sigv4", "access_key, scope, names, digest", "access_key, scope, digest, names"),
+    ("service-specific", "services/iam/root", '"DBUser"', '"User"'),
+    ("serverless resource", "services/iam/root", "ResourceType=ServerlessCache&User", "User"),
+    ("symmetric decrypt", "services/kms/root", "!std.mem.eql(u8, key_arn, r.KeyId)", "std.mem.eql(u8, key_arn, r.KeyId)"),
+    ("secret responses", "services/secretsmanager/root", "== (r.SecretBinary", "!= (r.SecretBinary"),
+    ("service errors", "core/client", "ModelErrorException,", "ModelException,"),
+    ("a complete URL", "services/s3/bucket", 'tag(xml, "NextContinuationToken")', 'tag(xml, "ContinuationToken")'),
+    ("AWS S3 query", "services/s3/bucket", "ttl > 604800", "ttl > 604801"),
+    ("STS validates", "services/sts/root", "hour > 23", "hour > 24"),
+    ("query response", "protocol/query", "found != null", "found == null"),
+    ("XML 기본", "protocol/xml", "return a.value;", "return a.local;"),
+    ("XML 네임스페이스", "protocol/xml", ".ns_uri = el_ns,", ".ns_uri = qn.prefix,"),
+    ("XML 미접두", "protocol/xml", "a.ns_uri, ns)", "a.ns_uri, ns) or ns.len != 0"),
+    ("XML 엔티티", "protocol/xml", "append(self.arena, '>')", "append(self.arena, '<')"),
+    ("XML 보안: DOCTYPE", "protocol/xml", "return Error.DoctypeForbidden;", "return Error.MalformedXml;"),
+    ("XML 보안: 미정의", "protocol/xml", "return Error.UnknownEntity;", "return Error.MalformedXml;"),
+    ("XML 견고", "protocol/xml", "return Error.NoRoot;", "return Error.MalformedXml;"),
+    ("XML XML선언", "protocol/xml", "self.pos += 9;", "self.pos += 8;"),
+    ("XML 깊이", "protocol/xml", "return Error.DepthExceeded;", "return Error.XmlLimitExceeded;"),
+    ("EC2 reads", "services/ec2/root", '"nextToken"', '"NextToken"'),
+    ("DynamoDB request", "services/dynamodb/root", "options.Limit > 100", "options.Limit > 101"),
+    ("model ID", "services/bedrock/root", "model_id, false", "model_id, true"),
+    ("exclusive calendar", "services/costexplorer/root", "day <= std.time", "day < std.time"),
+]
+
+
+def run(sources):
+    with tempfile.TemporaryDirectory() as directory:
+        for name, source in sources.items():
+            (Path(directory) / name).parent.mkdir(parents=True, exist_ok=True)
+            (Path(directory) / name).write_text(source, encoding="utf-8")
+        return subprocess.run(
+            [sys.argv[1] if len(sys.argv) > 1 else "zig", "test", "--cache-dir", ".zig-cache", "--dep", "transport",
+             "-Mroot=root.zig", "-Mtransport=options.zig"],
+            cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", timeout=180,
+        )
+
+
+def main():
+    sources = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in ROOT.rglob("*.zig")}
+    sources["options.zig"] = "pub const loopback = false;"
+    baseline = run(sources)
+    if baseline.returncode:
+        sys.exit(baseline.stdout)
+    names = re.findall(r"^\d+/\d+ (.+?\.test\..+?)\.\.\.OK$", baseline.stdout, re.M)
+    if f"All {len(names)} tests passed." not in baseline.stdout:
+        sys.exit("Unexpected test output or skipped test: " + baseline.stdout)
+    pending = set(names)
+    jobs = []
+    for prefix, module, old, new in CASES:
+        matches = [n for n in names if ".test." + prefix in n]
+        if len(matches) != 1 or matches[0] not in pending:
+            sys.exit("Missing, ambiguous or duplicate test: " + prefix)
+        name = matches[0]
+        pending.remove(name)
+        file = module + ".zig"
+        code, separator, tests = sources[file].partition('\ntest "')
+        if code.count(old) != 1 or old == new:
+            sys.exit("Stale mutation: " + name)
+        jobs.append((name, {**sources, file: code.replace(old, new) + separator + tests}))
+    if pending:
+        sys.exit("Missing mutations: " + str(sorted(pending)))
+
+    def check(job):
+        name, mutant = job
+        result = run(mutant)
+        # Zig may print assertion diagnostics between the test name and FAIL.
+        sections = re.split(r"(?m)^\d+/\d+ ", result.stdout)
+        detected = any(part.startswith(name + "...") and "FAIL (" in part for part in sections)
+        if result.returncode != 1 or not detected or not re.search(r"\d+ passed; 0 skipped; [1-9]\d* failed\.", result.stdout):
+            return f"Mutation not detected by {name} or invalid run:\n{result.stdout}"
+        print("Detected:", name, flush=True)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        errors = list(filter(None, pool.map(check, jobs)))
+    if errors:
+        sys.exit("\n".join(errors))
+    print(f"{len(jobs)}/{len(jobs)} targeted mutations detected")
+
+
+if __name__ == "__main__":
+    main()

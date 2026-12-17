@@ -1,0 +1,73 @@
+# AWS 작업별 실행 예제
+
+[English](README.md) · 한국어
+
+저장소 루트에서 원하는 작업 하나를 선택하세요. Zig 0.17.1을 사용합니다.
+
+```sh
+zig build example-s3-put-object
+zig build example-dynamodb-get-item
+zig build example-s3-presign-download
+zig build examples  # 전체 실행
+```
+
+`example/` 안에서도 같은 개별 명령을 쓸 수 있습니다. 이 디렉터리에서 전체 실행은 `zig build run`입니다. [목록](catalog.zig)과 [빌드 설정](../build.zig)에 등록한 이름은 두 프로젝트 모두에 적용됩니다.
+
+[main.zig](main.zig)는 자격 증명을 설정하지 않은 클라이언트로 각 요청을 만들고 `MissingCredentials`가 반환되는지 확인합니다. 로컬에서 서명할 때만 예제용 키를 사용합니다. 실제 AWS 응답과 권한은 확인하지 않습니다.
+
+각 파일의 `run`은 클라이언트와 아레나 할당자를 받습니다. S3 파일 업로드 예제는 작업 디렉터리의 `build.zig`를 읽어 체크섬을 계산합니다. DynamoDB 예제는 문자열 파티션 키 `pk`를 가정합니다.
+
+| 예제 | 실행 명령 |
+| --- | --- |
+| [bedrock/converse.zig](bedrock/converse.zig) | `zig build example-bedrock-converse` |
+| [bedrock/invoke_model.zig](bedrock/invoke_model.zig) | `zig build example-bedrock-invoke-model` |
+| [client/json.zig](client/json.zig) | `zig build example-client-json` |
+| [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
+| [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
+| [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
+| [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
+| [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
+| [dynamodb/list_tables.zig](dynamodb/list_tables.zig) | `zig build example-dynamodb-list-tables` |
+| [dynamodb/put_item.zig](dynamodb/put_item.zig) | `zig build example-dynamodb-put-item` |
+| [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
+| [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
+| [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
+| [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
+| [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
+| [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
+| [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
+| [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
+| [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
+| [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
+| [s3/presign_download.zig](s3/presign_download.zig) | `zig build example-s3-presign-download` |
+| [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
+| [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
+| [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
+| [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
+| [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
+| [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
+| [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |
+| [sts/get_caller_identity.zig](sts/get_caller_identity.zig) | `zig build example-sts-get-caller-identity` |
+
+## 실제 프로젝트에서 사용하기
+
+[빌드 설정](build.zig)과 [의존성](build.zig.zon)을 참고해 aws 모듈을 연결한 뒤 필요한 함수만 복사하세요. 전체 예제 실행기에 실제 키를 넣지 마세요. 쓰기와 삭제는 리소스를 변경하고 모델 호출과 비용 조회에는 요금이 발생할 수 있습니다.
+
+다음 함수는 호출자가 제공한 자격 증명으로 계정만 조회합니다.
+
+```zig
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn account(init: std.process.Init, credentials: aws.Credentials) !void {
+    var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
+    defer client.deinit();
+    client.credentials = credentials;
+    const identity = try aws.sts.getCallerIdentity(&client, init.arena.allocator());
+    std.debug.print("{s}\n", .{identity.account});
+}
+```

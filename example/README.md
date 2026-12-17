@@ -1,0 +1,73 @@
+# AWS examples by operation
+
+English · [한국어](README.ko.md)
+
+Run any single example from the repository root with Zig 0.17.1.
+
+```sh
+zig build example-s3-put-object
+zig build example-dynamodb-get-item
+zig build example-s3-presign-download
+zig build examples  # all examples
+```
+
+The same individual commands work inside `example/`. Run `zig build run` there for all examples. The [catalog](catalog.zig) and [build steps](../build.zig) serve both projects.
+
+The [runner](main.zig) verifies that service calls return MissingCredentials before network access. It uses dummy credentials only for local signing. This checks neither AWS permissions nor live responses.
+
+Each run function takes a client and an arena allocator. The S3 file example hashes build.zig in the working directory. DynamoDB examples assume a string partition key named pk.
+
+| Source | Command |
+| --- | --- |
+| [bedrock/converse.zig](bedrock/converse.zig) | `zig build example-bedrock-converse` |
+| [bedrock/invoke_model.zig](bedrock/invoke_model.zig) | `zig build example-bedrock-invoke-model` |
+| [client/json.zig](client/json.zig) | `zig build example-client-json` |
+| [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
+| [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
+| [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
+| [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
+| [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
+| [dynamodb/list_tables.zig](dynamodb/list_tables.zig) | `zig build example-dynamodb-list-tables` |
+| [dynamodb/put_item.zig](dynamodb/put_item.zig) | `zig build example-dynamodb-put-item` |
+| [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
+| [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
+| [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
+| [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
+| [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
+| [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
+| [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
+| [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
+| [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
+| [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
+| [s3/presign_download.zig](s3/presign_download.zig) | `zig build example-s3-presign-download` |
+| [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
+| [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
+| [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
+| [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
+| [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
+| [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
+| [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |
+| [sts/get_caller_identity.zig](sts/get_caller_identity.zig) | `zig build example-sts-get-caller-identity` |
+
+## Use a single operation in an application
+
+Connect the aws module using the [build script](build.zig) and [manifest](build.zig.zon). Copy only the operation you need. Keep real credentials out of the example runner. Writes and deletes change resources, and inference or cost queries may incur charges.
+
+This function reads the account ID using caller-supplied credentials.
+
+```zig
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn account(init: std.process.Init, credentials: aws.Credentials) !void {
+    var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
+    defer client.deinit();
+    client.credentials = credentials;
+    const identity = try aws.sts.getCallerIdentity(&client, init.arena.allocator());
+    std.debug.print("{s}\n", .{identity.account});
+}
+```

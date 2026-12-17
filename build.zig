@@ -6,7 +6,7 @@ pub fn build(b: *std.Build) void {
     const config = b.addOptions();
     config.addOption(bool, "loopback", false);
     const aws = b.addModule("aws", .{
-        .root_source_file = b.path("root.zig"),
+        .root_source_file = b.path("src/root.zig"),
         .target = target,
         .optimize = optimize,
     });
@@ -15,14 +15,71 @@ pub fn build(b: *std.Build) void {
     const example = b.addExecutable(.{
         .name = "example",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("example.zig"),
+            .root_source_file = b.path("example/main.zig"),
             .target = target,
             .optimize = optimize,
             .imports = &.{.{ .name = "aws", .module = aws }},
         }),
     });
-    const check = b.step("test", "Run offline tests and compile the example");
+    const mutations = b.addSystemCommand(&.{"python3"});
+    mutations.addFileArg(b.path("tests/mutation/run.py"));
+    mutations.addArg(b.graph.zig_exe);
+    b.step("mutation", "Check one targeted mutation per Zig test").dependOn(&mutations.step);
+    b.step("unit", "Run only Zig unit tests").dependOn(&tests.step);
+    const integration = b.addSystemCommand(&.{"python3"});
+    integration.addFileArg(b.path("tests/integration/package.py"));
+    integration.addArg(b.graph.zig_exe);
+    b.step("integration", "Install and run the package in a clean consumer").dependOn(&integration.step);
+    const check = b.step("test", "Run unit, mutation, package and example checks");
+    check.dependOn(&integration.step);
+    check.dependOn(&mutations.step);
     check.dependOn(&tests.step);
-    check.dependOn(&example.step);
+    addExampleSteps(b, example);
+    const run_examples = b.addRunArtifact(example);
+    b.step("examples", "Run all examples offline").dependOn(&run_examples.step);
+    check.dependOn(&run_examples.step);
     b.default_step.dependOn(check);
+}
+
+pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
+    const operations = [_][]const u8{
+        "bedrock-converse",
+        "bedrock-invoke-model",
+        "client-json",
+        "client-json-at",
+        "client-request",
+        "costexplorer-get-cost-and-usage",
+        "credentials-provider",
+        "dynamodb-delete-item",
+        "dynamodb-get-item",
+        "dynamodb-list-tables",
+        "dynamodb-put-item",
+        "dynamodb-query",
+        "dynamodb-scan",
+        "dynamodb-update-item",
+        "ec2-describe-instances",
+        "iam-elasti-cache",
+        "iam-elasti-cache-serverless",
+        "iam-rds",
+        "kms-decrypt",
+        "s3-delete-object",
+        "s3-get-object",
+        "s3-head-object",
+        "s3-list-objects-v2",
+        "s3-presign-download",
+        "s3-presign-upload",
+        "s3-put-bytes",
+        "s3-put-object",
+        "secretsmanager-get-secret-value",
+        "sigv4-sign",
+        "ssm-get-parameter",
+        "ssm-get-parameters-by-path",
+        "sts-assume-role",
+        "sts-get-caller-identity",
+    };
+    for (operations) |name| {
+        const run = b.addRunArtifact(exe);
+        run.addArg(name);
+        b.step(b.fmt("example-{s}", .{name}), b.fmt("Run {s} offline", .{name})).dependOn(&run.step);
+    }
 }
