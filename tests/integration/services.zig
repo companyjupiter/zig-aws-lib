@@ -1080,6 +1080,14 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "ec2-describe-vpcs").run(&client, a);
             std.debug.print("PASS EC2 VPC and subnet capacity\n", .{});
         }
+        {
+            const db_groups = try aws.rds.describeDBParameterGroups(&client, a, .{ .name = "zig-demo" });
+            if (db_groups.items.len != 1) return error.ExpectedDbGroup;
+            const overrides = try aws.rds.describeDBParameters(&client, a, .{ .group = db_groups.items[0].name, .source = .user });
+            if (overrides.items.len != 1 or !eq(u8, overrides.items[0].name, "log_statement") or !eq(u8, overrides.items[0].value orelse "", "all")) return error.WrongOverride;
+            try @field(catalog, "rds-describe-db-parameter-groups").run(&client, a);
+            std.debug.print("PASS RDS user parameter overrides\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

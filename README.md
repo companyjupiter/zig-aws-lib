@@ -164,7 +164,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [directoryservice](src/services/directoryservice/root.zig) | Inspect directory inventory, account limits and log subscriptions |
 | [autoscalingplans](src/services/autoscalingplans/root.zig) | Create target tracking plans using predefined metrics, list plans and resources, and delete a plan version |
 | [ecrpublic](src/services/ecrpublic/root.zig) | Create and inspect public repositories, describe images and delete empty repositories |
-| [rds](src/services/rds/root.zig) | Paginate DB instances, clusters and instance snapshots |
+| [rds](src/services/rds/root.zig) | Inspect DB parameter groups and user overrides. Paginate DB instances, clusters and instance snapshots |
 | [elasticache](src/services/elasticache/root.zig) | List cache clusters, replication groups and subnet groups by page |
 | [cloudformation](src/services/cloudformation/root.zig) | Inspect stacks, resources and deployment events with pagination |
 | [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | Inspect applications, versions and deployment environments |

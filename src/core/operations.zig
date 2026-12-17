@@ -382,6 +382,8 @@ pub const Operation = enum {
     ListTemplates,
     DeleteTemplate,
     GetSendQuota,
+    DescribeDBParameterGroups,
+    DescribeDBParameters,
     DescribeDBInstances,
     DescribeDBClusters,
     DescribeDBSnapshots,
@@ -1368,6 +1370,8 @@ const services = [_]Service{
         .name = "rds",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .DescribeDBParameterGroups, .retry = true },
+            .{ .id = .DescribeDBParameters, .retry = true },
             .{ .id = .DescribeDBInstances, .retry = true },
             .{ .id = .DescribeDBClusters, .retry = true },
             .{ .id = .DescribeDBSnapshots, .retry = true },

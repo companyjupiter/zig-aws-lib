@@ -477,6 +477,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### RDS 사용자 설정 확인
+
+rds:DescribeDBParameterGroups와 rds:DescribeDBParameters 권한으로 그룹별 사용자 설정 이름과 적용 유형을 확인합니다. 설정값은 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py rds/describe_db_parameter_groups ../rds-demo
+cd ../rds-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -834,6 +844,8 @@ zig build run
 | [ecrpublic/describe_repositories.zig](ecrpublic/describe_repositories.zig) | `zig build example-ecrpublic-describe-repositories` |
 | [ecrpublic/describe_images.zig](ecrpublic/describe_images.zig) | `zig build example-ecrpublic-describe-images` |
 | [ecrpublic/delete_repository.zig](ecrpublic/delete_repository.zig) | `zig build example-ecrpublic-delete-repository` |
+| [rds/describe_db_parameter_groups.zig](rds/describe_db_parameter_groups.zig) | `zig build example-rds-describe-db-parameter-groups` |
+| [rds/describe_db_parameters.zig](rds/describe_db_parameters.zig) | `zig build example-rds-describe-db-parameters` |
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |
