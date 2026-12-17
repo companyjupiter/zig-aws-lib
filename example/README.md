@@ -247,6 +247,16 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### Audit Kinesis retention
+
+Grant kinesis:ListStreams and kinesis:DescribeStreamSummary to report open shards and retention hours across all pages without reading records.
+
+```sh
+python3 example/new_app.py kinesis/list_streams ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -358,6 +368,9 @@ zig build run
 | [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
+| [kinesis/list_streams.zig](kinesis/list_streams.zig) | `zig build example-kinesis-list-streams` |
+| [kinesis/describe_stream_summary.zig](kinesis/describe_stream_summary.zig) | `zig build example-kinesis-describe-stream-summary` |
+| [kinesis/list_shards.zig](kinesis/list_shards.zig) | `zig build example-kinesis-list-shards` |
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
 | [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |
 | [kinesis/delete_stream.zig](kinesis/delete_stream.zig) | `zig build example-kinesis-delete-stream` |

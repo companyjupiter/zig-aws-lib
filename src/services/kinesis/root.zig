@@ -8,6 +8,36 @@ pub const Written = struct { ShardId: S, SequenceNumber: S };
 pub const Record = struct { PartitionKey: S, SequenceNumber: S, Data: S };
 pub const Page = struct { Records: []Record, NextShardIterator: ?S = null };
 
+pub const Streams = struct { StreamNames: []const S, HasMoreStreams: bool };
+pub const Summary = struct { StreamName: S, StreamARN: S, StreamStatus: S, RetentionPeriodHours: u32, OpenShardCount: u32 };
+pub const Shards = struct { Shards: []const struct { ShardId: S } = &.{}, NextToken: ?S = null };
+
+fn validateStreams(page: Streams, previous: ?S) !void {
+    if (!page.HasMoreStreams) return;
+    if (page.StreamNames.len == 0) return error.InvalidStreamPage;
+    const last = page.StreamNames[page.StreamNames.len - 1];
+    if (std.mem.eql(u8, last, previous orelse "")) return error.InvalidStreamPage;
+}
+/// Pass the last stream name as after when HasMoreStreams is true.
+pub fn listStreams(c: *Client, a: A, after: ?S, limit: u32) !Streams {
+    if (limit == 0 or limit > 10000) return error.InvalidLimit;
+    const page = try c.json(a, .ListStreams, .{ .ExclusiveStartStreamName = after, .Limit = limit }, Streams);
+    try validateStreams(page, after);
+    return page;
+}
+pub fn describeStreamSummary(c: *Client, a: A, name: S) !Summary {
+    return (try c.json(a, .DescribeStreamSummary, .{ .StreamName = name }, struct { StreamDescriptionSummary: Summary })).StreamDescriptionSummary;
+}
+pub const ShardCursor = union(enum) { stream: S, token: S };
+pub fn listShards(c: *Client, a: A, cursor: ShardCursor) !Shards {
+    const page = switch (cursor) {
+        .stream => |name| try c.json(a, .ListShards, .{ .StreamName = name }, Shards),
+        .token => |token| try c.json(a, .ListShards, .{ .NextToken = token }, Shards),
+    };
+    if (page.NextToken) |next| if (next.len == 0 or (cursor == .token and std.mem.eql(u8, next, cursor.token))) return error.InvalidNextToken;
+    return page;
+}
+
 pub fn createStream(c: *Client, a: A, name: S, count: u32) !void {
     if (count == 0) return error.InvalidShardCount;
     return c.json(a, .CreateStream, .{ .StreamName = name, .ShardCount = count }, void);
@@ -100,4 +130,11 @@ test "Kinesis shard pages must advance past the exclusive cursor" {
     page.Shards = &.{};
     page.HasMoreShards = false;
     try validatePage(page, "shard-A");
+}
+
+test "Kinesis stream pages must advance the last name" {
+    const page = Streams{ .StreamNames = &.{"jobs"}, .HasMoreStreams = true };
+    try validateStreams(page, null);
+    try std.testing.expectError(error.InvalidStreamPage, validateStreams(page, "jobs"));
+    try std.testing.expectError(error.InvalidStreamPage, validateStreams(.{ .StreamNames = &.{}, .HasMoreStreams = true }, null));
 }
