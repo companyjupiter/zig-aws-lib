@@ -245,6 +245,12 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [fsx/create_file_system.zig](fsx/create_file_system.zig) | `zig build example-fsx-create-file-system` |
 | [fsx/describe_file_systems.zig](fsx/describe_file_systems.zig) | `zig build example-fsx-describe-file-systems` |
 | [fsx/delete_file_system.zig](fsx/delete_file_system.zig) | `zig build example-fsx-delete-file-system` |
+| [directconnect/create_direct_connect_gateway.zig](directconnect/create_direct_connect_gateway.zig) | `zig build example-directconnect-create-direct-connect-gateway` |
+| [directconnect/describe_direct_connect_gateways.zig](directconnect/describe_direct_connect_gateways.zig) | `zig build example-directconnect-describe-direct-connect-gateways` |
+| [directconnect/delete_direct_connect_gateway.zig](directconnect/delete_direct_connect_gateway.zig) | `zig build example-directconnect-delete-direct-connect-gateway` |
+| [directconnect/describe_locations.zig](directconnect/describe_locations.zig) | `zig build example-directconnect-describe-locations` |
+| [directconnect/describe_connections.zig](directconnect/describe_connections.zig) | `zig build example-directconnect-describe-connections` |
+| [directconnect/describe_virtual_interfaces.zig](directconnect/describe_virtual_interfaces.zig) | `zig build example-directconnect-describe-virtual-interfaces` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

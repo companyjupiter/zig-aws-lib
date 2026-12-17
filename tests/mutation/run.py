@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Direct Connect location", "services/directconnect/root", "const location_request = struct {}{};", "const location_request = [_]u8{};"),
+    ('Direct Connect private', 'services/directconnect/root', 'asn <= 65534', 'asn < 65534'),
     ("FSx request token", "services/fsx/root", "if (provided) |token| return token;", "if (provided) |token| return token[1..];"),
     ('FSx ID filter', 'services/fsx/root', 'ids.len > 50', 'ids.len >= 50'),
     ('DataSync location', 'services/datasync/root', 'size > 100', 'size >= 100'),
