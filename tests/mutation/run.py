@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),
+    ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),
     ("Kinesis stream pages", "services/kinesis/root", "if (!page.HasMoreStreams) return;", "if (page.HasMoreStreams) return;"),
     ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),

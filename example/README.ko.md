@@ -267,6 +267,16 @@ cd ../video-report
 zig build run
 ```
 
+### AWS Backup 저장소 확인
+
+backup:ListBackupVaults와 backup:DescribeBackupVault 권한으로 저장소별 잠금 여부와 복구 지점 수를 확인합니다. null은 응답에 값이 없다는 뜻입니다.
+
+```sh
+python3 example/new_app.py backup/list_backup_vaults ../vault-report
+cd ../vault-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -632,6 +642,9 @@ zig build run
 | [kinesisvideo/list_streams.zig](kinesisvideo/list_streams.zig) | `zig build example-kinesisvideo-list-streams` |
 | [kinesisvideo/describe_stream.zig](kinesisvideo/describe_stream.zig) | `zig build example-kinesisvideo-describe-stream` |
 | [kinesisvideo/get_data_endpoint.zig](kinesisvideo/get_data_endpoint.zig) | `zig build example-kinesisvideo-get-data-endpoint` |
+| [backup/list_backup_vaults.zig](backup/list_backup_vaults.zig) | `zig build example-backup-list-backup-vaults` |
+| [backup/describe_backup_vault.zig](backup/describe_backup_vault.zig) | `zig build example-backup-describe-backup-vault` |
+| [backup/list_recovery_points_by_backup_vault.zig](backup/list_recovery_points_by_backup_vault.zig) | `zig build example-backup-list-recovery-points-by-backup-vault` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
