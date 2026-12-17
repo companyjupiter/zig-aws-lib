@@ -9,18 +9,7 @@ pub const Header = struct { name: S, value: S };
 pub const algorithm = "AWS4-HMAC-SHA256";
 pub const terminator = "aws4_request";
 const fmt = std.fmt.allocPrint;
-pub const Credentials = struct {
-    access_key: S,
-    secret: S,
-    session_token: S = "",
-    expiration_unix: i64 = 0,
-
-    pub fn validate(c: Credentials) !void {
-        if (c.access_key.len == 0 or c.secret.len == 0 or c.secret.len > 128) return error.InvalidCredentials;
-        for (c.access_key) |ch| if (!std.ascii.isAlphanumeric(ch)) return error.InvalidCredentials;
-        for (c.session_token) |ch| if (ch < 33 or ch > 126) return error.InvalidCredentials;
-    }
-};
+pub const Credentials = @import("credentials.zig").Credentials;
 
 pub fn timestamp(seconds: i64) ![16]u8 {
     if (seconds < 0 or seconds > 253402300799) return error.InvalidTime;

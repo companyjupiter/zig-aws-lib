@@ -2,7 +2,7 @@
 //! Write into caller buffers for database drivers that cannot allocate here.
 //! Source: zig-aws-lib, AWS IAM database and cache authentication.
 const std = @import("std");
-const sig = @import("sigv4.zig");
+const sig = @import("../../core/sigv4.zig");
 const S = []const u8;
 pub const Error = error{ BadParams, NoSpace };
 

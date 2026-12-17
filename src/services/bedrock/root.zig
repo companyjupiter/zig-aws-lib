@@ -1,7 +1,7 @@
 //! Non-streaming Bedrock Runtime JSON calls. Never retry inference automatically.
 const std = @import("std");
-const api = @import("client.zig");
-const sig = @import("sigv4.zig");
+const api = @import("../../core/client.zig");
+const sig = @import("../../core/sigv4.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 

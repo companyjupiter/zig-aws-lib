@@ -1,7 +1,7 @@
 //! DescribeInstances returns one page at a time so callers can release its XML arena.
 const std = @import("std");
-const Client = @import("client.zig").Client;
-const q = @import("query.zig");
+const Client = @import("../../core/client.zig").Client;
+const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 

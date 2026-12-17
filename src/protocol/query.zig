@@ -1,7 +1,7 @@
 //! AWS Query uses an encoded POST body and a namespaced XML response.
 const std = @import("std");
-const api = @import("client.zig");
-const sig = @import("sigv4.zig");
+const api = @import("../core/client.zig");
+const sig = @import("../core/sigv4.zig");
 const xml = @import("xml.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;

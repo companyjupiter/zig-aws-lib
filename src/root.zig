@@ -1,18 +1,18 @@
 //! zig-aws-lib. All results use the caller's arena. No ambient credential lookup.
-pub const bedrock = @import("bedrock.zig");
-pub const costexplorer = @import("costexplorer.zig");
-pub const dynamodb = @import("dynamodb.zig");
-pub const ec2 = @import("ec2.zig");
-pub const sts = @import("sts.zig");
-pub const Client = @import("client.zig").Client;
+pub const bedrock = @import("services/bedrock/root.zig");
+pub const costexplorer = @import("services/costexplorer/root.zig");
+pub const dynamodb = @import("services/dynamodb/root.zig");
+pub const ec2 = @import("services/ec2/root.zig");
+pub const sts = @import("services/sts/root.zig");
+pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
-pub const Provider = @import("client.zig").Provider;
-pub const iam = @import("iam.zig");
-pub const kms = @import("kms.zig");
-pub const secretsmanager = @import("secretsmanager.zig");
-pub const sigv4 = @import("sigv4.zig");
-pub const s3 = @import("s3.zig");
-pub const ssm = @import("ssm.zig");
+pub const Provider = @import("core/client.zig").Provider;
+pub const iam = @import("services/iam/root.zig");
+pub const kms = @import("services/kms/root.zig");
+pub const secretsmanager = @import("services/secretsmanager/root.zig");
+pub const sigv4 = @import("core/sigv4.zig");
+pub const s3 = @import("services/s3/root.zig");
+pub const ssm = @import("services/ssm/root.zig");
 test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = sigv4;

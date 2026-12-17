@@ -6,7 +6,7 @@ pub fn build(b: *std.Build) void {
     const config = b.addOptions();
     config.addOption(bool, "loopback", false);
     const aws = b.addModule("aws", .{
-        .root_source_file = b.path("root.zig"),
+        .root_source_file = b.path("src/root.zig"),
         .target = target,
         .optimize = optimize,
     });

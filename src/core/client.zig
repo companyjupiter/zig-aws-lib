@@ -9,12 +9,8 @@ const fmt = std.fmt.allocPrint;
 const eq = std.mem.eql;
 const fixture = @import("transport").loopback;
 
-/// A caller-owned source of temporary credentials. Keep the context alive for the client.
-pub const Provider = struct {
-    context: *anyopaque,
-    resolve: *const fn (*anyopaque, Io, i64) anyerror!sig.Credentials,
-    invalidate: ?*const fn (*anyopaque) void = null,
-};
+pub const Provider = @import("credentials.zig").Provider;
+const json_protocol = @import("../protocol/json.zig");
 
 pub const Operation = enum {
     GetParameter,
@@ -161,9 +157,9 @@ pub const Client = struct {
 
     pub fn jsonAt(c: *Client, a: Allocator, comptime op: Operation, path: S, input: anytype, comptime Output: type) !Output {
         if (comptime op.target() == null and !op.bedrock()) @compileError("Expected a JSON operation");
-        const body = try std.json.Stringify.valueAlloc(a, input, .{ .emit_null_optional_fields = false });
+        const body = try json_protocol.encode(a, input);
         const reply = try c.request(a, op, .{ .host = try op.host(a, c.region), .path = path, .body = body });
-        return std.json.parseFromSliceLeaky(Output, a, reply.body, .{ .ignore_unknown_fields = true });
+        return json_protocol.decode(Output, a, reply.body);
     }
 
     pub fn request(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
@@ -310,7 +306,7 @@ fn errorCode(a: Allocator, reply: Reply) !S {
             const tail = reply.body[i + 6 ..];
             break :blk tail[0 .. std.mem.indexOf(u8, tail, "</Code>") orelse return fallback];
         }
-        const e = std.json.parseFromSliceLeaky(struct { __type: S }, a, reply.body, .{ .ignore_unknown_fields = true }) catch return fallback;
+        const e = json_protocol.decode(struct { __type: S }, a, reply.body) catch return fallback;
         break :blk e.__type;
     };
     // Only known codes may reach the process logs. Never echo messages or request data.

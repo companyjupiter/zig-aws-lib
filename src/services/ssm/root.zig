@@ -1,6 +1,6 @@
 //! SSM JSON 1.1. Caller owns the arena and all returned parameter strings.
 const std = @import("std");
-const api = @import("client.zig");
+const api = @import("../../core/client.zig");
 const S = []const u8;
 pub const Parameter = struct { Name: S, Value: S, Type: S };
 

@@ -1,6 +1,6 @@
 //! Symmetric KMS Decrypt. Pin a trusted key ARN independently of the input.
 const std = @import("std");
-const Client = @import("client.zig").Client;
+const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 
 const Response = struct {

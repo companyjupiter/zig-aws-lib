@@ -1,12 +1,14 @@
 //! Native DynamoDB JSON. Supply a Zig struct or std.json.Value with the API's
 //! field names. Attribute values retain their type tags, including N as a string.
 const std = @import("std");
-const api = @import("client.zig");
-const S = []const u8;
+const api = @import("../../core/client.zig");
 const Allocator = std.mem.Allocator;
-const Value = std.json.Value;
-pub const Tables = struct { TableNames: []const S, LastEvaluatedTableName: ?S = null };
-pub const Options = struct { ExclusiveStartTableName: ?S = null, Limit: u8 = 100 };
+const types = @import("types.zig");
+pub const Tables = types.Tables;
+pub const Options = types.Options;
+pub const Get = types.Get;
+pub const Write = types.Write;
+pub const Page = types.Page;
 
 pub fn listTables(c: *api.Client, a: Allocator, options: Options) !Tables {
     if (options.Limit == 0 or options.Limit > 100) return error.InvalidPageSize;
@@ -14,16 +16,6 @@ pub fn listTables(c: *api.Client, a: Allocator, options: Options) !Tables {
     if (page.LastEvaluatedTableName) |cursor| if (std.mem.eql(u8, cursor, options.ExclusiveStartTableName orelse "")) return error.InvalidNextToken;
     return page;
 }
-
-pub const Get = struct { Item: ?Value = null, ConsumedCapacity: ?Value = null };
-pub const Write = struct { Attributes: ?Value = null, ConsumedCapacity: ?Value = null, ItemCollectionMetrics: ?Value = null };
-pub const Page = struct {
-    Items: []const Value = &.{},
-    Count: usize,
-    ScannedCount: ?usize = null,
-    LastEvaluatedKey: ?Value = null,
-    ConsumedCapacity: ?Value = null,
-};
 
 pub fn getItem(c: *api.Client, a: Allocator, request: anytype) !Get {
     return c.json(a, .GetItem, request, Get);

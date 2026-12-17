@@ -1,8 +1,8 @@
 //! Regional STS. The caller decides whether to use or cache the returned credentials.
 const std = @import("std");
-const api = @import("client.zig");
-const Credentials = @import("sigv4.zig").Credentials;
-const q = @import("query.zig");
+const api = @import("../../core/client.zig");
+const Credentials = @import("../../core/sigv4.zig").Credentials;
+const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 

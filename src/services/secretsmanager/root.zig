@@ -1,6 +1,6 @@
 //! AWS JSON 1.1. Never print the response, decoded bytes, or service error text.
 const std = @import("std");
-const Client = @import("client.zig").Client;
+const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 
 pub const Value = union(enum) { string: S, binary: S };

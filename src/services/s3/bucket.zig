@@ -1,7 +1,7 @@
 //! Regional S3 general-purpose buckets. Upload bytes or stream an already-hashed, open file.
 const std = @import("std");
-const api = @import("client.zig");
-const sig = @import("sigv4.zig");
+const api = @import("../../core/client.zig");
+const sig = @import("../../core/sigv4.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 const fmt = std.fmt.allocPrint;

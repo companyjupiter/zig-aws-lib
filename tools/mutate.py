@@ -6,42 +6,43 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
-    ("SSM parameter", "ssm", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
-    ("region and endpoint", "s3", "key.len == 0 or key.len > 1024", "key.len > 1024"),
-    ("S3 GET", "sigv4", "0123456789ABCDEF", "0123456789abcdef"),
-    ("raw key reduction", "sigv4", "secret.len > seed.len", "secret.len >= seed.len"),
-    ("prepared headers", "sigv4", "access_key, scope, names, digest", "access_key, scope, digest, names"),
-    ("service-specific", "iam", '"DBUser"', '"User"'),
-    ("serverless resource", "iam", "ResourceType=ServerlessCache&User", "User"),
-    ("symmetric decrypt", "kms", "!std.mem.eql(u8, key_arn, r.KeyId)", "std.mem.eql(u8, key_arn, r.KeyId)"),
-    ("secret responses", "secretsmanager", "== (r.SecretBinary", "!= (r.SecretBinary"),
-    ("service errors", "client", "ModelErrorException,", "ModelException,"),
-    ("a complete URL", "s3", 'tag(xml, "NextContinuationToken")', 'tag(xml, "ContinuationToken")'),
-    ("AWS S3 query", "s3", "ttl > 604800", "ttl > 604801"),
-    ("STS validates", "sts", "hour > 23", "hour > 24"),
-    ("query response", "query", "found != null", "found == null"),
-    ("XML 기본", "xml", "return a.value;", "return a.local;"),
-    ("XML 네임스페이스", "xml", ".ns_uri = el_ns,", ".ns_uri = qn.prefix,"),
-    ("XML 미접두", "xml", "a.ns_uri, ns)", "a.ns_uri, ns) or ns.len != 0"),
-    ("XML 엔티티", "xml", "append(self.arena, '>')", "append(self.arena, '<')"),
-    ("XML 보안: DOCTYPE", "xml", "return Error.DoctypeForbidden;", "return Error.MalformedXml;"),
-    ("XML 보안: 미정의", "xml", "return Error.UnknownEntity;", "return Error.MalformedXml;"),
-    ("XML 견고", "xml", "return Error.NoRoot;", "return Error.MalformedXml;"),
-    ("XML XML선언", "xml", "self.pos += 9;", "self.pos += 8;"),
-    ("XML 깊이", "xml", "return Error.DepthExceeded;", "return Error.XmlLimitExceeded;"),
-    ("EC2 reads", "ec2", '"nextToken"', '"NextToken"'),
-    ("DynamoDB request", "dynamodb", "options.Limit > 100", "options.Limit > 101"),
-    ("model ID", "bedrock", "model_id, false", "model_id, true"),
-    ("exclusive calendar", "costexplorer", "day <= std.time", "day < std.time"),
+    ("SSM parameter", "services/ssm/root", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
+    ("region and endpoint", "services/s3/bucket", "key.len == 0 or key.len > 1024", "key.len > 1024"),
+    ("S3 GET", "core/sigv4", "0123456789ABCDEF", "0123456789abcdef"),
+    ("raw key reduction", "core/sigv4", "secret.len > seed.len", "secret.len >= seed.len"),
+    ("prepared headers", "core/sigv4", "access_key, scope, names, digest", "access_key, scope, digest, names"),
+    ("service-specific", "services/iam/root", '"DBUser"', '"User"'),
+    ("serverless resource", "services/iam/root", "ResourceType=ServerlessCache&User", "User"),
+    ("symmetric decrypt", "services/kms/root", "!std.mem.eql(u8, key_arn, r.KeyId)", "std.mem.eql(u8, key_arn, r.KeyId)"),
+    ("secret responses", "services/secretsmanager/root", "== (r.SecretBinary", "!= (r.SecretBinary"),
+    ("service errors", "core/client", "ModelErrorException,", "ModelException,"),
+    ("a complete URL", "services/s3/bucket", 'tag(xml, "NextContinuationToken")', 'tag(xml, "ContinuationToken")'),
+    ("AWS S3 query", "services/s3/bucket", "ttl > 604800", "ttl > 604801"),
+    ("STS validates", "services/sts/root", "hour > 23", "hour > 24"),
+    ("query response", "protocol/query", "found != null", "found == null"),
+    ("XML 기본", "protocol/xml", "return a.value;", "return a.local;"),
+    ("XML 네임스페이스", "protocol/xml", ".ns_uri = el_ns,", ".ns_uri = qn.prefix,"),
+    ("XML 미접두", "protocol/xml", "a.ns_uri, ns)", "a.ns_uri, ns) or ns.len != 0"),
+    ("XML 엔티티", "protocol/xml", "append(self.arena, '>')", "append(self.arena, '<')"),
+    ("XML 보안: DOCTYPE", "protocol/xml", "return Error.DoctypeForbidden;", "return Error.MalformedXml;"),
+    ("XML 보안: 미정의", "protocol/xml", "return Error.UnknownEntity;", "return Error.MalformedXml;"),
+    ("XML 견고", "protocol/xml", "return Error.NoRoot;", "return Error.MalformedXml;"),
+    ("XML XML선언", "protocol/xml", "self.pos += 9;", "self.pos += 8;"),
+    ("XML 깊이", "protocol/xml", "return Error.DepthExceeded;", "return Error.XmlLimitExceeded;"),
+    ("EC2 reads", "services/ec2/root", '"nextToken"', '"NextToken"'),
+    ("DynamoDB request", "services/dynamodb/root", "options.Limit > 100", "options.Limit > 101"),
+    ("model ID", "services/bedrock/root", "model_id, false", "model_id, true"),
+    ("exclusive calendar", "services/costexplorer/root", "day <= std.time", "day < std.time"),
 ]
 
 
 def run(sources):
     with tempfile.TemporaryDirectory() as directory:
         for name, source in sources.items():
+            (Path(directory) / name).parent.mkdir(parents=True, exist_ok=True)
             (Path(directory) / name).write_text(source, encoding="utf-8")
         return subprocess.run(
             [sys.argv[1] if len(sys.argv) > 1 else "zig", "test", "--dep", "transport",
@@ -52,7 +53,7 @@ def run(sources):
 
 
 def main():
-    sources = {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.zig")}
+    sources = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in ROOT.rglob("*.zig")}
     sources["options.zig"] = "pub const loopback = false;"
     baseline = run(sources)
     if baseline.returncode:

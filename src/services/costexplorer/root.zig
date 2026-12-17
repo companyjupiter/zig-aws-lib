@@ -1,7 +1,7 @@
 //! One paid GetCostAndUsage page per call. End is exclusive. Monetary amounts
 //! and usage quantities remain decimal strings with their accompanying unit.
 const std = @import("std");
-const Client = @import("client.zig").Client;
+const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 pub const Period = struct { Start: S, End: S };
 pub const GroupBy = struct { Type: enum { DIMENSION, TAG, COST_CATEGORY }, Key: S };
