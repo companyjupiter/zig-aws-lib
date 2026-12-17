@@ -35,6 +35,10 @@ pub fn build(b: *std.Build) void {
     const integration_step = b.step("integration", "Check package installation and SQS on loopback");
     integration_step.dependOn(&integration.step);
     integration_step.dependOn(&sqs.step);
+    const emulator = b.addSystemCommand(&.{"python3"});
+    emulator.addFileArg(b.path("tests/integration/localstack.py"));
+    emulator.addArg(b.graph.zig_exe);
+    b.step("emulator", "Test SQS queue state with LocalStack and Docker").dependOn(&emulator.step);
     const check = b.step("test", "Run unit, mutation, package and example checks");
     check.dependOn(integration_step);
     check.dependOn(&mutations.step);

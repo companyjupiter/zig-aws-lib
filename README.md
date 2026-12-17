@@ -145,6 +145,18 @@ Keep src/core/sigv4.zig and src/core/credentials.zig together for offline signin
 - For fixed buffers use credentialScope, stringToSign, deriveSigningKey, signWithKey and authorizationHeader in order. Handle NoSpaceLeft and wipe the derived key.
 - Use iam.elastiCache for replication groups and iam.elastiCacheServerless with the cache name for serverless caches.
 
+## Test SQS with LocalStack
+
+Run this command from the repository root with a local Docker engine and Python 3.9 or later.
+
+```sh
+zig build emulator
+```
+
+This optional check runs separately from `zig build test`. Docker pulls `localstack/localstack:3` if needed. The runner uses a temporary container on a random loopback port and removes it when the check finishes. It passes no real AWS credentials or Docker socket into the container. Verified with LocalStack 3.8.1.
+
+The [test](tests/integration/localstack.zig) checks queue discovery, attributes, Unicode message delivery, visibility changes, redelivery and deletion. It sends two FIFO messages with the same deduplication ID and expects one delivery. A mutation that sets the wrong visibility timeout must fail. Real AWS signature validation and IAM permissions require separate checks.
+
 ## Tests and contributions
 
 Using the library requires Zig alone. Running the full suite also requires Python 3.9 or later.
