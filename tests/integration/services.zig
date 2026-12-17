@@ -249,6 +249,14 @@ pub fn main(init: std.process.Init) !void {
             if (values.TagValues.len != 0) return error.UnexpectedTag;
             std.debug.print("PASS Tagging resources, keys and values\n", .{});
         }
+        {
+            const rules = aws.config;
+            try rules.putConfigRule(&client, a, .{ .ConfigRuleName = "zig-demo", .Source = .{ .SourceIdentifier = "S3_BUCKET_VERSIONING_ENABLED" } });
+            const results = try rules.describeConfigRules(&client, a, .{ .ConfigRuleNames = &.{"zig-demo"} });
+            if (results.ConfigRules.len != 1 or !eq(u8, results.ConfigRules[0].ConfigRuleName, "zig-demo") or !eq(u8, results.ConfigRules[0].Source.SourceIdentifier orelse return error.MissingIdentifier, "S3_BUCKET_VERSIONING_ENABLED")) return error.WrongRule;
+            try rules.deleteConfigRule(&client, a, "zig-demo");
+            std.debug.print("PASS Config managed rule lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

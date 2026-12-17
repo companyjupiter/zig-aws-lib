@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Config rule', 'services/config/root', 'names.len > 25', 'names.len > 26'),
     ('Tagging resource', 'services/tagging/root', 'size > 100', 'size >= 100'),
     ('CloudTrail lookup', 'services/cloudtrail/root', 'attrs.len > 1', 'attrs.len > 2'),
     ('Comprehend rejects', 'services/comprehend/root', 'text.len == 0', 'text.len == 1'),

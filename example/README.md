@@ -121,6 +121,9 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [tagging/get_resources.zig](tagging/get_resources.zig) | `zig build example-tagging-get-resources` |
 | [tagging/get_tag_keys.zig](tagging/get_tag_keys.zig) | `zig build example-tagging-get-tag-keys` |
 | [tagging/get_tag_values.zig](tagging/get_tag_values.zig) | `zig build example-tagging-get-tag-values` |
+| [config/put_config_rule.zig](config/put_config_rule.zig) | `zig build example-config-put-config-rule` |
+| [config/describe_config_rules.zig](config/describe_config_rules.zig) | `zig build example-config-describe-config-rules` |
+| [config/delete_config_rule.zig](config/delete_config_rule.zig) | `zig build example-config-delete-config-rule` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
