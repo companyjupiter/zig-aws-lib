@@ -238,6 +238,10 @@ zig build examples  # 전체 실행
 | [networkfirewall/describe_firewall_policy.zig](networkfirewall/describe_firewall_policy.zig) | `zig build example-networkfirewall-describe-firewall-policy` |
 | [networkfirewall/list_firewall_policies.zig](networkfirewall/list_firewall_policies.zig) | `zig build example-networkfirewall-list-firewall-policies` |
 | [networkfirewall/delete_firewall_policy.zig](networkfirewall/delete_firewall_policy.zig) | `zig build example-networkfirewall-delete-firewall-policy` |
+| [datasync/create_location_s3.zig](datasync/create_location_s3.zig) | `zig build example-datasync-create-location-s3` |
+| [datasync/describe_location_s3.zig](datasync/describe_location_s3.zig) | `zig build example-datasync-describe-location-s3` |
+| [datasync/list_locations.zig](datasync/list_locations.zig) | `zig build example-datasync-list-locations` |
+| [datasync/delete_location.zig](datasync/delete_location.zig) | `zig build example-datasync-delete-location` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -114,6 +114,15 @@ def services(base, port, cli, env):
     dms_role = call("iam", "create-role", "--role-name", "DmsDemo",
                     "--assume-role-policy-document", json.dumps(dms_trust))
     env["DMS_ROLE"] = dms_role["Role"]["Arn"]
+    sync_trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
+                  "Principal": {"Service": "datasync.amazonaws.com"}}]}
+    sync_role = call("iam", "create-role", "--role-name", "DataSync",
+                     "--assume-role-policy-document", json.dumps(sync_trust))
+    env["DATASYNC_ROLE"] = sync_role["Role"]["Arn"]
+    sync_policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:ListBucket",
+                   "Resource": "arn:aws:s3:::examplebucket"}]}
+    call("iam", "put-role-policy", "--role-name", "DataSync", "--policy-name", "ListBucket",
+         "--policy-document", json.dumps(sync_policy))
     call("configservice", "put-configuration-recorder", "--configuration-recorder",
          json.dumps({"name": "default", "roleARN": f"arn:aws:iam::{account}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"}))
     with zipfile.ZipFile(base / "function.zip", "w") as archive:

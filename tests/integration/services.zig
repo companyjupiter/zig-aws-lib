@@ -608,6 +608,18 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed.FirewallPolicyArn, arn)) return error.WrongPolicy;
             std.debug.print("PASS Network Firewall policy lifecycle\n", .{});
         }
+        {
+            const ds = aws.datasync;
+            const role = init.environ_map.get("DATASYNC_ROLE") orelse return error.MissingDataSyncRole;
+            const arn = try ds.createLocationS3(&client, a, .{ .S3BucketArn = "arn:aws:s3:::examplebucket", .S3Config = .{ .BucketAccessRoleArn = role }, .Subdirectory = "/demo" });
+            const location = try ds.describeLocationS3(&client, a, arn);
+            const settings = location.S3Config orelse return error.MissingS3Config;
+            if (!eq(u8, settings.BucketAccessRoleArn, role) or !eq(u8, location.LocationUri, "s3://examplebucket/demo/")) return error.WrongLocation;
+            const listing = try ds.listLocations(&client, a, .{});
+            if (listing.Locations.len != 1 or !eq(u8, listing.Locations[0].LocationArn, arn)) return error.MissingLocation;
+            try ds.deleteLocation(&client, a, arn);
+            std.debug.print("PASS DataSync S3 location lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

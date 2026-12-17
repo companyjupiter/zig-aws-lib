@@ -141,6 +141,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [textract](src/services/textract/root.zig) | Create, get, list, update and delete Textract query adapters |
 | [wafv2](src/services/wafv2/root.zig) | Manage WAF v2 IP sets with optimistic locking |
 | [networkfirewall](src/services/networkfirewall/root.zig) | Create, describe, list and delete Network Firewall policies |
+| [datasync](src/services/datasync/root.zig) | Create, describe, list and delete DataSync S3 locations |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
