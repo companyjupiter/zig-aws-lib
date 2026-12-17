@@ -617,6 +617,16 @@ cd ../cloudmap-demo
 zig build run
 ```
 
+### Inspect CodeCommit branch heads
+
+Grant codecommit:ListRepositories, codecommit:ListBranches, codecommit:GetBranch and codecommit:GetCommit. The report shows commit IDs and parent counts without printing messages. Replace zig-source and main for individual examples.
+
+```sh
+python3 example/new_app.py codecommit/list_branches ../codecommit-demo
+cd ../codecommit-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -862,6 +872,9 @@ zig build run
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |
 | [codecommit/get_repository.zig](codecommit/get_repository.zig) | `zig build example-codecommit-get-repository` |
+| [codecommit/list_branches.zig](codecommit/list_branches.zig) | `zig build example-codecommit-list-branches` |
+| [codecommit/get_branch.zig](codecommit/get_branch.zig) | `zig build example-codecommit-get-branch` |
+| [codecommit/get_commit.zig](codecommit/get_commit.zig) | `zig build example-codecommit-get-commit` |
 | [codecommit/list_repositories.zig](codecommit/list_repositories.zig) | `zig build example-codecommit-list-repositories` |
 | [codecommit/delete_repository.zig](codecommit/delete_repository.zig) | `zig build example-codecommit-delete-repository` |
 | [codedeploy/create_application.zig](codedeploy/create_application.zig) | `zig build example-codedeploy-create-application` |
