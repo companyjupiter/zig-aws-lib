@@ -109,6 +109,11 @@ def services(base, port, cli, env):
     delivery_role = call("iam", "create-role", "--role-name", "FirehoseDelivery",
                          "--assume-role-policy-document", json.dumps(firehose_trust))
     env["FIREHOSE_ROLE"] = delivery_role["Role"]["Arn"]
+    dms_trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
+                 "Principal": {"Service": "dms.amazonaws.com"}}]}
+    dms_role = call("iam", "create-role", "--role-name", "DmsDemo",
+                    "--assume-role-policy-document", json.dumps(dms_trust))
+    env["DMS_ROLE"] = dms_role["Role"]["Arn"]
     call("configservice", "put-configuration-recorder", "--configuration-recorder",
          json.dumps({"name": "default", "roleARN": f"arn:aws:iam::{account}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"}))
     with zipfile.ZipFile(base / "function.zip", "w") as archive:

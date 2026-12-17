@@ -535,6 +535,17 @@ pub fn main(init: std.process.Init) !void {
             try transfer.deleteServer(&client, a, id);
             std.debug.print("PASS Transfer Family SFTP server lifecycle\n", .{});
         }
+        {
+            const dms = aws.dms;
+            const created = try dms.createEndpoint(&client, a, "zig-demo", .{ .BucketName = "examplebucket", .ServiceAccessRoleArn = init.environ_map.get("DMS_ROLE") orelse return error.MissingDmsRole });
+            const listing = try dms.describeEndpoints(&client, a, .{ .Filters = &.{.{ .Name = "endpoint-id", .Values = &.{"zig-demo"} }} });
+            if (listing.Endpoints.len != 1 or !eq(u8, listing.Endpoints[0].EndpointArn, created.EndpointArn) or !eq(u8, created.EngineName, "s3")) return error.WrongDmsEndpoint;
+            _ = try dms.describeReplicationInstances(&client, a, .{});
+            _ = try dms.describeReplicationTasks(&client, a, .{});
+            const removed = try dms.deleteEndpoint(&client, a, created.EndpointArn);
+            if (!eq(u8, removed.EndpointArn, created.EndpointArn)) return error.WrongDmsEndpoint;
+            std.debug.print("PASS DMS S3 endpoint lifecycle and replication lists\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
