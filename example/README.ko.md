@@ -377,6 +377,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### Standard 워크플로 실행 실패 집계
+
+states:ListStateMachines와 states:ListExecutions 권한으로 Standard 워크플로별 전체 조회 결과에서 FAILED 상태를 집계합니다. Express 워크플로는 건너뛰며 실행 입력과 출력은 조회하지 않습니다.
+
+```sh
+python3 example/new_app.py stepfunctions/list_state_machines ../stepfunctions-demo
+cd ../stepfunctions-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -506,6 +516,8 @@ zig build run
 | [kinesis/get_shard_iterator.zig](kinesis/get_shard_iterator.zig) | `zig build example-kinesis-get-shard-iterator` |
 | [kinesis/get_records.zig](kinesis/get_records.zig) | `zig build example-kinesis-get-records` |
 | [stepfunctions/create_state_machine.zig](stepfunctions/create_state_machine.zig) | `zig build example-stepfunctions-create-state-machine` |
+| [stepfunctions/list_state_machines.zig](stepfunctions/list_state_machines.zig) | `zig build example-stepfunctions-list-state-machines` |
+| [stepfunctions/list_executions.zig](stepfunctions/list_executions.zig) | `zig build example-stepfunctions-list-executions` |
 | [stepfunctions/describe_state_machine.zig](stepfunctions/describe_state_machine.zig) | `zig build example-stepfunctions-describe-state-machine` |
 | [stepfunctions/delete_state_machine.zig](stepfunctions/delete_state_machine.zig) | `zig build example-stepfunctions-delete-state-machine` |
 | [stepfunctions/start_execution.zig](stepfunctions/start_execution.zig) | `zig build example-stepfunctions-start-execution` |

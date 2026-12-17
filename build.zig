@@ -144,6 +144,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "kinesis-get-shard-iterator",
         "kinesis-get-records",
         "stepfunctions-create-state-machine",
+        "stepfunctions-list-state-machines",
+        "stepfunctions-list-executions",
         "stepfunctions-describe-state-machine",
         "stepfunctions-delete-state-machine",
         "stepfunctions-start-execution",
