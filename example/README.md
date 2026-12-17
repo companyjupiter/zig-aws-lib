@@ -207,6 +207,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [identitystore/describe_group.zig](identitystore/describe_group.zig) | `zig build example-identitystore-describe-group` |
 | [identitystore/list_groups.zig](identitystore/list_groups.zig) | `zig build example-identitystore-list-groups` |
 | [identitystore/delete_group.zig](identitystore/delete_group.zig) | `zig build example-identitystore-delete-group` |
+| [transfer/create_server.zig](transfer/create_server.zig) | `zig build example-transfer-create-server` |
+| [transfer/describe_server.zig](transfer/describe_server.zig) | `zig build example-transfer-describe-server` |
+| [transfer/list_servers.zig](transfer/list_servers.zig) | `zig build example-transfer-list-servers` |
+| [transfer/delete_server.zig](transfer/delete_server.zig) | `zig build example-transfer-delete-server` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

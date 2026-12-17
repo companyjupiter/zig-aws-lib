@@ -524,6 +524,17 @@ pub fn main(init: std.process.Init) !void {
             try store.deleteGroup(&client, a, key);
             std.debug.print("PASS Identity Store group lifecycle\n", .{});
         }
+        {
+            const transfer = aws.transfer;
+            const id = try transfer.createServer(&client, a, .{});
+            const server = try transfer.describeServer(&client, a, id);
+            const protocols = server.Protocols orelse return error.MissingProtocols;
+            if (protocols.len != 1 or !eq(u8, protocols[0], "SFTP")) return error.UnexpectedProtocol;
+            const listing = try transfer.listServers(&client, a, .{});
+            if (listing.Servers.len != 1 or !eq(u8, listing.Servers[0].Arn, server.Arn)) return error.WrongServer;
+            try transfer.deleteServer(&client, a, id);
+            std.debug.print("PASS Transfer Family SFTP server lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

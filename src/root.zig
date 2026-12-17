@@ -38,6 +38,7 @@ pub const cognitoidentity = @import("services/cognitoidentity/root.zig");
 pub const emr = @import("services/emr/root.zig");
 pub const ssoadmin = @import("services/ssoadmin/root.zig");
 pub const identitystore = @import("services/identitystore/root.zig");
+pub const transfer = @import("services/transfer/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -96,6 +97,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = emr;
     _ = ssoadmin;
     _ = identitystore;
+    _ = transfer;
     _ = sns;
     _ = sqs;
     _ = ssm;

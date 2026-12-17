@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Transfer server', 'services/transfer/root', 'id.len != 19', 'id.len != 18'),
     ('Identity Store page', 'services/identitystore/root', 'size > 100', 'size >= 100'),
     ('Identity Center permission', 'services/ssoadmin/root', 'name.len > 32', 'name.len >= 32'),
     ('EMR configuration', 'services/emr/root', "trimmed[0] != '{'", "trimmed[0] == '{'"),
