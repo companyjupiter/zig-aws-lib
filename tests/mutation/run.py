@@ -64,6 +64,7 @@ CASES = [
     ("Cognito page", "services/cognito/root", "limit > 60", "limit >= 60"),
     ("CodeBuild project", "services/codebuild/root", "names.len > 100", "names.len > 101"),
     ("ECR endpoint", "core/client", '"api.ecr"', '"ecr"'),
+    ("Step Functions signs", "core/client", 'DescribeExecution => "application/x-amz-json-1.0"', 'DescribeExecution => "application/x-amz-json-1.1"'),
     ("Step Functions input", "services/stepfunctions/root", "input.len > 262144", "input.len >= 262144"),
     ("Kinesis binary", "services/kinesis/root", "std.base64.standard.Encoder", "std.base64.url_safe.Encoder"),
     ("Log events reject", "services/cloudwatchlogs/root", "event.timestamp < previous", "event.timestamp <= previous"),

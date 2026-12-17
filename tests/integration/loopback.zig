@@ -26,6 +26,13 @@ pub fn main(init: std.process.Init) !void {
     const listing = try sso.listPermissionSets(&client, a, .{ .InstanceArn = instance });
     if (!std.mem.eql(u8, detail.Name, "zig-demo") or listing.PermissionSets.len != 1 or !std.mem.eql(u8, listing.PermissionSets[0], created.PermissionSetArn)) return error.BadPermissionSet;
     try sso.deletePermissionSet(&client, a, key);
+    const sf = aws.stepfunctions;
+    const machine = try sf.createStateMachine(&client, a, "demo", "arn:aws:iam::123456789012:role/demo", "{}");
+    const detail_sf = try sf.describeStateMachine(&client, a, machine.stateMachineArn);
+    const started = try sf.startExecution(&client, a, detail_sf.stateMachineArn, "{}");
+    const execution = try sf.describeExecution(&client, a, started.executionArn);
+    if (!std.mem.eql(u8, execution.status, "RUNNING")) return error.BadExecution;
+    try sf.deleteStateMachine(&client, a, machine.stateMachineArn);
     const url = try sqs.getQueueUrl(&client, a, "jobs");
     const page = try sqs.listQueues(&client, a, .{ .MaxResults = 1 });
     if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.BadPage;
