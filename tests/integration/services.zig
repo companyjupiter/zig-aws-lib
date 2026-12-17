@@ -389,6 +389,21 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, deleted.Id, rule.Id)) return error.WrongResolverRule;
             std.debug.print("PASS Route 53 Resolver rule lifecycle\n", .{});
         }
+        {
+            const dax = aws.dax;
+            const group = try dax.createParameterGroup(&client, a, .{ .ParameterGroupName = "zig-demo", .Description = "Demo" });
+            const groups = try dax.describeParameterGroups(&client, a, .{ .ParameterGroupNames = &.{group.ParameterGroupName} });
+            if (groups.ParameterGroups.len != 1 or !eq(u8, groups.ParameterGroups[0].ParameterGroupName, "zig-demo")) return error.WrongParameterGroup;
+            _ = try dax.updateParameterGroup(&client, a, "zig-demo", &.{.{ .ParameterName = "query-ttl-millis", .ParameterValue = "60000" }});
+            const params = try dax.describeParameters(&client, a, .{ .ParameterGroupName = "zig-demo" });
+            var found = false;
+            for (params.Parameters) |item| {
+                if (eq(u8, item.ParameterName, "query-ttl-millis") and eq(u8, item.ParameterValue orelse continue, "60000")) found = true;
+            }
+            if (!found) return error.MissingCacheSetting;
+            try dax.deleteParameterGroup(&client, a, "zig-demo");
+            std.debug.print("PASS DAX parameter group lifecycle and TTL update\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
