@@ -425,6 +425,27 @@ pub fn main(init: std.process.Init) !void {
             const fetched = try rs.getWorkgroup(&client, a, wg.workgroupName);
             const groups = try rs.listWorkgroups(&client, a, .{});
             if (groups.workgroups.len != 1 or !eq(u8, fetched.namespaceName, ns.namespaceName) or !eq(u8, groups.workgroups[0].workgroupArn, wg.workgroupArn)) return error.WrongRedshiftWorkgroup;
+            {
+                const data_api = aws.redshiftdata;
+                const statement_id = try data_api.executeStatement(&client, a, .{ .Database = "dev", .WorkgroupName = wg.workgroupName, .Sql = "SELECT 1 AS n" });
+                var statement = try data_api.describeStatement(&client, a, statement_id);
+                for (0..30) |_| {
+                    if (eq(u8, statement.Status, "FINISHED")) break;
+                    if (eq(u8, statement.Status, "FAILED") or eq(u8, statement.Status, "ABORTED")) return error.StatementFailed;
+                    try init.io.sleep(.fromMilliseconds(250), .awake);
+                    statement = try data_api.describeStatement(&client, a, statement_id);
+                }
+                if (!eq(u8, statement.Status, "FINISHED")) return error.StatementTimeout;
+                const history = try data_api.listStatements(&client, a, .{ .Status = "ALL" });
+                var listed = false;
+                for (history.Statements) |entry| {
+                    if (eq(u8, entry.Id, statement_id)) listed = true;
+                }
+                if (!listed) return error.MissingStatement;
+                const result = try data_api.getStatementResult(&client, a, statement_id, null);
+                if (result.Records.len != 1 or result.Records[0].len != 1 or result.Records[0][0].longValue != 1) return error.WrongQueryResult;
+                std.debug.print("PASS Redshift Data SQL and result retrieval\n", .{});
+            }
             _ = try rs.deleteWorkgroup(&client, a, wg.workgroupName);
             _ = try rs.deleteNamespace(&client, a, ns.namespaceName);
             std.debug.print("PASS Redshift Serverless namespace and workgroup lifecycle\n", .{});

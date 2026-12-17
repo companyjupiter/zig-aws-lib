@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Redshift Data requires', 'services/redshiftdata/root', '(self.ClusterIdentifier == null) == (self.WorkgroupName == null)', '(self.ClusterIdentifier == null) != (self.WorkgroupName == null)'),
     ('Redshift Serverless names', 'services/redshiftserverless/root', 'name.len < 3', 'name.len <= 3'),
     ('WorkSpaces page', 'services/workspaces/root', 'size > 25', 'size >= 25'),
     ('DAX changes', 'services/dax/root', 'change.ParameterName.len == 0', 'change.ParameterName.len == 1'),
