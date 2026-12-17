@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Redshift Serverless names', 'services/redshiftserverless/root', 'name.len < 3', 'name.len <= 3'),
     ('WorkSpaces page', 'services/workspaces/root', 'size > 25', 'size >= 25'),
     ('DAX changes', 'services/dax/root', 'change.ParameterName.len == 0', 'change.ParameterName.len == 1'),
     ('Route 53 Resolver page', 'services/route53resolver/root', 'size > 100', 'size >= 100'),

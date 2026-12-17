@@ -127,6 +127,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [route53resolver](src/services/route53resolver/root.zig) | Create SYSTEM rules and get, list and delete Route 53 Resolver rules |
 | [dax](src/services/dax/root.zig) | Manage DAX parameter groups and read or change cache settings |
 | [workspaces](src/services/workspaces/root.zig) | Create, inspect and delete WorkSpaces IP access control groups and replace rules |
+| [redshiftserverless](src/services/redshiftserverless/root.zig) | Create, get, list and delete Redshift Serverless namespaces and workgroups |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
