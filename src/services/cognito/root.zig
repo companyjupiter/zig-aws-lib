@@ -20,7 +20,25 @@ fn checkLimit(limit: u32) !void {
 }
 pub fn listUserPools(c: *Client, a: A, options: ListOptions) !Page {
     try checkLimit(options.MaxResults);
-    return c.json(a, .ListUserPools, options, Page);
+    const page = try c.json(a, .ListUserPools, options, Page);
+    try progress(options.NextToken, page.NextToken);
+    return page;
+}
+pub const AppSummary = struct { ClientId: S, ClientName: S, UserPoolId: S };
+pub const Apps = struct { UserPoolClients: []const AppSummary = &.{}, NextToken: ?S = null };
+/// Intentionally omit ClientSecret from the decoded result.
+pub const AppSettings = struct { ClientId: S, ClientName: S, UserPoolId: S, EnableTokenRevocation: ?bool = null, AllowedOAuthFlowsUserPoolClient: ?bool = null, SupportedIdentityProviders: []const S = &.{} };
+fn progress(previous: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, previous orelse "")) return error.InvalidNextToken;
+}
+pub fn listUserPoolClients(c: *Client, a: A, pool: S, options: ListOptions) !Apps {
+    try checkLimit(options.MaxResults);
+    const page = try c.json(a, .ListUserPoolClients, .{ .UserPoolId = pool, .MaxResults = options.MaxResults, .NextToken = options.NextToken }, Apps);
+    try progress(options.NextToken, page.NextToken);
+    return page;
+}
+pub fn describeUserPoolClient(c: *Client, a: A, pool: S, id: S) !AppSettings {
+    return (try c.json(a, .DescribeUserPoolClient, .{ .UserPoolId = pool, .ClientId = id }, struct { UserPoolClient: AppSettings })).UserPoolClient;
 }
 pub fn deleteUserPool(c: *Client, a: A, id: S) !void {
     return c.json(a, .DeleteUserPool, .{ .UserPoolId = id }, void);
@@ -30,4 +48,10 @@ test "Cognito page limits include both endpoints" {
     try checkLimit(60);
     try std.testing.expectError(error.InvalidLimit, checkLimit(0));
     try std.testing.expectError(error.InvalidLimit, checkLimit(61));
+}
+
+test "Cognito app client cursors must advance" {
+    try progress("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
 }

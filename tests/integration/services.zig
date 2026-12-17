@@ -1214,6 +1214,15 @@ pub fn main(init: std.process.Init) !void {
             if (eq(u8, item.Id, pool.Id)) found_pool = true;
         }
         if (!found_pool) return error.MissingPool;
+        {
+            const pool_id = init.environ_map.get("TEST_APP_POOL") orelse return error.MissingAppPool;
+            const apps = try cognito.listUserPoolClients(&client, a, pool_id, .{});
+            if (apps.UserPoolClients.len != 1) return error.MissingPoolClient;
+            const settings = try cognito.describeUserPoolClient(&client, a, pool_id, apps.UserPoolClients[0].ClientId);
+            if (!eq(u8, settings.ClientName, "zig-web") or settings.EnableTokenRevocation != true) return error.WrongPoolClient;
+            try @field(catalog, "cognito-list-user-pool-clients").run(&client, a);
+            std.debug.print("PASS Cognito app client settings\n", .{});
+        }
         try cognito.deleteUserPool(&client, a, pool.Id);
         std.debug.print("PASS Cognito user pool lifecycle\n", .{});
         const cb = aws.codebuild;

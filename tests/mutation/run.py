@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Cognito app client cursors", "services/cognito/root", "token.len == 0", "token.len == 1"),
     ("CodeCommit listing", "services/codecommit/root", "token.len == 0", "token.len == 1"),
     ("Cloud Map service cursors", "services/cloudmap/root", "token.len == 0", "token.len == 1"),
     ("CloudWatch Logs filter samples", "services/cloudwatchlogs/root", "count > 50", "count >= 50"),

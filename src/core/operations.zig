@@ -69,6 +69,8 @@ pub const Operation = enum {
     BatchGetProjects,
     DeleteProject,
     CreateUserPool,
+    ListUserPoolClients,
+    DescribeUserPoolClient,
     ListUserPools,
     DescribeUserPool,
     DeleteUserPool,
@@ -675,6 +677,8 @@ const services = [_]Service{
         .protocol = .{ .json11 = "AWSCognitoIdentityProviderService" },
         .operations = &.{
             .{ .id = .CreateUserPool },
+            .{ .id = .ListUserPoolClients, .retry = true },
+            .{ .id = .DescribeUserPoolClient, .retry = true },
             .{ .id = .ListUserPools },
             .{ .id = .DescribeUserPool },
             .{ .id = .DeleteUserPool },
