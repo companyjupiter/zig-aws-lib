@@ -66,6 +66,17 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
     }
 }
 
+fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
+    const arn = try aws.sns.createTopic(client, a, "zig-demo");
+    const page = try aws.sns.listTopics(client, a, null);
+    if (page.arns.len != 1 or !eq(u8, page.arns[0], arn)) return error.MissingTopic;
+    const id = try aws.sns.publish(client, a, arn, "안녕 + & Zig");
+    if (id.len == 0) return error.MissingMessageId;
+    try aws.sns.deleteTopic(client, a, arn);
+    if ((try aws.sns.listTopics(client, a, null)).arns.len != 0) return error.DeleteFailed;
+    std.debug.print("PASS SNS create, list, publish, delete\n", .{});
+}
+
 pub fn main(init: std.process.Init) !void {
     if (!config.loopback or !config.tls) @compileError("requires AWS Emulator over local TLS");
     var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
@@ -91,6 +102,7 @@ pub fn main(init: std.process.Init) !void {
         "costexplorer-get-cost-and-usage", "iam-rds",                    "iam-elasti-cache",
         "iam-elasti-cache-serverless",     "credentials-provider",       "sigv4-sign",
     };
+    if (init.environ_map.get("TEST_MUTANT") == null) try topics(&client, init.arena.allocator());
     var failed: usize = 0;
     inline for (cases) |name| {
         if (init.environ_map.get("TEST_MUTANT") == null or eq(u8, name, "ssm-get-parameter")) {

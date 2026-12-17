@@ -15,6 +15,10 @@ pub const Provider = @import("credentials.zig").Provider;
 const json_protocol = @import("../protocol/json.zig");
 
 pub const Operation = enum {
+    CreateTopic,
+    ListTopics,
+    Publish,
+    DeleteTopic,
     GetQueueUrl,
     ListQueues,
     GetQueueAttributes,
@@ -61,6 +65,7 @@ pub const Operation = enum {
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "dynamodb",
+            .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
             .GetCallerIdentity, .AssumeRole => "sts",
             .DescribeInstances => "ec2",
             .InvokeModel, .Converse => "bedrock",
@@ -85,7 +90,7 @@ pub const Operation = enum {
         return switch (op) {
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .GetCostAndUsage => "application/x-amz-json-1.1",
-            .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
+            .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
             else => null,
         };
@@ -107,7 +112,7 @@ pub const Operation = enum {
     fn attempts(comptime op: Operation) usize {
         // Only replay a read known to be safe. Billing and inference calls are single shot.
         return switch (op) {
-            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes => 3,
+            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .ListTopics => 3,
             else => 1,
         };
     }
