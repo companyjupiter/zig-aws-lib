@@ -157,6 +157,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### SES 템플릿 확인
+
+zig-demo-welcome을 생성하고 제목과 일반 텍스트, HTML이 일치하는지 확인합니다. 이메일은 보내지 않습니다. ses:CreateTemplate과 ses:GetTemplate 권한이 필요합니다. 이름을 확인하고 ses/delete_template로 테스트 템플릿을 정리하세요.
+
+```sh
+python3 example/new_app.py ses/create_template ../ses-report
+cd ../ses-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -483,6 +493,11 @@ zig build run
 | [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
 | [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
+| [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
+| [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |
+| [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
+| [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
+| [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

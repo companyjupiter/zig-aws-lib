@@ -829,6 +829,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "elasticbeanstalk-describe-applications").run(&client, a);
             std.debug.print("PASS Elastic Beanstalk application versions and deployments\n", .{});
         }
+        {
+            const ses = aws.ses;
+            try @field(catalog, "ses-create-template").run(&client, a);
+            const templates = try ses.listTemplates(&client, a, .{ .max_items = 20 });
+            if (templates.items.len != 1 or !eq(u8, templates.items[0].name, "zig-demo-welcome")) return error.MissingEmailTemplate;
+            const quota = try ses.getSendQuota(&client, a);
+            if (quota.max_24_hour_send <= 0 or quota.max_send_rate <= 0 or quota.sent_last_24_hours != 0) return error.BadQuota;
+            try ses.deleteTemplate(&client, a, templates.items[0].name);
+            if ((try ses.listTemplates(&client, a, .{})).items.len != 0) return error.TemplateStillExists;
+            std.debug.print("PASS SES template lifecycle and sending quota\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
