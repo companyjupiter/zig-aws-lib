@@ -102,6 +102,8 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 
 [src/root.zig](src/root.zig) exports the public API. [Core](src/core) contains the client, credentials and signing. [Protocol](src/protocol) handles JSON, Query and XML. Each [service](src/services) exposes its API through root.zig.
 
+[Operation definitions](src/core/operations.zig) group the signing name, protocol and endpoint by service. Append a new ID to `Operation` and bind it once in the appropriate service. The compiler rejects missing and duplicate bindings. The default request is a single POST. Override `method` for other verbs, `action` for a different AWS operation name and `retry` only for a replay-safe read.
+
 ## Supported operations
 
 | Module | Operations |

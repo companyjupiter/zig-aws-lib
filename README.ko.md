@@ -100,6 +100,8 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 
 공개 진입점은 [src/root.zig](src/root.zig)입니다. [core](src/core)는 클라이언트·인증·서명을, [protocol](src/protocol)은 JSON·Query·XML 처리를 담당합니다. [services](src/services)의 각 서비스는 root.zig에서 공개 API를 정의합니다.
 
+[연산 정의](src/core/operations.zig)는 서비스별로 서명 이름, 프로토콜과 엔드포인트를 묶습니다. 새 ID를 `Operation` 끝에 추가하고 담당 서비스에 한 번 등록하세요. 누락과 중복은 컴파일 단계에서 거부합니다. 기본 요청은 POST 한 번입니다. 다른 HTTP 메서드는 `method`, AWS 작업 이름이 ID와 다를 때는 `action`을 지정하세요. `retry`는 반복 호출해도 안전한 조회에만 켭니다.
+
 ## 제공 기능
 
 | 모듈 | 기능 |
