@@ -280,6 +280,9 @@ pub const Operation = enum {
     CloudFormationDescribeStacks,
     ListStackResources,
     DescribeStackEvents,
+    DescribeApplications,
+    DescribeApplicationVersions,
+    DescribeEnvironments,
     DescribeDBInstances,
     DescribeDBClusters,
     DescribeDBSnapshots,
@@ -1063,6 +1066,15 @@ const services = [_]Service{
             .{ .id = .CloudFormationDescribeStacks, .action = "DescribeStacks", .retry = true },
             .{ .id = .ListStackResources, .retry = true },
             .{ .id = .DescribeStackEvents, .retry = true },
+        },
+    },
+    .{
+        .name = "elasticbeanstalk",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .DescribeApplications, .retry = true },
+            .{ .id = .DescribeApplicationVersions, .retry = true },
+            .{ .id = .DescribeEnvironments, .retry = true },
         },
     },
     .{

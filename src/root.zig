@@ -58,6 +58,7 @@ pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const elasticache = @import("services/elasticache/root.zig");
 pub const cloudformation = @import("services/cloudformation/root.zig");
+pub const elasticbeanstalk = @import("services/elasticbeanstalk/root.zig");
 pub const rds = @import("services/rds/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
 pub const sts = @import("services/sts/root.zig");
@@ -134,6 +135,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = rds;
     _ = elasticache;
     _ = cloudformation;
+    _ = elasticbeanstalk;
     _ = sns;
     _ = sqs;
     _ = ssm;
