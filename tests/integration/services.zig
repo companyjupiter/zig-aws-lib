@@ -404,6 +404,17 @@ pub fn main(init: std.process.Init) !void {
             try dax.deleteParameterGroup(&client, a, "zig-demo");
             std.debug.print("PASS DAX parameter group lifecycle and TTL update\n", .{});
         }
+        {
+            const ws = aws.workspaces;
+            const id = try ws.createIpGroup(&client, a, .{ .GroupName = "zig-demo", .UserRules = &.{.{ .ipRule = "192.0.2.0/24" }} });
+            try ws.updateRulesOfIpGroup(&client, a, id, &.{.{ .ipRule = "198.51.100.0/24" }});
+            const listing = try ws.describeIpGroups(&client, a, .{ .GroupIds = &.{id} });
+            if (listing.Result.len != 1 or !eq(u8, listing.Result[0].groupId, id)) return error.WrongIpGroup;
+            const updated = listing.Result[0].userRules;
+            if (updated.len != 1 or !eq(u8, updated[0].ipRule, "198.51.100.0/24")) return error.IpRuleUpdateFailed;
+            try ws.deleteIpGroup(&client, a, id);
+            std.debug.print("PASS WorkSpaces IP group lifecycle and rule replacement\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

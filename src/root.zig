@@ -30,6 +30,7 @@ pub const personalize = @import("services/personalize/root.zig");
 pub const appstream = @import("services/appstream/root.zig");
 pub const route53resolver = @import("services/route53resolver/root.zig");
 pub const dax = @import("services/dax/root.zig");
+pub const workspaces = @import("services/workspaces/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -80,6 +81,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = appstream;
     _ = route53resolver;
     _ = dax;
+    _ = workspaces;
     _ = sns;
     _ = sqs;
     _ = ssm;
