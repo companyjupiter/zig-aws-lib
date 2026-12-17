@@ -127,6 +127,16 @@ cd ../cloudformation-report
 zig build run
 ```
 
+### Connect SNS to an SQS queue
+
+Replace the topic ARN and queue name in src/operation.zig. The app resolves QueueArn before subscribing. For delivery, allow sns.amazonaws.com to perform sqs:SendMessage on this queue with aws:SourceArn restricted to the topic. This app leaves the queue policy unchanged. Use sns/list_subscriptions_by_topic to inspect subscriptions without printing endpoints.
+
+```sh
+python3 example/new_app.py sns/subscribe ../sns-demo
+cd ../sns-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -444,6 +454,9 @@ zig build run
 | [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
 | [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
 | [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
+| [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |
+| [sns/list_subscriptions_by_topic.zig](sns/list_subscriptions_by_topic.zig) | `zig build example-sns-list-subscriptions-by-topic` |
+| [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

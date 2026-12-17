@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SNS subscriptions", "services/sns/root", '!std.mem.startsWith(u8, endpoint, "arn:")', 'std.mem.startsWith(u8, endpoint, "arn:")'),
     ("CloudFormation and AppStream", "core/operations", '.CloudFormationDescribeStacks, .action = "DescribeStacks"', '.CloudFormationDescribeStacks, .action = "ListStacks"'),
     ('CloudFormation pending', 'services/cloudformation/root', 'q.text(a, node, "PhysicalResourceId")', 'q.text(a, node, "LogicalResourceId")'),
     ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),

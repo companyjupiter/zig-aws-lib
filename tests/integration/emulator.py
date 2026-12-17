@@ -123,6 +123,12 @@ def services(base, port, cli, env):
         if "CiphertextBlob" in result:
             env["TEST_CIPHER"] = result["CiphertextBlob"]
     account = call("sts", "get-caller-identity")["Account"]
+    queue = call("sqs", "create-queue", "--queue-name", "zig-subscriptions")["QueueUrl"]
+    queue_arn = call("sqs", "get-queue-attributes", "--queue-url", queue, "--attribute-names", "QueueArn")["Attributes"]["QueueArn"]
+    policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "sns.amazonaws.com"},
+              "Action": "sqs:SendMessage", "Resource": queue_arn,
+              "Condition": {"ArnEquals": {"aws:SourceArn": f"arn:aws:sns:us-east-1:{account}:zig-demo"}}}]}
+    call("sqs", "set-queue-attributes", "--queue-url", queue, "--attributes", json.dumps({"Policy": json.dumps(policy)}))
     trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
              "Principal": {"Service": "lambda.amazonaws.com", "AWS": f"arn:aws:iam::{account}:root"}}]}
     role = call("iam", "create-role", "--role-name", "Reader", "--assume-role-policy-document", json.dumps(trust))

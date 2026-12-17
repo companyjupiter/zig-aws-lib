@@ -4,6 +4,9 @@ const std = @import("std");
 const S = []const u8;
 
 pub const Operation = enum {
+    Subscribe,
+    Unsubscribe,
+    ListSubscriptionsByTopic,
     CreateTopic,
     ListTopics,
     Publish,
@@ -412,6 +415,9 @@ const services = [_]Service{
         .name = "sns",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .Subscribe },
+            .{ .id = .Unsubscribe },
+            .{ .id = .ListSubscriptionsByTopic, .retry = true },
             .{ .id = .CreateTopic },
             .{ .id = .ListTopics, .retry = true },
             .{ .id = .Publish },
