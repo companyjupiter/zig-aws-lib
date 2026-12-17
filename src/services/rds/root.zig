@@ -25,13 +25,32 @@ pub fn describeDBSnapshots(c: *api.Client, a: A, options: SnapshotOptions) !Page
     return fetch(Snapshot, c, a, .DescribeDBSnapshots, "DBSnapshot", options.instance_id, options.max_records, options.marker);
 }
 
+pub const ParameterGroup = struct { name: S, family: S };
+pub const Parameter = struct { name: S, value: ?S, source: ?S, apply_type: ?S };
+pub const GroupOptions = struct { name: ?S = null, marker: ?S = null, max_records: u16 = 100 };
+pub const ParameterOptions = struct { group: S, source: ?enum { user, system, engine_default } = null, marker: ?S = null, max_records: u16 = 100 };
+
+pub fn describeDBParameterGroups(c: *api.Client, a: A, options: GroupOptions) !Page(ParameterGroup) {
+    return fetch(ParameterGroup, c, a, .DescribeDBParameterGroups, "DBParameterGroup", options.name, options.max_records, options.marker);
+}
+pub fn describeDBParameters(c: *api.Client, a: A, options: ParameterOptions) !Page(Parameter) {
+    try checkSize(options.max_records);
+    if (options.group.len == 0) return error.InvalidGroupName;
+    const root = try q.send(c, a, .DescribeDBParameters, &.{
+        .{ "DBParameterGroupName", options.group },
+        .{ "Source", if (options.source) |source| if (source == .engine_default) "engine-default" else @tagName(source) else null },
+        .{ "MaxRecords", try std.fmt.allocPrint(a, "{d}", .{options.max_records}) },
+        .{ "Marker", options.marker },
+    });
+    return parse(Parameter, a, try q.child(root, "DescribeDBParametersResult"), "Parameter", options.marker);
+}
 fn checkSize(n: u16) !void {
     if (n < 20 or n > 100) return error.InvalidPageSize;
 }
 fn fetch(comptime T: type, c: *api.Client, a: A, comptime op: api.Operation, comptime tag: S, id: ?S, size: u16, marker: ?S) !Page(T) {
     try checkSize(size);
     const root = try q.send(c, a, op, &.{
-        .{ if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
+        .{ if (T == ParameterGroup) "DBParameterGroupName" else if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
         .{ "MaxRecords", try std.fmt.allocPrint(a, "{d}", .{size}) },
         .{ "Marker", marker },
     });
@@ -45,15 +64,21 @@ fn parse(comptime T: type, a: A, result: *const q.Element, comptime tag: S, prev
     for (container.children) |entry| {
         if (entry != .element or !q.named(container, entry.element, tag)) continue;
         const node = entry.element;
-        const id = try q.required(a, node, tag ++ "Identifier");
-        const engine = try q.required(a, node, "Engine");
-        const status = try q.required(a, node, if (T == Instance) "DBInstanceStatus" else "Status");
-        if (T == Instance) {
-            try items.append(a, .{ .id = id, .engine = engine, .status = status, .instance_class = try q.required(a, node, "DBInstanceClass") });
-        } else if (T == Cluster) {
-            try items.append(a, .{ .id = id, .engine = engine, .status = status, .endpoint = try q.text(a, node, "Endpoint") });
+        if (T == ParameterGroup) {
+            try items.append(a, .{ .name = try q.required(a, node, "DBParameterGroupName"), .family = try q.required(a, node, "DBParameterGroupFamily") });
+        } else if (T == Parameter) {
+            try items.append(a, .{ .name = try q.required(a, node, "ParameterName"), .value = try q.text(a, node, "ParameterValue"), .source = try q.text(a, node, "Source"), .apply_type = try q.text(a, node, "ApplyType") });
         } else {
-            try items.append(a, .{ .id = id, .engine = engine, .status = status, .instance_id = try q.required(a, node, "DBInstanceIdentifier") });
+            const id = try q.required(a, node, tag ++ "Identifier");
+            const engine = try q.required(a, node, "Engine");
+            const status = try q.required(a, node, if (T == Instance) "DBInstanceStatus" else "Status");
+            if (T == Instance) {
+                try items.append(a, .{ .id = id, .engine = engine, .status = status, .instance_class = try q.required(a, node, "DBInstanceClass") });
+            } else if (T == Cluster) {
+                try items.append(a, .{ .id = id, .engine = engine, .status = status, .endpoint = try q.text(a, node, "Endpoint") });
+            } else {
+                try items.append(a, .{ .id = id, .engine = engine, .status = status, .instance_id = try q.required(a, node, "DBInstanceIdentifier") });
+            }
         }
     }
     return .{ .items = items.items, .marker = next };
@@ -74,4 +99,14 @@ test "RDS pagination rejects repeated markers on empty pages" {
     try std.testing.expectEqual(@as(usize, 0), page.items.len);
     try std.testing.expectEqualStrings("abc", page.marker.?);
     try std.testing.expectError(error.InvalidNextToken, parse(Snapshot, a, result, "DBSnapshot", page.marker));
+}
+
+test "RDS parameter metadata permits missing values" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try q.root(a, "<r><Parameters><Parameter><ParameterName>demo</ParameterName><ApplyType>dynamic</ApplyType></Parameter></Parameters></r>", "r");
+    const page = try parse(Parameter, a, root, "Parameter", null);
+    try std.testing.expectEqualStrings("dynamic", page.items[0].apply_type orelse return error.MissingApplyType);
+    try std.testing.expect(page.items[0].value == null);
 }

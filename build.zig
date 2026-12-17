@@ -372,6 +372,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ecrpublic-describe-repositories",
         "ecrpublic-describe-images",
         "ecrpublic-delete-repository",
+        "rds-describe-db-parameter-groups",
+        "rds-describe-db-parameters",
         "rds-describe-db-instances",
         "rds-describe-db-clusters",
         "rds-describe-db-snapshots",
