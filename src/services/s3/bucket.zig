@@ -1,5 +1,6 @@
 //! Regional S3 general-purpose buckets. Upload bytes or stream an already-hashed, open file.
 const std = @import("std");
+const inventory = @import("inventory.zig");
 const api = @import("../../core/client.zig");
 const sig = @import("../../core/sigv4.zig");
 const S = []const u8;
@@ -41,6 +42,14 @@ pub const Bucket = struct {
             .host = if (dotted) try fmt(a, "s3.{s}.amazonaws.com", .{c.region}) else try fmt(a, "{s}.s3.{s}.amazonaws.com", .{ name, c.region }),
             .root = if (dotted) try fmt(a, "/{s}/", .{name}) else "/",
         };
+    }
+    pub fn getBucketLocation(b: Bucket, a: Allocator) !S {
+        const reply = try b.client.request(a, .GetBucketLocation, .{ .host = b.host, .path = b.root, .query = "location=" });
+        return inventory.parseLocation(a, reply.body);
+    }
+    pub fn getBucketVersioning(b: Bucket, a: Allocator) !inventory.Versioning {
+        const reply = try b.client.request(a, .GetBucketVersioning, .{ .host = b.host, .path = b.root, .query = "versioning=" });
+        return inventory.parseVersioning(a, reply.body);
     }
     fn path(b: Bucket, a: Allocator, key: S) !S {
         if (key.len == 0 or key.len > 1024) return error.InvalidKey;

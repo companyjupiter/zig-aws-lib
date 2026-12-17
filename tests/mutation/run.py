@@ -9,6 +9,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("S3 inventory", "services/s3/inventory", "options.max_buckets > 10000", "options.max_buckets >= 10000"),
+    ("S3 bucket location", "services/s3/inventory", 'return "eu-west-1"', 'return "eu-west-2"'),
+    ("S3 bucket versioning", "services/s3/inventory", 'status, "Suspended"', 'status, "Paused"'),
     ("Route 53 global", "core/operations", '.host = "route53.amazonaws.com", .region = "us-east-1"', '.host = "route53.amazonaws.com", .region = "us-west-2"'),
     ("Route 53 zone", "services/route53/root", 'prefix = "/hostedzone/"', 'prefix = "/zone/"'),
     ("Route 53 record", "services/route53/root", '"identifier={s}&"', '"key={s}&"'),

@@ -854,6 +854,19 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "route53-list-hosted-zones").run(&client, a);
             std.debug.print("PASS Route 53 hosted zones and compound record cursor\n", .{});
         }
+        {
+            var options = aws.s3.ListOptions{ .region = client.region, .prefix = "examplebucket", .max_buckets = 1 };
+            const buckets = try aws.s3.listBuckets(&client, a, options);
+            options.continuation_token = buckets.next_token orelse return error.MissingBucketCursor;
+            const more = try aws.s3.listBuckets(&client, a, options);
+            if (buckets.items.len != 1 or more.items.len != 1 or more.next_token != null) return error.WrongBucketCount;
+            const standard = try aws.s3.Bucket.init(&client, a, buckets.items[0].name);
+            const versioned = try aws.s3.Bucket.init(&client, a, more.items[0].name);
+            if (!eq(u8, try standard.getBucketLocation(a), client.region)) return error.WrongBucketLocation;
+            if ((try standard.getBucketVersioning(a)).status != .unversioned or (try versioned.getBucketVersioning(a)).status != .enabled) return error.WrongVersioning;
+            try @field(catalog, "s3-list-buckets").run(&client, a);
+            std.debug.print("PASS S3 bucket pagination, location and versioning\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

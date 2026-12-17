@@ -187,6 +187,16 @@ cd ../dns-report
 zig build run
 ```
 
+### Check S3 bucket versioning
+
+The app lists general-purpose buckets in AWS_REGION and checks versioning for each one. Grant s3:ListAllMyBuckets and s3:GetBucketVersioning. The report distinguishes never-enabled buckets from suspended ones.
+
+```sh
+python3 example/new_app.py s3/list_buckets ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -255,6 +265,9 @@ zig build run
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
+| [s3/list_buckets.zig](s3/list_buckets.zig) | `zig build example-s3-list-buckets` |
+| [s3/get_bucket_location.zig](s3/get_bucket_location.zig) | `zig build example-s3-get-bucket-location` |
+| [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
 | [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
 | [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
