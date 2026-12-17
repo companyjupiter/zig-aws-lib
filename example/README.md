@@ -537,6 +537,16 @@ cd ../sns-demo
 zig build run
 ```
 
+### Inventory saved Athena queries
+
+Grant athena:ListWorkGroups, athena:ListNamedQueries and athena:BatchGetNamedQuery. The report prints database and query names and flags unprocessed IDs. It never runs queries or prints SQL.
+
+```sh
+python3 example/new_app.py athena/list_named_queries ../athena-demo
+cd ../athena-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -716,6 +726,9 @@ zig build run
 | [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |
 | [athena/create_work_group.zig](athena/create_work_group.zig) | `zig build example-athena-create-work-group` |
 | [athena/get_work_group.zig](athena/get_work_group.zig) | `zig build example-athena-get-work-group` |
+| [athena/list_named_queries.zig](athena/list_named_queries.zig) | `zig build example-athena-list-named-queries` |
+| [athena/batch_get_named_query.zig](athena/batch_get_named_query.zig) | `zig build example-athena-batch-get-named-query` |
+| [athena/get_named_query.zig](athena/get_named_query.zig) | `zig build example-athena-get-named-query` |
 | [athena/list_work_groups.zig](athena/list_work_groups.zig) | `zig build example-athena-list-work-groups` |
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
 | [acm/request_certificate.zig](acm/request_certificate.zig) | `zig build example-acm-request-certificate` |

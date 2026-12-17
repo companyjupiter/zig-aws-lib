@@ -537,6 +537,16 @@ cd ../sns-demo
 zig build run
 ```
 
+### Athena 저장 쿼리 확인
+
+athena:ListWorkGroups, athena:ListNamedQueries, athena:BatchGetNamedQuery 권한으로 데이터베이스와 저장된 쿼리 이름, 미처리 ID를 확인합니다. 쿼리를 실행하거나 SQL을 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py athena/list_named_queries ../athena-demo
+cd ../athena-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -716,6 +726,9 @@ zig build run
 | [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |
 | [athena/create_work_group.zig](athena/create_work_group.zig) | `zig build example-athena-create-work-group` |
 | [athena/get_work_group.zig](athena/get_work_group.zig) | `zig build example-athena-get-work-group` |
+| [athena/list_named_queries.zig](athena/list_named_queries.zig) | `zig build example-athena-list-named-queries` |
+| [athena/batch_get_named_query.zig](athena/batch_get_named_query.zig) | `zig build example-athena-batch-get-named-query` |
+| [athena/get_named_query.zig](athena/get_named_query.zig) | `zig build example-athena-get-named-query` |
 | [athena/list_work_groups.zig](athena/list_work_groups.zig) | `zig build example-athena-list-work-groups` |
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
 | [acm/request_certificate.zig](acm/request_certificate.zig) | `zig build example-acm-request-certificate` |
