@@ -1299,6 +1299,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "kinesis-list-streams").run(&client, a);
             std.debug.print("PASS Kinesis inventory and retention\n", .{});
         }
+        {
+            try @field(catalog, "kinesis-add-tags-to-stream").run(&client, a);
+            const tagged = try k.listTagsForStream(&client, a, "zig-demo", null, 50);
+            if (tagged.Tags.len != 1 or !eq(u8, tagged.Tags[0].Key, "demo-owner") or !eq(u8, tagged.Tags[0].Value orelse "", "analytics")) return error.BadStreamTag;
+            try @field(catalog, "kinesis-list-tags-for-stream").run(&client, a);
+            try @field(catalog, "kinesis-remove-tags-from-stream").run(&client, a);
+            if ((try k.listTagsForStream(&client, a, "zig-demo", null, 50)).Tags.len != 0) return error.StreamTagRemains;
+            std.debug.print("PASS Kinesis tags\n", .{});
+        }
         try k.deleteStream(&client, a, "zig-demo");
         std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;

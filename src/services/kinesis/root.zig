@@ -8,6 +8,32 @@ pub const Written = struct { ShardId: S, SequenceNumber: S };
 pub const Record = struct { PartitionKey: S, SequenceNumber: S, Data: S };
 pub const Page = struct { Records: []Record, NextShardIterator: ?S = null };
 
+pub const Tag = struct { Key: S, Value: ?S = null };
+pub const StreamTags = struct { Tags: []const Tag, HasMoreTags: bool };
+pub const TagMap = std.json.ArrayHashMap(S);
+
+pub fn addTagsToStream(c: *Client, a: A, name: S, tags: TagMap) !void {
+    if (tags.map.count() == 0 or tags.map.count() > 200) return error.InvalidTagCount;
+    return c.json(a, .AddTagsToStream, .{ .StreamName = name, .Tags = tags }, void);
+}
+pub fn removeTagsFromStream(c: *Client, a: A, name: S, keys: []const S) !void {
+    if (keys.len == 0 or keys.len > 50) return error.InvalidTagCount;
+    return c.json(a, .RemoveTagsFromStream, .{ .StreamName = name, .TagKeys = keys }, void);
+}
+fn validateTags(page: StreamTags, after: ?S) !void {
+    if (!page.HasMoreTags) return;
+    if (page.Tags.len == 0) return error.InvalidTagPage;
+    const key = page.Tags[page.Tags.len - 1].Key;
+    if (key.len == 0 or std.mem.eql(u8, key, after orelse "")) return error.InvalidTagPage;
+}
+/// Pass the final key as after while HasMoreTags is true.
+pub fn listTagsForStream(c: *Client, a: A, name: S, after: ?S, limit: u32) !StreamTags {
+    if (limit == 0 or limit > 50) return error.InvalidLimit;
+    const page = try c.json(a, .ListTagsForStream, .{ .StreamName = name, .ExclusiveStartTagKey = after, .Limit = limit }, StreamTags);
+    try validateTags(page, after);
+    return page;
+}
+
 pub const Streams = struct { StreamNames: []const S, HasMoreStreams: bool };
 pub const Summary = struct { StreamName: S, StreamARN: S, StreamStatus: S, RetentionPeriodHours: u32, OpenShardCount: u32 };
 pub const Shards = struct { Shards: []const struct { ShardId: S } = &.{}, NextToken: ?S = null };
@@ -137,4 +163,12 @@ test "Kinesis stream pages must advance the last name" {
     try validateStreams(page, null);
     try std.testing.expectError(error.InvalidStreamPage, validateStreams(page, "jobs"));
     try std.testing.expectError(error.InvalidStreamPage, validateStreams(.{ .StreamNames = &.{}, .HasMoreStreams = true }, null));
+}
+
+test "Kinesis tag pages require a fresh final key" {
+    const page = StreamTags{ .Tags = &.{.{ .Key = "team" }}, .HasMoreTags = true };
+    try validateTags(page, "env");
+    try validateTags(.{ .Tags = &.{}, .HasMoreTags = false }, null);
+    try std.testing.expectError(error.InvalidTagPage, validateTags(page, "team"));
+    try std.testing.expectError(error.InvalidTagPage, validateTags(.{ .Tags = &.{}, .HasMoreTags = true }, null));
 }
