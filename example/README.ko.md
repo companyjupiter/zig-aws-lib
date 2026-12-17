@@ -118,6 +118,9 @@ zig build examples  # 전체 실행
 | [cloudtrail/list_trails.zig](cloudtrail/list_trails.zig) | `zig build example-cloudtrail-list-trails` |
 | [cloudtrail/describe_trails.zig](cloudtrail/describe_trails.zig) | `zig build example-cloudtrail-describe-trails` |
 | [cloudtrail/lookup_events.zig](cloudtrail/lookup_events.zig) | `zig build example-cloudtrail-lookup-events` |
+| [tagging/get_resources.zig](tagging/get_resources.zig) | `zig build example-tagging-get-resources` |
+| [tagging/get_tag_keys.zig](tagging/get_tag_keys.zig) | `zig build example-tagging-get-tag-keys` |
+| [tagging/get_tag_values.zig](tagging/get_tag_values.zig) | `zig build example-tagging-get-tag-values` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

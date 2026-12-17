@@ -240,6 +240,15 @@ pub fn main(init: std.process.Init) !void {
             for (events_page.Events) |event| if (!eq(u8, event.EventName, "CreateBucket")) return error.WrongEvent;
             std.debug.print("PASS CloudTrail lists and event lookup\n", .{});
         }
+        {
+            const tagging = aws.tagging;
+            const resources = try tagging.getResources(&client, a, .{ .TagFilters = &.{.{ .Key = "zig-missing-tag", .Values = &.{"none"} }}, .ResourcesPerPage = 10 });
+            if (resources.ResourceTagMappingList.len != 0) return error.UnexpectedResource;
+            _ = try tagging.getTagKeys(&client, a, null);
+            const values = try tagging.getTagValues(&client, a, "zig-missing-tag", null);
+            if (values.TagValues.len != 0) return error.UnexpectedTag;
+            std.debug.print("PASS Tagging resources, keys and values\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
