@@ -731,6 +731,18 @@ pub fn main(init: std.process.Init) !void {
             try plans.deleteScalingPlan(&client, a, plan.ScalingPlanName, version);
             std.debug.print("PASS Auto Scaling Plans ECS target tracking lifecycle\n", .{});
         }
+        {
+            const public_registry = aws.ecrpublic;
+            const created = try public_registry.createRepository(&client, a, "zig-demo");
+            const found = try public_registry.describeRepositories(&client, a, .{ .repositoryNames = &.{created.repositoryName} });
+            if (found.repositories.len != 1 or !eq(u8, found.repositories[0].repositoryArn, created.repositoryArn) or created.repositoryUri.len == 0) return error.WrongPublicRepository;
+            const details = try public_registry.describeImages(&client, a, .{ .repositoryName = created.repositoryName });
+            if (details.imageDetails.len != 0) return error.UnexpectedPublicImage;
+            try @field(catalog, "ecrpublic-describe-repositories").run(&client, a);
+            const removed = try public_registry.deleteRepository(&client, a, created.repositoryName);
+            if (!eq(u8, removed.repositoryArn, created.repositoryArn)) return error.WrongPublicDeletion;
+            std.debug.print("PASS ECR Public repository lifecycle and image inventory\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

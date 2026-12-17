@@ -5,6 +5,7 @@ pub const eventbridge = @import("services/eventbridge/root.zig");
 pub const cloudwatchlogs = @import("services/cloudwatchlogs/root.zig");
 pub const kinesis = @import("services/kinesis/root.zig");
 pub const stepfunctions = @import("services/stepfunctions/root.zig");
+pub const ecrpublic = @import("services/ecrpublic/root.zig");
 pub const ecr = @import("services/ecr/root.zig");
 pub const codebuild = @import("services/codebuild/root.zig");
 pub const cognito = @import("services/cognito/root.zig");
@@ -126,6 +127,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = codeconnections;
     _ = directoryservice;
     _ = autoscalingplans;
+    _ = ecrpublic;
     _ = sns;
     _ = sqs;
     _ = ssm;

@@ -31,6 +31,10 @@ pub const Operation = enum {
     DeleteStateMachine,
     StartExecution,
     DescribeExecution,
+    EcrPublicCreateRepository,
+    EcrPublicDescribeRepositories,
+    EcrPublicDescribeImages,
+    EcrPublicDeleteRepository,
     CreateRepository,
     DescribeRepositories,
     DeleteRepository,
@@ -441,6 +445,17 @@ const services = [_]Service{
             .{ .id = .DeleteStateMachine },
             .{ .id = .StartExecution },
             .{ .id = .DescribeExecution },
+        },
+    },
+    .{
+        .name = "ecr-public",
+        .protocol = .{ .json11 = "SpencerFrontendService" },
+        .endpoint = .{ .regional = "api.ecr-public" },
+        .operations = &.{
+            .{ .id = .EcrPublicCreateRepository, .action = "CreateRepository" },
+            .{ .id = .EcrPublicDescribeRepositories, .action = "DescribeRepositories", .retry = true },
+            .{ .id = .EcrPublicDescribeImages, .action = "DescribeImages", .retry = true },
+            .{ .id = .EcrPublicDeleteRepository, .action = "DeleteRepository" },
         },
     },
     .{

@@ -302,6 +302,15 @@ test "SQS transport uses regional JSON targets and avoids replaying message oper
     }
 }
 
+test "ECR Public signing and endpoint are distinct from ECR" {
+    inline for ([_]Operation{ .EcrPublicCreateRepository, .EcrPublicDescribeRepositories, .EcrPublicDescribeImages, .EcrPublicDeleteRepository }, [_]S{ "CreateRepository", "DescribeRepositories", "DescribeImages", "DeleteRepository" }) |op, action| {
+        const host_name = try op.host(std.testing.allocator, "us-east-1");
+        defer std.testing.allocator.free(host_name);
+        try std.testing.expectEqualStrings("api.ecr-public.us-east-1.amazonaws.com", host_name);
+        try std.testing.expectEqualStrings("ecr-public", op.service());
+        try std.testing.expectEqualStrings("SpencerFrontendService." ++ action, op.target().?);
+    }
+}
 test "ECR endpoint uses api prefix with ecr signing name" {
     inline for ([_]Operation{ .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages }) |op| {
         const host_name = try op.host(std.testing.allocator, "us-west-2");
