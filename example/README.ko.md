@@ -197,6 +197,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### CloudFront 기본 캐시 정책 확인
+
+배포의 기본 캐시 동작에서 정책 ID를 읽고 같은 ID는 한 번만 조회합니다. 경로별 캐시 동작은 제외됩니다. cloudfront:ListDistributions와 cloudfront:GetCachePolicy 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudfront/list_distributions ../cdn-report
+cd ../cdn-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -537,6 +547,10 @@ zig build run
 | [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
 | [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
 | [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
+| [cloudfront/list_distributions.zig](cloudfront/list_distributions.zig) | `zig build example-cloudfront-list-distributions` |
+| [cloudfront/get_distribution.zig](cloudfront/get_distribution.zig) | `zig build example-cloudfront-get-distribution` |
+| [cloudfront/list_cache_policies.zig](cloudfront/list_cache_policies.zig) | `zig build example-cloudfront-list-cache-policies` |
+| [cloudfront/get_cache_policy.zig](cloudfront/get_cache_policy.zig) | `zig build example-cloudfront-get-cache-policy` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
