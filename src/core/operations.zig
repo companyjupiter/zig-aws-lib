@@ -296,6 +296,9 @@ pub const Operation = enum {
     GetGroups,
     GetGroup,
     GetSamplingRules,
+    ResourceListGroups,
+    ResourceGetGroup,
+    ListGroupResources,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1167,6 +1170,15 @@ const services = [_]Service{
             .{ .id = .GetGroups, .retry = true },
             .{ .id = .GetGroup, .retry = true },
             .{ .id = .GetSamplingRules, .retry = true },
+        },
+    },
+    .{
+        .name = "resource-groups",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .ResourceListGroups, .retry = true },
+            .{ .id = .ResourceGetGroup, .retry = true },
+            .{ .id = .ListGroupResources, .retry = true },
         },
     },
     .{

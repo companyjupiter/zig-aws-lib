@@ -1021,6 +1021,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "xray-get-sampling-rules").run(&client, a);
             std.debug.print("PASS X-Ray group settings and sampling rules\n", .{});
         }
+        {
+            const rg = aws.resourcegroups;
+            const inventory_groups = try rg.listGroups(&client, a, .{});
+            if (inventory_groups.GroupIdentifiers.len != 1) return error.ExpectedResourceGroup;
+            const resource_group = try rg.getGroup(&client, a, inventory_groups.GroupIdentifiers[0].GroupName);
+            if (!eq(u8, resource_group.Name, "zig-demo")) return error.WrongResourceGroup;
+            try @field(catalog, "resourcegroups-list-groups").run(&client, a);
+            std.debug.print("PASS Resource Groups inventory\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
