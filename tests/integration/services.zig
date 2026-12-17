@@ -1156,6 +1156,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "appconfig-list-applications").run(&client, a);
             std.debug.print("PASS AppConfig environments and profiles\n", .{});
         }
+        {
+            const asg = aws.autoscaling;
+            const groups = try asg.describeAutoScalingGroups(&client, a, null);
+            if (groups.items.len != 1 or groups.items[0].desired != 0 or groups.items[0].max_size != 2) return error.WrongScalingGroup;
+            const policies = try asg.describePolicies(&client, a, groups.items[0].name, null);
+            if (policies.items.len != 1 or !eq(u8, policies.items[0].name, "grow")) return error.WrongScalingPolicy;
+            try @field(catalog, "autoscaling-describe-auto-scaling-groups").run(&client, a);
+            std.debug.print("PASS EC2 Auto Scaling capacity and policies\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

@@ -163,6 +163,13 @@ def services(base, port, cli, env):
     call("appconfig", "create-environment", "--application-id", app_id, "--name", "staging")
     call("appconfig", "create-configuration-profile", "--application-id", app_id, "--name", "settings",
          "--location-uri", "hosted", "--type", "AWS.Freeform")
+    call("ec2", "create-launch-template", "--launch-template-name", "zig-demo",
+         "--launch-template-data", "ImageId=ami-12345678,InstanceType=t3.micro")
+    call("autoscaling", "create-auto-scaling-group", "--auto-scaling-group-name", "zig-demo",
+         "--launch-template", "LaunchTemplateName=zig-demo,Version=1", "--min-size", "0", "--max-size", "2",
+         "--availability-zones", "us-east-1a")
+    call("autoscaling", "put-scaling-policy", "--auto-scaling-group-name", "zig-demo", "--policy-name", "grow",
+         "--adjustment-type", "ChangeInCapacity", "--scaling-adjustment", "1")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
