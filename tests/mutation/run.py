@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Budgets endpoint', 'core/client', 'op == .GetCostAndUsage or op.isBudgets()', 'op == .GetCostAndUsage'),
+    ('Budgets page', 'services/budgets/root', 'size > 1000', 'size >= 1000'),
     ('Global Accelerator endpoint', 'core/client', 'if (op.serviceIsGlobalAccelerator()) return "us-west-2";', 'if (op.serviceIsGlobalAccelerator()) return client_region;'),
     ('Global Accelerator page', 'services/globalaccelerator/root', 'n > 100', 'n >= 100'),
     ("Direct Connect location", "services/directconnect/root", "const location_request = struct {}{};", "const location_request = [_]u8{};"),

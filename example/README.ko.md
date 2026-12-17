@@ -45,6 +45,16 @@ zig build run
 
 기존 앱에서는 [빌드 설정](application/build.zig)으로 aws 모듈을 연결하고 원하는 파일을 src/operation.zig로 복사하세요. 초기화한 클라이언트와 요청별 아레나 할당자를 `try @import("operation.zig").run(&client, arena.allocator());`에 전달합니다. 응답을 다 사용한 후 아레나를 해제하세요.
 
+### 월별 비용 예산 확인
+
+앱은 STS에서 현재 계정 ID를 얻은 뒤 설정된 예산 한도와 실제 지출이 있으면 표시합니다. src/operation.zig의 zig-demo를 기존 예산 이름으로 바꾸고 위의 실제 호출 안내를 확인하세요.
+
+```sh
+python3 example/new_app.py budgets/describe_budget ../budget-report
+cd ../budget-report
+zig build run
+```
+
 ## 서비스별 예제
 
 | 예제 | 실행 명령 |
@@ -285,6 +295,10 @@ zig build run
 | [globalaccelerator/describe_accelerator.zig](globalaccelerator/describe_accelerator.zig) | `zig build example-globalaccelerator-describe-accelerator` |
 | [globalaccelerator/list_accelerators.zig](globalaccelerator/list_accelerators.zig) | `zig build example-globalaccelerator-list-accelerators` |
 | [globalaccelerator/delete_accelerator.zig](globalaccelerator/delete_accelerator.zig) | `zig build example-globalaccelerator-delete-accelerator` |
+| [budgets/create_budget.zig](budgets/create_budget.zig) | `zig build example-budgets-create-budget` |
+| [budgets/describe_budget.zig](budgets/describe_budget.zig) | `zig build example-budgets-describe-budget` |
+| [budgets/describe_budgets.zig](budgets/describe_budgets.zig) | `zig build example-budgets-describe-budgets` |
+| [budgets/delete_budget.zig](budgets/delete_budget.zig) | `zig build example-budgets-delete-budget` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
