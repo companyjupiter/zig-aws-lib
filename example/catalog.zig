@@ -16,6 +16,7 @@ pub const @"ec2-describe-instances" = @import("ec2/describe_instances.zig");
 pub const @"iam-elasti-cache" = @import("iam/elasti_cache.zig");
 pub const @"iam-elasti-cache-serverless" = @import("iam/elasti_cache_serverless.zig");
 pub const @"iam-rds" = @import("iam/rds.zig");
+pub const @"kms-encrypt" = @import("kms/encrypt.zig");
 pub const @"kms-decrypt" = @import("kms/decrypt.zig");
 pub const @"s3-delete-object" = @import("s3/delete_object.zig");
 pub const @"s3-get-object" = @import("s3/get_object.zig");

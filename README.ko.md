@@ -161,7 +161,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [sqs](src/services/sqs/root.zig) | 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
-| [kms](src/services/kms/root.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
+| [kms](src/services/kms/root.zig) | 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
 | [iam](src/services/iam/root.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
 | [dynamodb](src/services/dynamodb/root.zig) | `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
 | [sts](src/services/sts/root.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
@@ -197,6 +197,7 @@ if (tables.LastEvaluatedTableName) |name| {
 - 0.2.0-dev에서 저수준 `Client.request`의 본문 필드가 `.json`에서 `.body`로 바뀌었습니다. 서비스별 함수에서는 직렬화를 직접 할 필요가 없습니다.
 - `getObject` 등 단일 응답은 최대 8 MiB입니다. 큰 다운로드는 임시 URL을 사용할 수 있습니다. 업로드는 단일 PUT이며 멀티파트 전송은 지원하지 않습니다. `putObject`에는 미리 연 파일과 SHA-256 소문자 16진 문자열을 전달합니다. PUT과 DELETE를 자동 재전송하지 않습니다.
 - 임시 URL의 유효 시간은 1~604800초입니다. 자격 증명의 만료 시각을 넘길 수 없습니다. 업로드할 때는 반환된 헤더와 값을 그대로 사용합니다. 길이, 콘텐츠 유형, 체크섬, 덮어쓰기 방지와 선택한 암호화 설정도 서명됩니다.
+- `kms.encrypt`는 1~4096바이트의 평문을 받아 원본 암호문 바이트를 반환합니다. 암호화 문맥에 비밀을 넣지 마세요.
 - `kms.decrypt`는 원본 암호문 바이트와 암호화 당시 사용한 문맥을 받습니다. 문맥이 없으면 `null`을 넘깁니다. 일반 대칭 키와 상용 리전의 키 ARN을 지원합니다. 복호화 결과를 다 쓴 뒤 `std.crypto.secureZero`로 지웁니다.
 
 ## 기존 전송 코드에 연결하기

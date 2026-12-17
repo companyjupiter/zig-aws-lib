@@ -163,7 +163,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
 | [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
-| [kms](src/services/kms/root.zig) | Decrypt with a symmetric key and verify the returned key against a trusted ARN. |
+| [kms](src/services/kms/root.zig) | Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |
 | [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
 | [dynamodb](src/services/dynamodb/root.zig) | Get, put, update and delete items, list tables, query and scan. |
 | [sts](src/services/sts/root.zig) | Call GetCallerIdentity or AssumeRole in the client region. The caller decides when to use the returned credentials. |
@@ -199,6 +199,7 @@ if (tables.LastEvaluatedTableName) |name| {
 - Since 0.2.0-dev the low-level Client.request body field is `.body`, previously `.json`. Service helpers serialize inputs.
 - Responses including getObject are limited to 8 MiB. Use presigned URLs for large downloads. Uploads use a single PUT. For putObject pass an open file and its lowercase hex SHA-256 digest. PUT and DELETE are never replayed automatically.
 - Presigned URLs last 1–604800 seconds within the credential lifetime. Send all returned upload headers unchanged. The signature binds length, content type, checksum, overwrite protection and encryption options.
+- `kms.encrypt` accepts 1–4096 bytes and returns raw ciphertext. Keep secrets out of the encryption context.
 - kms.decrypt takes raw ciphertext and the original encryption context or null. Supply a trusted symmetric key ARN in a commercial region. Wipe plaintext with std.crypto.secureZero after use.
 
 ## Use an existing transport
