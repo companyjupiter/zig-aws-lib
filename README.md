@@ -138,6 +138,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [dms](src/services/dms/root.zig) | Create S3 target endpoints, list and delete endpoints and inspect replication instances and tasks |
 | [servicequotas](src/services/servicequotas/root.zig) | List services and inspect applied and default service quotas |
 | [pricing](src/services/pricing/root.zig) | Query services, attribute values and filtered price list JSON using a Pricing region such as us-east-1 |
+| [textract](src/services/textract/root.zig) | Create, get, list, update and delete Textract query adapters |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
