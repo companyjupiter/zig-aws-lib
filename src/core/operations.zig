@@ -303,6 +303,9 @@ pub const Operation = enum {
     ResourceListGroups,
     ResourceGetGroup,
     ListGroupResources,
+    ListTags,
+    TagResource,
+    UntagResource,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -405,7 +408,7 @@ pub const Operation = enum {
             .json11 => "application/x-amz-json-1.1",
             .query => "application/x-www-form-urlencoded",
             .bedrock, .rest_json => "application/json",
-            .rest => null,
+            .rest => if (op == .TagResource) "application/json" else null,
         };
     }
 
@@ -1196,6 +1199,9 @@ const services = [_]Service{
             .{ .id = .ListVersionsByFunction, .method = .GET, .retry = true },
             .{ .id = .ListAliases, .method = .GET, .retry = true },
             .{ .id = .GetAlias, .method = .GET, .retry = true },
+            .{ .id = .ListTags, .method = .GET, .retry = true },
+            .{ .id = .TagResource, .method = .POST },
+            .{ .id = .UntagResource, .method = .DELETE },
             .{ .id = .ListFunctions, .method = .GET },
             .{ .id = .GetFunctionConfiguration, .method = .GET },
         },

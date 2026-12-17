@@ -1,4 +1,4 @@
-//! Lambda read operations. Project only metadata, excluding environment variables.
+//! Lambda metadata and tags. Project only metadata, excluding environment variables.
 const std = @import("std");
 const api = @import("../../core/client.zig");
 const sig = @import("../../core/sigv4.zig");
@@ -42,6 +42,44 @@ fn read(c: *api.Client, a: Allocator, comptime op: api.Operation, path: S, query
 }
 fn checkMarker(current: ?S, next: ?S) !void {
     if (next) |value| if (value.len == 0 or std.mem.eql(u8, value, current orelse "")) return error.InvalidNextToken;
+}
+
+pub const Tag = struct { key: S, value: S };
+pub const Tags = std.json.ArrayHashMap(S);
+fn tagPath(a: Allocator, arn: S) !S {
+    if (!std.mem.startsWith(u8, arn, "arn:")) return error.InvalidResourceArn;
+    return std.mem.concat(a, u8, &.{ "/2017-03-31/tags/", try sig.escape(a, arn, false) });
+}
+fn tagLess(_: void, left: S, right: S) bool {
+    return std.mem.lessThan(u8, left, right);
+}
+fn tagQuery(a: Allocator, keys: []const S) !S {
+    if (keys.len == 0) return error.EmptyTags;
+    const parts = try a.alloc(S, keys.len);
+    for (keys, 0..) |key, i| {
+        if (key.len == 0) return error.EmptyTagKey;
+        parts[i] = try std.mem.concat(a, u8, &.{ "tagKeys=", try sig.escape(a, key, false) });
+    }
+    std.mem.sort(S, parts, {}, tagLess);
+    return std.mem.join(a, "&", parts);
+}
+pub fn listTags(c: *api.Client, a: Allocator, arn: S) !Tags {
+    return (try read(c, a, .ListTags, try tagPath(a, arn), "", struct { Tags: Tags = .{} })).Tags;
+}
+pub fn tagResource(c: *api.Client, a: Allocator, arn: S, tags: []const Tag) !void {
+    if (tags.len == 0) return error.EmptyTags;
+    var values = Tags{};
+    defer values.deinit(a);
+    for (tags) |tag| {
+        if (tag.key.len == 0) return error.EmptyTagKey;
+        if (values.map.contains(tag.key)) return error.DuplicateTagKey;
+        try values.map.put(a, tag.key, tag.value);
+    }
+    return c.jsonAt(a, .TagResource, try tagPath(a, arn), .{ .Tags = values }, void);
+}
+pub fn untagResource(c: *api.Client, a: Allocator, arn: S, keys: []const S) !void {
+    const op = api.Operation.UntagResource;
+    _ = try c.request(a, op, .{ .host = try op.host(a, c.region), .path = try tagPath(a, arn), .query = try tagQuery(a, keys) });
 }
 
 pub fn listFunctions(c: *api.Client, a: Allocator, options: Options) !Page {
@@ -107,4 +145,12 @@ test "Lambda metadata validates limits before transport" {
     try std.testing.expectError(error.MissingCredentials, listFunctions(&c, a, .{ .MaxItems = 10000, .Marker = "a+/=" }));
     try std.testing.expectError(error.InvalidFunctionName, getFunctionConfiguration(&c, a, ".."));
     try std.testing.expectError(error.MissingCredentials, getFunctionConfiguration(&c, a, "demo"));
+}
+
+test "Lambda tag queries sort encoded keys" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("tagKeys=a%2Fb&tagKeys=z%20x", try tagQuery(a, &.{ "z x", "a/b" }));
+    try std.testing.expectError(error.EmptyTags, tagQuery(a, &.{}));
 }

@@ -126,7 +126,7 @@ pub const Client = struct {
         const attempts = comptime op.attempts();
         for (0..attempts) |attempt| {
             const reply = try c.bounded(a, op.method(), try std.Uri.parse(url), options, input, if (s3 or op.bedrock()) 130 else 30);
-            const expected: u16 = if (op == .DeleteObject) 204 else 200;
+            const expected: u16 = if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
             if (reply.status == expected) return reply;
             c.last_error = try errorCode(a, reply);
             if (c.credentials == null and (eq(u8, c.last_error, "ExpiredToken") or eq(u8, c.last_error, "ExpiredTokenException"))) {

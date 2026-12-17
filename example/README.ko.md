@@ -427,6 +427,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### Lambda 함수 담당 팀 확인
+
+lambda:ListFunctions와 lambda:ListTags 권한으로 모든 함수의 team 태그를 확인합니다. 별도 쓰기 예제는 zig-demo의 team 값을 덮어쓰거나 삭제하므로 테스트 함수에서 실행하세요.
+
+```sh
+python3 example/new_app.py lambda/list_tags ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -519,6 +529,9 @@ zig build run
 | [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |
 | [lambda/list_aliases.zig](lambda/list_aliases.zig) | `zig build example-lambda-list-aliases` |
 | [lambda/get_alias.zig](lambda/get_alias.zig) | `zig build example-lambda-get-alias` |
+| [lambda/list_tags.zig](lambda/list_tags.zig) | `zig build example-lambda-list-tags` |
+| [lambda/tag_resource.zig](lambda/tag_resource.zig) | `zig build example-lambda-tag-resource` |
+| [lambda/untag_resource.zig](lambda/untag_resource.zig) | `zig build example-lambda-untag-resource` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
