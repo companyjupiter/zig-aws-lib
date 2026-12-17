@@ -56,6 +56,11 @@ zig build examples  # 전체 실행
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
 | [eventbridge/delete_event_bus.zig](eventbridge/delete_event_bus.zig) | `zig build example-eventbridge-delete-event-bus` |
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
+| [cloudwatchlogs/create_log_group.zig](cloudwatchlogs/create_log_group.zig) | `zig build example-cloudwatchlogs-create-log-group` |
+| [cloudwatchlogs/delete_log_group.zig](cloudwatchlogs/delete_log_group.zig) | `zig build example-cloudwatchlogs-delete-log-group` |
+| [cloudwatchlogs/create_log_stream.zig](cloudwatchlogs/create_log_stream.zig) | `zig build example-cloudwatchlogs-create-log-stream` |
+| [cloudwatchlogs/put_log_events.zig](cloudwatchlogs/put_log_events.zig) | `zig build example-cloudwatchlogs-put-log-events` |
+| [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -109,6 +109,15 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const logs = aws.cloudwatchlogs;
+        try logs.createLogGroup(&client, a, "zig-demo");
+        try logs.createLogStream(&client, a, "zig-demo", "jobs");
+        const stamp: i64 = @intCast(std.Io.Timestamp.now(client.http.io, .real).toMilliseconds());
+        try logs.putLogEvents(&client, a, "zig-demo", "jobs", &.{.{ .timestamp = stamp, .message = "hello" }});
+        const page_logs = try logs.getLogEvents(&client, a, .{ .logGroupName = "zig-demo", .logStreamName = "jobs", .startFromHead = true });
+        if (page_logs.events.len != 1 or !eq(u8, page_logs.events[0].message, "hello") or page_logs.events[0].timestamp != stamp) return error.MissingLog;
+        try logs.deleteLogGroup(&client, a, "zig-demo");
+        std.debug.print("PASS CloudWatch Logs round trip\n", .{});
         const bus = try aws.eventbridge.createEventBus(&client, a, "zig-demo");
         const info = try aws.eventbridge.describeEventBus(&client, a, "zig-demo");
         if (!eq(u8, bus.EventBusArn, info.Arn)) return error.BadBus;
