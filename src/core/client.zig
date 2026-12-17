@@ -13,6 +13,9 @@ pub const Provider = @import("credentials.zig").Provider;
 const json_protocol = @import("../protocol/json.zig");
 
 pub const Operation = enum {
+    GetQueueUrl,
+    ListQueues,
+    GetQueueAttributes,
     GetParameter,
     GetParametersByPath,
     GetSecretValue,
@@ -47,6 +50,7 @@ pub const Operation = enum {
     }
     fn service(comptime op: Operation) S {
         return switch (op) {
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes => "sqs",
             .GetParameter, .GetParametersByPath => "ssm",
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
@@ -61,6 +65,7 @@ pub const Operation = enum {
 
     fn target(comptime op: Operation) ?S {
         return switch (op) {
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes => "AmazonSQS." ++ @tagName(op),
             .GetParameter, .GetParametersByPath => "AmazonSSM." ++ @tagName(op),
             .GetSecretValue => "secretsmanager." ++ @tagName(op),
             .Decrypt => "TrentService." ++ @tagName(op),
@@ -72,7 +77,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "application/x-amz-json-1.0",
+            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .GetCostAndUsage => "application/x-amz-json-1.1",
             .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
@@ -96,7 +101,7 @@ pub const Operation = enum {
     fn attempts(comptime op: Operation) usize {
         // Only replay a read known to be safe. Billing and inference calls are single shot.
         return switch (op) {
-            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances => 3,
+            .GetParameter, .GetSecretValue, .GetObject, .HeadObject, .ListObjectsV2, .GetItem, .ListTables, .Query, .Scan, .GetCallerIdentity, .DescribeInstances, .GetQueueUrl, .ListQueues, .GetQueueAttributes => 3,
             else => 1,
         };
     }

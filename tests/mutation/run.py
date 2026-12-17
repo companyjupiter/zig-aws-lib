@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SQS queue discovery", "services/sqs/root", "options.MaxResults > 1000", "options.MaxResults > 1001"),
     ("SSM parameter", "services/ssm/root", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
     ("region and endpoint", "services/s3/bucket", "key.len == 0 or key.len > 1024", "key.len > 1024"),
     ("S3 GET", "core/sigv4", "0123456789ABCDEF", "0123456789abcdef"),
