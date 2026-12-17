@@ -190,7 +190,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
 | [dynamodb](src/services/dynamodb/root.zig) | Create and inspect on-demand backups. Manage TTL and inspect backup and recovery status. Create, describe and delete on-demand tables. Get, put, update and delete items, list tables, query and scan. |
 | [sts](src/services/sts/root.zig) | Call GetCallerIdentity or AssumeRole in the client region. The caller decides when to use the returned credentials. |
-| [ec2](src/services/ec2/root.zig) | Read one page of instance IDs, states, types, owners, names and IP addresses. |
+| [ec2](src/services/ec2/root.zig) | Inspect VPCs and available subnet IPv4 addresses. Read one page of instance IDs, states, types, owners, names and IP addresses. |
 | [bedrock](src/services/bedrock/root.zig) | Send non-streaming JSON requests with [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) and InvokeModel. |
 | [costexplorer](src/services/costexplorer/root.zig) | Use [GetCostAndUsage](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html) with filters, groups and pagination. Values retain their original precision and units. |
 | [sigv4](src/core/sigv4.zig) | Sign headers, encode URIs and derive signing keys. Checked against an [AWS example](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-query-string-auth.html). |

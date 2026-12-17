@@ -18,7 +18,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         .DescribeApplications, .DescribeApplicationVersions, .DescribeEnvironments => "2010-12-01",
         .CreateTemplate, .GetTemplate, .ListTemplates, .DeleteTemplate, .GetSendQuota => "2010-12-01",
         .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSnapshots => "2014-10-31",
-        .DescribeInstances => "2016-11-15",
+        .DescribeVpcs, .DescribeSubnets, .DescribeInstances => "2016-11-15",
         .AssumeRole, .GetCallerIdentity => "2011-06-15",
         else => @compileError("Not an AWS Query operation"),
     };

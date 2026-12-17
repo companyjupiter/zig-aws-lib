@@ -467,6 +467,16 @@ cd ../eks-report
 zig build run
 ```
 
+### Review subnet capacity
+
+Grant ec2:DescribeVpcs and ec2:DescribeSubnets. Totals cover available IPv4 addresses in existing subnets only. Unallocated VPC ranges are excluded.
+
+```sh
+python3 example/new_app.py ec2/describe_vpcs ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -534,6 +544,8 @@ zig build run
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
+| [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |
 | [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |

@@ -1071,6 +1071,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "eks-list-clusters").run(&client, a);
             std.debug.print("PASS EKS cluster version and managed node groups\n", .{});
         }
+        {
+            const networks = try aws.ec2.describeVpcs(&client, a, .{});
+            if (networks.vpcs.len == 0) return error.ExpectedVpc;
+            const subnets = try aws.ec2.describeSubnets(&client, a, networks.vpcs[0].id, .{});
+            if (subnets.subnets.len == 0) return error.ExpectedSubnet;
+            for (subnets.subnets) |subnet| if (!eq(u8, subnet.vpc_id, networks.vpcs[0].id)) return error.WrongVpc;
+            try @field(catalog, "ec2-describe-vpcs").run(&client, a);
+            std.debug.print("PASS EC2 VPC and subnet capacity\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
