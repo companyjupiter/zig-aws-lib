@@ -103,6 +103,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [stepfunctions](src/services/stepfunctions/root.zig) | Create, describe and delete state machines, start and inspect executions |
 | [ecr](src/services/ecr/root.zig) | Create, describe and delete empty repositories, list image IDs |
 | [codebuild](src/services/codebuild/root.zig) | Create, list, batch read and delete build projects |
+| [cognito](src/services/cognito/root.zig) | Create, list, describe and delete Cognito user pools |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
