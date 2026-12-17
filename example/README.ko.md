@@ -147,6 +147,16 @@ cd ../elasticbeanstalk-report
 zig build run
 ```
 
+### CloudWatch 지표 경보 확인
+
+Demo/Jobs 지표의 1분 최댓값을 감시하는 경보를 만들고 상태를 조회합니다. 경보 동작은 비활성화합니다. 같은 이름의 설정을 덮어쓰므로 실행 전 사용하지 않는 이름을 지정하세요. 경보에는 비용이 발생할 수 있습니다. 직접 만든 경보는 cloudwatch/delete_alarms로 정리하세요.
+
+```sh
+python3 example/new_app.py cloudwatch/put_metric_alarm ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -227,6 +237,9 @@ zig build run
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
+| [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
+| [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
+| [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/create_event_bus.zig](eventbridge/create_event_bus.zig) | `zig build example-eventbridge-create-event-bus` |
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |

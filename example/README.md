@@ -147,6 +147,16 @@ cd ../elasticbeanstalk-report
 zig build run
 ```
 
+### Check a CloudWatch metric alarm
+
+The app monitors the maximum of Demo/Jobs over one minute and reads back the state. Actions are disabled. Choose an unused name before running live because PutMetricAlarm overwrites existing settings. Alarms can incur charges. Remove your demo alarm with cloudwatch/delete_alarms.
+
+```sh
+python3 example/new_app.py cloudwatch/put_metric_alarm ../cloudwatch-demo
+cd ../cloudwatch-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -227,6 +237,9 @@ zig build run
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
+| [cloudwatch/put_metric_alarm.zig](cloudwatch/put_metric_alarm.zig) | `zig build example-cloudwatch-put-metric-alarm` |
+| [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
+| [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/create_event_bus.zig](eventbridge/create_event_bus.zig) | `zig build example-eventbridge-create-event-bus` |
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
