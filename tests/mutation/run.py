@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Step Functions input", "services/stepfunctions/root", "input.len > 262144", "input.len >= 262144"),
     ("Kinesis binary", "services/kinesis/root", "std.base64.standard.Encoder", "std.base64.url_safe.Encoder"),
     ("Log events reject", "services/cloudwatchlogs/root", "event.timestamp < previous", "event.timestamp <= previous"),
     ("EventBridge detects", "services/eventbridge/root", "entry.ErrorCode != null", "entry.ErrorCode == null"),

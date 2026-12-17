@@ -4,6 +4,7 @@ pub const cloudwatch = @import("services/cloudwatch/root.zig");
 pub const eventbridge = @import("services/eventbridge/root.zig");
 pub const cloudwatchlogs = @import("services/cloudwatchlogs/root.zig");
 pub const kinesis = @import("services/kinesis/root.zig");
+pub const stepfunctions = @import("services/stepfunctions/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -28,6 +29,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = eventbridge;
     _ = cloudwatchlogs;
     _ = kinesis;
+    _ = stepfunctions;
     _ = sns;
     _ = sqs;
     _ = ssm;
