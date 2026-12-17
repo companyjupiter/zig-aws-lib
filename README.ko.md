@@ -65,6 +65,25 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 
 `putBytes`는 문자열과 바이너리 데이터(`[]const u8`)를 받으며 SHA-256을 자동 계산합니다. 호출이 끝날 때까지 데이터를 변경하지 마세요. `putObject`와 동일하게 `.encryption`과 `.mtime`을 지원합니다. 두 함수 모두 기본값은 덮어쓰기 허용입니다.
 
+## SQS 메시지 처리
+
+인증된 클라이언트와 같은 리전의 큐를 사용합니다. 아래 코드는 실제 메시지를 수신하고, 애플리케이션의 `processJob`이 성공한 뒤에만 삭제합니다. 메시지가 없으면 빈 슬라이스를 반환합니다.
+
+```zig
+const url = try aws.sqs.getQueueUrl(&client, a, "jobs");
+const messages = try aws.sqs.receiveMessage(&client, a, .{
+    .QueueUrl = url,
+    .WaitTimeSeconds = 10,
+    .MaxNumberOfMessages = 5,
+});
+for (messages) |message| {
+    try processJob(message.Body);
+    try aws.sqs.deleteMessage(&client, a, url, message.ReceiptHandle);
+}
+```
+
+FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplicationId`를 지정하세요. 처리가 길어지면 최신 `ReceiptHandle`로 `changeMessageVisibility`를 호출하세요. 전송·수신·삭제·가시성 변경은 자동 재시도하지 않습니다. 개별 예제는 `zig build example-sqs-receive-message`로 오프라인에서 실행할 수 있습니다.
+
 ## 소스 구조
 
 공개 진입점은 [src/root.zig](src/root.zig)입니다. [core](src/core)는 클라이언트·인증·서명을, [protocol](src/protocol)은 JSON·Query·XML 처리를 담당합니다. [services](src/services)의 각 서비스는 root.zig에서 공개 API를 정의합니다.
@@ -74,7 +93,7 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 | 모듈 | 기능 |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
-| [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. |
+| [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
 | [kms](src/services/kms/root.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
@@ -130,7 +149,7 @@ if (tables.LastEvaluatedTableName) |name| {
 
 - `zig build test`는 단위 테스트, 예제 실행, 패키지 설치와 뮤테이션 검사를 실행합니다.
 - `zig build unit`은 개발 중 단위 테스트만 빠르게 실행합니다.
-- `zig build integration`은 임시 프로젝트에 압축 패키지를 설치하고 인증 오류를 잘못 반환하는 변이도 검출합니다.
+- `zig build integration`은 임시 프로젝트에 압축 패키지를 설치하고 로컬 HTTP 서버에서 SQS 요청 7종을 검사합니다. 인증 오류와 삭제 요청 필드를 바꾼 변이도 검출합니다.
 - `zig build mutation`은 호스트의 기본 디버그 설정에서 원본을 실행하고 각 테스트에 지정한 변이를 임시 복사본에 하나씩 적용합니다. 최대 세 프로세스가 동시에 실행됩니다.
 
 구현 계획은 작업별 GitHub 이슈로 먼저 등록하고 해당 번호를 커밋에 남깁니다. 구현이 바뀔 때마다 README.md와 README.ko.md를 함께 갱신합니다. 공개 API를 추가하면 [example/](example/)에 작업별 예제를 만들고 [목록](example/catalog.zig)과 [빌드 명령](build.zig)에 등록한 뒤 두 언어의 예제 문서를 갱신합니다.

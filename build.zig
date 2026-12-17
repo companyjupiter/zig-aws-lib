@@ -29,9 +29,14 @@ pub fn build(b: *std.Build) void {
     const integration = b.addSystemCommand(&.{"python3"});
     integration.addFileArg(b.path("tests/integration/package.py"));
     integration.addArg(b.graph.zig_exe);
-    b.step("integration", "Install and run the package in a clean consumer").dependOn(&integration.step);
+    const sqs = b.addSystemCommand(&.{"python3"});
+    sqs.addFileArg(b.path("tests/integration/sqs.py"));
+    sqs.addArg(b.graph.zig_exe);
+    const integration_step = b.step("integration", "Check package installation and SQS on loopback");
+    integration_step.dependOn(&integration.step);
+    integration_step.dependOn(&sqs.step);
     const check = b.step("test", "Run unit, mutation, package and example checks");
-    check.dependOn(&integration.step);
+    check.dependOn(integration_step);
     check.dependOn(&mutations.step);
     check.dependOn(&tests.step);
     addExampleSteps(b, example);
@@ -77,6 +82,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-get-queue-attributes",
         "sqs-send-message",
         "sqs-receive-message",
+        "sqs-change-message-visibility",
+        "sqs-delete-message",
         "ssm-get-parameter",
         "ssm-get-parameters-by-path",
         "sts-assume-role",

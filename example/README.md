@@ -53,6 +53,8 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
+| [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
+| [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SQS receipts", "services/sqs/root", "seconds > 43200", "seconds > 43201"),
+    ("SQS transport", "core/client", "AmazonSQS.", "SQS."),
     ("SQS send", "services/sqs/root", "delay > 900", "delay > 901"),
     ("SQS FIFO", "services/sqs/root", "id.len > 128", "id.len > 129"),
     ("SQS receive", "services/sqs/root", "wait > 20", "wait > 21"),

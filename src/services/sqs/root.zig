@@ -118,6 +118,23 @@ pub fn receiveMessage(client: *Client, a: Allocator, input: Receive) ![]const Me
     return result.Messages;
 }
 
+fn checkReceipt(url: S, receipt: S) !void {
+    if (url.len == 0) return error.InvalidQueueUrl;
+    if (receipt.len == 0) return error.InvalidReceiptHandle;
+}
+
+/// Use the receipt handle from the latest successful receive, not the message ID.
+pub fn deleteMessage(client: *Client, a: Allocator, url: S, receipt: S) !void {
+    try checkReceipt(url, receipt);
+    return client.json(a, .DeleteMessage, .{ .QueueUrl = url, .ReceiptHandle = receipt }, void);
+}
+
+pub fn changeMessageVisibility(client: *Client, a: Allocator, url: S, receipt: S, seconds: u16) !void {
+    try checkReceipt(url, receipt);
+    try validateVisibility(seconds);
+    return client.json(a, .ChangeMessageVisibility, .{ .QueueUrl = url, .ReceiptHandle = receipt, .VisibilityTimeout = seconds }, void);
+}
+
 test "SQS queue discovery validates names and page sizes before signing" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -170,4 +187,13 @@ test "SQS receive validates long polls and accepts empty pages" {
     defer arena.deinit();
     const page = try @import("../../protocol/json.zig").decode(Received, arena.allocator(), "{}");
     try std.testing.expectEqual(0, page.Messages.len);
+}
+
+test "SQS receipts and visibility limits are checked before transport" {
+    try checkReceipt("queue", "handle");
+    try std.testing.expectError(error.InvalidReceiptHandle, checkReceipt("queue", ""));
+    try std.testing.expectError(error.InvalidQueueUrl, checkReceipt("", "handle"));
+    try validateVisibility(0);
+    try validateVisibility(43200);
+    try std.testing.expectError(error.InvalidVisibilityTimeout, validateVisibility(43201));
 }
