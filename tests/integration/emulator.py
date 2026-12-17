@@ -161,6 +161,8 @@ def services(base, port, cli, env):
     call("s3api", "put-bucket-versioning", "--bucket", "examplebucket-versions",
          "--versioning-configuration", "Status=Enabled")
     (base / "build.zig").write_text("// example payload\n")
+    call("s3api", "put-bucket-tagging", "--bucket", "examplebucket", "--tagging", "TagSet=[{Key=team,Value=demo}]")
+    call("s3api", "put-object", "--bucket", "examplebucket", "--key", "demo/report.txt", "--tagging", "team=demo", "--body", str(base / "build.zig"))
     call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))
     call("dynamodb", "create-table", "--table-name", "Example", "--attribute-definitions",
          "AttributeName=pk,AttributeType=S", "--key-schema", "AttributeName=pk,KeyType=HASH", "--billing-mode", "PAY_PER_REQUEST")

@@ -888,6 +888,14 @@ pub fn main(init: std.process.Init) !void {
             const standard = try aws.s3.Bucket.init(&client, a, buckets.items[0].name);
             const versioned = try aws.s3.Bucket.init(&client, a, more.items[0].name);
             if (!eq(u8, try standard.getBucketLocation(a), client.region)) return error.WrongBucketLocation;
+            {
+                const bucket_tags = try standard.getBucketTagging(a);
+                const object_tags = try standard.getObjectTagging(a, "demo/report.txt");
+                if (bucket_tags.len != 1 or object_tags.len != 1 or !eq(u8, bucket_tags[0].key, "team") or !eq(u8, object_tags[0].value, "demo")) return error.WrongS3Tags;
+                if ((try versioned.getBucketTagging(a)).len != 0) return error.UnexpectedBucketTags;
+                try @field(catalog, "s3-get-bucket-tagging").run(&client, a);
+                std.debug.print("PASS S3 bucket and object tags\n", .{});
+            }
             if ((try standard.getBucketVersioning(a)).status != .unversioned or (try versioned.getBucketVersioning(a)).status != .enabled) return error.WrongVersioning;
             try @field(catalog, "s3-list-buckets").run(&client, a);
             std.debug.print("PASS S3 bucket pagination, location and versioning\n", .{});

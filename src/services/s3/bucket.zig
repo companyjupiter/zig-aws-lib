@@ -51,6 +51,18 @@ pub const Bucket = struct {
         const reply = try b.client.request(a, .GetBucketVersioning, .{ .host = b.host, .path = b.root, .query = "versioning=" });
         return inventory.parseVersioning(a, reply.body);
     }
+    /// A bucket without a tag set returns an empty slice.
+    pub fn getBucketTagging(b: Bucket, a: Allocator) ![]const inventory.Tag {
+        const reply = b.client.request(a, .GetBucketTagging, .{ .host = b.host, .path = b.root, .query = "tagging=" }) catch |err| {
+            if (err == error.Aws and eq(u8, b.client.last_error, "NoSuchTagSet")) return &.{};
+            return err;
+        };
+        return inventory.parseTags(a, reply.body);
+    }
+    pub fn getObjectTagging(b: Bucket, a: Allocator, key: S) ![]const inventory.Tag {
+        const reply = try b.client.request(a, .GetObjectTagging, .{ .host = b.host, .path = try b.path(a, key), .query = "tagging=" });
+        return inventory.parseTags(a, reply.body);
+    }
     fn path(b: Bucket, a: Allocator, key: S) !S {
         if (key.len == 0 or key.len > 1024) return error.InvalidKey;
         return std.mem.concat(a, u8, &.{ b.root, try sig.escape(a, key, true) });

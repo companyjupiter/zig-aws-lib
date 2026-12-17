@@ -343,6 +343,8 @@ pub const Operation = enum {
     Decrypt,
     ListBuckets,
     GetBucketLocation,
+    GetBucketTagging,
+    GetObjectTagging,
     GetBucketVersioning,
     GetObject,
     ListObjectsV2,
@@ -1288,6 +1290,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .ListBuckets, .method = .GET, .retry = true },
             .{ .id = .GetBucketLocation, .method = .GET, .retry = true },
+            .{ .id = .GetBucketTagging, .method = .GET, .retry = true },
+            .{ .id = .GetObjectTagging, .method = .GET, .retry = true },
             .{ .id = .GetBucketVersioning, .method = .GET, .retry = true },
             .{ .id = .GetObject, .method = .GET, .retry = true },
             .{ .id = .ListObjectsV2, .method = .GET, .retry = true },

@@ -238,6 +238,7 @@ fn errorCode(a: Allocator, reply: Reply) !S {
     };
     // Only known codes may reach the process logs. Never echo messages or request data.
     const Known = enum {
+        NoSuchTagSet,
         AccessDenied,
         AccessDeniedException,
         NotImplemented,
