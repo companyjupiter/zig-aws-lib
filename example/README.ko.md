@@ -317,6 +317,16 @@ cd ../schema-report
 zig build run
 ```
 
+### IoT 기기별 연결 현황 확인
+
+iot:ListThings와 iot:ListThingPrincipals 권한으로 기기별 버전과 인증 주체 수를 조회합니다.
+
+```sh
+python3 example/new_app.py iot/list_things ../iot-report
+cd ../iot-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -696,6 +706,9 @@ zig build run
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |
 | [schemas/list_schemas.zig](schemas/list_schemas.zig) | `zig build example-schemas-list-schemas` |
+| [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
+| [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |
+| [iot/list_thing_principals.zig](iot/list_thing_principals.zig) | `zig build example-iot-list-thing-principals` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

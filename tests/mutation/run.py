@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("IoT device paths", "services/iot/root", '"_:-"', '"_:-/"'),
+    ("IoT pagination", "services/iot/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("EventBridge registry paths", "services/schemas/root", '"_.-"', '"_.-/"'),
     ("EventBridge schema pagination", "services/schemas/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Scheduler group names", "services/scheduler/root", '"_.-"', '"_.-/"'),
