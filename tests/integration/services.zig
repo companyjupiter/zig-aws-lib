@@ -791,6 +791,19 @@ pub fn main(init: std.process.Init) !void {
         try logs.putLogEvents(&client, a, "zig-demo", "jobs", &.{.{ .timestamp = stamp, .message = "hello" }});
         const page_logs = try logs.getLogEvents(&client, a, .{ .logGroupName = "zig-demo", .logStreamName = "jobs", .startFromHead = true });
         if (page_logs.events.len != 1 or !eq(u8, page_logs.events[0].message, "hello") or page_logs.events[0].timestamp != stamp) return error.MissingLog;
+        {
+            try logs.createLogStream(&client, a, "zig-demo", "jobs-2");
+            const listed = try logs.describeLogGroups(&client, a, .{ .logGroupNamePrefix = "zig-demo" });
+            if (listed.logGroups.len != 1 or !eq(u8, listed.logGroups[0].logGroupName, "zig-demo")) return error.WrongLogGroup;
+            const first = try logs.describeLogStreams(&client, a, .{ .logGroupName = listed.logGroups[0].logGroupName, .logStreamNamePrefix = "jobs", .limit = 1 });
+            if (first.logStreams.len != 1 or !eq(u8, first.logStreams[0].logStreamName, "jobs")) return error.WrongLogStream;
+            const second = try logs.describeLogStreams(&client, a, .{ .logGroupName = "zig-demo", .logStreamNamePrefix = "jobs", .limit = 1, .nextToken = first.nextToken orelse return error.MissingStreamToken });
+            if (second.logStreams.len != 1 or !eq(u8, second.logStreams[0].logStreamName, "jobs-2")) return error.WrongStreamPage;
+            try @field(catalog, "cloudwatchlogs-describe-log-groups").run(&client, a);
+            try @field(catalog, "cloudwatchlogs-delete-log-stream").run(&client, a);
+            const remaining = try logs.describeLogStreams(&client, a, .{ .logGroupName = "zig-demo" });
+            if (remaining.logStreams.len != 1 or !eq(u8, remaining.logStreams[0].logStreamName, "jobs-2")) return error.BadStreamDeletion;
+        }
         try logs.deleteLogGroup(&client, a, "zig-demo");
         std.debug.print("PASS CloudWatch Logs round trip\n", .{});
         const bus = try aws.eventbridge.createEventBus(&client, a, "zig-demo");

@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Log inventory page", "services/cloudwatchlogs/root", "size > 50", "size >= 50"),
+    ("Log inventory cursors", "services/cloudwatchlogs/root", "token.len == 0 or", "token.len == 0 and"),
     ("Scaling plan next", "services/autoscalingplans/root", "token.len == 0 or std.mem.eql", "token.len == 0 and std.mem.eql"),
     ('Scaling plan instructions', 'services/autoscalingplans/root', 'item.MinCapacity > item.MaxCapacity', 'item.MinCapacity >= item.MaxCapacity'),
     ("SSM writes", "services/ssm/root", "input.Type != .SecureString", "input.Type == .SecureString"),

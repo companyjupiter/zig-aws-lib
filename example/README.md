@@ -67,6 +67,16 @@ cd ../scaling-report
 zig build run
 ```
 
+### Inspect CloudWatch Logs
+
+The report follows separate group and stream cursors. Change the zig- prefix in src/operation.zig for your application. Grant logs:DescribeLogGroups and logs:DescribeLogStreams. The report prints names only.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/describe_log_groups ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -149,6 +159,9 @@ zig build run
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
 | [eventbridge/delete_event_bus.zig](eventbridge/delete_event_bus.zig) | `zig build example-eventbridge-delete-event-bus` |
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
+| [cloudwatchlogs/describe_log_groups.zig](cloudwatchlogs/describe_log_groups.zig) | `zig build example-cloudwatchlogs-describe-log-groups` |
+| [cloudwatchlogs/describe_log_streams.zig](cloudwatchlogs/describe_log_streams.zig) | `zig build example-cloudwatchlogs-describe-log-streams` |
+| [cloudwatchlogs/delete_log_stream.zig](cloudwatchlogs/delete_log_stream.zig) | `zig build example-cloudwatchlogs-delete-log-stream` |
 | [cloudwatchlogs/create_log_group.zig](cloudwatchlogs/create_log_group.zig) | `zig build example-cloudwatchlogs-create-log-group` |
 | [cloudwatchlogs/delete_log_group.zig](cloudwatchlogs/delete_log_group.zig) | `zig build example-cloudwatchlogs-delete-log-group` |
 | [cloudwatchlogs/create_log_stream.zig](cloudwatchlogs/create_log_stream.zig) | `zig build example-cloudwatchlogs-create-log-stream` |

@@ -67,6 +67,16 @@ cd ../scaling-report
 zig build run
 ```
 
+### CloudWatch Logs 목록 조회
+
+그룹과 스트림의 다음 페이지를 각각 조회하며 이름만 출력합니다. src/operation.zig의 zig- 접두사를 앱에 맞게 바꾸세요. logs:DescribeLogGroups와 logs:DescribeLogStreams 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/describe_log_groups ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -149,6 +159,9 @@ zig build run
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
 | [eventbridge/delete_event_bus.zig](eventbridge/delete_event_bus.zig) | `zig build example-eventbridge-delete-event-bus` |
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
+| [cloudwatchlogs/describe_log_groups.zig](cloudwatchlogs/describe_log_groups.zig) | `zig build example-cloudwatchlogs-describe-log-groups` |
+| [cloudwatchlogs/describe_log_streams.zig](cloudwatchlogs/describe_log_streams.zig) | `zig build example-cloudwatchlogs-describe-log-streams` |
+| [cloudwatchlogs/delete_log_stream.zig](cloudwatchlogs/delete_log_stream.zig) | `zig build example-cloudwatchlogs-delete-log-stream` |
 | [cloudwatchlogs/create_log_group.zig](cloudwatchlogs/create_log_group.zig) | `zig build example-cloudwatchlogs-create-log-group` |
 | [cloudwatchlogs/delete_log_group.zig](cloudwatchlogs/delete_log_group.zig) | `zig build example-cloudwatchlogs-delete-log-group` |
 | [cloudwatchlogs/create_log_stream.zig](cloudwatchlogs/create_log_stream.zig) | `zig build example-cloudwatchlogs-create-log-stream` |
