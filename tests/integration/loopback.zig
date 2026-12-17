@@ -33,6 +33,13 @@ pub fn main(init: std.process.Init) !void {
     const execution = try sf.describeExecution(&client, a, started.executionArn);
     if (!std.mem.eql(u8, execution.status, "RUNNING")) return error.BadExecution;
     try sf.deleteStateMachine(&client, a, machine.stateMachineArn);
+    const first = try aws.kinesis.describeStream(&client, a, "stream-A");
+    if (!first.HasMoreShards or first.Shards.len != 1) return error.BadFirstShard;
+    const second = try aws.kinesis.describeStreamPage(&client, a, "stream-A", .{
+        .ExclusiveStartShardId = first.Shards[0].ShardId,
+        .Limit = 1,
+    });
+    if (second.HasMoreShards or second.Shards.len != 1 or !std.mem.eql(u8, second.Shards[0].ShardId, "shard-B")) return error.BadSecondShard;
     const url = try sqs.getQueueUrl(&client, a, "jobs");
     const page = try sqs.listQueues(&client, a, .{ .MaxResults = 1 });
     if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.BadPage;

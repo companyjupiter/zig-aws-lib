@@ -115,6 +115,7 @@ zig build run
 | [cloudwatchlogs/get_log_events.zig](cloudwatchlogs/get_log_events.zig) | `zig build example-cloudwatchlogs-get-log-events` |
 | [kinesis/create_stream.zig](kinesis/create_stream.zig) | `zig build example-kinesis-create-stream` |
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
+| [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |
 | [kinesis/delete_stream.zig](kinesis/delete_stream.zig) | `zig build example-kinesis-delete-stream` |
 | [kinesis/put_record.zig](kinesis/put_record.zig) | `zig build example-kinesis-put-record` |
 | [kinesis/get_shard_iterator.zig](kinesis/get_shard_iterator.zig) | `zig build example-kinesis-get-shard-iterator` |

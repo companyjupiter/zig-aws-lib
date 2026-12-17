@@ -42,6 +42,7 @@ pub const @"cloudwatchlogs-put-log-events" = @import("cloudwatchlogs/put_log_eve
 pub const @"cloudwatchlogs-get-log-events" = @import("cloudwatchlogs/get_log_events.zig");
 pub const @"kinesis-create-stream" = @import("kinesis/create_stream.zig");
 pub const @"kinesis-describe-stream" = @import("kinesis/describe_stream.zig");
+pub const @"kinesis-describe-stream-page" = @import("kinesis/describe_stream_page.zig");
 pub const @"kinesis-delete-stream" = @import("kinesis/delete_stream.zig");
 pub const @"kinesis-put-record" = @import("kinesis/put_record.zig");
 pub const @"kinesis-get-shard-iterator" = @import("kinesis/get_shard_iterator.zig");
