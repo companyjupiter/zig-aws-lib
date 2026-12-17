@@ -146,6 +146,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [codedeploy/get_application.zig](codedeploy/get_application.zig) | `zig build example-codedeploy-get-application` |
 | [codedeploy/list_applications.zig](codedeploy/list_applications.zig) | `zig build example-codedeploy-list-applications` |
 | [codedeploy/delete_application.zig](codedeploy/delete_application.zig) | `zig build example-codedeploy-delete-application` |
+| [codepipeline/create_custom_action_type.zig](codepipeline/create_custom_action_type.zig) | `zig build example-codepipeline-create-custom-action-type` |
+| [codepipeline/list_action_types.zig](codepipeline/list_action_types.zig) | `zig build example-codepipeline-list-action-types` |
+| [codepipeline/delete_custom_action_type.zig](codepipeline/delete_custom_action_type.zig) | `zig build example-codepipeline-delete-custom-action-type` |
+| [codepipeline/list_pipelines.zig](codepipeline/list_pipelines.zig) | `zig build example-codepipeline-list-pipelines` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

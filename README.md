@@ -120,6 +120,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [cloudmap](src/services/cloudmap/root.zig) | Manage HTTP namespaces and inspect asynchronous Cloud Map operations |
 | [codecommit](src/services/codecommit/root.zig) | Create, inspect, list and delete CodeCommit repositories |
 | [codedeploy](src/services/codedeploy/root.zig) | Create, get, list and delete CodeDeploy applications |
+| [codepipeline](src/services/codepipeline/root.zig) | List pipelines and manage custom action types |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
