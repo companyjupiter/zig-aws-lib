@@ -230,6 +230,16 @@ pub fn main(init: std.process.Init) !void {
             }
             std.debug.print("PASS Comprehend language, sentiment, key phrases and entities\n", .{});
         }
+        {
+            const ct = aws.cloudtrail;
+            const trails = try ct.listTrails(&client, a, null);
+            const described_trails = try ct.describeTrails(&client, a, .{});
+            if (trails.Trails.len != 0 or described_trails.trailList.len != 0) return error.UnexpectedTrail;
+            const events_page = try ct.lookupEvents(&client, a, .{ .MaxResults = 1, .LookupAttributes = &.{.{ .AttributeKey = "EventName", .AttributeValue = "CreateBucket" }} });
+            if (events_page.Events.len > 1) return error.InvalidPage;
+            for (events_page.Events) |event| if (!eq(u8, event.EventName, "CreateBucket")) return error.WrongEvent;
+            std.debug.print("PASS CloudTrail lists and event lookup\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
