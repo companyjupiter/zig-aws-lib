@@ -190,6 +190,10 @@ zig build examples  # 전체 실행
 | [applicationautoscaling/register_scalable_target.zig](applicationautoscaling/register_scalable_target.zig) | `zig build example-applicationautoscaling-register-scalable-target` |
 | [applicationautoscaling/describe_scalable_targets.zig](applicationautoscaling/describe_scalable_targets.zig) | `zig build example-applicationautoscaling-describe-scalable-targets` |
 | [applicationautoscaling/deregister_scalable_target.zig](applicationautoscaling/deregister_scalable_target.zig) | `zig build example-applicationautoscaling-deregister-scalable-target` |
+| [cognitoidentity/create_identity_pool.zig](cognitoidentity/create_identity_pool.zig) | `zig build example-cognitoidentity-create-identity-pool` |
+| [cognitoidentity/describe_identity_pool.zig](cognitoidentity/describe_identity_pool.zig) | `zig build example-cognitoidentity-describe-identity-pool` |
+| [cognitoidentity/list_identity_pools.zig](cognitoidentity/list_identity_pools.zig) | `zig build example-cognitoidentity-list-identity-pools` |
+| [cognitoidentity/delete_identity_pool.zig](cognitoidentity/delete_identity_pool.zig) | `zig build example-cognitoidentity-delete-identity-pool` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

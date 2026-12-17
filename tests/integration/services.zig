@@ -463,6 +463,16 @@ pub fn main(init: std.process.Init) !void {
             if (after.ScalableTargets.len != 0) return error.ScalableTargetStillExists;
             std.debug.print("PASS Application Auto Scaling DynamoDB target lifecycle\n", .{});
         }
+        {
+            const identity = aws.cognitoidentity;
+            const created = try identity.createIdentityPool(&client, a, .{ .IdentityPoolName = "zig-demo" });
+            const retrieved = try identity.describeIdentityPool(&client, a, created.IdentityPoolId);
+            if (created.AllowUnauthenticatedIdentities or retrieved.AllowUnauthenticatedIdentities or !eq(u8, retrieved.IdentityPoolName, "zig-demo")) return error.WrongIdentityPool;
+            const listing = try identity.listIdentityPools(&client, a, .{});
+            if (listing.IdentityPools.len != 1 or !eq(u8, listing.IdentityPools[0].IdentityPoolId, created.IdentityPoolId)) return error.MissingIdentityPool;
+            try identity.deleteIdentityPool(&client, a, created.IdentityPoolId);
+            std.debug.print("PASS Cognito Identity pool lifecycle and guest access default\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
