@@ -517,6 +517,16 @@ cd ../cloudtrail-demo
 zig build run
 ```
 
+### Check AWS Config recording
+
+Grant config:DescribeConfigurationRecorders, config:DescribeConfigurationRecorderStatus and config:DescribeDeliveryChannels. The report matches status by recorder name and lists regional delivery destinations separately.
+
+```sh
+python3 example/new_app.py config/describe_configuration_recorders ../config-demo
+cd ../config-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -726,6 +736,9 @@ zig build run
 | [tagging/get_tag_keys.zig](tagging/get_tag_keys.zig) | `zig build example-tagging-get-tag-keys` |
 | [tagging/get_tag_values.zig](tagging/get_tag_values.zig) | `zig build example-tagging-get-tag-values` |
 | [config/put_config_rule.zig](config/put_config_rule.zig) | `zig build example-config-put-config-rule` |
+| [config/describe_configuration_recorders.zig](config/describe_configuration_recorders.zig) | `zig build example-config-describe-configuration-recorders` |
+| [config/describe_configuration_recorder_status.zig](config/describe_configuration_recorder_status.zig) | `zig build example-config-describe-configuration-recorder-status` |
+| [config/describe_delivery_channels.zig](config/describe_delivery_channels.zig) | `zig build example-config-describe-delivery-channels` |
 | [config/describe_config_rules.zig](config/describe_config_rules.zig) | `zig build example-config-describe-config-rules` |
 | [config/delete_config_rule.zig](config/delete_config_rule.zig) | `zig build example-config-delete-config-rule` |
 | [sagemaker/create_model.zig](sagemaker/create_model.zig) | `zig build example-sagemaker-create-model` |
