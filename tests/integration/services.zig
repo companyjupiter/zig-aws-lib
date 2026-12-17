@@ -1096,6 +1096,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "rds-describe-db-parameter-groups").run(&client, a);
             std.debug.print("PASS RDS user parameter overrides\n", .{});
         }
+        {
+            const batch_queues = try aws.batch.describeJobQueues(&client, a, .{});
+            const compute = try aws.batch.describeComputeEnvironments(&client, a, .{});
+            const jobs = try aws.batch.describeJobDefinitions(&client, a, .{});
+            if (batch_queues.jobQueues.len != 1 or compute.computeEnvironments.len != 1 or jobs.jobDefinitions.len != 1 or jobs.jobDefinitions[0].revision != 1) return error.WrongBatchInventory;
+            const order = batch_queues.jobQueues[0].computeEnvironmentOrder;
+            if (order.len != 1 or !eq(u8, order[0].computeEnvironment, compute.computeEnvironments[0].computeEnvironmentArn)) return error.WrongBatchEnvironment;
+            try @field(catalog, "batch-describe-job-queues").run(&client, a);
+            std.debug.print("PASS AWS Batch queue and compute environment\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

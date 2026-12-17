@@ -229,6 +229,12 @@ def services(base, port, cli, env):
              "--role", env["TEST_ROLE"], "--handler", "demo.handler", "--zip-file", "fileb://" + str(base / "function.zip"))
     call("eks", "create-cluster", "--name", "zig-demo", "--role-arn", env["TEST_ROLE"],
          "--resources-vpc-config", json.dumps({"subnetIds": network["SubnetIds"]}))
+    call("batch", "register-job-definition", "--job-definition-name", "zig-demo", "--type", "container",
+         "--container-properties", "image=demo,vcpus=1,memory=128")
+    call("batch", "create-compute-environment", "--compute-environment-name", "zig-env", "--type", "UNMANAGED",
+         "--service-role", env["TEST_ROLE"])
+    call("batch", "create-job-queue", "--job-queue-name", "zig-queue", "--priority", "1",
+         "--compute-environment-order", "order=1,computeEnvironment=zig-env")
     version = call("lambda", "publish-version", "--function-name", "zig-demo")["Version"]
     call("lambda", "create-alias", "--function-name", "zig-demo", "--name", "live", "--function-version", version)
     (base / "options.zig").write_text(f"pub const loopback = true; pub const tls = true; pub const port: u16 = {port};")

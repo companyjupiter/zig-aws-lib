@@ -497,6 +497,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### Batch 대기열별 컴퓨팅 환경 확인
+
+batch:DescribeJobQueues와 batch:DescribeComputeEnvironments 권한으로 대기열별 컴퓨팅 환경 순서와 상태를 확인합니다.
+
+```sh
+python3 example/new_app.py batch/describe_job_queues ../batch-report
+cd ../batch-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -920,6 +930,9 @@ zig build run
 | [eks/list_clusters.zig](eks/list_clusters.zig) | `zig build example-eks-list-clusters` |
 | [eks/describe_cluster.zig](eks/describe_cluster.zig) | `zig build example-eks-describe-cluster` |
 | [eks/list_nodegroups.zig](eks/list_nodegroups.zig) | `zig build example-eks-list-nodegroups` |
+| [batch/describe_job_queues.zig](batch/describe_job_queues.zig) | `zig build example-batch-describe-job-queues` |
+| [batch/describe_compute_environments.zig](batch/describe_compute_environments.zig) | `zig build example-batch-describe-compute-environments` |
+| [batch/describe_job_definitions.zig](batch/describe_job_definitions.zig) | `zig build example-batch-describe-job-definitions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -497,6 +497,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### Review Batch queues
+
+Grant batch:DescribeJobQueues and batch:DescribeComputeEnvironments to review compute environment order and status by queue.
+
+```sh
+python3 example/new_app.py batch/describe_job_queues ../batch-report
+cd ../batch-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -920,6 +930,9 @@ zig build run
 | [eks/list_clusters.zig](eks/list_clusters.zig) | `zig build example-eks-list-clusters` |
 | [eks/describe_cluster.zig](eks/describe_cluster.zig) | `zig build example-eks-describe-cluster` |
 | [eks/list_nodegroups.zig](eks/list_nodegroups.zig) | `zig build example-eks-list-nodegroups` |
+| [batch/describe_job_queues.zig](batch/describe_job_queues.zig) | `zig build example-batch-describe-job-queues` |
+| [batch/describe_compute_environments.zig](batch/describe_compute_environments.zig) | `zig build example-batch-describe-compute-environments` |
+| [batch/describe_job_definitions.zig](batch/describe_job_definitions.zig) | `zig build example-batch-describe-job-definitions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
