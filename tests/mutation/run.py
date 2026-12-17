@@ -9,6 +9,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SQS send", "services/sqs/root", "delay > 900", "delay > 901"),
+    ("SQS FIFO", "services/sqs/root", "id.len > 128", "id.len > 129"),
+    ("SQS receive", "services/sqs/root", "wait > 20", "wait > 21"),
     ("SQS queue discovery", "services/sqs/root", "options.MaxResults > 1000", "options.MaxResults > 1001"),
     ("SSM parameter", "services/ssm/root", "std.mem.eql(u8, requested, received)", "std.mem.startsWith(u8, received, requested)"),
     ("region and endpoint", "services/s3/bucket", "key.len == 0 or key.len > 1024", "key.len > 1024"),

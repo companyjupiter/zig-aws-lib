@@ -75,6 +75,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-get-queue-url",
         "sqs-list-queues",
         "sqs-get-queue-attributes",
+        "sqs-send-message",
+        "sqs-receive-message",
         "ssm-get-parameter",
         "ssm-get-parameters-by-path",
         "sts-assume-role",

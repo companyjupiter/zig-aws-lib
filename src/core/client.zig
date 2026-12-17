@@ -16,6 +16,8 @@ pub const Operation = enum {
     GetQueueUrl,
     ListQueues,
     GetQueueAttributes,
+    SendMessage,
+    ReceiveMessage,
     GetParameter,
     GetParametersByPath,
     GetSecretValue,
@@ -50,7 +52,7 @@ pub const Operation = enum {
     }
     fn service(comptime op: Operation) S {
         return switch (op) {
-            .GetQueueUrl, .ListQueues, .GetQueueAttributes => "sqs",
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage => "sqs",
             .GetParameter, .GetParametersByPath => "ssm",
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
@@ -65,7 +67,7 @@ pub const Operation = enum {
 
     fn target(comptime op: Operation) ?S {
         return switch (op) {
-            .GetQueueUrl, .ListQueues, .GetQueueAttributes => "AmazonSQS." ++ @tagName(op),
+            .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage => "AmazonSQS." ++ @tagName(op),
             .GetParameter, .GetParametersByPath => "AmazonSSM." ++ @tagName(op),
             .GetSecretValue => "secretsmanager." ++ @tagName(op),
             .Decrypt => "TrentService." ++ @tagName(op),
@@ -77,7 +79,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes => "application/x-amz-json-1.0",
+            .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .GetCostAndUsage => "application/x-amz-json-1.1",
             .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",

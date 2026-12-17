@@ -76,7 +76,7 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 | Module | Operations |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
-| [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. |
+| [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
 | [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Decrypt with a symmetric key and verify the returned key against a trusted ARN. |

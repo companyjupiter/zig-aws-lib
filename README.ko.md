@@ -74,7 +74,7 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 | 모듈 | 기능 |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
-| [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. |
+| [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
 | [kms](src/services/kms/root.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
