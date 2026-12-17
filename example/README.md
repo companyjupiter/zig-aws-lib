@@ -277,6 +277,16 @@ cd ../vault-report
 zig build run
 ```
 
+### Check EFS storage usage
+
+Grant DescribeFileSystems, DescribeMountTargets and DescribeAccessPoints on elasticfilesystem to report storage usage and connection details by file system ID.
+
+```sh
+python3 example/new_app.py efs/describe_file_systems ../efs-report
+cd ../efs-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -645,6 +655,9 @@ zig build run
 | [backup/list_backup_vaults.zig](backup/list_backup_vaults.zig) | `zig build example-backup-list-backup-vaults` |
 | [backup/describe_backup_vault.zig](backup/describe_backup_vault.zig) | `zig build example-backup-describe-backup-vault` |
 | [backup/list_recovery_points_by_backup_vault.zig](backup/list_recovery_points_by_backup_vault.zig) | `zig build example-backup-list-recovery-points-by-backup-vault` |
+| [efs/describe_file_systems.zig](efs/describe_file_systems.zig) | `zig build example-efs-describe-file-systems` |
+| [efs/describe_mount_targets.zig](efs/describe_mount_targets.zig) | `zig build example-efs-describe-mount-targets` |
+| [efs/describe_access_points.zig](efs/describe_access_points.zig) | `zig build example-efs-describe-access-points` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

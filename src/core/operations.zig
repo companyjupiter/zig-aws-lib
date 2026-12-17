@@ -272,6 +272,9 @@ pub const Operation = enum {
     ListBackupVaults,
     DescribeBackupVault,
     ListRecoveryPointsByBackupVault,
+    EfsDescribeFileSystems,
+    DescribeMountTargets,
+    DescribeAccessPoints,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1078,6 +1081,15 @@ const services = [_]Service{
             .{ .id = .ListBackupVaults, .method = .GET, .retry = true },
             .{ .id = .DescribeBackupVault, .method = .GET, .retry = true },
             .{ .id = .ListRecoveryPointsByBackupVault, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "elasticfilesystem",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .EfsDescribeFileSystems, .method = .GET, .retry = true },
+            .{ .id = .DescribeMountTargets, .method = .GET, .retry = true },
+            .{ .id = .DescribeAccessPoints, .method = .GET, .retry = true },
         },
     },
     .{
