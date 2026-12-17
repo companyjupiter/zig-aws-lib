@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),
+    ('ElastiCache standalone', 'services/elasticache/root', 'q.text(a, node, "ReplicationGroupId")', 'q.text(a, node, "CacheClusterId")'),
     ("RDS page limits", "services/rds/root", "n < 20", "n <= 20"),
     ("RDS pagination", "services/rds/root", 'previous orelse ""', 'previous orelse token'),
 

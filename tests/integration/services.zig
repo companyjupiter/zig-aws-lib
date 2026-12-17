@@ -764,6 +764,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "rds-describe-db-instances").run(&client, a);
             std.debug.print("PASS RDS instances, clusters and snapshots\n", .{});
         }
+        {
+            const cache = aws.elasticache;
+            const groups = try cache.describeReplicationGroups(&client, a, .{ .group_id = "zig-demo" });
+            if (groups.items.len != 1 or !eq(u8, groups.items[0].id, "zig-demo")) return error.MissingReplicationGroup;
+            const clusters = try cache.describeCacheClusters(&client, a, .{ .max_records = 20 });
+            if (clusters.items.len != 1 or !eq(u8, clusters.items[0].replication_group_id orelse "", groups.items[0].id)) return error.WrongCacheGroup;
+            const subnets = try cache.describeCacheSubnetGroups(&client, a, .{ .name = "zig-subnets" });
+            if (subnets.items.len != 1 or !eq(u8, subnets.items[0].name, "zig-subnets") or subnets.items[0].vpc_id == null) return error.MissingCacheSubnetGroup;
+            try @field(catalog, "elasticache-describe-cache-clusters").run(&client, a);
+            std.debug.print("PASS ElastiCache clusters, replication groups and subnet groups\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

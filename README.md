@@ -165,6 +165,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [autoscalingplans](src/services/autoscalingplans/root.zig) | Create target tracking plans using predefined metrics, list plans and resources, and delete a plan version |
 | [ecrpublic](src/services/ecrpublic/root.zig) | Create and inspect public repositories, describe images and delete empty repositories |
 | [rds](src/services/rds/root.zig) | Paginate DB instances, clusters and instance snapshots |
+| [elasticache](src/services/elasticache/root.zig) | List cache clusters, replication groups and subnet groups by page |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
