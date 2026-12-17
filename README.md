@@ -180,7 +180,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [schemas](src/services/schemas/root.zig) | Inspect EventBridge schema registries and schema version counts |
 | [iot](src/services/iot/root.zig) | Inspect IoT Core things and count attached principals |
 | [sns](src/services/sns/root.zig) | Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
-| [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
+| [sqs](src/services/sqs/root.zig) | Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
 | [secretsmanager](src/services/secretsmanager/root.zig) | Audit rotation and version stages without reading values. Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Inspect key states, usage and aliases. Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |

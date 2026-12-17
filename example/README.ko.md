@@ -367,6 +367,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### 대기열 담당 팀 확인
+
+sqs:ListQueues와 sqs:ListQueueTags 권한으로 모든 대기열의 team 태그를 확인합니다. 별도 tag_queue와 untag_queue 예제는 zig-demo의 team 값을 덮어쓰거나 삭제하므로 테스트 대기열에서 실행하세요.
+
+```sh
+python3 example/new_app.py sqs/list_queue_tags ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -765,6 +775,9 @@ zig build run
 | [sqs/create_fifo_queue.zig](sqs/create_fifo_queue.zig) | `zig build example-sqs-create-fifo-queue` |
 | [sqs/delete_queue.zig](sqs/delete_queue.zig) | `zig build example-sqs-delete-queue` |
 | [sqs/get_queue_url.zig](sqs/get_queue_url.zig) | `zig build example-sqs-get-queue-url` |
+| [sqs/list_queue_tags.zig](sqs/list_queue_tags.zig) | `zig build example-sqs-list-queue-tags` |
+| [sqs/tag_queue.zig](sqs/tag_queue.zig) | `zig build example-sqs-tag-queue` |
+| [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |

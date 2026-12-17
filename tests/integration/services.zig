@@ -95,6 +95,16 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     const id = try aws.sns.publish(client, a, arn, "안녕 + & Zig");
     if (id.len == 0) return error.MissingMessageId;
     const queue_url = try aws.sqs.getQueueUrl(client, a, "zig-subscriptions");
+    {
+        try aws.sqs.tagQueue(client, a, queue_url, &.{.{ .key = "team", .value = "demo" }});
+        const tags = try aws.sqs.listQueueTags(client, a, queue_url);
+        if (!eq(u8, tags.map.get("team") orelse "", "demo")) return error.MissingQueueTag;
+        try @field(catalog, "sqs-list-queue-tags").run(client, a);
+        try aws.sqs.untagQueue(client, a, queue_url, &.{"team"});
+        const remaining = try aws.sqs.listQueueTags(client, a, queue_url);
+        if (remaining.map.contains("team")) return error.UnexpectedQueueTag;
+        std.debug.print("PASS SQS queue tag lifecycle\n", .{});
+    }
     const deliveries = try aws.sqs.receiveMessage(client, a, .{ .QueueUrl = queue_url, .WaitTimeSeconds = 5 });
     if (deliveries.len != 1) return error.MissingSnsDelivery;
     const envelope = try std.json.parseFromSliceLeaky(struct { MessageId: S, Message: S, TopicArn: S }, a, deliveries[0].Body, .{ .ignore_unknown_fields = true });
