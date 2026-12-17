@@ -896,6 +896,18 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "apigatewayv2-get-apis").run(&client, a);
             std.debug.print("PASS API Gateway v2 API, routes and stages\n", .{});
         }
+        {
+            const search = aws.opensearch;
+            const domains = try search.listDomainNames(&client, a);
+            if (domains.len != 1) return error.ExpectedDomain;
+            const detail = try search.describeDomain(&client, a, domains[0].DomainName);
+            if (!eq(u8, detail.DomainName, "zig-demo") or !eq(u8, detail.EngineVersion orelse "", "OpenSearch_2.11") or detail.ClusterConfig.InstanceCount != 1) return error.WrongDomain;
+            const versions = try search.listVersions(&client, a, .{ .maxResults = 5 });
+            if (versions.Versions.len == 0) return error.ExpectedVersions;
+            if (versions.NextToken) |next| _ = try search.listVersions(&client, a, .{ .maxResults = 5, .nextToken = next });
+            try @field(catalog, "opensearch-list-domain-names").run(&client, a);
+            std.debug.print("PASS OpenSearch domains and versions\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

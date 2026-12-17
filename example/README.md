@@ -227,6 +227,16 @@ cd ../eventbridge-demo
 zig build run
 ```
 
+### Inspect OpenSearch domains
+
+Grant es:ListDomainNames and es:DescribeDomain to report the engine version, data node count and instance type for each regional domain.
+
+```sh
+python3 example/new_app.py opensearch/list_domain_names ../search-report
+cd ../search-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -580,6 +590,9 @@ zig build run
 | [apigatewayv2/get_api.zig](apigatewayv2/get_api.zig) | `zig build example-apigatewayv2-get-api` |
 | [apigatewayv2/get_routes.zig](apigatewayv2/get_routes.zig) | `zig build example-apigatewayv2-get-routes` |
 | [apigatewayv2/get_stages.zig](apigatewayv2/get_stages.zig) | `zig build example-apigatewayv2-get-stages` |
+| [opensearch/list_domain_names.zig](opensearch/list_domain_names.zig) | `zig build example-opensearch-list-domain-names` |
+| [opensearch/describe_domain.zig](opensearch/describe_domain.zig) | `zig build example-opensearch-describe-domain` |
+| [opensearch/list_versions.zig](opensearch/list_versions.zig) | `zig build example-opensearch-list-versions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

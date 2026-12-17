@@ -70,6 +70,7 @@ pub const Credentials = sigv4.Credentials;
 pub const Provider = @import("core/client.zig").Provider;
 pub const iam = @import("services/iam/root.zig");
 pub const apigatewayv2 = @import("services/apigatewayv2/root.zig");
+pub const opensearch = @import("services/opensearch/root.zig");
 pub const lambda = @import("services/lambda/root.zig");
 pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
@@ -145,6 +146,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = s3.listBuckets;
     _ = cloudfront;
     _ = apigatewayv2;
+    _ = opensearch;
     _ = sns;
     _ = sqs;
     _ = ssm;
