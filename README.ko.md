@@ -143,6 +143,18 @@ if (tables.LastEvaluatedTableName) |name| {
 - 고정 버퍼를 사용하는 경우 `credentialScope`, `stringToSign`, `deriveSigningKey`, `signWithKey`, `authorizationHeader`를 순서대로 사용할 수 있습니다. 출력 공간이 모자라면 `NoSpaceLeft`가 반환됩니다. 파생 키는 사용 후 지우세요.
 - ElastiCache 복제 그룹에는 `iam.elastiCache`, 서버리스 캐시에는 `iam.elastiCacheServerless`를 사용합니다. 서버리스 호출에는 캐시 이름을 넘깁니다.
 
+## LocalStack으로 SQS 테스트하기
+
+로컬 Docker 엔진과 Python 3.9 이상이 있으면 저장소 루트에서 실행하세요.
+
+```sh
+zig build emulator
+```
+
+이 선택 검사는 `zig build test`와 별도로 실행합니다. Docker가 필요하면 `localstack/localstack:3` 이미지를 받아 임시 컨테이너를 실행합니다. LocalStack 3.8.1에서 확인했습니다. 임의의 로컬 포트를 사용하고 테스트가 끝나면 컨테이너를 삭제합니다. 실제 AWS 키나 Docker 소켓을 컨테이너에 전달하지 않습니다.
+
+[테스트](tests/integration/localstack.zig)는 표준 큐에서 URL·목록·속성, 한글 본문 송수신, 가시성 변경 후 재수신, 삭제 후 미수신을 확인합니다. FIFO 큐에서는 같은 중복 제거 ID로 두 번 전송한 메시지가 한 번만 전달되는지 검사합니다. 가시성 제한 시간을 잘못 설정한 변이도 검출합니다. AWS의 실제 서명 검증과 IAM 권한은 별도로 확인해야 합니다.
+
 ## 테스트와 뮤테이션 검사
 
 라이브러리 사용에는 Zig만 필요합니다. 저장소 전체 검사는 Python 3.9 이상도 사용합니다.
