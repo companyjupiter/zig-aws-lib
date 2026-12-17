@@ -307,6 +307,17 @@ pub fn main(init: std.process.Init) !void {
             _ = try waitCloudMap(&client, a, deletion);
             std.debug.print("PASS Cloud Map HTTP namespace lifecycle\n", .{});
         }
+        {
+            const cc = aws.codecommit;
+            const created = try cc.createRepository(&client, a, .{ .repositoryName = "zig-demo" });
+            const detail_repo = try cc.getRepository(&client, a, "zig-demo");
+            if (!eq(u8, created.repositoryId, detail_repo.repositoryId)) return error.WrongCodeCommitRepository;
+            const listing = try cc.listRepositories(&client, a, .{});
+            if (listing.repositories.len != 1 or !eq(u8, listing.repositories[0].repositoryId, created.repositoryId)) return error.MissingCodeCommitRepository;
+            const deleted = try cc.deleteRepository(&client, a, "zig-demo") orelse return error.MissingCodeCommitRepository;
+            if (!eq(u8, deleted, created.repositoryId)) return error.WrongCodeCommitRepository;
+            std.debug.print("PASS CodeCommit repository lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

@@ -105,6 +105,10 @@ pub const Operation = enum {
     GetNamespace,
     ListNamespaces,
     DeleteNamespace,
+    CodeCommitCreateRepository,
+    GetRepository,
+    ListRepositories,
+    CodeCommitDeleteRepository,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -176,6 +180,7 @@ pub const Operation = enum {
             .CreateModel, .DescribeModel, .ListModels, .DeleteModel => "sagemaker",
             .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream => "firehose",
             .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace => "servicediscovery",
+            .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository => "codecommit",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -216,6 +221,9 @@ pub const Operation = enum {
             .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .DeleteDeliveryStream => "Firehose_20150804." ++ @tagName(op),
             .FirehosePutRecord => "Firehose_20150804.PutRecord",
             .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace => "Route53AutoNaming_v20170314." ++ @tagName(op),
+            .CodeCommitCreateRepository => "CodeCommit_20150413.CreateRepository",
+            .CodeCommitDeleteRepository => "CodeCommit_20150413.DeleteRepository",
+            .GetRepository, .ListRepositories => "CodeCommit_20150413." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -225,7 +233,7 @@ pub const Operation = enum {
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
-            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .GetCostAndUsage => "application/x-amz-json-1.1",
+            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
             else => null,
@@ -543,4 +551,11 @@ test "ECR endpoint uses api prefix with ecr signing name" {
         try std.testing.expectEqualStrings("api.ecr.us-west-2.amazonaws.com", host_name);
         try std.testing.expectEqualStrings("ecr", op.service());
     }
+}
+
+test "CodeCommit and ECR use distinct targets for repository operations" {
+    try std.testing.expectEqualStrings("CodeCommit_20150413.CreateRepository", Operation.CodeCommitCreateRepository.target().?);
+    try std.testing.expectEqualStrings("CodeCommit_20150413.DeleteRepository", Operation.CodeCommitDeleteRepository.target().?);
+    try std.testing.expectEqualStrings("AmazonEC2ContainerRegistry_V20150921.CreateRepository", Operation.CreateRepository.target().?);
+    try std.testing.expectEqualStrings("AmazonEC2ContainerRegistry_V20150921.DeleteRepository", Operation.DeleteRepository.target().?);
 }

@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CodeCommit and ECR", "core/client", "CodeCommit_20150413.CreateRepository", "CodeCommit_20150413.DeleteRepository"),
+    ('CodeCommit names', 'services/codecommit/root', 'name.len > 100', 'name.len >= 100'),
     ('Cloud Map page', 'services/cloudmap/root', 'size > 100', 'size >= 100'),
     ('Firehose record', 'services/firehose/root', 'data.len > 1024000', 'data.len > 1024001'),
     ('SageMaker model', 'services/sagemaker/root', 'name.len > 63', 'name.len >= 63'),
