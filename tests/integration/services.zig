@@ -908,6 +908,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "opensearch-list-domain-names").run(&client, a);
             std.debug.print("PASS OpenSearch domains and versions\n", .{});
         }
+        {
+            const db = aws.dynamodb;
+            const accepted = try db.updateTimeToLive(&client, a, "Example", .{ .Enabled = true, .AttributeName = "expiresAt" });
+            const ttl = try db.describeTimeToLive(&client, a, "Example");
+            if (!accepted.Enabled or !eq(u8, ttl.AttributeName orelse "", "expiresAt") or !(eq(u8, ttl.TimeToLiveStatus, "ENABLING") or eq(u8, ttl.TimeToLiveStatus, "ENABLED"))) return error.ExpectedTtl;
+            const backups = try db.describeContinuousBackups(&client, a, "Example");
+            if (backups.PointInTimeRecoveryDescription == null) return error.ExpectedRecoveryStatus;
+            try @field(catalog, "dynamodb-describe-continuous-backups").run(&client, a);
+            std.debug.print("PASS DynamoDB TTL and backup report\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

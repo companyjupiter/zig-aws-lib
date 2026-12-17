@@ -179,7 +179,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |
 | [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
-| [dynamodb](src/services/dynamodb/root.zig) | Create, describe and delete on-demand tables. Get, put, update and delete items, list tables, query and scan. |
+| [dynamodb](src/services/dynamodb/root.zig) | Manage TTL and inspect backup and recovery status. Create, describe and delete on-demand tables. Get, put, update and delete items, list tables, query and scan. |
 | [sts](src/services/sts/root.zig) | Call GetCallerIdentity or AssumeRole in the client region. The caller decides when to use the returned credentials. |
 | [ec2](src/services/ec2/root.zig) | Read one page of instance IDs, states, types, owners, names and IP addresses. |
 | [bedrock](src/services/bedrock/root.zig) | Send non-streaming JSON requests with [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) and InvokeModel. |
