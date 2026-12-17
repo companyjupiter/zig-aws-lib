@@ -217,6 +217,16 @@ cd ../gateway-report
 zig build run
 ```
 
+### Review EventBridge rule targets
+
+The report lists rules starting with zig-demo- on the default bus and counts targets without printing their payloads. Grant events:ListRules and events:ListTargetsByRule. The separate put_rule example writes a disabled rule and replaces settings if the name exists.
+
+```sh
+python3 example/new_app.py eventbridge/list_rules ../eventbridge-demo
+cd ../eventbridge-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -307,6 +317,11 @@ zig build run
 | [cloudwatch/describe_alarms.zig](cloudwatch/describe_alarms.zig) | `zig build example-cloudwatch-describe-alarms` |
 | [cloudwatch/delete_alarms.zig](cloudwatch/delete_alarms.zig) | `zig build example-cloudwatch-delete-alarms` |
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
+| [eventbridge/put_rule.zig](eventbridge/put_rule.zig) | `zig build example-eventbridge-put-rule` |
+| [eventbridge/describe_rule.zig](eventbridge/describe_rule.zig) | `zig build example-eventbridge-describe-rule` |
+| [eventbridge/list_rules.zig](eventbridge/list_rules.zig) | `zig build example-eventbridge-list-rules` |
+| [eventbridge/list_targets_by_rule.zig](eventbridge/list_targets_by_rule.zig) | `zig build example-eventbridge-list-targets-by-rule` |
+| [eventbridge/delete_rule.zig](eventbridge/delete_rule.zig) | `zig build example-eventbridge-delete-rule` |
 | [eventbridge/create_event_bus.zig](eventbridge/create_event_bus.zig) | `zig build example-eventbridge-create-event-bus` |
 | [eventbridge/describe_event_bus.zig](eventbridge/describe_event_bus.zig) | `zig build example-eventbridge-describe-event-bus` |
 | [eventbridge/delete_event_bus.zig](eventbridge/delete_event_bus.zig) | `zig build example-eventbridge-delete-event-bus` |
