@@ -507,6 +507,23 @@ pub fn main(init: std.process.Init) !void {
                 std.debug.print("PASS Identity Center permission set lifecycle\n", .{});
             }
         }
+        {
+            const store = aws.identitystore;
+            const instances = try aws.ssoadmin.listInstances(&client, a, .{});
+            if (instances.Instances.len == 0) return error.MissingInstance;
+            const store_id = instances.Instances[0].IdentityStoreId;
+            const key = try store.createGroup(&client, a, .{ .IdentityStoreId = store_id, .DisplayName = "zig-demo" });
+            const group = try store.describeGroup(&client, a, key);
+            if (!eq(u8, group.IdentityStoreId, store_id) or !eq(u8, group.DisplayName orelse return error.MissingGroupName, "zig-demo")) return error.WrongIdentityGroup;
+            const listing = try store.listGroups(&client, a, .{ .IdentityStoreId = store_id });
+            var found = false;
+            for (listing.Groups) |item| {
+                if (eq(u8, item.GroupId, key.GroupId)) found = true;
+            }
+            if (!found) return error.MissingIdentityGroup;
+            try store.deleteGroup(&client, a, key);
+            std.debug.print("PASS Identity Store group lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

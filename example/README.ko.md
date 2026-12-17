@@ -203,6 +203,10 @@ zig build examples  # 전체 실행
 | [ssoadmin/describe_permission_set.zig](ssoadmin/describe_permission_set.zig) | `zig build example-ssoadmin-describe-permission-set` |
 | [ssoadmin/list_permission_sets.zig](ssoadmin/list_permission_sets.zig) | `zig build example-ssoadmin-list-permission-sets` |
 | [ssoadmin/delete_permission_set.zig](ssoadmin/delete_permission_set.zig) | `zig build example-ssoadmin-delete-permission-set` |
+| [identitystore/create_group.zig](identitystore/create_group.zig) | `zig build example-identitystore-create-group` |
+| [identitystore/describe_group.zig](identitystore/describe_group.zig) | `zig build example-identitystore-describe-group` |
+| [identitystore/list_groups.zig](identitystore/list_groups.zig) | `zig build example-identitystore-list-groups` |
+| [identitystore/delete_group.zig](identitystore/delete_group.zig) | `zig build example-identitystore-delete-group` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
