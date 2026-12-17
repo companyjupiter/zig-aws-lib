@@ -131,6 +131,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [redshiftdata](src/services/redshiftdata/root.zig) | Run SQL, inspect and list statements and page through Redshift Data API results |
 | [applicationautoscaling](src/services/applicationautoscaling/root.zig) | Register, describe and deregister Application Auto Scaling targets |
 | [cognitoidentity](src/services/cognitoidentity/root.zig) | Create, describe, list and delete Cognito identity pools with guest access disabled by default |
+| [emr](src/services/emr/root.zig) | Create, describe, list and delete EMR security configurations |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
