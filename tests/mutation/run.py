@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SNS attribute maps", "services/sns/root", "return error.DuplicateAttribute", "return error.MissingField"),
     ("Config recorder and channel", "services/config/root", "length > 256", "length >= 256"),
     ("CloudTrail status", "services/cloudtrail/root", "id.len < 3", "id.len <= 3"),
     ("Batch inventory", "services/batch/root", "limit > 100", "limit >= 100"),

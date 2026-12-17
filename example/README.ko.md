@@ -527,6 +527,16 @@ cd ../config-demo
 zig build run
 ```
 
+### SNS 구독 상태 확인
+
+sns:ListTopics, sns:GetTopicAttributes, sns:ListSubscriptionsByTopic, sns:GetSubscriptionAttributes 권한으로 주제별 구독 상태를 조회합니다. ARN이 없는 구독은 속성 조회를 건너뛰며 엔드포인트 주소는 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py sns/get_topic_attributes ../sns-demo
+cd ../sns-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -959,6 +969,8 @@ zig build run
 | [batch/describe_compute_environments.zig](batch/describe_compute_environments.zig) | `zig build example-batch-describe-compute-environments` |
 | [batch/describe_job_definitions.zig](batch/describe_job_definitions.zig) | `zig build example-batch-describe-job-definitions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
+| [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
+| [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
 | [sns/delete_topic.zig](sns/delete_topic.zig) | `zig build example-sns-delete-topic` |

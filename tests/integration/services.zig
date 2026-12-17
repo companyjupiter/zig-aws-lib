@@ -92,6 +92,13 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     const subscriptions = try aws.sns.listSubscriptionsByTopic(client, a, arn, null);
     if (subscriptions.items.len != 1 or !eq(u8, subscriptions.items[0].arn, sub) or !eq(u8, subscriptions.items[0].protocol, "sqs") or !eq(u8, subscriptions.items[0].topic_arn, arn)) return error.BadSubscription;
     try @field(catalog, "sns-list-subscriptions-by-topic").run(client, a);
+    {
+        const topic_attrs = try aws.sns.getTopicAttributes(client, a, arn);
+        const sub_attrs = try aws.sns.getSubscriptionAttributes(client, a, sub);
+        if (!eq(u8, topic_attrs.get("TopicArn") orelse "", arn) or !eq(u8, sub_attrs.get("TopicArn") orelse "", arn) or !eq(u8, sub_attrs.get("Protocol") orelse "", "sqs")) return error.WrongSnsAttributes;
+        try @field(catalog, "sns-get-topic-attributes").run(client, a);
+        std.debug.print("PASS SNS topic and subscription attributes\n", .{});
+    }
     const id = try aws.sns.publish(client, a, arn, "안녕 + & Zig");
     if (id.len == 0) return error.MissingMessageId;
     const queue_url = try aws.sqs.getQueueUrl(client, a, "zig-subscriptions");
