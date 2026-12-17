@@ -918,6 +918,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "dynamodb-describe-continuous-backups").run(&client, a);
             std.debug.print("PASS DynamoDB TTL and backup report\n", .{});
         }
+        {
+            const video = aws.kinesisvideo;
+            const cameras = try video.listStreams(&client, a, .{});
+            if (cameras.StreamInfoList.len != 1) return error.ExpectedVideoStream;
+            const camera = try video.describeStream(&client, a, cameras.StreamInfoList[0].StreamName);
+            if (camera.DataRetentionInHours != 24 or !eq(u8, camera.StreamName, "zig-demo")) return error.WrongCamera;
+            const media_url = try video.getDataEndpoint(&client, a, camera.StreamName, .GET_MEDIA);
+            if (media_url.len == 0) return error.MissingMediaEndpoint;
+            try @field(catalog, "kinesisvideo-list-streams").run(&client, a);
+            std.debug.print("PASS Kinesis Video retention and endpoint\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

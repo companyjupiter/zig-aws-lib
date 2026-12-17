@@ -70,7 +70,7 @@ pub const Client = struct {
     }
 
     pub fn jsonAt(c: *Client, a: Allocator, comptime op: Operation, path: S, input: anytype, comptime Output: type) !Output {
-        if (comptime op.target() == null and !op.bedrock()) @compileError("Expected a JSON operation");
+        if (comptime op.target() == null and !eq(u8, op.contentType() orelse "", "application/json")) @compileError("Expected a JSON operation");
         const body = try json_protocol.encode(a, input);
         const reply = try c.request(a, op, .{ .host = try op.host(a, c.region), .path = path, .body = body });
         // SQS DeleteMessage and ChangeMessageVisibility can return HTTP 200 without a body.

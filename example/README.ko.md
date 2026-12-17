@@ -257,6 +257,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### 비디오 스트림 보존 시간 확인
+
+kinesisvideo:ListStreams와 kinesisvideo:GetDataEndpoint 권한으로 보존 시간과 활성 스트림의 GET_MEDIA 주소를 확인합니다. 영상은 다운로드하지 않습니다.
+
+```sh
+python3 example/new_app.py kinesisvideo/list_streams ../video-report
+cd ../video-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -619,6 +629,9 @@ zig build run
 | [opensearch/list_domain_names.zig](opensearch/list_domain_names.zig) | `zig build example-opensearch-list-domain-names` |
 | [opensearch/describe_domain.zig](opensearch/describe_domain.zig) | `zig build example-opensearch-describe-domain` |
 | [opensearch/list_versions.zig](opensearch/list_versions.zig) | `zig build example-opensearch-list-versions` |
+| [kinesisvideo/list_streams.zig](kinesisvideo/list_streams.zig) | `zig build example-kinesisvideo-list-streams` |
+| [kinesisvideo/describe_stream.zig](kinesisvideo/describe_stream.zig) | `zig build example-kinesisvideo-describe-stream` |
+| [kinesisvideo/get_data_endpoint.zig](kinesisvideo/get_data_endpoint.zig) | `zig build example-kinesisvideo-get-data-endpoint` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

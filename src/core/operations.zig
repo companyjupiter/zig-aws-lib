@@ -266,6 +266,9 @@ pub const Operation = enum {
     ListDomainNames,
     DescribeDomain,
     ListVersions,
+    VideoListStreams,
+    VideoDescribeStream,
+    GetDataEndpoint,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -356,7 +359,7 @@ pub const Operation = enum {
             .json10 => "application/x-amz-json-1.0",
             .json11 => "application/x-amz-json-1.1",
             .query => "application/x-www-form-urlencoded",
-            .bedrock => "application/json",
+            .bedrock, .rest_json => "application/json",
             .rest => null,
         };
     }
@@ -396,7 +399,7 @@ const Binding = struct {
 
 const Service = struct {
     name: S,
-    protocol: union(enum) { json10: S, json11: S, query, bedrock, rest },
+    protocol: union(enum) { json10: S, json11: S, query, bedrock, rest_json, rest },
     endpoint: union(enum) {
         regional: ?S,
         global: struct { host: S, region: S },
@@ -1054,6 +1057,15 @@ const services = [_]Service{
             .{ .id = .ListDomainNames, .method = .GET, .retry = true },
             .{ .id = .DescribeDomain, .method = .GET, .retry = true },
             .{ .id = .ListVersions, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "kinesisvideo",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .VideoListStreams, .action = "ListStreams", .retry = true },
+            .{ .id = .VideoDescribeStream, .action = "DescribeStream", .retry = true },
+            .{ .id = .GetDataEndpoint, .retry = true },
         },
     },
     .{
