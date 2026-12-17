@@ -158,6 +158,12 @@ zig build emulator
 
 기존 LocalStack 3 검사는 `zig build localstack`으로 실행하세요. 두 명령은 기본 `zig build test`에 포함되지 않으며 실제 AWS IAM 권한은 확인하지 않습니다.
 
+### 전체 API 검사
+
+이미지를 준비한 뒤 `zig build services`를 실행하세요. SQS 시나리오와 [나머지 예제](tests/integration/services.zig)를 별도의 임시 컨테이너에서 실행합니다. AWS CLI로 테스트 리소스를 만들고 Zig로 호출합니다. S3 임시 URL은 실제로 업로드와 다운로드에 사용하며 KMS는 복호화한 값을 대조합니다. IAM 토큰 생성, 자격 증명 공급자와 SigV4는 로컬에서 검사합니다.
+
+AWS Emulator 1.0.1295에서 Cost Explorer의 GetCostAndUsage는 NotImplemented를 반환합니다. 이 응답만 SKIP으로 표시합니다. [로컬 HTTP 검사](tests/integration/loopback.py)는 고정된 비용 데이터로 요청 형식, 금액의 소수 자릿수와 단위를 검증합니다. Bedrock의 응답은 에뮬레이션 결과입니다.
+
 ## 테스트와 뮤테이션 검사
 
 라이브러리 사용에는 Zig만 필요합니다. 저장소 전체 검사는 Python 3.9 이상도 사용합니다.

@@ -1,0 +1,111 @@
+//! Run the public examples against isolated AWS Emulator fixtures.
+const std = @import("std");
+const aws = @import("aws");
+const config = @import("transport");
+const catalog = @import("catalog");
+const S = []const u8;
+const eq = std.mem.eql;
+
+// Keep the signed host and query intact, connecting only to the container.
+fn signedTransfer(client: *aws.Client, a: std.mem.Allocator, upload: bool) !void {
+    const b = try aws.s3.Bucket.init(client, a, "examplebucket");
+    const data = "Hello, Zig!";
+    var hash: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash(data, &hash, .{});
+    const signed = if (upload) try b.presignUpload(a, "demo/presigned.txt", .{
+        .expires_s = 60,
+        .size = data.len,
+        .content_type = "text/plain",
+        .sha256 = hash,
+    }) else null;
+    const url = if (signed) |put| put.url else try b.presignDownload(a, "demo/hello.txt", .{ .expires_s = 60 });
+    const local = try std.fmt.allocPrint(a, "https://localhost:{d}{s}", .{ config.port, url["https://".len + b.host.len ..] });
+    var headers: std.ArrayList(std.http.Header) = .empty;
+    if (signed) |put| {
+        for (put.headers) |h| {
+            if (eq(u8, h.name, "content-length") or eq(u8, h.name, "host") or eq(u8, h.name, "content-type")) continue;
+            try headers.append(a, h);
+        }
+    }
+    var output = std.Io.Writer.Allocating.init(a);
+    const result = try client.http.fetch(.{
+        .location = .{ .url = local },
+        .method = if (upload) .PUT else .GET,
+        .payload = if (upload) data else null,
+        .headers = .{ .host = .{ .override = b.host }, .content_type = if (upload) .{ .override = "text/plain" } else .omit },
+        .extra_headers = headers.items,
+        .redirect_behavior = .not_allowed,
+        .response_writer = &output.writer,
+    });
+    if (result.status != .ok) {
+        std.debug.print("Presigned status {d}\n", .{@backingInt(result.status)});
+        return error.PresignedRequestFailed;
+    }
+    const bytes = if (upload) try b.getObject(a, "demo/presigned.txt") else output.written();
+    if (!eq(u8, bytes, data)) return error.BadObject;
+}
+
+fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
+    const a = init.arena.allocator();
+    if (comptime eq(u8, name, "s3-presign-download") or eq(u8, name, "s3-presign-upload")) {
+        try signedTransfer(client, a, comptime eq(u8, name, "s3-presign-upload"));
+    } else if (comptime eq(u8, name, "kms-decrypt")) {
+        const encoded = init.environ_map.get("TEST_CIPHER") orelse return error.MissingCiphertext;
+        const decoder = std.base64.standard.Decoder;
+        const cipher = try a.alloc(u8, try decoder.calcSizeForSlice(encoded));
+        try decoder.decode(cipher, encoded);
+        const plain = try aws.kms.decrypt(client, a, init.environ_map.get("TEST_KEY").?, cipher, .{ .app = "demo" });
+        defer std.crypto.secureZero(u8, plain);
+        if (!eq(u8, plain, "fixture")) return error.BadPlaintext;
+    } else if (comptime eq(u8, name, "sts-assume-role")) {
+        const role = init.environ_map.get("TEST_ROLE") orelse return error.MissingRole;
+        const credentials = try aws.sts.assumeRole(client, a, .{ .arn = role, .session_name = "example" });
+        if (credentials.session_token.len == 0) return error.MissingToken;
+    } else {
+        try @field(catalog, name).run(client, a);
+    }
+}
+
+pub fn main(init: std.process.Init) !void {
+    if (!config.loopback or !config.tls) @compileError("requires AWS Emulator over local TLS");
+    var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
+    defer client.deinit();
+    client.test_port = config.port;
+    const now = std.Io.Clock.real.now(init.io);
+    try client.http.ca_bundle.addCertsFromFilePath(init.gpa, init.io, now, .cwd(), "ca.pem");
+    client.http.now = now;
+    client.credentials = .{
+        .access_key = init.environ_map.get("AWS_ACCESS_KEY_ID") orelse return error.MissingTestKey,
+        .secret = init.environ_map.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingTestSecret,
+    };
+    const cases = .{
+        "sts-get-caller-identity",         "sts-assume-role",            "ec2-describe-instances",
+        "s3-put-bytes",                    "s3-put-object",              "s3-head-object",
+        "s3-get-object",                   "s3-list-objects-v2",         "s3-presign-download",
+        "s3-presign-upload",               "client-request",             "s3-delete-object",
+        "dynamodb-list-tables",            "dynamodb-put-item",          "dynamodb-get-item",
+        "dynamodb-update-item",            "dynamodb-query",             "dynamodb-scan",
+        "dynamodb-delete-item",            "client-json",                "client-json-at",
+        "ssm-get-parameter",               "ssm-get-parameters-by-path", "secretsmanager-get-secret-value",
+        "kms-decrypt",                     "bedrock-converse",           "bedrock-invoke-model",
+        "costexplorer-get-cost-and-usage", "iam-rds",                    "iam-elasti-cache",
+        "iam-elasti-cache-serverless",     "credentials-provider",       "sigv4-sign",
+    };
+    var failed: usize = 0;
+    inline for (cases) |name| {
+        if (init.environ_map.get("TEST_MUTANT") == null or eq(u8, name, "ssm-get-parameter")) {
+            client.last_error = "";
+            if (run(name, &client, init)) |_| {
+                std.debug.print("PASS {s}\n", .{name});
+            } else |err| {
+                if (eq(u8, name, "costexplorer-get-cost-and-usage") and err == error.Aws and eq(u8, client.last_error, "NotImplemented")) {
+                    std.debug.print("SKIP {s} NotImplemented by emulator\n", .{name});
+                } else {
+                    failed += 1;
+                    std.debug.print("FAIL {s} {s} {s}\n", .{ name, @errorName(err), client.last_error });
+                }
+            }
+        }
+    }
+    if (failed != 0) return error.ServiceChecksFailed;
+}

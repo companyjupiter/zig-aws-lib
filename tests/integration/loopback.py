@@ -1,4 +1,4 @@
-"""Exercise all SQS calls on loopback, including a mutant that swaps the receipt field."""
+"""Verify Cost Explorer and SQS HTTP contracts with fixed responses."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
@@ -12,7 +12,10 @@ HERE = Path(__file__).resolve().parent
 HOST = "sqs.us-east-1.amazonaws.com"
 URL = f"https://{HOST}/123456789012/jobs"
 RECEIPT = {"QueueUrl": URL, "ReceiptHandle": "handle"}
+PERIOD = {"Start": "2026-01-01", "End": "2026-01-02"}
 CASES = [
+    ("GetCostAndUsage", {"TimePeriod": PERIOD, "Metrics": ["UnblendedCost"], "Granularity": "DAILY"},
+     {"ResultsByTime": [{"TimePeriod": PERIOD, "Total": {"UnblendedCost": {"Amount": "0.01230", "Unit": "USD"}}}]}),
     ("GetQueueUrl", {"QueueName": "jobs"}, {"QueueUrl": URL}),
     ("ListQueues", {"MaxResults": 1}, {"QueueUrls": [URL]}),
     ("GetQueueAttributes", {"QueueUrl": URL, "AttributeNames": ["VisibilityTimeout"]},
@@ -34,10 +37,15 @@ class Handler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         op, expected, reply = CASES[len(self.server.calls)]
         auth = self.headers.get("Authorization", "")
-        if (self.path != "/" or self.headers.get("Host") != HOST
-                or self.headers.get("X-Amz-Target") != "AmazonSQS." + op
-                or self.headers.get("Content-Type") != "application/x-amz-json-1.0"
-                or "/us-east-1/sqs/aws4_request" not in auth or "x-amz-target" not in auth):
+        ce = op == "GetCostAndUsage"
+        host = "ce.us-east-1.amazonaws.com" if ce else HOST
+        target = "AWSInsightsIndexService." if ce else "AmazonSQS."
+        version = "1.1" if ce else "1.0"
+        service = "ce" if ce else "sqs"
+        if (self.path != "/" or self.headers.get("Host") != host
+                or self.headers.get("X-Amz-Target") != target + op
+                or self.headers.get("Content-Type") != "application/x-amz-json-" + version
+                or f"/us-east-1/{service}/aws4_request" not in auth or "x-amz-target" not in auth):
             self.send_error(400)
             return
         self.server.calls.append(body)
@@ -50,7 +58,13 @@ class Handler(BaseHTTPRequestHandler):
 
 def check(tmp, mutated):
     shutil.copytree(HERE.parents[1] / "src", tmp / "src")
-    if mutated:
+    if mutated == "cost":
+        service = tmp / "src/services/costexplorer/root.zig"
+        old = "Granularity: enum { DAILY, MONTHLY, HOURLY } = .DAILY"
+        if service.read_text().count(old) != 1:
+            sys.exit("Stale cost mutation")
+        service.write_text(service.read_text().replace(old, old.replace("= .DAILY", "= .MONTHLY")))
+    elif mutated == "receipt":
         service = tmp / "src/services/sqs/root.zig"
         old = ".ReceiptHandle = receipt }, void)"
         if service.read_text().count(old) != 1:
@@ -63,19 +77,21 @@ def check(tmp, mutated):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             result = subprocess.run([
-                sys.argv[1], "run", "--dep", "aws", "--dep", "transport", f"-Mroot={HERE / 'sqs.zig'}",
+                sys.argv[1], "run", "--dep", "aws", "--dep", "transport", f"-Mroot={HERE / 'loopback.zig'}",
                 "--dep", "transport", "-Maws=src/root.zig", "-Mtransport=options.zig",
             ], cwd=tmp, text=True, capture_output=True, timeout=150)
         finally:
             server.shutdown()
         expected = [body for _, body, _ in CASES]
-        if mutated:
+        if mutated == "cost":
+            expected = [{**expected[0], "Granularity": "MONTHLY"}]
+        elif mutated == "receipt":
             expected[-1] = {"QueueUrl": URL, "MessageId": "handle"}
-        if server.calls != expected or (result.returncode != 0) != mutated or (mutated and "error: Aws" not in result.stderr):
-            sys.exit(f"SQS check failed after {len(server.calls)} requests\n{result.stderr}")
+        if server.calls != expected or (result.returncode != 0) != bool(mutated) or (mutated and "error: Aws" not in result.stderr):
+            sys.exit(f"Loopback check failed after {len(server.calls)} requests\n{result.stderr}")
 
 
-for mutated in (False, True):
+for mutated in (None, "cost", "receipt"):
     with tempfile.TemporaryDirectory() as directory:
         check(Path(directory), mutated)
-print("SQS loopback passed, DeleteMessage mutation detected")
+print("Cost Explorer and SQS passed, granularity and receipt mutations detected")
