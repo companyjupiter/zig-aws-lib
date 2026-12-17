@@ -16,6 +16,7 @@ pub const rekognition = @import("services/rekognition/root.zig");
 pub const transcribe = @import("services/transcribe/root.zig");
 pub const translate = @import("services/translate/root.zig");
 pub const comprehend = @import("services/comprehend/root.zig");
+pub const cloudtrail = @import("services/cloudtrail/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -52,6 +53,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = transcribe;
     _ = translate;
     _ = comprehend;
+    _ = cloudtrail;
     _ = sns;
     _ = sqs;
     _ = ssm;
