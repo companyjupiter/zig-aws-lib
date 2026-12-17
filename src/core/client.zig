@@ -125,6 +125,10 @@ pub const Operation = enum {
     DescribeDatasetGroup,
     ListDatasetGroups,
     DeleteDatasetGroup,
+    CreateStack,
+    DescribeStacks,
+    UpdateStack,
+    DeleteStack,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -201,6 +205,7 @@ pub const Operation = enum {
             .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines => "codepipeline",
             .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio => "servicecatalog",
             .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup => "personalize",
+            .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack => "appstream",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -248,6 +253,7 @@ pub const Operation = enum {
             .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines => "CodePipeline_20150709." ++ @tagName(op),
             .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio => "AWS242ServiceCatalogService." ++ @tagName(op),
             .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup => "AmazonPersonalize." ++ @tagName(op),
+            .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack => "PhotonAdminProxyService." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -257,7 +263,7 @@ pub const Operation = enum {
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
-            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository, .CreateApplication, .GetApplication, .ListApplications, .DeleteApplication, .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines, .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio, .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup, .GetCostAndUsage => "application/x-amz-json-1.1",
+            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository, .CreateApplication, .GetApplication, .ListApplications, .DeleteApplication, .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines, .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio, .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup, .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
             else => null,
@@ -270,6 +276,7 @@ pub const Operation = enum {
 
     pub fn host(comptime op: Operation, a: Allocator, client_region: S) !S {
         const prefix = switch (op) {
+            .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack => "appstream2",
             .CreateModel, .DescribeModel, .ListModels, .DeleteModel => "api.sagemaker",
             .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages => "api.ecr",
             else => if (op.bedrock()) "bedrock-runtime" else op.service(),
@@ -582,4 +589,13 @@ test "CodeCommit and ECR use distinct targets for repository operations" {
     try std.testing.expectEqualStrings("CodeCommit_20150413.DeleteRepository", Operation.CodeCommitDeleteRepository.target().?);
     try std.testing.expectEqualStrings("AmazonEC2ContainerRegistry_V20150921.CreateRepository", Operation.CreateRepository.target().?);
     try std.testing.expectEqualStrings("AmazonEC2ContainerRegistry_V20150921.DeleteRepository", Operation.DeleteRepository.target().?);
+}
+
+test "AppStream endpoint and signing name are distinct" {
+    inline for ([_]Operation{ .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack }) |op| {
+        const host_name = try op.host(std.testing.allocator, "us-west-2");
+        defer std.testing.allocator.free(host_name);
+        try std.testing.expectEqualStrings("appstream2.us-west-2.amazonaws.com", host_name);
+        try std.testing.expectEqualStrings("appstream", op.service());
+    }
 }

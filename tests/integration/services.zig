@@ -364,6 +364,16 @@ pub fn main(init: std.process.Init) !void {
             try p.deleteDatasetGroup(&client, a, arn);
             std.debug.print("PASS Personalize dataset group lifecycle\n", .{});
         }
+        {
+            const appstream = aws.appstream;
+            const stack = try appstream.createStack(&client, a, .{ .Name = "zig-demo", .DisplayName = "Demo" });
+            const updated = try appstream.updateStack(&client, a, .{ .Name = stack.Name, .DisplayName = "Updated" });
+            if (!eq(u8, updated.Name, "zig-demo")) return error.WrongStack;
+            const listing = try appstream.describeStacks(&client, a, .{ .Names = &.{stack.Name} });
+            if (listing.Stacks.len != 1 or !eq(u8, listing.Stacks[0].DisplayName orelse return error.MissingDisplayName, "Updated")) return error.StackUpdateFailed;
+            try appstream.deleteStack(&client, a, stack.Name);
+            std.debug.print("PASS AppStream stack lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

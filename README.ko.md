@@ -121,6 +121,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [codepipeline](src/services/codepipeline/root.zig) | 파이프라인 목록 조회 및 사용자 지정 작업 유형 관리 |
 | [servicecatalog](src/services/servicecatalog/root.zig) | Service Catalog 포트폴리오 생성·상세 조회·목록 조회·삭제 |
 | [personalize](src/services/personalize/root.zig) | Personalize 데이터세트 그룹 생성·상세 조회·목록 조회·삭제 |
+| [appstream](src/services/appstream/root.zig) | AppStream 스택 생성·조회·수정·삭제 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
