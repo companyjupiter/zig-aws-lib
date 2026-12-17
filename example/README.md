@@ -100,6 +100,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [acm/describe_certificate.zig](acm/describe_certificate.zig) | `zig build example-acm-describe-certificate` |
 | [acm/list_certificates.zig](acm/list_certificates.zig) | `zig build example-acm-list-certificates` |
 | [acm/delete_certificate.zig](acm/delete_certificate.zig) | `zig build example-acm-delete-certificate` |
+| [rekognition/create_collection.zig](rekognition/create_collection.zig) | `zig build example-rekognition-create-collection` |
+| [rekognition/describe_collection.zig](rekognition/describe_collection.zig) | `zig build example-rekognition-describe-collection` |
+| [rekognition/list_collections.zig](rekognition/list_collections.zig) | `zig build example-rekognition-list-collections` |
+| [rekognition/delete_collection.zig](rekognition/delete_collection.zig) | `zig build example-rekognition-delete-collection` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

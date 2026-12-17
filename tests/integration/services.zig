@@ -166,6 +166,22 @@ pub fn main(init: std.process.Init) !void {
             try acm.deleteCertificate(&client, a, arn);
             std.debug.print("PASS ACM certificate lifecycle\n", .{});
         }
+        {
+            const rek = aws.rekognition;
+            const created = try rek.createCollection(&client, a, "zig-demo");
+            const info = try rek.describeCollection(&client, a, "zig-demo");
+            // The emulator omits "arn:" only in CreateCollection.
+            const created_id = if (std.mem.startsWith(u8, created.CollectionArn, "arn:")) created.CollectionArn[4..] else created.CollectionArn;
+            if (!std.mem.startsWith(u8, info.CollectionARN, "arn:") or !eq(u8, info.CollectionARN[4..], created_id) or info.FaceCount != 0) return error.WrongCollection;
+            const listing = try rek.listCollections(&client, a, .{});
+            var found = false;
+            for (listing.CollectionIds) |id| {
+                if (eq(u8, id, "zig-demo")) found = true;
+            }
+            if (!found) return error.MissingCollection;
+            if (try rek.deleteCollection(&client, a, "zig-demo") != 200) return error.DeleteCollectionFailed;
+            std.debug.print("PASS Rekognition collection lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
