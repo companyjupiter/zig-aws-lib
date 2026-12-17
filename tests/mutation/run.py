@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Log events reject", "services/cloudwatchlogs/root", "event.timestamp < previous", "event.timestamp <= previous"),
     ("EventBridge detects", "services/eventbridge/root", "entry.ErrorCode != null", "entry.ErrorCode == null"),
     ("CloudWatch rejects", "services/cloudwatch/root", "@abs(datum.Value) > 0x1p360", "@abs(datum.Value) >= 0x1p360"),
     ("Lambda metadata", "services/lambda/root", "MaxItems > 10000", "MaxItems > 10001"),

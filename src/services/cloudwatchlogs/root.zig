@@ -1,0 +1,47 @@
+//! CloudWatch Logs. All timestamps are Unix milliseconds.
+const std = @import("std");
+const Client = @import("../../core/client.zig").Client;
+const S = []const u8;
+const A = std.mem.Allocator;
+pub const Event = struct { timestamp: i64, message: S };
+pub const Query = struct { logGroupName: S, logStreamName: S, startFromHead: ?bool = null, nextToken: ?S = null, limit: ?u32 = null, startTime: ?i64 = null, endTime: ?i64 = null };
+pub const Page = struct { events: []const Event, nextForwardToken: ?S = null, nextBackwardToken: ?S = null };
+
+pub fn createLogGroup(c: *Client, a: A, group: S) !void {
+    return c.json(a, .CreateLogGroup, .{ .logGroupName = group }, void);
+}
+pub fn deleteLogGroup(c: *Client, a: A, group: S) !void {
+    return c.json(a, .DeleteLogGroup, .{ .logGroupName = group }, void);
+}
+pub fn createLogStream(c: *Client, a: A, group: S, stream: S) !void {
+    return c.json(a, .CreateLogStream, .{ .logGroupName = group, .logStreamName = stream }, void);
+}
+fn validate(events: []const Event) !void {
+    if (events.len == 0 or events.len > 10000) return error.InvalidBatchSize;
+    var previous: i64 = 0;
+    var remaining: usize = 1048576;
+    for (events) |event| {
+        if (event.timestamp < previous) return error.InvalidTimestamp;
+        if (event.message.len == 0 or event.message.len + 26 > remaining) return error.InvalidMessage;
+        remaining -= event.message.len + 26;
+        previous = event.timestamp;
+    }
+    if (previous - events[0].timestamp > 86400000) return error.InvalidTimeRange;
+}
+/// A partial rejection can leave accepted events in the stream.
+pub fn putLogEvents(c: *Client, a: A, group: S, stream: S, events: []const Event) !void {
+    try validate(events);
+    const response = try c.json(a, .PutLogEvents, .{ .logGroupName = group, .logStreamName = stream, .logEvents = events }, struct { rejectedLogEventsInfo: ?struct { tooNewLogEventStartIndex: ?u32 = null, tooOldLogEventEndIndex: ?u32 = null, expiredLogEventEndIndex: ?u32 = null } = null });
+    if (response.rejectedLogEventsInfo) |info| {
+        if (info.tooNewLogEventStartIndex != null or info.tooOldLogEventEndIndex != null or info.expiredLogEventEndIndex != null) return error.RejectedLogEvents;
+    }
+}
+pub fn getLogEvents(c: *Client, a: A, query: Query) !Page {
+    return c.json(a, .GetLogEvents, query, Page);
+}
+test "Log events reject decreasing timestamps and allow ties" {
+    const first = Event{ .timestamp = 1, .message = "hello" };
+    try validate(&.{ first, first });
+    try std.testing.expectError(error.InvalidTimestamp, validate(&.{ first, .{ .timestamp = 0, .message = "earlier" } }));
+    try std.testing.expectError(error.InvalidTimeRange, validate(&.{ first, .{ .timestamp = 86400002, .message = "later" } }));
+}
