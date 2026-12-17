@@ -14,6 +14,6 @@ pub fn build(b: *std.Build) void {
     });
     exe.root_module.addImport("aws", dep.module("aws"));
     const run = b.addRunArtifact(exe);
-    b.step("run", "Generate a URL offline using example credentials").dependOn(&run.step);
+    b.step("run", "Run all examples offline").dependOn(&run.step);
     b.installArtifact(exe);
 }

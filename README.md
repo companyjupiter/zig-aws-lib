@@ -4,15 +4,15 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 ## 1분 안에 실행하기
 
-Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](examples/quickstart/main.zig)를 실행할 수 있습니다.
+Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](example/README.md)를 실행할 수 있습니다.
 
 ```sh
 git clone https://github.com/companyjupiter/zig-aws-lib.git
-cd zig-aws-lib/examples/quickstart
+cd zig-aws-lib/example
 zig build run
 ```
 
-예제는 가짜 자격 증명으로 다운로드 URL을 로컬에서 서명한 뒤 길이만 출력합니다. AWS 계정이나 네트워크 연결은 실행에 필요 없습니다. 저장소 루트에서 아래 명령으로 전체 테스트를 실행합니다.
+서비스 요청은 인증 단계에서 멈추며, 서명·토큰 예제에는 가짜 자격 증명을 사용합니다. AWS 계정이나 네트워크 연결은 실행에 필요 없습니다. 저장소 루트에서 아래 명령으로 전체 테스트를 실행합니다.
 
 ```sh
 zig build test
@@ -119,8 +119,10 @@ if (tables.LastEvaluatedTableName) |name| {
 
 라이브러리 사용에는 Zig만 필요합니다. 저장소 전체 검사는 Python 3.9 이상도 사용합니다.
 
-- `zig build test`는 단위 테스트와 예제 빌드, 뮤테이션 검사를 실행합니다.
+- `zig build test`는 단위 테스트와 예제 실행, 뮤테이션 검사를 실행합니다.
 - `zig build unit`은 개발 중 단위 테스트만 빠르게 실행합니다.
 - `zig build mutation`은 호스트의 기본 디버그 설정에서 원본을 실행하고 각 테스트에 지정한 변이를 임시 복사본에 하나씩 적용합니다. 최대 세 프로세스가 동시에 실행됩니다.
+
+구현 계획은 작업별 GitHub 이슈로 먼저 등록하고 해당 번호를 커밋에 남깁니다. 공개 API를 추가하면 [example/](example/)에 호출 예제도 포함하세요.
 
 테스트를 추가할 때 [검사 목록](tools/mutate.py)의 `CASES`에 고유한 테스트 이름 접두사, 구현 모듈, 교체할 코드, 대체 코드를 추가하세요. 원본이 통과하고 지정한 테스트가 변이를 검출해야 합니다. 등록 누락, 교체 위치 불일치, 빌드 오류, 비정상 종료는 검사를 통과하지 못합니다. 검출률의 분모는 명시적으로 선택한 변이 수입니다.
