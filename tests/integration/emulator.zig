@@ -9,7 +9,17 @@ pub fn main(init: std.process.Init) !void {
     var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
     defer client.deinit();
     client.test_port = config.port;
-    client.credentials = .{ .access_key = "test", .secret = "test" };
+    if (config.tls) {
+        const now = std.Io.Clock.real.now(init.io);
+        try client.http.ca_bundle.addCertsFromFilePath(init.gpa, init.io, now, .cwd(), "ca.pem");
+        client.http.now = now;
+        client.credentials = .{
+            .access_key = init.environ_map.get("AWS_ACCESS_KEY_ID") orelse return error.MissingTestKey,
+            .secret = init.environ_map.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingTestSecret,
+        };
+    } else {
+        client.credentials = .{ .access_key = "test", .secret = "test" };
+    }
 
     const url = try sqs.getQueueUrl(&client, a, config.queue);
     const page = try sqs.listQueues(&client, a, .{ .QueueNamePrefix = config.queue });
