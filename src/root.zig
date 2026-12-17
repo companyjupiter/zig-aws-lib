@@ -140,6 +140,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = elasticbeanstalk;
     _ = ses;
     _ = route53;
+    _ = s3.listBuckets;
     _ = sns;
     _ = sqs;
     _ = ssm;

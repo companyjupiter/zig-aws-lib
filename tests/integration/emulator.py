@@ -114,6 +114,9 @@ def services(base, port, cli, env):
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")
+    call("s3api", "create-bucket", "--bucket", "examplebucket-versions")
+    call("s3api", "put-bucket-versioning", "--bucket", "examplebucket-versions",
+         "--versioning-configuration", "Status=Enabled")
     (base / "build.zig").write_text("// example payload\n")
     call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))
     call("dynamodb", "create-table", "--table-name", "Example", "--attribute-definitions",

@@ -187,6 +187,16 @@ cd ../dns-report
 zig build run
 ```
 
+### S3 버킷 버전 관리 확인
+
+AWS_REGION의 일반 버킷을 조회하고 각 버킷의 버전 관리 상태를 표시합니다. s3:ListAllMyBuckets와 s3:GetBucketVersioning 권한이 필요합니다. 버전 관리를 사용한 적 없는 버킷과 일시 중지한 버킷을 구분합니다.
+
+```sh
+python3 example/new_app.py s3/list_buckets ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -255,6 +265,9 @@ zig build run
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
+| [s3/list_buckets.zig](s3/list_buckets.zig) | `zig build example-s3-list-buckets` |
+| [s3/get_bucket_location.zig](s3/get_bucket_location.zig) | `zig build example-s3-get-bucket-location` |
+| [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
 | [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
 | [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
