@@ -167,6 +167,16 @@ cd ../ses-report
 zig build run
 ```
 
+### Inspect Lambda deployments
+
+Set the function name in src/operation.zig. The report joins version runtimes to aliases using lambda:ListVersionsByFunction and lambda:ListAliases. It shows each primary version and omits weighted traffic splits.
+
+```sh
+python3 example/new_app.py lambda/list_aliases ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -244,6 +254,9 @@ zig build run
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |
+| [lambda/list_aliases.zig](lambda/list_aliases.zig) | `zig build example-lambda-list-aliases` |
+| [lambda/get_alias.zig](lambda/get_alias.zig) | `zig build example-lambda-get-alias` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |

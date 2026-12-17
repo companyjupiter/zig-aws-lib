@@ -9,6 +9,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Lambda ARN paths", "core/client", 'eq(u8, op.service(), "lambda")', 'op == .GetFunctionConfiguration'),
+    ("Lambda aliases", "services/lambda/root", "alias.len > 128", "alias.len >= 128"),
+    ("Lambda alias pagination", "services/lambda/root", "FunctionVersion={s}&{s}", "Version={s}&{s}"),
     ("SES uses", "core/operations", '.regional = "email"', '.regional = "ses"'),
     ('SES template bodies', 'services/ses/root', 'input.text == null and input.html == null', 'input.text == null or input.html == null'),
     ('SES template pages', 'services/ses/root', 'size > 100', 'size >= 100'),

@@ -929,6 +929,17 @@ pub fn main(init: std.process.Init) !void {
         const cfg = try aws.lambda.getFunctionConfiguration(&client, a, "zig-demo");
         const by_arn = try aws.lambda.getFunctionConfiguration(&client, a, cfg.FunctionArn);
         if (!eq(u8, by_arn.FunctionName, "zig-demo")) return error.WrongFunction;
+        {
+            const alias = try aws.lambda.getAlias(&client, a, cfg.FunctionArn, "live");
+            const alias_page = try aws.lambda.listAliases(&client, a, "zig-demo", .{ .FunctionVersion = alias.FunctionVersion });
+            if (alias_page.Aliases.len != 1 or !eq(u8, alias_page.Aliases[0].AliasArn, alias.AliasArn)) return error.MissingAlias;
+            const releases = try aws.lambda.listVersionsByFunction(&client, a, "zig-demo", .{});
+            for (releases.Versions) |item| {
+                if (eq(u8, item.Version orelse "", alias.FunctionVersion)) break;
+            } else return error.MissingAliasVersion;
+            try @field(catalog, "lambda-list-aliases").run(&client, a);
+            std.debug.print("PASS Lambda published version and alias lookup\n", .{});
+        }
         std.debug.print("PASS Lambda pagination and configuration by name and ARN\n", .{});
     }
     var failed: usize = 0;

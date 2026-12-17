@@ -165,6 +165,8 @@ def services(base, port, cli, env):
     for name in ("zig-demo", "zig-extra"):
         call("lambda", "create-function", "--function-name", name, "--runtime", "python3.12",
              "--role", env["TEST_ROLE"], "--handler", "demo.handler", "--zip-file", "fileb://" + str(base / "function.zip"))
+    version = call("lambda", "publish-version", "--function-name", "zig-demo")["Version"]
+    call("lambda", "create-alias", "--function-name", "zig-demo", "--name", "live", "--function-version", version)
     (base / "options.zig").write_text(f"pub const loopback = true; pub const tls = true; pub const port: u16 = {port};")
     command = [sys.argv[1], "run", "--cache-dir", ".zig-cache", "--dep", "aws", "--dep", "transport",
                     "--dep", "catalog", f"-Mroot={HERE / 'services.zig'}", "--dep", "transport",
