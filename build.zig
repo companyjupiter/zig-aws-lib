@@ -88,6 +88,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-put-object",
         "secretsmanager-get-secret-value",
         "sigv4-sign",
+        "lambda-list-functions",
+        "lambda-get-function-configuration",
         "sns-create-topic",
         "sns-list-topics",
         "sns-publish",

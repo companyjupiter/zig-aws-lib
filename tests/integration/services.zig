@@ -103,6 +103,17 @@ pub fn main(init: std.process.Init) !void {
         "iam-elasti-cache-serverless",     "credentials-provider",       "sigv4-sign",
     };
     if (init.environ_map.get("TEST_MUTANT") == null) try topics(&client, init.arena.allocator());
+    if (init.environ_map.get("TEST_MUTANT") == null) {
+        const a = init.arena.allocator();
+        const first = try aws.lambda.listFunctions(&client, a, .{ .MaxItems = 1 });
+        if (first.Functions.len != 1) return error.BadLambdaPage;
+        const second = try aws.lambda.listFunctions(&client, a, .{ .Marker = first.NextMarker orelse return error.MissingMarker, .MaxItems = 1 });
+        if (second.Functions.len != 1 or eq(u8, first.Functions[0].FunctionArn, second.Functions[0].FunctionArn)) return error.RepeatedFunction;
+        const cfg = try aws.lambda.getFunctionConfiguration(&client, a, "zig-demo");
+        const by_arn = try aws.lambda.getFunctionConfiguration(&client, a, cfg.FunctionArn);
+        if (!eq(u8, by_arn.FunctionName, "zig-demo")) return error.WrongFunction;
+        std.debug.print("PASS Lambda pagination and configuration by name and ARN\n", .{});
+    }
     var failed: usize = 0;
     inline for (cases) |name| {
         if (init.environ_map.get("TEST_MUTANT") == null or eq(u8, name, "ssm-get-parameter")) {
