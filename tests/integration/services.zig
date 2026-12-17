@@ -571,6 +571,17 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, entry.product.attributes.instanceType, "m5.large")) return error.IncorrectPriceFilter;
             std.debug.print("PASS Pricing services, attributes and filtered products\n", .{});
         }
+        {
+            const textract = aws.textract;
+            const id = try textract.createAdapter(&client, a, .{ .AdapterName = "zig-demo" });
+            const updated = try textract.updateAdapter(&client, a, .{ .AdapterId = id, .AdapterName = "zig-updated" });
+            const stored = try textract.getAdapter(&client, a, id);
+            if (!eq(u8, updated.AdapterId, id) or !eq(u8, stored.AdapterName, "zig-updated") or stored.FeatureTypes.len != 1 or !eq(u8, stored.FeatureTypes[0], "QUERIES")) return error.WrongAdapter;
+            const listing = try textract.listAdapters(&client, a, .{});
+            if (listing.Adapters.len != 1 or !eq(u8, listing.Adapters[0].AdapterId, id)) return error.MissingAdapter;
+            try textract.deleteAdapter(&client, a, id);
+            std.debug.print("PASS Textract query adapter lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
