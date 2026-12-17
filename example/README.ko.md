@@ -47,6 +47,16 @@ zig build run
 
 큐 이름으로 URL을 조회하므로 발송 앱에는 sqs:GetQueueUrl과 sqs:SendMessage 권한이 필요합니다. create_queue는 같은 이름과 속성의 기존 큐 URL을 반환할 수 있습니다. delete_queue는 남은 메시지까지 삭제하므로 테스트용 큐인지 먼저 확인하세요.
 
+### Parameter Store 저장 결과 확인
+
+앱은 /zig-demo/feature-flag를 만든 뒤 값을 출력하지 않고 확인합니다. 기존 설정을 변경하려면 Overwrite를 true로 지정하세요. 비밀 값에는 SecureString을 사용하고 delete_parameter는 직접 만든 테스트 설정에만 실행하세요.
+
+```sh
+python3 example/new_app.py ssm/put_parameter ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -354,6 +364,8 @@ zig build run
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
 | [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
+| [ssm/put_parameter.zig](ssm/put_parameter.zig) | `zig build example-ssm-put-parameter` |
+| [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |
