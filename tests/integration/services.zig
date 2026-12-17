@@ -109,6 +109,21 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        {
+            const ecs = aws.ecs;
+            const cluster = try ecs.createCluster(&client, a, "zig-demo");
+            const listing = try ecs.listClusters(&client, a, .{});
+            var found = false;
+            for (listing.clusterArns) |arn| {
+                if (eq(u8, arn, cluster.clusterArn)) found = true;
+            }
+            if (!found) return error.MissingCluster;
+            const batch = try ecs.describeClusters(&client, a, &.{cluster.clusterArn});
+            if (batch.failures.len != 0 or batch.clusters.len != 1 or !eq(u8, batch.clusters[0].clusterName, "zig-demo")) return error.WrongCluster;
+            const removed = try ecs.deleteCluster(&client, a, cluster.clusterArn);
+            if (!eq(u8, removed.clusterArn, cluster.clusterArn)) return error.WrongCluster;
+            std.debug.print("PASS ECS cluster lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

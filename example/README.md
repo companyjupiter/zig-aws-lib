@@ -84,6 +84,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [cognito/list_user_pools.zig](cognito/list_user_pools.zig) | `zig build example-cognito-list-user-pools` |
 | [cognito/describe_user_pool.zig](cognito/describe_user_pool.zig) | `zig build example-cognito-describe-user-pool` |
 | [cognito/delete_user_pool.zig](cognito/delete_user_pool.zig) | `zig build example-cognito-delete-user-pool` |
+| [ecs/create_cluster.zig](ecs/create_cluster.zig) | `zig build example-ecs-create-cluster` |
+| [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
+| [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
+| [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
