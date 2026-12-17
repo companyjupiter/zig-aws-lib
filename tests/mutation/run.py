@@ -154,6 +154,7 @@ CASES = [
     ("CodeCommit and ECR", "core/operations", '.CodeCommitCreateRepository, .action = "CreateRepository"', '.CodeCommitCreateRepository, .action = "DeleteRepository"'),
     ('CodeCommit names', 'services/codecommit/root', 'name.len > 100', 'name.len >= 100'),
     ('Cloud Map page', 'services/cloudmap/root', 'size > 100', 'size >= 100'),
+    ("Firehose tag pages", "services/firehose/root", "if (!page.HasMoreTags) return;", "if (page.HasMoreTags) return;"),
     ('Firehose record', 'services/firehose/root', 'data.len > 1024000', 'data.len > 1024001'),
     ('SageMaker model', 'services/sagemaker/root', 'name.len > 63', 'name.len >= 63'),
     ('Config rule', 'services/config/root', 'names.len > 25', 'names.len > 26'),

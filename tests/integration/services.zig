@@ -392,6 +392,15 @@ pub fn main(init: std.process.Init) !void {
             if (listing.DeliveryStreamNames.len != 1 or !eq(u8, listing.DeliveryStreamNames[0], "zig-demo")) return error.MissingStream;
             const result = try fh.putRecord(&client, a, "zig-demo", "hello\n");
             if (result.RecordId.len == 0) return error.MissingRecordId;
+            {
+                try @field(catalog, "firehose-tag-delivery-stream").run(&client, a);
+                const tagged = try fh.listTagsForDeliveryStream(&client, a, "zig-demo", null, 50);
+                if (tagged.Tags.len != 1 or !eq(u8, tagged.Tags[0].Key, "owner") or !eq(u8, tagged.Tags[0].Value orelse "", "analytics")) return error.BadStreamTag;
+                try @field(catalog, "firehose-list-tags-for-delivery-stream").run(&client, a);
+                try @field(catalog, "firehose-untag-delivery-stream").run(&client, a);
+                if ((try fh.listTagsForDeliveryStream(&client, a, "zig-demo", null, 50)).Tags.len != 0) return error.StreamTagRemains;
+                std.debug.print("PASS Firehose tags\n", .{});
+            }
             try fh.deleteDeliveryStream(&client, a, "zig-demo");
             std.debug.print("PASS Firehose delivery stream lifecycle and PutRecord\n", .{});
         }

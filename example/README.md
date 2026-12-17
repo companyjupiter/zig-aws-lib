@@ -647,6 +647,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### Find Firehose streams without owners
+
+The report lists delivery streams missing a nonempty owner tag. Grant firehose:ListDeliveryStreams and firehose:ListTagsForDeliveryStream. The separate write examples overwrite or delete owner on zig-demo. Use a disposable stream.
+
+```sh
+python3 example/new_app.py firehose/list_tags_for_delivery_stream ../firehose-demo
+cd ../firehose-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -884,6 +894,9 @@ zig build run
 | [sagemaker/delete_model.zig](sagemaker/delete_model.zig) | `zig build example-sagemaker-delete-model` |
 | [firehose/create_delivery_stream.zig](firehose/create_delivery_stream.zig) | `zig build example-firehose-create-delivery-stream` |
 | [firehose/describe_delivery_stream.zig](firehose/describe_delivery_stream.zig) | `zig build example-firehose-describe-delivery-stream` |
+| [firehose/tag_delivery_stream.zig](firehose/tag_delivery_stream.zig) | `zig build example-firehose-tag-delivery-stream` |
+| [firehose/untag_delivery_stream.zig](firehose/untag_delivery_stream.zig) | `zig build example-firehose-untag-delivery-stream` |
+| [firehose/list_tags_for_delivery_stream.zig](firehose/list_tags_for_delivery_stream.zig) | `zig build example-firehose-list-tags-for-delivery-stream` |
 | [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
 | [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
 | [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
