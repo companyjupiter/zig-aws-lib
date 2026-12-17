@@ -166,6 +166,11 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [route53resolver/get_resolver_rule.zig](route53resolver/get_resolver_rule.zig) | `zig build example-route53resolver-get-resolver-rule` |
 | [route53resolver/list_resolver_rules.zig](route53resolver/list_resolver_rules.zig) | `zig build example-route53resolver-list-resolver-rules` |
 | [route53resolver/delete_resolver_rule.zig](route53resolver/delete_resolver_rule.zig) | `zig build example-route53resolver-delete-resolver-rule` |
+| [dax/create_parameter_group.zig](dax/create_parameter_group.zig) | `zig build example-dax-create-parameter-group` |
+| [dax/describe_parameter_groups.zig](dax/describe_parameter_groups.zig) | `zig build example-dax-describe-parameter-groups` |
+| [dax/describe_parameters.zig](dax/describe_parameters.zig) | `zig build example-dax-describe-parameters` |
+| [dax/update_parameter_group.zig](dax/update_parameter_group.zig) | `zig build example-dax-update-parameter-group` |
+| [dax/delete_parameter_group.zig](dax/delete_parameter_group.zig) | `zig build example-dax-delete-parameter-group` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
