@@ -160,6 +160,7 @@ def services(base, port, cli, env):
     call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
     key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")
     if key:
+        call("kms", "create-alias", "--alias-name", "alias/zig-demo", "--target-key-id", key)
         env["TEST_KEY"] = key
         result = call("kms", "encrypt", "--key-id", key, "--plaintext", "Zml4dHVyZQ==", "--encryption-context", "app=demo")
         if "CiphertextBlob" in result:

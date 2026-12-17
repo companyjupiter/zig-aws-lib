@@ -347,6 +347,16 @@ cd ../secretsmanager-demo
 zig build run
 ```
 
+### Review KMS keys and aliases
+
+Grant kms:ListKeys, kms:DescribeKey and kms:ListAliases to report each regional key and its aliases. The report reads metadata only. Replace alias/zig-demo in the single-key example.
+
+```sh
+python3 example/new_app.py kms/list_keys ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -415,6 +425,9 @@ zig build run
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
+| [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
