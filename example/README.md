@@ -97,6 +97,16 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### Count snapshots by RDS instance
+
+The app pages through snapshots for each instance ID. Counts exclude cluster snapshots. Grant rds:DescribeDBInstances and rds:DescribeDBSnapshots.
+
+```sh
+python3 example/new_app.py rds/describe_db_instances ../snapshot-report
+cd ../snapshot-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -404,6 +414,9 @@ zig build run
 | [ecrpublic/describe_repositories.zig](ecrpublic/describe_repositories.zig) | `zig build example-ecrpublic-describe-repositories` |
 | [ecrpublic/describe_images.zig](ecrpublic/describe_images.zig) | `zig build example-ecrpublic-describe-images` |
 | [ecrpublic/delete_repository.zig](ecrpublic/delete_repository.zig) | `zig build example-ecrpublic-delete-repository` |
+| [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
+| [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
+| [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

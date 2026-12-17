@@ -270,6 +270,9 @@ pub const Operation = enum {
     Scan,
     AssumeRole,
     GetCallerIdentity,
+    DescribeDBInstances,
+    DescribeDBClusters,
+    DescribeDBSnapshots,
     DescribeInstances,
     InvokeModel,
     Converse,
@@ -1023,6 +1026,15 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .AssumeRole },
             .{ .id = .GetCallerIdentity, .retry = true },
+        },
+    },
+    .{
+        .name = "rds",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .DescribeDBInstances, .retry = true },
+            .{ .id = .DescribeDBClusters, .retry = true },
+            .{ .id = .DescribeDBSnapshots, .retry = true },
         },
     },
     .{

@@ -78,6 +78,12 @@ def services(base, port, cli, env):
             sys.exit(f"Emulator setup failed: {service} {operation}")
         return json.loads(result.stdout or "{}")
 
+    # All database resources live inside this disposable emulator.
+    credentials = ["--master-username", "zigadmin", "--master-user-password", "EmulatorOnly-12345"]
+    call("rds", "create-db-instance", "--db-instance-identifier", "zig-demo", "--db-instance-class",
+         "db.t3.micro", "--engine", "postgres", "--allocated-storage", "20", *credentials)
+    call("rds", "create-db-cluster", "--db-cluster-identifier", "zig-cluster", "--engine", "aurora-postgresql", *credentials)
+    call("rds", "create-db-snapshot", "--db-instance-identifier", "zig-demo", "--db-snapshot-identifier", "zig-snapshot")
     env.pop("ACCOUNT_INSTANCE_ARN", None)
     instance = call("sso-admin", "list-instances")["Instances"][0]["InstanceArn"]
     probe = subprocess.run([*cli, "sso-admin", "list-permission-sets", "--instance-arn", instance],
