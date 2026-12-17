@@ -6,5 +6,5 @@
     .dependencies = .{
         .zig_aws_lib = .{ .path = ".." },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "README.md", "README.ko.md", "main.zig", "catalog.zig", "bedrock", "client", "costexplorer", "credentials", "dynamodb", "ec2", "iam", "kms", "s3", "secretsmanager", "sigv4", "lambda", "cloudwatch", "eventbridge", "cloudwatchlogs", "kinesis", "stepfunctions", "ecr", "codebuild", "cognito", "ecs", "glue", "athena", "acm", "rekognition", "transcribe", "translate", "comprehend", "cloudtrail", "tagging", "config", "sagemaker", "firehose", "cloudmap", "codecommit", "sns", "sqs", "ssm", "sts" },
+    .paths = .{ "build.zig", "build.zig.zon", "README.md", "README.ko.md", "main.zig", "catalog.zig", "bedrock", "client", "costexplorer", "credentials", "dynamodb", "ec2", "iam", "kms", "s3", "secretsmanager", "sigv4", "lambda", "cloudwatch", "eventbridge", "cloudwatchlogs", "kinesis", "stepfunctions", "ecr", "codebuild", "cognito", "ecs", "glue", "athena", "acm", "rekognition", "transcribe", "translate", "comprehend", "cloudtrail", "tagging", "config", "sagemaker", "firehose", "cloudmap", "codecommit", "codedeploy", "sns", "sqs", "ssm", "sts" },
 }
