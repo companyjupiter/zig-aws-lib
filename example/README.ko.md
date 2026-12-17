@@ -48,6 +48,8 @@ zig build examples  # 전체 실행
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
+| [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

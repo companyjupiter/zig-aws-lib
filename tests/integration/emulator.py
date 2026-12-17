@@ -1,5 +1,6 @@
 """Run only against a disposable AWS Emulator or LocalStack container on a random loopback port."""
 from pathlib import Path
+import zipfile
 import configparser
 import json
 import os
@@ -88,10 +89,15 @@ def services(base, port, cli, env):
             env["TEST_CIPHER"] = result["CiphertextBlob"]
     account = call("sts", "get-caller-identity")["Account"]
     trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
-             "Principal": {"AWS": f"arn:aws:iam::{account}:root"}}]}
+             "Principal": {"Service": "lambda.amazonaws.com", "AWS": f"arn:aws:iam::{account}:root"}}]}
     role = call("iam", "create-role", "--role-name", "Reader", "--assume-role-policy-document", json.dumps(trust))
     if "Role" in role:
         env["TEST_ROLE"] = role["Role"]["Arn"]
+    with zipfile.ZipFile(base / "function.zip", "w") as archive:
+        archive.writestr("demo.py", "def handler(event, context): return event")
+    for name in ("zig-demo", "zig-extra"):
+        call("lambda", "create-function", "--function-name", name, "--runtime", "python3.12",
+             "--role", env["TEST_ROLE"], "--handler", "demo.handler", "--zip-file", "fileb://" + str(base / "function.zip"))
     (base / "options.zig").write_text(f"pub const loopback = true; pub const tls = true; pub const port: u16 = {port};")
     command = [sys.argv[1], "run", "--cache-dir", ".zig-cache", "--dep", "aws", "--dep", "transport",
                     "--dep", "catalog", f"-Mroot={HERE / 'services.zig'}", "--dep", "transport",

@@ -8,6 +8,7 @@ pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
 pub const Provider = @import("core/client.zig").Provider;
 pub const iam = @import("services/iam/root.zig");
+pub const lambda = @import("services/lambda/root.zig");
 pub const kms = @import("services/kms/root.zig");
 pub const secretsmanager = @import("services/secretsmanager/root.zig");
 pub const sigv4 = @import("core/sigv4.zig");
@@ -18,6 +19,7 @@ pub const ssm = @import("services/ssm/root.zig");
 test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = sigv4;
+    _ = lambda;
     _ = sns;
     _ = sqs;
     _ = ssm;

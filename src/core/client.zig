@@ -19,6 +19,8 @@ pub const Operation = enum {
     ListTopics,
     Publish,
     DeleteTopic,
+    ListFunctions,
+    GetFunctionConfiguration,
     GetQueueUrl,
     ListQueues,
     GetQueueAttributes,
@@ -51,7 +53,7 @@ pub const Operation = enum {
 
     fn method(op: Operation) std.http.Method {
         return switch (op) {
-            .ListObjectsV2, .GetObject => .GET,
+            .ListFunctions, .GetFunctionConfiguration, .ListObjectsV2, .GetObject => .GET,
             .HeadObject => .HEAD,
             .PutObject => .PUT,
             .DeleteObject => .DELETE,
@@ -65,6 +67,7 @@ pub const Operation = enum {
             .GetSecretValue => "secretsmanager",
             .Decrypt => "kms",
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan => "dynamodb",
+            .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
             .GetCallerIdentity, .AssumeRole => "sts",
             .DescribeInstances => "ec2",
@@ -208,7 +211,7 @@ pub const Client = struct {
         if (comptime op.target()) |target| try headers.append(a, .{ .name = "x-amz-target", .value = target });
         try headers.appendSlice(a, input.extra);
         // Bedrock signs the already escaped URI. S3 signs its exact wire path.
-        const canonical = if (comptime op.bedrock()) try sig.escape(a, input.path, true) else input.path;
+        const canonical = if (comptime op.bedrock() or op == .GetFunctionConfiguration) try sig.escape(a, input.path, true) else input.path;
         const auth = try sig.authorization(a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
         var extra: std.ArrayList(Header) = .empty;
         for (headers.items) |h| {

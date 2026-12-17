@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Lambda metadata", "services/lambda/root", "MaxItems > 10000", "MaxItems > 10001"),
     ("SNS standard", "services/sns/root", "name.len > 256", "name.len > 257"),
     ("SQS receipts", "services/sqs/root", "seconds > 43200", "seconds > 43201"),
     ("SQS transport", "core/client", "AmazonSQS.", "SQS."),
