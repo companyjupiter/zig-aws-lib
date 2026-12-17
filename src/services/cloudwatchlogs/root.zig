@@ -16,6 +16,36 @@ pub fn deleteLogGroup(c: *Client, a: A, group: S) !void {
 pub fn createLogStream(c: *Client, a: A, group: S, stream: S) !void {
     return c.json(a, .CreateLogStream, .{ .logGroupName = group, .logStreamName = stream }, void);
 }
+pub const GroupOptions = struct { logGroupNamePrefix: ?S = null, nextToken: ?S = null, limit: ?u32 = null };
+pub const StreamOptions = struct { logGroupName: S, logStreamNamePrefix: ?S = null, descending: ?bool = null, nextToken: ?S = null, limit: ?u32 = null };
+pub const Group = struct { logGroupName: S, arn: ?S = null, retentionInDays: ?u32 = null, storedBytes: ?u64 = null };
+pub const Stream = struct { logStreamName: S, arn: ?S = null, creationTime: ?i64 = null, lastEventTimestamp: ?i64 = null };
+pub const Groups = struct { logGroups: []const Group = &.{}, nextToken: ?S = null };
+pub const Streams = struct { logStreams: []const Stream = &.{}, nextToken: ?S = null };
+
+fn checkLimit(limit: ?u32) !void {
+    if (limit) |size| if (size == 0 or size > 50) return error.InvalidPageSize;
+}
+fn checkToken(current: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, current orelse "", token)) return error.InvalidNextToken;
+}
+pub fn describeLogGroups(c: *Client, a: A, options: GroupOptions) !Groups {
+    try checkLimit(options.limit);
+    const page = try c.json(a, .DescribeLogGroups, options, Groups);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+pub fn describeLogStreams(c: *Client, a: A, options: StreamOptions) !Streams {
+    try checkLimit(options.limit);
+    const page = try c.json(a, .DescribeLogStreams, options, Streams);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+/// Deleting a stream removes its events.
+pub fn deleteLogStream(c: *Client, a: A, group: S, stream: S) !void {
+    return c.json(a, .DeleteLogStream, .{ .logGroupName = group, .logStreamName = stream }, void);
+}
+
 fn validate(events: []const Event) !void {
     if (events.len == 0 or events.len > 10000) return error.InvalidBatchSize;
     var previous: i64 = 0;
@@ -44,4 +74,18 @@ test "Log events reject decreasing timestamps and allow ties" {
     try validate(&.{ first, first });
     try std.testing.expectError(error.InvalidTimestamp, validate(&.{ first, .{ .timestamp = 0, .message = "earlier" } }));
     try std.testing.expectError(error.InvalidTimeRange, validate(&.{ first, .{ .timestamp = 86400002, .message = "later" } }));
+}
+
+test "Log inventory page size permits 1 to 50 entries" {
+    try checkLimit(null);
+    try checkLimit(1);
+    try checkLimit(50);
+    try std.testing.expectError(error.InvalidPageSize, checkLimit(0));
+    try std.testing.expectError(error.InvalidPageSize, checkLimit(51));
+}
+test "Log inventory cursors must advance" {
+    try checkToken(null, null);
+    try checkToken("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, checkToken("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, checkToken("a", ""));
 }
