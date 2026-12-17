@@ -49,6 +49,7 @@ pub const Operation = enum {
     GetRecords,
     CreateStateMachine,
     ListStateMachines,
+    GetExecutionHistory,
     ListExecutions,
     DescribeStateMachine,
     DeleteStateMachine,
@@ -637,6 +638,7 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .CreateStateMachine },
             .{ .id = .ListStateMachines, .retry = true },
+            .{ .id = .GetExecutionHistory, .retry = true },
             .{ .id = .ListExecutions, .retry = true },
             .{ .id = .DescribeStateMachine },
             .{ .id = .DeleteStateMachine },

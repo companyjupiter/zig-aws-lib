@@ -104,6 +104,7 @@ pub const @"kinesis-get-shard-iterator" = @import("kinesis/get_shard_iterator.zi
 pub const @"kinesis-get-records" = @import("kinesis/get_records.zig");
 pub const @"stepfunctions-create-state-machine" = @import("stepfunctions/create_state_machine.zig");
 pub const @"stepfunctions-list-state-machines" = @import("stepfunctions/list_state_machines.zig");
+pub const @"stepfunctions-get-execution-history" = @import("stepfunctions/get_execution_history.zig");
 pub const @"stepfunctions-list-executions" = @import("stepfunctions/list_executions.zig");
 pub const @"stepfunctions-describe-state-machine" = @import("stepfunctions/describe_state_machine.zig");
 pub const @"stepfunctions-delete-state-machine" = @import("stepfunctions/delete_state_machine.zig");

@@ -112,7 +112,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [eventbridge](src/services/eventbridge/root.zig) | 규칙 관리 및 대상 메타데이터 조회. 사용자 지정 이벤트 버스 생성·조회·삭제, 이벤트 발행 및 항목별 실패 확인 |
 | [cloudwatchlogs](src/services/cloudwatchlogs/root.zig) | 로그 필터 조회 및 예시 메시지 매칭 검사. 로그 보존 정책 설정·해제. 로그 그룹과 스트림 목록 페이지 조회 및 스트림 삭제. 로그 그룹 생성·삭제, 스트림 생성, 로그 전송·조회 |
 | [kinesis](src/services/kinesis/root.zig) | 스트림 태그 추가·조회·삭제. 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
-| [stepfunctions](src/services/stepfunctions/root.zig) | 상태 머신과 Standard 워크플로 실행 목록 조회. 상태 머신 생성·조회·삭제 및 실행 시작·조회 |
+| [stepfunctions](src/services/stepfunctions/root.zig) | 입출력 데이터 없이 실행 기록 페이지 조회. 상태 머신과 Standard 워크플로 실행 목록 조회. 상태 머신 생성·조회·삭제 및 실행 시작·조회 |
 | [ecr](src/services/ecr/root.zig) | 이미지 태그 및 레지스트리 검사 규칙 조회. 저장소 생성·조회, 빈 저장소 삭제 및 이미지 ID 목록 조회 |
 | [codebuild](src/services/codebuild/root.zig) | 빌드 시작 및 결과·누락 ID 조회. 빌드 프로젝트 생성·목록 조회·일괄 조회·삭제 |
 | [cognito](src/services/cognito/root.zig) | 비밀 값 노출 없이 앱 클라이언트 설정 조회. Cognito 사용자 풀 생성·목록 조회·상세 조회·삭제 |

@@ -3,6 +3,22 @@ const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const HistoryEvent = struct { id: u64, previousEventId: ?u64 = null, timestamp: f64, type: S };
+pub const History = struct { events: []const HistoryEvent, nextToken: ?S = null };
+pub const HistoryOptions = struct { maxResults: u32 = 100, nextToken: ?S = null, reverseOrder: bool = false };
+
+fn historyRequest(arn: S, options: HistoryOptions) struct { executionArn: S, maxResults: u32, nextToken: ?S, reverseOrder: bool, includeExecutionData: bool } {
+    return .{ .executionArn = arn, .maxResults = options.maxResults, .nextToken = options.nextToken, .reverseOrder = options.reverseOrder, .includeExecutionData = false };
+}
+
+/// Standard workflow event metadata only. Execution input and output are excluded.
+pub fn getExecutionHistory(c: *Client, a: A, arn: S, options: HistoryOptions) !History {
+    try checkPageSize(options.maxResults);
+    const page = try c.json(a, .GetExecutionHistory, historyRequest(arn, options), History);
+    try checkToken(options.nextToken, page.nextToken);
+    return page;
+}
+
 pub const Created = struct { stateMachineArn: S };
 pub const Machine = struct { stateMachineArn: S, name: S, roleArn: S, definition: S, status: ?S = null };
 pub const Started = struct { executionArn: S };
@@ -66,4 +82,12 @@ test "Step Functions listing requires cursor progress" {
     try checkToken("a", "b");
     try std.testing.expectError(error.InvalidNextToken, checkToken("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, checkToken("a", ""));
+}
+
+test "Step Functions history excludes payloads and preserves pagination" {
+    const req = historyRequest("run", .{ .maxResults = 20, .nextToken = "more", .reverseOrder = true });
+    try std.testing.expect(!req.includeExecutionData);
+    try std.testing.expect(req.reverseOrder);
+    try std.testing.expectEqualStrings("more", req.nextToken.?);
+    try std.testing.expectEqual(20, req.maxResults);
 }

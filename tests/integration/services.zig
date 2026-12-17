@@ -1284,6 +1284,10 @@ pub fn main(init: std.process.Init) !void {
             if (machines.stateMachines.len != 1 or !eq(u8, machines.stateMachines[0].type, "STANDARD")) return error.ExpectedStandardWorkflow;
             const runs = try sf.listExecutions(&client, a, machines.stateMachines[0].stateMachineArn, .{});
             if (runs.executions.len != 1 or !eq(u8, runs.executions[0].executionArn, execution.executionArn)) return error.WrongWorkflowRun;
+            const history = try sf.getExecutionHistory(&client, a, execution.executionArn, .{});
+            if (history.events.len == 0 or !eq(u8, history.events[0].type, "ExecutionStarted")) return error.ExpectedExecutionStart;
+            try @field(catalog, "stepfunctions-get-execution-history").run(&client, a);
+            std.debug.print("PASS Step Functions history\n", .{});
             try @field(catalog, "stepfunctions-list-state-machines").run(&client, a);
             std.debug.print("PASS Step Functions execution inventory\n", .{});
         }
