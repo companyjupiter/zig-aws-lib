@@ -197,6 +197,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### Inspect CloudFront default cache policies
+
+The report resolves each default cache policy ID once and skips path-specific behaviors. Grant cloudfront:ListDistributions and cloudfront:GetCachePolicy.
+
+```sh
+python3 example/new_app.py cloudfront/list_distributions ../cdn-report
+cd ../cdn-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -537,6 +547,10 @@ zig build run
 | [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
 | [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
 | [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
+| [cloudfront/list_distributions.zig](cloudfront/list_distributions.zig) | `zig build example-cloudfront-list-distributions` |
+| [cloudfront/get_distribution.zig](cloudfront/get_distribution.zig) | `zig build example-cloudfront-get-distribution` |
+| [cloudfront/list_cache_policies.zig](cloudfront/list_cache_policies.zig) | `zig build example-cloudfront-list-cache-policies` |
+| [cloudfront/get_cache_policy.zig](cloudfront/get_cache_policy.zig) | `zig build example-cloudfront-get-cache-policy` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

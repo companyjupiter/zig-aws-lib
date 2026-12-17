@@ -9,6 +9,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CloudFront signs", "core/operations", '.host = "cloudfront.amazonaws.com", .region = "us-east-1"', '.host = "cloudfront.amazonaws.com", .region = "us-west-2"'),
+    ("CloudFront pagination", "services/cloudfront/root", '"&Type={s}"', '"&Kind={s}"'),
+    ("CloudFront legacy", "services/cloudfront/root", 'xml.text(a, behavior, "CachePolicyId")', 'xml.text(a, behavior, "TargetOriginId")'),
     ("S3 inventory", "services/s3/inventory", "options.max_buckets > 10000", "options.max_buckets >= 10000"),
     ("S3 bucket location", "services/s3/inventory", 'return "eu-west-1"', 'return "eu-west-2"'),
     ("S3 bucket versioning", "services/s3/inventory", 'status, "Suspended"', 'status, "Paused"'),

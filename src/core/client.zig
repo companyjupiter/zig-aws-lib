@@ -323,6 +323,15 @@ test "Lambda ARN paths escape percent signs again when signing" {
         try std.testing.expectEqualStrings("/functions/arn%253Aaws%253Alambda/aliases", canonical);
     }
 }
+test "CloudFront signs global inventory requests in Virginia" {
+    inline for ([_]Operation{ .ListDistributions, .GetDistribution, .ListCachePolicies, .GetCachePolicy }) |op| {
+        const host = try op.host(std.testing.allocator, "eu-west-1");
+        defer std.testing.allocator.free(host);
+        try std.testing.expectEqualStrings("cloudfront.amazonaws.com", host);
+        try std.testing.expectEqualStrings("us-east-1", op.region("eu-west-1"));
+        try std.testing.expectEqualStrings("cloudfront", op.service());
+    }
+}
 test "Route 53 global requests sign in Virginia" {
     inline for ([_]Operation{ .ListHostedZones, .GetHostedZone, .ListResourceRecordSets }) |op| {
         const host = try op.host(std.testing.allocator, "ap-northeast-2");

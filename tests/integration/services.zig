@@ -867,6 +867,22 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "s3-list-buckets").run(&client, a);
             std.debug.print("PASS S3 bucket pagination, location and versioning\n", .{});
         }
+        {
+            const cloudfront = aws.cloudfront;
+            const id_cf = init.environ_map.get("TEST_DISTRIBUTION") orelse return error.MissingDistribution;
+            const distributions = try cloudfront.listDistributions(&client, a, .{});
+            if (distributions.items.len != 1 or !eq(u8, distributions.items[0].id, id_cf)) return error.WrongDistribution;
+            const detail = try cloudfront.getDistribution(&client, a, id_cf);
+            const policy_id = detail.default_cache_policy_id orelse return error.NoCachePolicy;
+            if (!eq(u8, policy_id, distributions.items[0].default_cache_policy_id orelse "")) return error.BadCacheBehavior;
+            const cached = try cloudfront.getCachePolicy(&client, a, policy_id);
+            if (!eq(u8, cached.name, "Managed-CachingOptimized") or cached.default_ttl != 86400) return error.BadCachePolicy;
+            const managed = try cloudfront.listCachePolicies(&client, a, .{ .kind = .managed, .max_items = 1 });
+            const more_policies = try cloudfront.listCachePolicies(&client, a, .{ .kind = .managed, .max_items = 1, .marker = managed.next_marker orelse return error.MissingPolicyCursor });
+            if (managed.items.len != 1 or more_policies.items.len != 1 or eq(u8, managed.items[0].id, more_policies.items[0].id)) return error.BadPolicyPage;
+            try @field(catalog, "cloudfront-list-distributions").run(&client, a);
+            std.debug.print("PASS CloudFront distributions and managed cache policies\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

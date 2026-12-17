@@ -130,6 +130,10 @@ pub const Operation = enum {
     DeleteStack,
     CreateResolverRule,
     GetResolverRule,
+    ListDistributions,
+    GetDistribution,
+    ListCachePolicies,
+    GetCachePolicy,
     ListHostedZones,
     GetHostedZone,
     ListResourceRecordSets,
@@ -731,6 +735,17 @@ const services = [_]Service{
             .{ .id = .DescribeStacks },
             .{ .id = .UpdateStack },
             .{ .id = .DeleteStack },
+        },
+    },
+    .{
+        .name = "cloudfront",
+        .protocol = .rest,
+        .endpoint = .{ .global = .{ .host = "cloudfront.amazonaws.com", .region = "us-east-1" } },
+        .operations = &.{
+            .{ .id = .ListDistributions, .method = .GET, .retry = true },
+            .{ .id = .GetDistribution, .method = .GET, .retry = true },
+            .{ .id = .ListCachePolicies, .method = .GET, .retry = true },
+            .{ .id = .GetCachePolicy, .method = .GET, .retry = true },
         },
     },
     .{

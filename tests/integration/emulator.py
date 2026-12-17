@@ -109,6 +109,16 @@ def services(base, port, cli, env):
     platform = call("elasticbeanstalk", "list-available-solution-stacks")["SolutionStacks"][0]
     call("elasticbeanstalk", "create-environment", "--application-name", "zig-demo", "--environment-name",
          "zig-test", "--version-label", "v1", "--solution-stack-name", platform)
+    distribution = {
+        "CallerReference": "zig-demo", "Comment": "Demo", "Enabled": False,
+        "Origins": {"Quantity": 1, "Items": [{"Id": "demo", "DomainName": "examplebucket.s3.amazonaws.com",
+                                              "S3OriginConfig": {"OriginAccessIdentity": ""}}]},
+        "DefaultCacheBehavior": {"TargetOriginId": "demo", "ViewerProtocolPolicy": "redirect-to-https",
+                                 "TrustedSigners": {"Enabled": False, "Quantity": 0},
+                                 "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6"},
+    }
+    env["TEST_DISTRIBUTION"] = call("cloudfront", "create-distribution", "--distribution-config",
+                                    json.dumps(distribution))["Distribution"]["Id"]
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
