@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Athena workgroup', 'services/athena/root', 'size > 50', 'size >= 50'),
     ('Glue database', 'services/glue/root', 'size > 100', 'size >= 100'),
     ('ECS batch', 'services/ecs/root', 'clusters.len > 100', 'clusters.len > 101'),
     ("Cognito page", "services/cognito/root", "limit > 60", "limit >= 60"),
