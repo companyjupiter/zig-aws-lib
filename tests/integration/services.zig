@@ -959,6 +959,14 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "scheduler-list-schedule-groups").run(&client, a);
             std.debug.print("PASS Scheduler disabled schedule\n", .{});
         }
+        {
+            const schemas = aws.schemas;
+            const registry = try schemas.describeRegistry(&client, a, "zig-demo");
+            const definitions = try schemas.listSchemas(&client, a, registry.RegistryName, null);
+            if (definitions.Schemas.len != 1 or !eq(u8, definitions.Schemas[0].SchemaName, "Order") or definitions.Schemas[0].VersionCount != 1) return error.WrongSchema;
+            try @field(catalog, "schemas-list-registries").run(&client, a);
+            std.debug.print("PASS EventBridge registry and schema versions\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
