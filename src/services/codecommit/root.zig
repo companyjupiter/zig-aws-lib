@@ -4,6 +4,28 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const Branches = struct { branches: []const S = &.{}, nextToken: ?S = null };
+pub const Branch = struct { branchName: S, commitId: S };
+pub const Commit = struct { commitId: S, treeId: S, parents: []const S = &.{}, message: ?S = null };
+fn progress(previous: ?S, next: ?S) !void {
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, previous orelse "")) return error.InvalidNextToken;
+}
+pub fn listBranches(c: *Client, a: A, repo: S, token: ?S) !Branches {
+    try validateName(repo);
+    const page = try c.json(a, .ListBranches, .{ .repositoryName = repo, .nextToken = token }, Branches);
+    try progress(token, page.nextToken);
+    return page;
+}
+pub fn getBranch(c: *Client, a: A, repo: S, name: S) !Branch {
+    try validateName(repo);
+    if (name.len == 0) return error.InvalidBranch;
+    return (try c.json(a, .GetBranch, .{ .repositoryName = repo, .branchName = name }, struct { branch: Branch })).branch;
+}
+pub fn getCommit(c: *Client, a: A, repo: S, id: S) !Commit {
+    try validateName(repo);
+    if (id.len == 0) return error.InvalidCommit;
+    return (try c.json(a, .GetCommit, .{ .repositoryName = repo, .commitId = id }, struct { commit: Commit })).commit;
+}
 pub const CreateOptions = struct { repositoryName: S, repositoryDescription: ?S = null, kmsKeyId: ?S = null };
 pub const Repository = struct { repositoryId: S, repositoryName: S, repositoryDescription: ?S = null, defaultBranch: ?S = null, cloneUrlHttp: ?S = null, cloneUrlSsh: ?S = null, Arn: ?S = null };
 const Response = struct { repositoryMetadata: Repository };
@@ -33,11 +55,19 @@ pub fn getRepository(c: *Client, a: A, name: S) !Repository {
 }
 
 pub fn listRepositories(c: *Client, a: A, options: ListOptions) !Page {
-    return c.json(a, .ListRepositories, options, Page);
+    const page = try c.json(a, .ListRepositories, options, Page);
+    try progress(options.nextToken, page.nextToken);
+    return page;
 }
 
 pub fn deleteRepository(c: *Client, a: A, name: S) !?S {
     try validateName(name);
     const r = try c.json(a, .CodeCommitDeleteRepository, .{ .repositoryName = name }, struct { repositoryId: ?S = null });
     return r.repositoryId;
+}
+
+test "CodeCommit listing cursors advance" {
+    try progress("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
 }

@@ -194,6 +194,9 @@ def services(base, port, cli, env):
     wait_map(call("servicediscovery", "register-instance", "--service-id", service_id, "--instance-id", "worker",
                   "--attributes", "stage=test")["OperationId"])
     env["TEST_MAP_NS"] = ns_id
+    call("codecommit", "create-repository", "--repository-name", "zig-source")
+    call("codecommit", "put-file", "--repository-name", "zig-source", "--branch-name", "main",
+         "--file-path", "demo.txt", "--file-content", "ZGVtbw==")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

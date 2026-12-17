@@ -617,6 +617,16 @@ cd ../cloudmap-demo
 zig build run
 ```
 
+### CodeCommit 브랜치별 최신 커밋 확인
+
+codecommit:ListRepositories, codecommit:ListBranches, codecommit:GetBranch, codecommit:GetCommit 권한으로 저장소별 브랜치의 최신 커밋 ID와 부모 수를 조회합니다. 개별 예제에서는 zig-source와 main을 교체하세요.
+
+```sh
+python3 example/new_app.py codecommit/list_branches ../codecommit-demo
+cd ../codecommit-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -862,6 +872,9 @@ zig build run
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |
 | [codecommit/get_repository.zig](codecommit/get_repository.zig) | `zig build example-codecommit-get-repository` |
+| [codecommit/list_branches.zig](codecommit/list_branches.zig) | `zig build example-codecommit-list-branches` |
+| [codecommit/get_branch.zig](codecommit/get_branch.zig) | `zig build example-codecommit-get-branch` |
+| [codecommit/get_commit.zig](codecommit/get_commit.zig) | `zig build example-codecommit-get-commit` |
 | [codecommit/list_repositories.zig](codecommit/list_repositories.zig) | `zig build example-codecommit-list-repositories` |
 | [codecommit/delete_repository.zig](codecommit/delete_repository.zig) | `zig build example-codecommit-delete-repository` |
 | [codedeploy/create_application.zig](codedeploy/create_application.zig) | `zig build example-codedeploy-create-application` |

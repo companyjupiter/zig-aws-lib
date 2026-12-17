@@ -424,7 +424,16 @@ pub fn main(init: std.process.Init) !void {
             const detail_repo = try cc.getRepository(&client, a, "zig-demo");
             if (!eq(u8, created.repositoryId, detail_repo.repositoryId)) return error.WrongCodeCommitRepository;
             const listing = try cc.listRepositories(&client, a, .{});
-            if (listing.repositories.len != 1 or !eq(u8, listing.repositories[0].repositoryId, created.repositoryId)) return error.MissingCodeCommitRepository;
+            for (listing.repositories) |item| {
+                if (eq(u8, item.repositoryId, created.repositoryId)) break;
+            } else return error.MissingCodeCommitRepository;
+            const branches = try cc.listBranches(&client, a, "zig-source", null);
+            if (branches.branches.len != 1) return error.ExpectedBranch;
+            const branch = try cc.getBranch(&client, a, "zig-source", branches.branches[0]);
+            const commit = try cc.getCommit(&client, a, "zig-source", branch.commitId);
+            if (!eq(u8, branch.branchName, "main") or !eq(u8, commit.commitId, branch.commitId) or commit.treeId.len == 0) return error.WrongCommit;
+            try @field(catalog, "codecommit-list-branches").run(&client, a);
+            std.debug.print("PASS CodeCommit branch and commit inventory\n", .{});
             const deleted = try cc.deleteRepository(&client, a, "zig-demo") orelse return error.MissingCodeCommitRepository;
             if (!eq(u8, deleted, created.repositoryId)) return error.WrongCodeCommitRepository;
             std.debug.print("PASS CodeCommit repository lifecycle\n", .{});
