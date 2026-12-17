@@ -114,3 +114,13 @@ if (tables.LastEvaluatedTableName) |name| {
 - 이미 검증한 전송 계층에는 `sigv4.signPrepared`를 사용할 수 있습니다. 메서드와 인코딩된 경로·질의, 소문자로 정렬한 헤더, 임시 세션 헤더, 날짜와 서비스는 호출자가 준비합니다. 값 양끝 공백을 제거하며 서명 도중 할당이 실패하면 `OutOfMemory`를 반환합니다.
 - 고정 버퍼를 사용하는 경우 `credentialScope`, `stringToSign`, `deriveSigningKey`, `signWithKey`, `authorizationHeader`를 순서대로 사용할 수 있습니다. 출력 공간이 모자라면 `NoSpaceLeft`가 반환됩니다. 파생 키는 사용 후 지우세요.
 - ElastiCache 복제 그룹에는 `iam.elastiCache`, 서버리스 캐시에는 `iam.elastiCacheServerless`를 사용합니다. 서버리스 호출에는 캐시 이름을 넘깁니다.
+
+## 테스트와 뮤테이션 검사
+
+라이브러리 사용에는 Zig만 필요합니다. 저장소 전체 검사는 Python 3.9 이상도 사용합니다.
+
+- `zig build test`는 단위 테스트와 예제 빌드, 뮤테이션 검사를 실행합니다.
+- `zig build unit`은 개발 중 단위 테스트만 빠르게 실행합니다.
+- `zig build mutation`은 호스트의 기본 디버그 설정에서 원본을 실행하고 각 테스트에 지정한 변이를 임시 복사본에 하나씩 적용합니다. 최대 세 프로세스가 동시에 실행됩니다.
+
+테스트를 추가할 때 [검사 목록](tools/mutate.py)의 `CASES`에 고유한 테스트 이름 접두사, 구현 모듈, 교체할 코드, 대체 코드를 추가하세요. 원본이 통과하고 지정한 테스트가 변이를 검출해야 합니다. 등록 누락, 교체 위치 불일치, 빌드 오류, 비정상 종료는 검사를 통과하지 못합니다. 검출률의 분모는 명시적으로 선택한 변이 수입니다.

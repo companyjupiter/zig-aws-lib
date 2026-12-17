@@ -6,7 +6,7 @@ pub const Parameter = struct { Name: S, Value: S, Type: S };
 
 pub fn getParameter(c: *api.Client, a: std.mem.Allocator, name: S, decrypt: bool) !S {
     const response = try c.json(a, .GetParameter, .{ .Name = name, .WithDecryption = decrypt }, struct { Parameter: struct { Name: S, Value: S } });
-    if (!std.mem.eql(u8, response.Parameter.Name, name)) return error.InvalidParameter;
+    try verifyName(name, response.Parameter.Name);
     return response.Parameter.Value;
 }
 
@@ -24,4 +24,13 @@ pub fn getParametersByPath(c: *api.Client, a: std.mem.Allocator, path: S, decryp
         next = token;
     }
     return error.TooManyPages;
+}
+
+fn verifyName(requested: S, received: S) !void {
+    if (!std.mem.eql(u8, requested, received)) return error.InvalidParameter;
+}
+
+test "SSM parameter names must match the request exactly" {
+    try verifyName("/app/config", "/app/config");
+    try std.testing.expectError(error.InvalidParameter, verifyName("/app/config", "/app/config-old"));
 }

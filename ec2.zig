@@ -67,7 +67,7 @@ test "EC2 reads only complete reservations and direct instance fields" {
     defer arena.deinit();
     const a = arena.allocator();
     const empty = try parse(a, try q.root(a, "<r><reservationSet/><nextToken>t&amp;+</nextToken></r>", "r"));
-    try std.testing.expectEqualStrings("t&+", empty.next_token.?);
+    try std.testing.expectEqualStrings("t&+", empty.next_token orelse return error.MissingNextToken);
     try std.testing.expectEqual(@as(usize, 0), empty.instances.len);
     const nested = try q.root(a, "<r><reservationSet><item><instancesSet><item><groupSet><instanceId>bad</instanceId></groupSet></item></instancesSet></item></reservationSet></r>", "r");
     try std.testing.expectError(error.MissingField, parse(a, nested));

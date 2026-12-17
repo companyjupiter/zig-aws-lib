@@ -4,5 +4,5 @@
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0xae48843b43ffa9ca,
     .dependencies = .{},
-    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "client.zig", "bedrock.zig", "costexplorer.zig", "dynamodb.zig", "ec2.zig", "query.zig", "sts.zig", "xml.zig", "iam.zig", "kms.zig", "s3.zig", "ssm.zig", "secretsmanager.zig", "sigv4.zig", "examples/quickstart/main.zig", "README.md", ".gitignore", "LICENSE" },
+    .paths = .{ "build.zig", "tools/mutate.py", "build.zig.zon", "root.zig", "client.zig", "bedrock.zig", "costexplorer.zig", "dynamodb.zig", "ec2.zig", "query.zig", "sts.zig", "xml.zig", "iam.zig", "kms.zig", "s3.zig", "ssm.zig", "secretsmanager.zig", "sigv4.zig", "examples/quickstart/main.zig", "README.md", ".gitignore", "LICENSE" },
 }

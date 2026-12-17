@@ -21,7 +21,13 @@ pub fn build(b: *std.Build) void {
             .imports = &.{.{ .name = "aws", .module = aws }},
         }),
     });
-    const check = b.step("test", "Run offline tests and compile the example");
+    const mutations = b.addSystemCommand(&.{"python3"});
+    mutations.addFileArg(b.path("tools/mutate.py"));
+    mutations.addArg(b.graph.zig_exe);
+    b.step("mutation", "Check one targeted mutation per Zig test").dependOn(&mutations.step);
+    b.step("unit", "Run only Zig unit tests").dependOn(&tests.step);
+    const check = b.step("test", "Run unit and mutation tests and compile examples");
+    check.dependOn(&mutations.step);
     check.dependOn(&tests.step);
     check.dependOn(&example.step);
     b.default_step.dependOn(check);
