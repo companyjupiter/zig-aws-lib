@@ -929,6 +929,17 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "kinesisvideo-list-streams").run(&client, a);
             std.debug.print("PASS Kinesis Video retention and endpoint\n", .{});
         }
+        {
+            const backup = aws.backup;
+            const vaults = try backup.listBackupVaults(&client, a, .{});
+            if (vaults.BackupVaultList.len != 1) return error.ExpectedVault;
+            const vault = try backup.describeBackupVault(&client, a, vaults.BackupVaultList[0].BackupVaultName);
+            if (!eq(u8, vault.BackupVaultName, "zig-demo") or vault.EncryptionKeyArn == null) return error.WrongVault;
+            const points = try backup.listRecoveryPointsByBackupVault(&client, a, vault.BackupVaultName, .{});
+            if (points.RecoveryPoints.len != 0) return error.UnexpectedRecoveryPoint;
+            try @field(catalog, "backup-list-backup-vaults").run(&client, a);
+            std.debug.print("PASS AWS Backup vault inventory and empty recovery list\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

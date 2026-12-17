@@ -267,6 +267,16 @@ cd ../video-report
 zig build run
 ```
 
+### Inspect AWS Backup vaults
+
+Grant backup:ListBackupVaults and backup:DescribeBackupVault to report lock status and recovery point counts. A null value means the field was absent.
+
+```sh
+python3 example/new_app.py backup/list_backup_vaults ../vault-report
+cd ../vault-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -632,6 +642,9 @@ zig build run
 | [kinesisvideo/list_streams.zig](kinesisvideo/list_streams.zig) | `zig build example-kinesisvideo-list-streams` |
 | [kinesisvideo/describe_stream.zig](kinesisvideo/describe_stream.zig) | `zig build example-kinesisvideo-describe-stream` |
 | [kinesisvideo/get_data_endpoint.zig](kinesisvideo/get_data_endpoint.zig) | `zig build example-kinesisvideo-get-data-endpoint` |
+| [backup/list_backup_vaults.zig](backup/list_backup_vaults.zig) | `zig build example-backup-list-backup-vaults` |
+| [backup/describe_backup_vault.zig](backup/describe_backup_vault.zig) | `zig build example-backup-describe-backup-vault` |
+| [backup/list_recovery_points_by_backup_vault.zig](backup/list_recovery_points_by_backup_vault.zig) | `zig build example-backup-list-recovery-points-by-backup-vault` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

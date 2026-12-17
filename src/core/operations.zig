@@ -269,6 +269,9 @@ pub const Operation = enum {
     VideoListStreams,
     VideoDescribeStream,
     GetDataEndpoint,
+    ListBackupVaults,
+    DescribeBackupVault,
+    ListRecoveryPointsByBackupVault,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1066,6 +1069,15 @@ const services = [_]Service{
             .{ .id = .VideoListStreams, .action = "ListStreams", .retry = true },
             .{ .id = .VideoDescribeStream, .action = "DescribeStream", .retry = true },
             .{ .id = .GetDataEndpoint, .retry = true },
+        },
+    },
+    .{
+        .name = "backup",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListBackupVaults, .method = .GET, .retry = true },
+            .{ .id = .DescribeBackupVault, .method = .GET, .retry = true },
+            .{ .id = .ListRecoveryPointsByBackupVault, .method = .GET, .retry = true },
         },
     },
     .{
