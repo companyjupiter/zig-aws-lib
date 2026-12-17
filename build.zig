@@ -181,6 +181,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "codebuild-batch-get-projects",
         "codebuild-delete-project",
         "cognito-create-user-pool",
+        "cognito-list-user-pool-clients",
+        "cognito-describe-user-pool-client",
         "cognito-list-user-pools",
         "cognito-describe-user-pool",
         "cognito-delete-user-pool",

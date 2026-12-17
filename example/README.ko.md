@@ -627,6 +627,16 @@ cd ../codecommit-demo
 zig build run
 ```
 
+### Cognito 앱 클라이언트 확인
+
+cognito-idp:ListUserPools, cognito-idp:ListUserPoolClients, cognito-idp:DescribeUserPoolClient 권한으로 앱 설정을 조회합니다. 비밀 값은 출력하지 않으며 null은 응답에 설정이 없다는 뜻입니다. 개별 예제에서는 풀과 클라이언트 ID를 교체하세요.
+
+```sh
+python3 example/new_app.py cognito/list_user_pool_clients ../cognito-demo
+cd ../cognito-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -793,6 +803,8 @@ zig build run
 | [codebuild/batch_get_projects.zig](codebuild/batch_get_projects.zig) | `zig build example-codebuild-batch-get-projects` |
 | [codebuild/delete_project.zig](codebuild/delete_project.zig) | `zig build example-codebuild-delete-project` |
 | [cognito/create_user_pool.zig](cognito/create_user_pool.zig) | `zig build example-cognito-create-user-pool` |
+| [cognito/list_user_pool_clients.zig](cognito/list_user_pool_clients.zig) | `zig build example-cognito-list-user-pool-clients` |
+| [cognito/describe_user_pool_client.zig](cognito/describe_user_pool_client.zig) | `zig build example-cognito-describe-user-pool-client` |
 | [cognito/list_user_pools.zig](cognito/list_user_pools.zig) | `zig build example-cognito-list-user-pools` |
 | [cognito/describe_user_pool.zig](cognito/describe_user_pool.zig) | `zig build example-cognito-describe-user-pool` |
 | [cognito/delete_user_pool.zig](cognito/delete_user_pool.zig) | `zig build example-cognito-delete-user-pool` |

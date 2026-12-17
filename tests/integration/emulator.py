@@ -197,6 +197,10 @@ def services(base, port, cli, env):
     call("codecommit", "create-repository", "--repository-name", "zig-source")
     call("codecommit", "put-file", "--repository-name", "zig-source", "--branch-name", "main",
          "--file-path", "demo.txt", "--file-content", "ZGVtbw==")
+    pool_id = call("cognito-idp", "create-user-pool", "--pool-name", "zig-clients")["UserPool"]["Id"]
+    call("cognito-idp", "create-user-pool-client", "--user-pool-id", pool_id, "--client-name", "zig-web",
+         "--enable-token-revocation", "--no-generate-secret")
+    env["TEST_APP_POOL"] = pool_id
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

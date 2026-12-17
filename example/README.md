@@ -627,6 +627,16 @@ cd ../codecommit-demo
 zig build run
 ```
 
+### Review Cognito app clients
+
+Grant cognito-idp:ListUserPools, cognito-idp:ListUserPoolClients and cognito-idp:DescribeUserPoolClient. The report omits client secrets. A null flag means the response omitted the setting. Replace the pool and client IDs in the individual example.
+
+```sh
+python3 example/new_app.py cognito/list_user_pool_clients ../cognito-demo
+cd ../cognito-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -793,6 +803,8 @@ zig build run
 | [codebuild/batch_get_projects.zig](codebuild/batch_get_projects.zig) | `zig build example-codebuild-batch-get-projects` |
 | [codebuild/delete_project.zig](codebuild/delete_project.zig) | `zig build example-codebuild-delete-project` |
 | [cognito/create_user_pool.zig](cognito/create_user_pool.zig) | `zig build example-cognito-create-user-pool` |
+| [cognito/list_user_pool_clients.zig](cognito/list_user_pool_clients.zig) | `zig build example-cognito-list-user-pool-clients` |
+| [cognito/describe_user_pool_client.zig](cognito/describe_user_pool_client.zig) | `zig build example-cognito-describe-user-pool-client` |
 | [cognito/list_user_pools.zig](cognito/list_user_pools.zig) | `zig build example-cognito-list-user-pools` |
 | [cognito/describe_user_pool.zig](cognito/describe_user_pool.zig) | `zig build example-cognito-describe-user-pool` |
 | [cognito/delete_user_pool.zig](cognito/delete_user_pool.zig) | `zig build example-cognito-delete-user-pool` |
