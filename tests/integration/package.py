@@ -1,5 +1,6 @@
 """Install a local archive in a clean consumer and check its credential boundary."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,7 @@ def check(directory, mutated):
     ignore = shutil.ignore_patterns(".zig-cache", "zig-out", "__pycache__")
     shutil.copytree(ROOT / "example", consumer, ignore=ignore)
     package.mkdir()
-    for name in ("build.zig", "build.zig.zon", "LICENSE", "README.md", ".gitignore"):
+    for name in ("build.zig", "build.zig.zon", "LICENSE", "README.md", "README.ko.md", ".gitignore"):
         shutil.copy2(ROOT / name, package)
     for name in ("src", "example", "tests"):
         shutil.copytree(ROOT / name, package / name, ignore=ignore)
@@ -39,6 +40,13 @@ def check(directory, mutated):
             sys.exit("Consumer missed credential mutation\n" + result.stderr)
     elif result.returncode:
         sys.exit(result.stderr)
+    else:
+        help_text = subprocess.check_output([ZIG, "build", "--help"], cwd=consumer, text=True)
+        commands = set(re.findall(r"^  example-([a-z0-9-]+) ", help_text, re.M))
+        ran = set(re.findall(r"^([a-z0-9-]+) \(offline\)$", result.stderr, re.M))
+        files = {p.parent.name + "-" + p.stem.replace("_", "-") for p in (ROOT / "example").glob("*/*.zig")}
+        if not files or commands != files or ran != files:
+            sys.exit(f"Example mismatch: commands {commands ^ files}, executed {ran ^ files}")
 
 
 for mutated in (False, True):

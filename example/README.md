@@ -1,30 +1,63 @@
-# AWS 호출 예제
+# AWS examples by operation
 
-저장소 루트에서 `zig build examples`를 실행하거나, 이 디렉터리에서 `zig build run`을 실행하세요. Zig 0.17.1을 사용합니다.
+English · [한국어](README.ko.md)
 
-[main.zig](main.zig)는 자격 증명을 설정하지 않은 클라이언트로 각 요청을 만들고 `MissingCredentials`가 반환되는지 확인합니다. 로컬에서 서명할 때만 예제용 키를 사용합니다. 실제 AWS 응답과 권한은 확인하지 않습니다.
+Run any single example from the repository root with Zig 0.17.1.
 
-| 파일 | 사용 예시 |
+```sh
+zig build example-s3-put-object
+zig build example-dynamodb-get-item
+zig build example-s3-presign-download
+zig build examples  # all examples
+```
+
+The same individual commands work inside `example/`. Run `zig build run` there for all examples. The [catalog](catalog.zig) and [build steps](../build.zig) serve both projects.
+
+The [runner](main.zig) verifies that service calls return MissingCredentials before network access. It uses dummy credentials only for local signing. This checks neither AWS permissions nor live responses.
+
+Each run function takes a client and an arena allocator. The S3 file example hashes build.zig in the working directory. DynamoDB examples assume a string partition key named pk.
+
+| Source | Command |
 | --- | --- |
-| [credentials.zig](credentials.zig) | 직접 인증, 공급자 연결, S3 다운로드·업로드 URL과 KMS 암호화 |
-| [s3.zig](s3.zig) | 바이트·파일 업로드, 다운로드, 체크섬, 목록, 삭제. 파일 예제는 현재 디렉터리의 build.zig를 읽습니다. |
-| [dynamodb.zig](dynamodb.zig) | 문자열 파티션 키 pk로 읽기·쓰기·수정·삭제, Query, Scan, 테이블 목록과 다음 페이지 |
-| [sts.zig](sts.zig) | 호출자 계정 확인, 역할 전환 |
-| [ec2.zig](ec2.zig) | 인스턴스 ID와 상태 조회 |
-| [ssm.zig](ssm.zig) | 단일 파라미터와 하위 경로 복호화 조회 |
-| [secretsmanager.zig](secretsmanager.zig) | 현재 비밀값 조회 |
-| [kms.zig](kms.zig) | 신뢰하는 키 ARN과 암호화 문맥을 사용한 복호화, 평문 지우기 |
-| [iam.zig](iam.zig) | RDS, ElastiCache 복제 그룹과 서버리스 토큰 |
-| [bedrock.zig](bedrock.zig) | Converse와 InvokeModel |
-| [costexplorer.zig](costexplorer.zig) | 서비스별 비용 조회 |
-| [client.zig](client.zig) | 저수준 request, json, jsonAt |
-| [sigv4.zig](sigv4.zig) | URI 인코딩, 정렬된 헤더, 고정 버퍼로 서명 재현 |
+| [bedrock/converse.zig](bedrock/converse.zig) | `zig build example-bedrock-converse` |
+| [bedrock/invoke_model.zig](bedrock/invoke_model.zig) | `zig build example-bedrock-invoke-model` |
+| [client/json.zig](client/json.zig) | `zig build example-client-json` |
+| [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
+| [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
+| [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
+| [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
+| [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
+| [dynamodb/list_tables.zig](dynamodb/list_tables.zig) | `zig build example-dynamodb-list-tables` |
+| [dynamodb/put_item.zig](dynamodb/put_item.zig) | `zig build example-dynamodb-put-item` |
+| [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
+| [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
+| [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
+| [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
+| [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
+| [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
+| [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
+| [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
+| [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
+| [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
+| [s3/presign_download.zig](s3/presign_download.zig) | `zig build example-s3-presign-download` |
+| [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
+| [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
+| [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
+| [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
+| [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
+| [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
+| [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |
+| [sts/get_caller_identity.zig](sts/get_caller_identity.zig) | `zig build example-sts-get-caller-identity` |
 
-## 실제 프로젝트에서 사용하기
+## Use a single operation in an application
 
-[빌드 설정](build.zig)과 [의존성](build.zig.zon)을 참고해 aws 모듈을 연결한 뒤 필요한 함수만 복사하세요. 전체 예제 실행기에 실제 키를 넣지 마세요. 쓰기와 삭제는 리소스를 변경하고 모델 호출과 비용 조회에는 요금이 발생할 수 있습니다.
+Connect the aws module using the [build script](build.zig) and [manifest](build.zig.zon). Copy only the operation you need. Keep real credentials out of the example runner. Writes and deletes change resources, and inference or cost queries may incur charges.
 
-다음 함수는 호출자가 제공한 자격 증명으로 계정만 조회합니다.
+This function reads the account ID using caller-supplied credentials.
 
 ```zig
 const std = @import("std");
@@ -35,6 +68,6 @@ pub fn account(init: std.process.Init, credentials: aws.Credentials) !void {
     defer client.deinit();
     client.credentials = credentials;
     const identity = try aws.sts.getCallerIdentity(&client, init.arena.allocator());
-    std.debug.print("{s}\\n", .{identity.account});
+    std.debug.print("{s}\n", .{identity.account});
 }
 ```

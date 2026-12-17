@@ -13,6 +13,7 @@ pub fn build(b: *std.Build) void {
         }),
     });
     exe.root_module.addImport("aws", dep.module("aws"));
+    @import("zig_aws_lib").addExampleSteps(b, exe);
     const run = b.addRunArtifact(exe);
     b.step("run", "Run all examples offline").dependOn(&run.step);
     b.installArtifact(exe);

@@ -1,32 +1,36 @@
 # zig-aws-lib
 
-Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패키지 식별자는 `zig_aws_lib`, 모듈 이름은 `aws`입니다. 외부 패키지와 AWS CLI가 필요 없습니다.
+English · [한국어](README.ko.md)
 
-## 1분 안에 실행하기
+An AWS client built with the Zig 0.17.1 standard library. The package is called `zig_aws_lib` and exports the `aws` module. No AWS CLI or third-party packages are required.
 
-Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](example/README.md)를 실행할 수 있습니다.
+## Run an example
+
+With repository read access, clone the project and pick a command from the [example index](example/README.md).
 
 ```sh
 git clone https://github.com/companyjupiter/zig-aws-lib.git
-cd zig-aws-lib/example
-zig build run
+cd zig-aws-lib
+zig build example-s3-put-object
+zig build example-dynamodb-get-item
+zig build examples  # all examples
 ```
 
-서비스 요청은 인증 단계에서 멈추며, 서명·토큰 예제에는 가짜 자격 증명을 사용합니다. AWS 계정이나 네트워크 연결은 실행에 필요 없습니다. 저장소 루트에서 아래 명령으로 전체 테스트를 실행합니다.
+Service examples stop at the credential check. Signing examples use dummy credentials locally. After cloning, the examples need no network access or AWS account. Run the full suite from the repository root.
 
 ```sh
 zig build test
 ```
 
-## 내 프로젝트에 추가하기
+## Add the library to a project
 
-라이브러리 압축 파일이 있다면 프로젝트 루트에서 다음 명령으로 의존성을 등록합니다.
+From the project root, install a local archive with the following command.
 
 ```sh
 zig fetch --save=zig_aws_lib /path/to/zig-aws-lib-0.3.0-dev.tar.gz
 ```
 
-압축 파일 루트에 `build.zig`와 `build.zig.zon`이 있습니다. 직접 압축을 풀 때는 비어 있는 디렉터리를 지정하세요. 디렉터리로 연결하려면 소비 프로젝트 옆에 `zig-aws-lib`라는 이름으로 놓고 아래 의존성을 `build.zig.zon`에 추가합니다.
+The archive contains build.zig and build.zig.zon at the package root. If you unpack it, use an empty directory. For a local checkout named zig-aws-lib next to your project, use this dependency in build.zig.zon.
 
 ```zig
 .dependencies = .{
@@ -34,20 +38,22 @@ zig fetch --save=zig_aws_lib /path/to/zig-aws-lib-0.3.0-dev.tar.gz
 },
 ```
 
-소비 프로젝트의 `build.zig`에서 모듈을 연결합니다.
+Connect the module in your build.zig.
 
 ```zig
 const dep = b.dependency("zig_aws_lib", .{ .target = target, .optimize = optimize });
 exe.root_module.addImport("aws", dep.module("aws"));
 ```
 
+Then import it in your source.
+
 ```zig
 const aws = @import("aws");
 ```
 
-## S3에 문자열 올리기
+## Upload text to S3
 
-인증을 설정한 클라이언트와 아레나 할당자를 전달합니다. 다음 함수는 실제로 S3에 쓰며, 같은 키가 이미 있으면 덮어쓰지 않습니다. 버킷 리전과 클라이언트 리전을 일치시키세요.
+Pass a configured client and an arena allocator. This function writes to S3 and refuses to overwrite an existing key. Use the bucket's region.
 
 ```zig
 const std = @import("std");
@@ -59,31 +65,31 @@ pub fn uploadHello(client: *aws.Client, a: std.mem.Allocator, name: []const u8) 
 }
 ```
 
-`putBytes`는 문자열과 바이너리 데이터(`[]const u8`)를 받으며 SHA-256을 자동 계산합니다. 호출이 끝날 때까지 데이터를 변경하지 마세요. `putObject`와 동일하게 `.encryption`과 `.mtime`을 지원합니다. 두 함수 모두 기본값은 덮어쓰기 허용입니다.
+`putBytes` takes a string or binary slice (`[]const u8`) and computes SHA-256. Keep the bytes unchanged until the call returns. Both upload methods support `.encryption` and `.mtime` and allow overwrites by default.
 
-## 소스 구조
+## Source layout
 
-공개 진입점은 [src/root.zig](src/root.zig)입니다. [core](src/core)는 클라이언트·인증·서명을, [protocol](src/protocol)은 JSON·Query·XML 처리를 담당합니다. [services](src/services)의 각 서비스는 root.zig에서 공개 API를 정의합니다.
+[src/root.zig](src/root.zig) exports the public API. [Core](src/core) contains the client, credentials and signing. [Protocol](src/protocol) handles JSON, Query and XML. Each [service](src/services) exposes its API through root.zig.
 
-## 제공 기능
+## Supported operations
 
-| 모듈 | 기능 |
+| Module | Operations |
 | --- | --- |
-| [s3](src/services/s3/root.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
-| [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
-| [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
-| [kms](src/services/kms/root.zig) | 대칭 키 복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
-| [iam](src/services/iam/root.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
-| [dynamodb](src/services/dynamodb/root.zig) | `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
-| [sts](src/services/sts/root.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
-| [ec2](src/services/ec2/root.zig) | `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
-| [bedrock](src/services/bedrock/root.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 `invokeModel`의 비스트리밍 JSON 요청과 응답 |
-| [costexplorer](src/services/costexplorer/root.zig) | [GetCostAndUsage](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html)의 기간·지표·필터·그룹·페이지 토큰. 금액과 단위는 원문 문자열로 유지 |
-| [sigv4](src/core/sigv4.zig) | 헤더 서명, URI 인코딩, 시각과 서명 키 계산. [AWS 서명 예제](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-query-string-auth.html)로 대조 |
+| [s3](src/services/s3/root.zig) | List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
+| [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
+| [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
+| [kms](src/services/kms/root.zig) | Decrypt with a symmetric key and verify the returned key against a trusted ARN. |
+| [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
+| [dynamodb](src/services/dynamodb/root.zig) | Get, put, update and delete items, list tables, query and scan. |
+| [sts](src/services/sts/root.zig) | Call GetCallerIdentity or AssumeRole in the client region. The caller decides when to use the returned credentials. |
+| [ec2](src/services/ec2/root.zig) | Read one page of instance IDs, states, types, owners, names and IP addresses. |
+| [bedrock](src/services/bedrock/root.zig) | Send non-streaming JSON requests with [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) and InvokeModel. |
+| [costexplorer](src/services/costexplorer/root.zig) | Use [GetCostAndUsage](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html) with filters, groups and pagination. Values retain their original precision and units. |
+| [sigv4](src/core/sigv4.zig) | Sign headers, encode URIs and derive signing keys. Checked against an [AWS example](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-query-string-auth.html). |
 
-## 한 페이지씩 읽기
+## Pagination
 
-인증을 설정한 `client`와 아레나 할당자 `a`가 있으면 다음과 같이 호출합니다. 페이지를 해제하기 전에 다음 요청에 쓸 토큰을 보관하세요.
+Keep the next token alive when releasing the page arena.
 
 ```zig
 const tables = try aws.dynamodb.listTables(&client, a, .{ .Limit = 10 });
@@ -95,39 +101,39 @@ if (tables.LastEvaluatedTableName) |name| {
 }
 ```
 
-- DynamoDB의 항목 요청은 AWS 필드명을 가진 Zig 구조체나 `std.json.Value`로 전달합니다. 숫자는 `.{ .N = "42" }`처럼 표현합니다. Query와 Scan은 응답의 `LastEvaluatedKey`를 같은 작업의 `ExclusiveStartKey`에 전달합니다.
-- EC2는 `next_token`, Cost Explorer는 `NextPageToken`을 같은 요청에 넣어 다음 페이지를 받습니다. Cost Explorer는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표별 금액은 예를 들어 `result.Total.map.get("UnblendedCost")`로 조회합니다.
-- Bedrock은 인코딩 전 모델 ID와 요청 구조체를 받습니다. 응답은 `std.json.Value`입니다. 모델 호출과 비용 조회는 요금이 발생할 수 있습니다. 이 두 작업과 DynamoDB 쓰기, AssumeRole은 자동 재시도하지 않습니다.
+- DynamoDB accepts Zig structs with AWS field names or `std.json.Value`. Encode numbers as `.{ .N = "42" }`. For Query and Scan, pass LastEvaluatedKey as ExclusiveStartKey.
+- Pass EC2's next_token or Cost Explorer's NextPageToken to the same operation. Cost Explorer signs in us-east-1 and excludes the end date. Look up a metric with `result.Total.map.get("UnblendedCost")`.
+- Bedrock accepts an unescaped model ID and a request struct. It returns `std.json.Value`. Inference and cost queries may incur charges. The client does not retry these calls, DynamoDB writes or AssumeRole.
 
-## 사용 계약
+## Runtime behavior
 
-- 클라이언트 한 개는 한 리전에서 순차 사용합니다. `Client.init` 후 `defer client.deinit()`을 등록합니다. AWS 상용 리전의 HTTPS 주소를 사용합니다.
-- `client.credentials`에 자격 증명을 제공하거나 `client.provider`에 갱신 가능한 [공급자](src/core/client.zig)를 연결합니다. 둘 다 지정하면 직접 제공한 값이 우선합니다. 둘 다 없으면 네트워크 접근 전에 `MissingCredentials`를 반환합니다. 자격 증명·공급자·리전 문자열의 수명은 호출자가 관리합니다. 환경 변수·로컬 프로필·메타데이터를 자동으로 조회하지 않습니다.
-- 요청과 응답에는 호출자가 제공한 아레나를 사용합니다. 버킷을 만든 아레나는 버킷의 수명 동안 유지합니다. 비밀값과 응답 본문은 짧은 수명의 전용 메모리에서 다루고 평문과 임시 URL을 로그에 남기지 마세요.
-- STS와 EC2 응답은 DTD가 없는 XML로 처리합니다. 루트 깊이를 0으로 세어 깊이 48, 문서당 요소 20만 개, 요소당 속성과 네임스페이스 선언 합계 64개까지 허용합니다. 크기 제한을 넘긴 EC2 요청은 `max_results`를 줄여 다시 호출하세요.
-- 0.2.0-dev에서 저수준 `Client.request`의 본문 필드가 `.json`에서 `.body`로 바뀌었습니다. 서비스별 함수에서는 직렬화를 직접 할 필요가 없습니다.
-- `getObject` 등 단일 응답은 최대 8 MiB입니다. 큰 다운로드는 임시 URL을 사용할 수 있습니다. 업로드는 단일 PUT이며 멀티파트 전송은 지원하지 않습니다. `putObject`에는 미리 연 파일과 SHA-256 소문자 16진 문자열을 전달합니다. PUT과 DELETE를 자동 재전송하지 않습니다.
-- 임시 URL의 유효 시간은 1~604800초입니다. 자격 증명의 만료 시각을 넘길 수 없습니다. 업로드할 때는 반환된 헤더와 값을 그대로 사용합니다. 길이, 콘텐츠 유형, 체크섬, 덮어쓰기 방지와 선택한 암호화 설정도 서명됩니다.
-- `kms.decrypt`는 원본 암호문 바이트와 암호화 당시 사용한 문맥을 받습니다. 문맥이 없으면 `null`을 넘깁니다. 일반 대칭 키와 상용 리전의 키 ARN을 지원합니다. 복호화 결과를 다 쓴 뒤 `std.crypto.secureZero`로 지웁니다.
+- Use a client sequentially in one commercial AWS region over HTTPS. Register `defer client.deinit()` after initialization.
+- Set `client.credentials` or attach a refreshable [provider](src/core/credentials.zig). Explicit credentials take precedence. Missing credentials return MissingCredentials before network access. Keep credentials, provider and region alive. The library never looks up environment variables, profiles or instance metadata automatically.
+- Use caller-owned arenas for requests and responses. Keep the bucket arena alive for the bucket's lifetime. Limit the lifetime of secrets and response bodies. Keep plaintext and presigned URLs out of logs.
+- STS and EC2 parse XML without DTDs. Limits are depth 48 from root depth zero, 200,000 elements per document and 64 attributes plus namespace declarations per element. Reduce max_results for oversized EC2 responses.
+- Since 0.2.0-dev the low-level Client.request body field is `.body`, previously `.json`. Service helpers serialize inputs.
+- Responses including getObject are limited to 8 MiB. Use presigned URLs for large downloads. Uploads use a single PUT. For putObject pass an open file and its lowercase hex SHA-256 digest. PUT and DELETE are never replayed automatically.
+- Presigned URLs last 1–604800 seconds within the credential lifetime. Send all returned upload headers unchanged. The signature binds length, content type, checksum, overwrite protection and encryption options.
+- kms.decrypt takes raw ciphertext and the original encryption context or null. Supply a trusted symmetric key ARN in a commercial region. Wipe plaintext with std.crypto.secureZero after use.
 
-## 기존 전송 코드에 연결하기
+## Use an existing transport
 
-오프라인 서명에는 `src/core/sigv4.zig`와 `src/core/credentials.zig`를 사용합니다. IAM 토큰이 필요하면 `src/services/iam/root.zig`도 함께 두세요. 같은 커밋의 경로 구조와 LICENSE를 유지하세요.
+Keep src/core/sigv4.zig and src/core/credentials.zig together for offline signing. Add src/services/iam/root.zig for IAM tokens. Preserve the paths and LICENSE from the same commit.
 
-- 새 HTTP 호출에는 헤더 이름과 값, 자격 증명을 검사하는 `sigv4.authorization`을 사용합니다.
-- 이미 검증한 전송 계층에는 `sigv4.signPrepared`를 사용할 수 있습니다. 메서드와 인코딩된 경로·질의, 소문자로 정렬한 헤더, 임시 세션 헤더, 날짜와 서비스는 호출자가 준비합니다. 값 양끝 공백을 제거하며 서명 도중 할당이 실패하면 `OutOfMemory`를 반환합니다.
-- 고정 버퍼를 사용하는 경우 `credentialScope`, `stringToSign`, `deriveSigningKey`, `signWithKey`, `authorizationHeader`를 순서대로 사용할 수 있습니다. 출력 공간이 모자라면 `NoSpaceLeft`가 반환됩니다. 파생 키는 사용 후 지우세요.
-- ElastiCache 복제 그룹에는 `iam.elastiCache`, 서버리스 캐시에는 `iam.elastiCacheServerless`를 사용합니다. 서버리스 호출에는 캐시 이름을 넘깁니다.
+- Use sigv4.authorization to validate headers and credentials before signing.
+- With sigv4.signPrepared, supply the method, encoded path and query, sorted lowercase headers, session headers, date and service. It trims surrounding spaces and returns OutOfMemory on allocation failure.
+- For fixed buffers use credentialScope, stringToSign, deriveSigningKey, signWithKey and authorizationHeader in order. Handle NoSpaceLeft and wipe the derived key.
+- Use iam.elastiCache for replication groups and iam.elastiCacheServerless with the cache name for serverless caches.
 
-## 테스트와 뮤테이션 검사
+## Tests and contributions
 
-라이브러리 사용에는 Zig만 필요합니다. 저장소 전체 검사는 Python 3.9 이상도 사용합니다.
+Using the library requires Zig alone. Running the full suite also requires Python 3.9 or later.
 
-- `zig build test`는 단위 테스트와 예제 실행, 뮤테이션 검사를 실행합니다.
-- `zig build unit`은 개발 중 단위 테스트만 빠르게 실행합니다.
-- `zig build integration`은 임시 프로젝트에 압축 패키지를 설치하고 인증 오류를 잘못 반환하는 변이도 검출합니다.
-- `zig build mutation`은 호스트의 기본 디버그 설정에서 원본을 실행하고 각 테스트에 지정한 변이를 임시 복사본에 하나씩 적용합니다. 최대 세 프로세스가 동시에 실행됩니다.
+- `zig build test` runs the unit, example, package installation and mutation checks.
+- `zig build unit` runs just the unit tests.
+- `zig build integration` installs an archive in a clean project and checks that it detects an incorrect credential error.
+- `zig build mutation` runs a host debug baseline and applies one targeted production mutation per test in temporary copies with up to three concurrent processes.
 
-구현 계획은 작업별 GitHub 이슈로 먼저 등록하고 해당 번호를 커밋에 남깁니다. 공개 API를 추가하면 [example/](example/)에 호출 예제도 포함하세요.
+Open a GitHub issue for each task before implementation and reference it in the commit. Update README.md and README.ko.md with every implementation change. For new public APIs, add an [example](example/), register it in the [catalog](example/catalog.zig) and [build steps](build.zig), and update both example guides.
 
-테스트를 추가할 때 [검사 목록](tests/mutation/run.py)의 `CASES`에 고유한 테스트 이름 접두사, 구현 모듈, 교체할 코드, 대체 코드를 추가하세요. 원본이 통과하고 지정한 테스트가 변이를 검출해야 합니다. 등록 누락, 교체 위치 불일치, 빌드 오류, 비정상 종료는 검사를 통과하지 못합니다. 검출률의 분모는 명시적으로 선택한 변이 수입니다.
+For each new test add its unique name prefix, source module, original code and replacement to CASES in the [mutation runner](tests/mutation/run.py). The baseline must pass and the assigned test must detect the mutation. Missing entries, ambiguous replacements, build errors and crashes fail the check. The detection ratio counts the explicitly selected mutations.

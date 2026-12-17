@@ -3,7 +3,13 @@ const aws = @import("aws");
 const sig = aws.sigv4;
 
 // Fixed example with long-term demo credentials. Include the security token for sessions.
-pub fn run(a: std.mem.Allocator, creds: aws.Credentials, date: []const u8) !void {
+pub const local = true;
+
+pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
+    const now = std.Io.Timestamp.now(client.http.io, .real).toSeconds();
+    const creds = try client.resolve(now);
+    const timestamp = try sig.timestamp(now);
+    const date = &timestamp;
     const region = "us-east-1";
     const path = try sig.escape(a, "/demo/hello world", true);
     const hash = sig.sha256("");
