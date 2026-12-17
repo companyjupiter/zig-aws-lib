@@ -102,6 +102,8 @@ def services(base, port, cli, env):
     call("elasticache", "create-replication-group", "--replication-group-id", "zig-demo",
          "--replication-group-description", "Demo", "--cache-node-type", "cache.t3.micro",
          "--engine", "redis", "--num-cache-clusters", "1")
+    template = {"Resources": {"Jobs": {"Type": "AWS::SQS::Queue"}}}
+    call("cloudformation", "create-stack", "--stack-name", "zig-demo", "--template-body", json.dumps(template))
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")

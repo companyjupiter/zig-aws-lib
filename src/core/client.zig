@@ -302,6 +302,14 @@ test "SQS transport uses regional JSON targets and avoids replaying message oper
     }
 }
 
+test "CloudFormation and AppStream select separate DescribeStacks protocols" {
+    const op = Operation.CloudFormationDescribeStacks;
+    try std.testing.expectEqualStrings("DescribeStacks", op.action());
+    try std.testing.expectEqualStrings("cloudformation", op.service());
+    try std.testing.expectEqualStrings("application/x-www-form-urlencoded", op.contentType().?);
+    try std.testing.expect(op.target() == null);
+    try std.testing.expectEqualStrings("PhotonAdminProxyService.DescribeStacks", Operation.DescribeStacks.target().?);
+}
 test "ECR Public signing and endpoint are distinct from ECR" {
     inline for ([_]Operation{ .EcrPublicCreateRepository, .EcrPublicDescribeRepositories, .EcrPublicDescribeImages, .EcrPublicDeleteRepository }, [_]S{ "CreateRepository", "DescribeRepositories", "DescribeImages", "DeleteRepository" }) |op, action| {
         const host_name = try op.host(std.testing.allocator, "us-east-1");

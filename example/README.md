@@ -117,6 +117,16 @@ cd ../elasticache-report
 zig build run
 ```
 
+### Check CloudFormation deployments
+
+Replace zig-demo in src/operation.zig with a stack name. The report uses the returned stack ID to load each resource page. Grant cloudformation:DescribeStacks and cloudformation:ListStackResources.
+
+```sh
+python3 example/new_app.py cloudformation/describe_stacks ../cloudformation-report
+cd ../cloudformation-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -430,6 +440,10 @@ zig build run
 | [elasticache/describe_cache_clusters.zig](elasticache/describe_cache_clusters.zig) | `zig build example-elasticache-describe-cache-clusters` |
 | [elasticache/describe_replication_groups.zig](elasticache/describe_replication_groups.zig) | `zig build example-elasticache-describe-replication-groups` |
 | [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |
+| [cloudformation/list_stacks.zig](cloudformation/list_stacks.zig) | `zig build example-cloudformation-list-stacks` |
+| [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
+| [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
+| [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
