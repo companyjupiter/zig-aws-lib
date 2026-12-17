@@ -124,6 +124,20 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, removed.clusterArn, cluster.clusterArn)) return error.WrongCluster;
             std.debug.print("PASS ECS cluster lifecycle\n", .{});
         }
+        {
+            const glue = aws.glue;
+            try glue.createDatabase(&client, a, .{ .Name = "zig_demo", .Description = "Demo" });
+            const db = try glue.getDatabase(&client, a, "zig_demo");
+            if (!eq(u8, db.Description orelse return error.MissingDescription, "Demo")) return error.WrongDatabase;
+            const listing = try glue.getDatabases(&client, a, .{});
+            var found = false;
+            for (listing.DatabaseList) |item| {
+                if (eq(u8, item.Name, "zig_demo")) found = true;
+            }
+            if (!found) return error.MissingDatabase;
+            try glue.deleteDatabase(&client, a, "zig_demo");
+            std.debug.print("PASS Glue database lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

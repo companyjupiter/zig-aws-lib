@@ -88,6 +88,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |
+| [glue/create_database.zig](glue/create_database.zig) | `zig build example-glue-create-database` |
+| [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
+| [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |
+| [glue/delete_database.zig](glue/delete_database.zig) | `zig build example-glue-delete-database` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
