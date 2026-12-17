@@ -39,6 +39,10 @@ pub const Operation = enum {
     DeleteStateMachine,
     StartExecution,
     DescribeExecution,
+    CreateRepository,
+    DescribeRepositories,
+    DeleteRepository,
+    ListImages,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -93,6 +97,7 @@ pub const Operation = enum {
             .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents => "logs",
             .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords => "kinesis",
             .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution => "states",
+            .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages => "ecr",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -115,6 +120,7 @@ pub const Operation = enum {
             .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents => "Logs_20140328." ++ @tagName(op),
             .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords => "Kinesis_20131202." ++ @tagName(op),
             .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution => "AWSStepFunctions." ++ @tagName(op),
+            .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages => "AmazonEC2ContainerRegistry_V20150921." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -124,7 +130,7 @@ pub const Operation = enum {
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
             .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
-            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .GetCostAndUsage => "application/x-amz-json-1.1",
+            .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",
             else => null,
@@ -136,7 +142,10 @@ pub const Operation = enum {
     }
 
     pub fn host(comptime op: Operation, a: Allocator, client_region: S) !S {
-        const prefix = if (op.bedrock()) "bedrock-runtime" else op.service();
+        const prefix = switch (op) {
+            .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages => "api.ecr",
+            else => if (op.bedrock()) "bedrock-runtime" else op.service(),
+        };
         return fmt(a, "{s}.{s}.amazonaws.com", .{ prefix, op.region(client_region) });
     }
 
@@ -428,5 +437,14 @@ test "SQS transport uses regional JSON targets and avoids replaying message oper
     }
     inline for (.{ Operation.SendMessage, Operation.ReceiveMessage, Operation.ChangeMessageVisibility, Operation.DeleteMessage }) |op| {
         try std.testing.expectEqual(1, op.attempts());
+    }
+}
+
+test "ECR endpoint uses api prefix with ecr signing name" {
+    inline for ([_]Operation{ .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages }) |op| {
+        const host_name = try op.host(std.testing.allocator, "us-west-2");
+        defer std.testing.allocator.free(host_name);
+        try std.testing.expectEqualStrings("api.ecr.us-west-2.amazonaws.com", host_name);
+        try std.testing.expectEqualStrings("ecr", op.service());
     }
 }
