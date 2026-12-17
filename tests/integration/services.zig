@@ -109,6 +109,18 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const cb = aws.codebuild;
+        try @field(catalog, "codebuild-create-project").run(&client, a);
+        const projects = try cb.listProjects(&client, a, null);
+        var found_project = false;
+        for (projects.projects) |name| {
+            if (eq(u8, name, "zig-demo")) found_project = true;
+        }
+        if (!found_project) return error.MissingProject;
+        const builds = try cb.batchGetProjects(&client, a, &.{"zig-demo"});
+        if (builds.projects.len != 1 or !eq(u8, builds.projects[0].name, "zig-demo")) return error.WrongProject;
+        try cb.deleteProject(&client, a, "zig-demo");
+        std.debug.print("PASS CodeBuild project lifecycle\n", .{});
         const ecr = aws.ecr;
         const repo = try ecr.createRepository(&client, a, "zig-demo");
         const repos = try ecr.describeRepositories(&client, a, .{ .repositoryNames = &.{repo.repositoryName} });

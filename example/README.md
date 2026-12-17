@@ -76,6 +76,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
 | [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
+| [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
+| [codebuild/list_projects.zig](codebuild/list_projects.zig) | `zig build example-codebuild-list-projects` |
+| [codebuild/batch_get_projects.zig](codebuild/batch_get_projects.zig) | `zig build example-codebuild-batch-get-projects` |
+| [codebuild/delete_project.zig](codebuild/delete_project.zig) | `zig build example-codebuild-delete-project` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CodeBuild project", "services/codebuild/root", "names.len > 100", "names.len > 101"),
     ("ECR endpoint", "core/client", '"api.ecr"', '"ecr"'),
     ("Step Functions input", "services/stepfunctions/root", "input.len > 262144", "input.len >= 262144"),
     ("Kinesis binary", "services/kinesis/root", "std.base64.standard.Encoder", "std.base64.url_safe.Encoder"),
