@@ -91,6 +91,7 @@ CASES = [
     ("SES uses", "core/operations", '.regional = "email"', '.regional = "ses"'),
     ('SES template bodies', 'services/ses/root', 'input.text == null and input.html == null', 'input.text == null or input.html == null'),
     ('SES template pages', 'services/ses/root', 'size > 100', 'size >= 100'),
+    ("CloudWatch action targets", "services/cloudwatch/root", "targets.len > 100", "targets.len >= 100"),
     ("CloudWatch alarm periods", "services/cloudwatch/root", "self.Period != 20", "self.Period != 21"),
     ("CloudWatch alarm requests", "services/cloudwatch/root", "names.len > 100) return error.InvalidAlarmCount", "names.len >= 100) return error.InvalidAlarmCount"),
     ('Beanstalk page', 'services/elasticbeanstalk/root', 'n > 1000', 'n >= 1000'),

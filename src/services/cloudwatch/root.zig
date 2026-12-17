@@ -100,6 +100,18 @@ pub fn describeAlarms(client: *Client, a: Allocator, query: AlarmQuery) !AlarmPa
     if (page.NextToken) |next| if (next.len == 0 or std.mem.eql(u8, next, query.NextToken orelse "")) return error.InvalidNextToken;
     return page;
 }
+fn validateActionTargets(targets: []const S) !void {
+    if (targets.len == 0 or targets.len > 100) return error.InvalidAlarmCount;
+    for (targets) |target| if (target.len == 0) return error.InvalidAlarmName;
+}
+pub fn enableAlarmActions(client: *Client, a: Allocator, names: []const S) !void {
+    try validateActionTargets(names);
+    return client.json(a, .EnableAlarmActions, .{ .AlarmNames = names }, void);
+}
+pub fn disableAlarmActions(client: *Client, a: Allocator, names: []const S) !void {
+    try validateActionTargets(names);
+    return client.json(a, .DisableAlarmActions, .{ .AlarmNames = names }, void);
+}
 pub fn deleteAlarms(client: *Client, a: Allocator, names: []const S) !void {
     if (names.len == 0 or names.len > 100) return error.InvalidAlarmCount;
     return client.json(a, .DeleteAlarms, .{ .AlarmNames = names }, void);
@@ -151,4 +163,13 @@ test "CloudWatch dashboard names accept up to 255 characters" {
     try validateDashboard("zig_demo-1");
     try std.testing.expectError(error.InvalidDashboardName, validateDashboard(&name));
     try std.testing.expectError(error.InvalidDashboardName, validateDashboard("a/b"));
+}
+
+test "CloudWatch action targets require one to 100 names" {
+    var targets: [101]S = undefined;
+    @memset(&targets, "demo");
+    try validateActionTargets(targets[0..100]);
+    try std.testing.expectError(error.InvalidAlarmCount, validateActionTargets(&targets));
+    try std.testing.expectError(error.InvalidAlarmCount, validateActionTargets(&.{}));
+    try std.testing.expectError(error.InvalidAlarmName, validateActionTargets(&.{ "ok", "" }));
 }
