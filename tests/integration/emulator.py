@@ -79,6 +79,9 @@ def services(base, port, cli, env):
     call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))
     call("dynamodb", "create-table", "--table-name", "Example", "--attribute-definitions",
          "AttributeName=pk,AttributeType=S", "--key-schema", "AttributeName=pk,KeyType=HASH", "--billing-mode", "PAY_PER_REQUEST")
+    call("dynamodb", "create-table", "--table-name", "ScalingDemo", "--attribute-definitions",
+         "AttributeName=pk,AttributeType=S", "--key-schema", "AttributeName=pk,KeyType=HASH",
+         "--billing-mode", "PROVISIONED", "--provisioned-throughput", "ReadCapacityUnits=1,WriteCapacityUnits=1")
     call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1")
     call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
     key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")

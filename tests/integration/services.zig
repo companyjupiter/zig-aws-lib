@@ -450,6 +450,19 @@ pub fn main(init: std.process.Init) !void {
             _ = try rs.deleteNamespace(&client, a, ns.namespaceName);
             std.debug.print("PASS Redshift Serverless namespace and workgroup lifecycle\n", .{});
         }
+        {
+            const scaling = aws.applicationautoscaling;
+            const arn = try scaling.registerScalableTarget(&client, a, .{ .ServiceNamespace = "dynamodb", .ResourceId = "table/ScalingDemo", .ScalableDimension = "dynamodb:table:ReadCapacityUnits", .MinCapacity = 1, .MaxCapacity = 3 });
+            const options = scaling.DescribeOptions{ .ServiceNamespace = "dynamodb", .ResourceIds = &.{"table/ScalingDemo"} };
+            const page = try scaling.describeScalableTargets(&client, a, options);
+            if (arn.len == 0 or page.ScalableTargets.len != 1) return error.MissingScalableTarget;
+            const target = page.ScalableTargets[0];
+            if (target.MinCapacity != 1 or target.MaxCapacity != 3 or !eq(u8, target.ResourceId, "table/ScalingDemo")) return error.WrongScalableTarget;
+            try scaling.deregisterScalableTarget(&client, a, .{ .ServiceNamespace = target.ServiceNamespace, .ResourceId = target.ResourceId, .ScalableDimension = target.ScalableDimension });
+            const after = try scaling.describeScalableTargets(&client, a, options);
+            if (after.ScalableTargets.len != 0) return error.ScalableTargetStillExists;
+            std.debug.print("PASS Application Auto Scaling DynamoDB target lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
