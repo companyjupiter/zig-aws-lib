@@ -60,6 +60,8 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
     if (comptime eq(u8, name, "s3-presign-download") or eq(u8, name, "s3-presign-upload")) {
         try signedTransfer(client, a, comptime eq(u8, name, "s3-presign-upload"));
     } else if (comptime eq(u8, name, "kms-decrypt")) {
+        const key_arn = init.environ_map.get("TEST_KEY") orelse return error.MissingKey;
+        try @field(catalog, "kms-encrypt").roundTrip(client, a, key_arn);
         const encoded = init.environ_map.get("TEST_CIPHER") orelse return error.MissingCiphertext;
         const decoder = std.base64.standard.Decoder;
         const cipher = try a.alloc(u8, try decoder.calcSizeForSlice(encoded));

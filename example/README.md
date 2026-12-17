@@ -47,6 +47,16 @@ In an existing project, use the [build configuration](application/build.zig) to 
 
 The sender resolves the queue name and needs sqs:GetQueueUrl and sqs:SendMessage. create_queue can return an existing queue with matching attributes. Confirm you own the test queue before running delete_queue, which also deletes remaining messages.
 
+### KMS round trip
+
+The app encrypts, decrypts with the same context and checks the result without printing plaintext. In src/operation.zig set a symmetric key ARN in your region. Grant kms:Encrypt and kms:Decrypt. Keep sensitive values out of the context.
+
+```sh
+python3 example/new_app.py kms/encrypt ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### Check GitHub connection status
 
 List GitHub connections in the configured region with their names, status and ARNs. A newly created connection may be PENDING until you authorize the provider in the AWS console.
@@ -89,6 +99,7 @@ zig build run
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |

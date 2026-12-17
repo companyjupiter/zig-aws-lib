@@ -235,6 +235,7 @@ pub const Operation = enum {
     GetParameter,
     GetParametersByPath,
     GetSecretValue,
+    Encrypt,
     Decrypt,
     GetObject,
     ListObjectsV2,
@@ -931,6 +932,7 @@ const services = [_]Service{
         .name = "kms",
         .protocol = .{ .json11 = "TrentService" },
         .operations = &.{
+            .{ .id = .Encrypt },
             .{ .id = .Decrypt },
         },
     },

@@ -77,6 +77,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "iam-elasti-cache",
         "iam-elasti-cache-serverless",
         "iam-rds",
+        "kms-encrypt",
         "kms-decrypt",
         "s3-delete-object",
         "s3-get-object",

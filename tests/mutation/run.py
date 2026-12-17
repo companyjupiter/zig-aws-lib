@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("symmetric encrypt", "services/kms/root", "plaintext.len > 4096", "plaintext.len >= 4096"),
+    ("KMS ciphertext", "services/kms/root", "!std.mem.eql(u8, expected, r.KeyId)", "std.mem.eql(u8, expected, r.KeyId)"),
     ("CodeConnections page", "services/codeconnections/root", "n > 100", "n >= 100"),
     ("CodeConnections names", "services/codeconnections/root", "length > 32", "length >= 32"),
     ("SQS creation", "services/sqs/root", "name.len > 80", "name.len >= 80"),

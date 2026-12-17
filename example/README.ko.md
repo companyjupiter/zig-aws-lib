@@ -47,6 +47,16 @@ zig build run
 
 큐 이름으로 URL을 조회하므로 발송 앱에는 sqs:GetQueueUrl과 sqs:SendMessage 권한이 필요합니다. create_queue는 같은 이름과 속성의 기존 큐 URL을 반환할 수 있습니다. delete_queue는 남은 메시지까지 삭제하므로 테스트용 큐인지 먼저 확인하세요.
 
+### KMS 암호화와 복호화
+
+앱은 같은 문맥으로 암호화한 뒤 복호화하고 원문과 비교합니다. src/operation.zig에서 키 ARN을 같은 리전의 대칭 키로 교체하세요. kms:Encrypt와 kms:Decrypt 권한이 필요합니다. 문맥에 민감한 값을 넣지 마세요.
+
+```sh
+python3 example/new_app.py kms/encrypt ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### GitHub 연결 상태 조회
 
 선택한 리전의 GitHub 연결 이름과 상태, ARN을 조회합니다. 새 연결은 AWS 콘솔에서 공급자 인증을 완료하기 전까지 PENDING 상태일 수 있습니다.
@@ -89,6 +99,7 @@ zig build run
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
