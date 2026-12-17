@@ -467,6 +467,16 @@ cd ../eks-report
 zig build run
 ```
 
+### 서브넷별 가용 주소 확인
+
+ec2:DescribeVpcs와 ec2:DescribeSubnets 권한으로 VPC별 서브넷의 가용 IPv4 주소 수를 합산합니다. 서브넷에 할당되지 않은 VPC 주소 범위는 제외합니다.
+
+```sh
+python3 example/new_app.py ec2/describe_vpcs ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -534,6 +544,8 @@ zig build run
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
+| [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |
 | [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |

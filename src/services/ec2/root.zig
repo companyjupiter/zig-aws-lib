@@ -28,6 +28,38 @@ pub fn describeInstances(c: *Client, a: Allocator, options: Options) !Page {
     return page;
 }
 
+pub const Vpc = struct { id: S, cidr: S };
+pub const Subnet = struct { id: S, vpc_id: S, zone: S, available_ipv4: u32 };
+pub const Vpcs = struct { vpcs: []const Vpc, next_token: ?S };
+pub const Subnets = struct { subnets: []const Subnet, next_token: ?S };
+
+pub fn describeVpcs(c: *Client, a: Allocator, options: Options) !Vpcs {
+    if (options.max_results < 5 or options.max_results > 1000) return error.InvalidPageSize;
+    const root = try q.send(c, a, .DescribeVpcs, &.{ .{ "MaxResults", try std.fmt.allocPrint(a, "{d}", .{options.max_results}) }, .{ "NextToken", options.next_token } });
+    const set = try q.child(root, "vpcSet");
+    var out: std.ArrayList(Vpc) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        try out.append(a, .{ .id = try q.required(a, entry.element, "vpcId"), .cidr = try q.required(a, entry.element, "cidrBlock") });
+    }
+    return .{ .vpcs = out.items, .next_token = try cursor(a, root, options.next_token) };
+}
+pub fn describeSubnets(c: *Client, a: Allocator, vpc_id: ?S, options: Options) !Subnets {
+    if (options.max_results < 5 or options.max_results > 1000) return error.InvalidPageSize;
+    const root = try q.send(c, a, .DescribeSubnets, &.{ .{ "MaxResults", try std.fmt.allocPrint(a, "{d}", .{options.max_results}) }, .{ "NextToken", options.next_token }, .{ "Filter.1.Name", if (vpc_id != null) "vpc-id" else null }, .{ "Filter.1.Value.1", vpc_id } });
+    return parseSubnets(a, root, options.next_token);
+}
+fn parseSubnets(a: Allocator, root: *const q.Element, previous: ?S) !Subnets {
+    const set = try q.child(root, "subnetSet");
+    var out: std.ArrayList(Subnet) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const item = entry.element;
+        try out.append(a, .{ .id = try q.required(a, item, "subnetId"), .vpc_id = try q.required(a, item, "vpcId"), .zone = try q.required(a, item, "availabilityZone"), .available_ipv4 = try std.fmt.parseInt(u32, try q.required(a, item, "availableIpAddressCount"), 10) });
+    }
+    return .{ .subnets = out.items, .next_token = try cursor(a, root, previous) };
+}
+
 fn nameTag(a: Allocator, instance: *const q.Element) !?S {
     const tags = try q.optional(instance, "tagSet") orelse return null;
     for (tags.children) |tag| {
@@ -58,8 +90,13 @@ fn parse(a: Allocator, root: *const q.Element) !Page {
             });
         }
     }
-    const next = try q.text(a, root, "nextToken");
-    return .{ .instances = out.items, .next_token = if (next == null or next.?.len == 0) null else next };
+    return .{ .instances = out.items, .next_token = try cursor(a, root, null) };
+}
+fn cursor(a: Allocator, root: *const q.Element, previous: ?S) !?S {
+    const next = try q.text(a, root, "nextToken") orelse return null;
+    if (next.len == 0) return null;
+    if (std.mem.eql(u8, next, previous orelse "")) return error.InvalidNextToken;
+    return next;
 }
 
 test "EC2 reads only complete reservations and direct instance fields" {
@@ -71,4 +108,14 @@ test "EC2 reads only complete reservations and direct instance fields" {
     try std.testing.expectEqual(@as(usize, 0), empty.instances.len);
     const nested = try q.root(a, "<r><reservationSet><item><instancesSet><item><groupSet><instanceId>bad</instanceId></groupSet></item></instancesSet></item></reservationSet></r>", "r");
     try std.testing.expectError(error.MissingField, parse(a, nested));
+}
+
+test "EC2 subnet availability uses the available IP count" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try q.root(a, "<r><subnetSet><item><subnetId>s</subnetId><vpcId>v</vpcId><availabilityZone>az</availabilityZone><availableIpAddressCount>12</availableIpAddressCount></item></subnetSet><nextToken>x</nextToken></r>", "r");
+    const page = try parseSubnets(a, root, null);
+    try std.testing.expectEqual(@as(u32, 12), page.subnets[0].available_ipv4);
+    try std.testing.expectError(error.InvalidNextToken, parseSubnets(a, root, "x"));
 }

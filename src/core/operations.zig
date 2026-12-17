@@ -385,6 +385,8 @@ pub const Operation = enum {
     DescribeDBInstances,
     DescribeDBClusters,
     DescribeDBSnapshots,
+    DescribeVpcs,
+    DescribeSubnets,
     DescribeInstances,
     InvokeModel,
     Converse,
@@ -1375,6 +1377,8 @@ const services = [_]Service{
         .name = "ec2",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .DescribeVpcs, .retry = true },
+            .{ .id = .DescribeSubnets, .retry = true },
             .{ .id = .DescribeInstances, .retry = true },
         },
     },
