@@ -447,6 +447,16 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### ECS 서비스별 태스크 확인
+
+ecs:ListClusters, ecs:ListServices, ecs:DescribeServices, ecs:ListTasks 권한으로 서비스별 실행 수와 목표 수를 비교합니다. 클러스터 합계에는 목표 상태가 RUNNING인 독립 태스크도 포함됩니다.
+
+```sh
+python3 example/new_app.py ecs/list_services ../ecs-demo
+cd ../ecs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -610,6 +620,9 @@ zig build run
 | [cognito/describe_user_pool.zig](cognito/describe_user_pool.zig) | `zig build example-cognito-describe-user-pool` |
 | [cognito/delete_user_pool.zig](cognito/delete_user_pool.zig) | `zig build example-cognito-delete-user-pool` |
 | [ecs/create_cluster.zig](ecs/create_cluster.zig) | `zig build example-ecs-create-cluster` |
+| [ecs/list_services.zig](ecs/list_services.zig) | `zig build example-ecs-list-services` |
+| [ecs/describe_services.zig](ecs/describe_services.zig) | `zig build example-ecs-describe-services` |
+| [ecs/list_tasks.zig](ecs/list_tasks.zig) | `zig build example-ecs-list-tasks` |
 | [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |

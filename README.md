@@ -118,7 +118,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [ecr](src/services/ecr/root.zig) | Report image tags and registry scanning rules. Create, describe and delete empty repositories, list image IDs |
 | [codebuild](src/services/codebuild/root.zig) | Start builds and report build statuses and missing IDs. Create, list, batch read and delete build projects |
 | [cognito](src/services/cognito/root.zig) | Create, list, describe and delete Cognito user pools |
-| [ecs](src/services/ecs/root.zig) | Create, list, describe and delete ECS clusters |
+| [ecs](src/services/ecs/root.zig) | Inspect service capacity and task counts. Create, list, describe and delete ECS clusters |
 | [glue](src/services/glue/root.zig) | Create, get, list and delete Glue Data Catalog databases |
 | [athena](src/services/athena/root.zig) | Create, get, list and delete Athena workgroups |
 | [acm](src/services/acm/root.zig) | Request, describe, list and delete ACM certificates |

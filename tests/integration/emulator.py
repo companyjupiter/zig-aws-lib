@@ -145,6 +145,9 @@ def services(base, port, cli, env):
     query = {"ResourceTypeFilters": ["AWS::AllSupported"], "TagFilters": [{"Key": "team", "Values": ["zig-inventory"]}]}
     call("resource-groups", "create-group", "--name", "zig-demo", "--resource-query",
          json.dumps({"Type": "TAG_FILTERS_1_0", "Query": json.dumps(query)}))
+    call("ecs", "create-cluster", "--cluster-name", "zig-app")
+    call("ecs", "register-task-definition", "--family", "zig-app", "--container-definitions", "name=app,image=demo,memory=64")
+    call("ecs", "create-service", "--cluster", "zig-app", "--service-name", "api", "--task-definition", "zig-app", "--desired-count", "0")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
