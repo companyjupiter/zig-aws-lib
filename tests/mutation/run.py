@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("AppConfig application IDs", "services/appconfig/root", "id.len < 4", "id.len < 3"),
+    ("AppConfig uses escaped", "services/appconfig/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Glue partition pages", "services/glue/root", "limit > 1000", "limit >= 1000"),
     ("Glue catalog tokens", "services/glue/root", "token.len == 0", "token.len == 1"),
     ("Athena named query batches", "services/athena/root", "ids.len > 50", "ids.len >= 50"),

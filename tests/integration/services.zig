@@ -1146,6 +1146,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "batch-describe-job-queues").run(&client, a);
             std.debug.print("PASS AWS Batch queue and compute environment\n", .{});
         }
+        {
+            const ac = aws.appconfig;
+            const apps = try ac.listApplications(&client, a, null);
+            if (apps.Items.len != 1) return error.ExpectedAppConfig;
+            const envs = try ac.listEnvironments(&client, a, apps.Items[0].Id, null);
+            const profiles = try ac.listConfigurationProfiles(&client, a, apps.Items[0].Id, null);
+            if (envs.Items.len != 1 or profiles.Items.len != 1 or !eq(u8, envs.Items[0].Name, "staging") or !eq(u8, profiles.Items[0].Name, "settings")) return error.WrongAppConfig;
+            try @field(catalog, "appconfig-list-applications").run(&client, a);
+            std.debug.print("PASS AppConfig environments and profiles\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

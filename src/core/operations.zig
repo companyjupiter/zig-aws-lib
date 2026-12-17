@@ -328,6 +328,9 @@ pub const Operation = enum {
     DescribeJobQueues,
     DescribeJobDefinitions,
     DescribeComputeEnvironments,
+    AppConfigListApplications,
+    ListEnvironments,
+    ListConfigurationProfiles,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1255,6 +1258,15 @@ const services = [_]Service{
             .{ .id = .DescribeJobQueues, .retry = true },
             .{ .id = .DescribeJobDefinitions, .retry = true },
             .{ .id = .DescribeComputeEnvironments, .retry = true },
+        },
+    },
+    .{
+        .name = "appconfig",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .AppConfigListApplications, .method = .GET, .retry = true },
+            .{ .id = .ListEnvironments, .method = .GET, .retry = true },
+            .{ .id = .ListConfigurationProfiles, .method = .GET, .retry = true },
         },
     },
     .{

@@ -159,6 +159,10 @@ def services(base, port, cli, env):
          "Name=orders,StorageDescriptor={Columns=[{Name=id,Type=string}]},PartitionKeys=[{Name=day,Type=string}]")
     call("glue", "create-partition", "--database-name", "zig_catalog", "--table-name", "orders",
          "--partition-input", "Values=[2026-01-01],StorageDescriptor={Columns=[{Name=id,Type=string}]}")
+    app_id = call("appconfig", "create-application", "--name", "zig-demo")["Id"]
+    call("appconfig", "create-environment", "--application-id", app_id, "--name", "staging")
+    call("appconfig", "create-configuration-profile", "--application-id", app_id, "--name", "settings",
+         "--location-uri", "hosted", "--type", "AWS.Freeform")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

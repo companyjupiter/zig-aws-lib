@@ -557,6 +557,16 @@ cd ../glue-demo
 zig build run
 ```
 
+### Review AppConfig environments and profiles
+
+Grant appconfig:ListApplications, appconfig:ListEnvironments and appconfig:ListConfigurationProfiles to inspect environments and profiles by application. Replace abc1234 with an application ID in the individual examples.
+
+```sh
+python3 example/new_app.py appconfig/list_applications ../appconfig-report
+cd ../appconfig-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -994,6 +1004,9 @@ zig build run
 | [batch/describe_job_queues.zig](batch/describe_job_queues.zig) | `zig build example-batch-describe-job-queues` |
 | [batch/describe_compute_environments.zig](batch/describe_compute_environments.zig) | `zig build example-batch-describe-compute-environments` |
 | [batch/describe_job_definitions.zig](batch/describe_job_definitions.zig) | `zig build example-batch-describe-job-definitions` |
+| [appconfig/list_applications.zig](appconfig/list_applications.zig) | `zig build example-appconfig-list-applications` |
+| [appconfig/list_environments.zig](appconfig/list_environments.zig) | `zig build example-appconfig-list-environments` |
+| [appconfig/list_configuration_profiles.zig](appconfig/list_configuration_profiles.zig) | `zig build example-appconfig-list-configuration-profiles` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
