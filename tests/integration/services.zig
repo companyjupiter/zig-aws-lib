@@ -620,6 +620,23 @@ pub fn main(init: std.process.Init) !void {
             try ds.deleteLocation(&client, a, arn);
             std.debug.print("PASS DataSync S3 location lifecycle\n", .{});
         }
+        {
+            const fsx = aws.fsx;
+            const subnet = init.environ_map.get("FSX_SUBNET") orelse return error.MissingSubnet;
+            const created = try fsx.createFileSystem(&client, a, .{ .SubnetId = subnet, .StorageCapacity = 1200 });
+            const options = fsx.DescribeOptions{ .FileSystemIds = &.{created.FileSystemId} };
+            for (0..30) |_| {
+                const page = try fsx.describeFileSystems(&client, a, options);
+                if (page.FileSystems.len != 1) return error.MissingFileSystem;
+                const fs = page.FileSystems[0];
+                if (!eq(u8, fs.FileSystemId, created.FileSystemId) or !eq(u8, fs.FileSystemType, "LUSTRE") or fs.StorageCapacity != 1200 or fs.SubnetIds.len != 1 or !eq(u8, fs.SubnetIds[0], subnet)) return error.WrongFileSystem;
+                if (eq(u8, fs.Lifecycle, "AVAILABLE")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.FileSystemTimeout;
+            const deletion = try fsx.deleteFileSystem(&client, a, .{ .FileSystemId = created.FileSystemId });
+            if (!eq(u8, deletion.FileSystemId, created.FileSystemId)) return error.WrongFileSystem;
+            std.debug.print("PASS FSx for Lustre scratch file system lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

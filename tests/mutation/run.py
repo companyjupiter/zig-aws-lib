@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("FSx request token", "services/fsx/root", "if (provided) |token| return token;", "if (provided) |token| return token[1..];"),
+    ('FSx ID filter', 'services/fsx/root', 'ids.len > 50', 'ids.len >= 50'),
     ('DataSync location', 'services/datasync/root', 'size > 100', 'size >= 100'),
     ('Network Firewall selector', 'services/networkfirewall/root', '(self.FirewallPolicyName == null) == (self.FirewallPolicyArn == null)', '(self.FirewallPolicyName == null) != (self.FirewallPolicyArn == null)'),
     ('WAF lock token', 'services/wafv2/root', 'token.len != 36', 'token.len != 35'),
