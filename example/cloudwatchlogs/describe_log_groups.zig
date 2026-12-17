@@ -7,7 +7,7 @@ pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
     while (true) {
         const groups = try logs.describeLogGroups(client, a, .{ .logGroupNamePrefix = "zig-", .nextToken = cursor, .limit = 20 });
         for (groups.logGroups) |group| {
-            std.debug.print("{s}\n", .{group.logGroupName});
+            if (group.retentionInDays) |days| std.debug.print("{s} {d} days\n", .{ group.logGroupName, days }) else std.debug.print("{s} never expires\n", .{group.logGroupName});
             var token: ?[]const u8 = null;
             while (true) {
                 const streams = try logs.describeLogStreams(client, a, .{ .logGroupName = group.logGroupName, .nextToken = token });

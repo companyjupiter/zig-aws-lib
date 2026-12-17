@@ -22,6 +22,8 @@ pub const Operation = enum {
     PutEvents,
     CreateLogGroup,
     DeleteLogGroup,
+    PutRetentionPolicy,
+    DeleteRetentionPolicy,
     DescribeLogGroups,
     DescribeLogStreams,
     DeleteLogStream,
@@ -496,6 +498,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .CreateLogGroup },
             .{ .id = .DeleteLogGroup },
+            .{ .id = .PutRetentionPolicy },
+            .{ .id = .DeleteRetentionPolicy },
             .{ .id = .DescribeLogGroups, .retry = true },
             .{ .id = .DescribeLogStreams, .retry = true },
             .{ .id = .DeleteLogStream },

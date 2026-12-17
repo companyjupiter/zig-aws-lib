@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CloudWatch Logs retention", "services/cloudwatchlogs/root", "3288, 3653", "3288, 3652"),
     ("EFS marker", "services/efs/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("EFS pagination", "services/efs/root", "value.len == 0", "value.len == 1"),
     ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),

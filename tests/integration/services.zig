@@ -1034,6 +1034,16 @@ pub fn main(init: std.process.Init) !void {
             const remaining = try logs.describeLogStreams(&client, a, .{ .logGroupName = "zig-demo" });
             if (remaining.logStreams.len != 1 or !eq(u8, remaining.logStreams[0].logStreamName, "jobs-2")) return error.BadStreamDeletion;
         }
+        {
+            try @field(catalog, "cloudwatchlogs-put-retention-policy").run(&client, a);
+            const limited = try logs.describeLogGroups(&client, a, .{ .logGroupNamePrefix = "zig-demo" });
+            if (limited.logGroups.len != 1 or limited.logGroups[0].retentionInDays != 7) return error.ExpectedWeek;
+            try @field(catalog, "cloudwatchlogs-describe-log-groups").run(&client, a);
+            try @field(catalog, "cloudwatchlogs-delete-retention-policy").run(&client, a);
+            const unlimited = try logs.describeLogGroups(&client, a, .{ .logGroupNamePrefix = "zig-demo" });
+            if (unlimited.logGroups.len != 1 or unlimited.logGroups[0].retentionInDays != null) return error.ExpectedNoExpiration;
+            std.debug.print("PASS CloudWatch Logs retention policy lifecycle\n", .{});
+        }
         try logs.deleteLogGroup(&client, a, "zig-demo");
         std.debug.print("PASS CloudWatch Logs round trip\n", .{});
         const bus = try aws.eventbridge.createEventBus(&client, a, "zig-demo");
