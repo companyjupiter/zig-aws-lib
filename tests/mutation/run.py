@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("ELB listeners", "services/elbv2/root", '"Port"', '"MissingPort"'),
     ("Auto Scaling activities", "services/autoscaling/root", '"StatusCode"', '"ActivityId"'),
     ("AppConfig application IDs", "services/appconfig/root", "id.len < 4", "id.len < 3"),
     ("AppConfig uses escaped", "services/appconfig/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),

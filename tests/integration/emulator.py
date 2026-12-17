@@ -170,6 +170,11 @@ def services(base, port, cli, env):
          "--availability-zones", "us-east-1a")
     call("autoscaling", "put-scaling-policy", "--auto-scaling-group-name", "zig-demo", "--policy-name", "grow",
          "--adjustment-type", "ChangeInCapacity", "--scaling-adjustment", "1")
+    lb_arn = call("elbv2", "create-load-balancer", "--name", "zig-demo", "--subnets", *network["SubnetIds"])["LoadBalancers"][0]["LoadBalancerArn"]
+    target_arn = call("elbv2", "create-target-group", "--name", "zig-demo", "--protocol", "HTTP",
+                      "--port", "8080", "--vpc-id", network["VpcId"])["TargetGroups"][0]["TargetGroupArn"]
+    call("elbv2", "create-listener", "--load-balancer-arn", lb_arn, "--protocol", "HTTP", "--port", "80",
+         "--default-actions", f"Type=forward,TargetGroupArn={target_arn}")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

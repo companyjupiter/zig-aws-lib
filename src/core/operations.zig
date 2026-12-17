@@ -334,6 +334,9 @@ pub const Operation = enum {
     DescribeAutoScalingGroups,
     DescribePolicies,
     DescribeScalingActivities,
+    DescribeLoadBalancers,
+    DescribeListeners,
+    DescribeTargetGroups,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1279,6 +1282,15 @@ const services = [_]Service{
             .{ .id = .DescribeAutoScalingGroups, .retry = true },
             .{ .id = .DescribePolicies, .retry = true },
             .{ .id = .DescribeScalingActivities, .retry = true },
+        },
+    },
+    .{
+        .name = "elasticloadbalancing",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .DescribeLoadBalancers, .retry = true },
+            .{ .id = .DescribeListeners, .retry = true },
+            .{ .id = .DescribeTargetGroups, .retry = true },
         },
     },
     .{
