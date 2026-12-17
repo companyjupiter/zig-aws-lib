@@ -473,6 +473,17 @@ pub fn main(init: std.process.Init) !void {
             try identity.deleteIdentityPool(&client, a, created.IdentityPoolId);
             std.debug.print("PASS Cognito Identity pool lifecycle and guest access default\n", .{});
         }
+        {
+            const emr = aws.emr;
+            const document = "{\"EncryptionConfiguration\":{\"EnableInTransitEncryption\":true,\"InTransitEncryptionConfiguration\":{\"TLSCertificateConfiguration\":{\"CertificateProviderType\":\"PEM\",\"S3Object\":\"s3://examplebucket/certs.zip\"}}}}";
+            const created = try emr.createSecurityConfiguration(&client, a, "zig-demo", document);
+            const details_emr = try emr.describeSecurityConfiguration(&client, a, created.Name);
+            if (!eq(u8, details_emr.SecurityConfiguration, document)) return error.WrongSecurityConfiguration;
+            const listing = try emr.listSecurityConfigurations(&client, a, null);
+            if (listing.SecurityConfigurations.len != 1 or !eq(u8, listing.SecurityConfigurations[0].Name, "zig-demo")) return error.MissingSecurityConfiguration;
+            try emr.deleteSecurityConfiguration(&client, a, created.Name);
+            std.debug.print("PASS EMR security configuration lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

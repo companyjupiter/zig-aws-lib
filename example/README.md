@@ -194,6 +194,10 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [cognitoidentity/describe_identity_pool.zig](cognitoidentity/describe_identity_pool.zig) | `zig build example-cognitoidentity-describe-identity-pool` |
 | [cognitoidentity/list_identity_pools.zig](cognitoidentity/list_identity_pools.zig) | `zig build example-cognitoidentity-list-identity-pools` |
 | [cognitoidentity/delete_identity_pool.zig](cognitoidentity/delete_identity_pool.zig) | `zig build example-cognitoidentity-delete-identity-pool` |
+| [emr/create_security_configuration.zig](emr/create_security_configuration.zig) | `zig build example-emr-create-security-configuration` |
+| [emr/describe_security_configuration.zig](emr/describe_security_configuration.zig) | `zig build example-emr-describe-security-configuration` |
+| [emr/list_security_configurations.zig](emr/list_security_configurations.zig) | `zig build example-emr-list-security-configurations` |
+| [emr/delete_security_configuration.zig](emr/delete_security_configuration.zig) | `zig build example-emr-delete-security-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
