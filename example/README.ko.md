@@ -237,6 +237,16 @@ cd ../search-report
 zig build run
 ```
 
+### DynamoDB 보존 정책 확인
+
+Example을 대상 테이블명으로 바꾸고 DescribeTable, DescribeTimeToLive, DescribeContinuousBackups 권한을 부여하세요. 보고서는 읽기 전용입니다. 별도 update_time_to_live 예제는 expiresAt(숫자형 Unix 초)에 따라 항목을 자동 삭제하므로 테스트 테이블에서만 실행하세요.
+
+```sh
+python3 example/new_app.py dynamodb/describe_continuous_backups ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -289,6 +299,9 @@ zig build run
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
+| [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
+| [dynamodb/describe_time_to_live.zig](dynamodb/describe_time_to_live.zig) | `zig build example-dynamodb-describe-time-to-live` |
+| [dynamodb/describe_continuous_backups.zig](dynamodb/describe_continuous_backups.zig) | `zig build example-dynamodb-describe-continuous-backups` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |

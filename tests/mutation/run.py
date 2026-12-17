@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),
     ("OpenSearch domain paths", "services/opensearch/root", 'name.len < 3', 'name.len < 2'),
     ("OpenSearch version queries", "services/opensearch/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
     ("EventBridge rule names", "services/eventbridge/root", "name.len > 64", "name.len >= 64"),

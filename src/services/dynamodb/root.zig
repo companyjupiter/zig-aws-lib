@@ -38,6 +38,29 @@ pub fn createTable(c: *api.Client, a: Allocator, input: CreateOptions) !Table {
     const result = try c.json(a, .CreateTable, .{ .TableName = input.name, .BillingMode = "PAY_PER_REQUEST", .KeySchema = schema[0..count], .AttributeDefinitions = attrs[0..count] }, struct { TableDescription: Table });
     return result.TableDescription;
 }
+pub const TtlSpecification = struct { Enabled: bool, AttributeName: []const u8 };
+pub const TtlDescription = struct { TimeToLiveStatus: []const u8, AttributeName: ?[]const u8 = null };
+pub const Backups = struct { ContinuousBackupsStatus: []const u8, PointInTimeRecoveryDescription: ?struct { PointInTimeRecoveryStatus: []const u8 } = null };
+
+fn validateTtl(spec: TtlSpecification) !void {
+    const length = try std.unicode.utf8CountCodepoints(spec.AttributeName);
+    if (length == 0 or length > 255) return error.InvalidTtlAttribute;
+}
+/// The returned setting is a request acknowledgement. Check describeTimeToLive for progress.
+pub fn updateTimeToLive(c: *api.Client, a: Allocator, name: []const u8, spec: TtlSpecification) !TtlSpecification {
+    try validateTtl(spec);
+    const reply = try c.json(a, .UpdateTimeToLive, .{ .TableName = name, .TimeToLiveSpecification = spec }, struct { TimeToLiveSpecification: TtlSpecification });
+    return reply.TimeToLiveSpecification;
+}
+pub fn describeTimeToLive(c: *api.Client, a: Allocator, name: []const u8) !TtlDescription {
+    const reply = try c.json(a, .DescribeTimeToLive, .{ .TableName = name }, struct { TimeToLiveDescription: TtlDescription });
+    return reply.TimeToLiveDescription;
+}
+pub fn describeContinuousBackups(c: *api.Client, a: Allocator, name: []const u8) !Backups {
+    const reply = try c.json(a, .DescribeContinuousBackups, .{ .TableName = name }, struct { ContinuousBackupsDescription: Backups });
+    return reply.ContinuousBackupsDescription;
+}
+
 pub fn describeTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
     const result = try c.json(a, .DescribeTable, .{ .TableName = name }, struct { Table: Table });
     return result.Table;
@@ -100,4 +123,13 @@ test "DynamoDB sort and partition keys must differ" {
     try std.testing.expectError(error.DuplicateKey, validateCreate(input));
     input.sort_key = .{ .name = "" };
     try std.testing.expectError(error.InvalidKeyName, validateCreate(input));
+}
+
+test "DynamoDB TTL attribute length accepts one to 255 characters" {
+    var name: [256]u8 = undefined;
+    @memset(&name, 'a');
+    try validateTtl(.{ .Enabled = true, .AttributeName = name[0..255] });
+    try validateTtl(.{ .Enabled = false, .AttributeName = "a" });
+    try std.testing.expectError(error.InvalidTtlAttribute, validateTtl(.{ .Enabled = true, .AttributeName = &name }));
+    try std.testing.expectError(error.InvalidTtlAttribute, validateTtl(.{ .Enabled = false, .AttributeName = "" }));
 }
