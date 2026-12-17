@@ -251,6 +251,10 @@ pub const Operation = enum {
     ListVersionsByFunction,
     ListAliases,
     GetAlias,
+    GetApis,
+    GetApi,
+    GetRoutes,
+    GetStages,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1009,6 +1013,16 @@ const services = [_]Service{
             .{ .id = .DeleteAlarms },
             .{ .id = .PutMetricData },
             .{ .id = .ListMetrics, .retry = true },
+        },
+    },
+    .{
+        .name = "apigateway",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .GetApis, .method = .GET, .retry = true },
+            .{ .id = .GetApi, .method = .GET, .retry = true },
+            .{ .id = .GetRoutes, .method = .GET, .retry = true },
+            .{ .id = .GetStages, .method = .GET, .retry = true },
         },
     },
     .{
