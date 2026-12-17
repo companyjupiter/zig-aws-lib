@@ -597,6 +597,16 @@ cd ../acm-demo
 zig build run
 ```
 
+### 로그 그룹별 필터 확인
+
+logs:DescribeLogGroups, logs:DescribeMetricFilters, logs:DescribeSubscriptionFilters 권한으로 그룹별 지표와 구독 대상을 확인합니다. 별도 TestMetricFilter 예제는 가상 메시지만 전송합니다.
+
+```sh
+python3 example/new_app.py cloudwatchlogs/describe_metric_filters ../cloudwatchlogs-demo
+cd ../cloudwatchlogs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -721,6 +731,9 @@ zig build run
 | [eventbridge/put_events.zig](eventbridge/put_events.zig) | `zig build example-eventbridge-put-events` |
 | [cloudwatchlogs/put_retention_policy.zig](cloudwatchlogs/put_retention_policy.zig) | `zig build example-cloudwatchlogs-put-retention-policy` |
 | [cloudwatchlogs/delete_retention_policy.zig](cloudwatchlogs/delete_retention_policy.zig) | `zig build example-cloudwatchlogs-delete-retention-policy` |
+| [cloudwatchlogs/describe_metric_filters.zig](cloudwatchlogs/describe_metric_filters.zig) | `zig build example-cloudwatchlogs-describe-metric-filters` |
+| [cloudwatchlogs/describe_subscription_filters.zig](cloudwatchlogs/describe_subscription_filters.zig) | `zig build example-cloudwatchlogs-describe-subscription-filters` |
+| [cloudwatchlogs/test_metric_filter.zig](cloudwatchlogs/test_metric_filter.zig) | `zig build example-cloudwatchlogs-test-metric-filter` |
 | [cloudwatchlogs/describe_log_groups.zig](cloudwatchlogs/describe_log_groups.zig) | `zig build example-cloudwatchlogs-describe-log-groups` |
 | [cloudwatchlogs/describe_log_streams.zig](cloudwatchlogs/describe_log_streams.zig) | `zig build example-cloudwatchlogs-describe-log-streams` |
 | [cloudwatchlogs/delete_log_stream.zig](cloudwatchlogs/delete_log_stream.zig) | `zig build example-cloudwatchlogs-delete-log-stream` |

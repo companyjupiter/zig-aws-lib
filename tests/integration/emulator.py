@@ -175,6 +175,9 @@ def services(base, port, cli, env):
                       "--port", "8080", "--vpc-id", network["VpcId"])["TargetGroups"][0]["TargetGroupArn"]
     call("elbv2", "create-listener", "--load-balancer-arn", lb_arn, "--protocol", "HTTP", "--port", "80",
          "--default-actions", f"Type=forward,TargetGroupArn={target_arn}")
+    call("logs", "create-log-group", "--log-group-name", "filter-report")
+    call("logs", "put-metric-filter", "--log-group-name", "filter-report", "--filter-name", "errors",
+         "--filter-pattern", "ERROR", "--metric-transformations", "metricName=Errors,metricNamespace=Demo,metricValue=1")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
