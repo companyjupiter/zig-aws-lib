@@ -40,6 +40,53 @@ pub fn deleteTopic(c: *Client, a: Allocator, arn: S) !void {
     _ = try q.send(c, a, .DeleteTopic, &.{.{ "TopicArn", arn }});
 }
 
+pub const Subscription = struct { arn: S, topic_arn: S, protocol: S, endpoint: S };
+pub const Subscriptions = struct { items: []const Subscription, next_token: ?S };
+
+/// For SQS use the queue ARN. Some protocols require confirmation before delivery.
+pub fn subscribe(c: *Client, a: Allocator, topic: S, protocol: S, endpoint: S) !S {
+    if (topic.len == 0) return error.InvalidTopicArn;
+    if (protocol.len == 0 or endpoint.len == 0) return error.InvalidSubscription;
+    if (std.mem.eql(u8, protocol, "sqs") and !std.mem.startsWith(u8, endpoint, "arn:")) return error.ExpectedQueueArn;
+    const doc = try q.send(c, a, .Subscribe, &.{ .{ "TopicArn", topic }, .{ "Protocol", protocol }, .{ "Endpoint", endpoint }, .{ "ReturnSubscriptionArn", "true" } });
+    return q.required(a, try q.child(doc, "SubscribeResult"), "SubscriptionArn");
+}
+
+pub fn listSubscriptionsByTopic(c: *Client, a: Allocator, topic: S, token: ?S) !Subscriptions {
+    if (topic.len == 0) return error.InvalidTopicArn;
+    const doc = try q.send(c, a, .ListSubscriptionsByTopic, &.{ .{ "TopicArn", topic }, .{ "NextToken", token } });
+    const result = try q.child(doc, "ListSubscriptionsByTopicResult");
+    var items: std.ArrayList(Subscription) = .empty;
+    if (try q.optional(result, "Subscriptions")) |list| {
+        for (list.children) |entry| {
+            if (entry != .element or !q.named(list, entry.element, "member")) continue;
+            const node = entry.element;
+            try items.append(a, .{ .arn = try q.required(a, node, "SubscriptionArn"), .topic_arn = try q.required(a, node, "TopicArn"), .protocol = try q.required(a, node, "Protocol"), .endpoint = try q.required(a, node, "Endpoint") });
+        }
+    }
+    const next = try q.text(a, result, "NextToken");
+    if (next) |value| if (value.len == 0 or std.mem.eql(u8, value, token orelse "")) return error.InvalidNextToken;
+    return .{ .items = items.items, .next_token = next };
+}
+
+pub fn unsubscribe(c: *Client, a: Allocator, subscription_arn: S) !void {
+    if (!std.mem.startsWith(u8, subscription_arn, "arn:")) return error.InvalidSubscriptionArn;
+    _ = try q.send(c, a, .Unsubscribe, &.{.{ "SubscriptionArn", subscription_arn }});
+}
+
+test "SNS subscriptions distinguish queue ARNs from URLs" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    const topic = "arn:aws:sns:us-east-1:123456789012:jobs";
+    try std.testing.expectError(error.ExpectedQueueArn, subscribe(&client, a, topic, "sqs", "https://sqs.us-east-1.amazonaws.com/123456789012/jobs"));
+    try std.testing.expectError(error.MissingCredentials, subscribe(&client, a, topic, "sqs", "arn:aws:sqs:us-east-1:123456789012:jobs"));
+    try std.testing.expectError(error.InvalidSubscriptionArn, unsubscribe(&client, a, "PendingConfirmation"));
+    try std.testing.expectError(error.InvalidTopicArn, listSubscriptionsByTopic(&client, a, "", null));
+}
+
 test "SNS standard topic names and message boundaries" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();

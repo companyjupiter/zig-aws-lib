@@ -127,6 +127,16 @@ cd ../cloudformation-report
 zig build run
 ```
 
+### SNS와 SQS 연결
+
+src/operation.zig의 토픽 ARN과 큐 이름을 바꾸세요. 앱은 QueueArn을 조회해 구독을 생성합니다. 메시지를 받으려면 큐 정책에서 sns.amazonaws.com에 sqs:SendMessage를 허용하고 aws:SourceArn을 해당 토픽으로 제한하세요. 앱은 큐 정책을 변경하지 않습니다. sns/list_subscriptions_by_topic은 엔드포인트를 출력하지 않고 구독 상태를 보여줍니다.
+
+```sh
+python3 example/new_app.py sns/subscribe ../sns-demo
+cd ../sns-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -444,6 +454,9 @@ zig build run
 | [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
 | [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
 | [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
+| [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |
+| [sns/list_subscriptions_by_topic.zig](sns/list_subscriptions_by_topic.zig) | `zig build example-sns-list-subscriptions-by-topic` |
+| [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
