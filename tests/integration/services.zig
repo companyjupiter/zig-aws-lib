@@ -637,6 +637,19 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, deletion.FileSystemId, created.FileSystemId)) return error.WrongFileSystem;
             std.debug.print("PASS FSx for Lustre scratch file system lifecycle\n", .{});
         }
+        {
+            const dx = aws.directconnect;
+            const locations = try dx.describeLocations(&client, a);
+            if (locations.locations.len == 0) return error.MissingDxLocations;
+            _ = try dx.describeConnections(&client, a, .{});
+            _ = try dx.describeVirtualInterfaces(&client, a, .{});
+            const gateway = try dx.createDirectConnectGateway(&client, a, .{ .directConnectGatewayName = "zig-demo", .amazonSideAsn = 64512 });
+            const listing = try dx.describeDirectConnectGateways(&client, a, .{ .directConnectGatewayId = gateway.directConnectGatewayId });
+            if (listing.directConnectGateways.len != 1 or listing.directConnectGateways[0].amazonSideAsn != 64512 or !eq(u8, listing.directConnectGateways[0].directConnectGatewayName, "zig-demo")) return error.WrongDxGateway;
+            const removed = try dx.deleteDirectConnectGateway(&client, a, gateway.directConnectGatewayId);
+            if (!eq(u8, removed.directConnectGatewayId, gateway.directConnectGatewayId)) return error.WrongDxGateway;
+            std.debug.print("PASS Direct Connect gateway lifecycle and inventory\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

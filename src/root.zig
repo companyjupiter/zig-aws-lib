@@ -47,6 +47,7 @@ pub const wafv2 = @import("services/wafv2/root.zig");
 pub const networkfirewall = @import("services/networkfirewall/root.zig");
 pub const datasync = @import("services/datasync/root.zig");
 pub const fsx = @import("services/fsx/root.zig");
+pub const directconnect = @import("services/directconnect/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -114,6 +115,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = networkfirewall;
     _ = datasync;
     _ = fsx;
+    _ = directconnect;
     _ = sns;
     _ = sqs;
     _ = ssm;
