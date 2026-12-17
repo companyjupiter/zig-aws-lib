@@ -133,6 +133,17 @@ pub fn main(init: std.process.Init) !void {
         try aws.cloudwatch.putMetricData(&client, a, "Demo", &.{.{ .MetricName = "Jobs", .Value = 42, .Unit = "Count" }});
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
+        {
+            try @field(catalog, "cloudwatch-put-metric-alarm").run(&client, a);
+            const query = aws.cloudwatch.AlarmQuery{ .AlarmNamePrefix = "zig-demo-", .MaxRecords = 20 };
+            const alarms = try aws.cloudwatch.describeAlarms(&client, a, query);
+            if (alarms.MetricAlarms.len != 1) return error.MissingAlarm;
+            const alarm = alarms.MetricAlarms[0];
+            if (!eq(u8, alarm.MetricName orelse "", "Jobs") or alarm.Threshold != 40 or alarm.ActionsEnabled != false or alarm.StateValue.len == 0) return error.WrongAlarm;
+            try @field(catalog, "cloudwatch-delete-alarms").run(&client, a);
+            if ((try aws.cloudwatch.describeAlarms(&client, a, query)).MetricAlarms.len != 0) return error.AlarmStillExists;
+            std.debug.print("PASS CloudWatch metric alarm lifecycle\n", .{});
+        }
         std.debug.print("PASS CloudWatch publish and list\n", .{});
         {
             const ecs = aws.ecs;
