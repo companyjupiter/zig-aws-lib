@@ -36,6 +36,7 @@ pub const redshiftdata = @import("services/redshiftdata/root.zig");
 pub const applicationautoscaling = @import("services/applicationautoscaling/root.zig");
 pub const cognitoidentity = @import("services/cognitoidentity/root.zig");
 pub const emr = @import("services/emr/root.zig");
+pub const ssoadmin = @import("services/ssoadmin/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -92,6 +93,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = applicationautoscaling;
     _ = cognitoidentity;
     _ = emr;
+    _ = ssoadmin;
     _ = sns;
     _ = sqs;
     _ = ssm;

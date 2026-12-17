@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Identity Center permission', 'services/ssoadmin/root', 'name.len > 32', 'name.len >= 32'),
     ('EMR configuration', 'services/emr/root', "trimmed[0] != '{'", "trimmed[0] == '{'"),
     ("Cognito Identity list", "services/cognitoidentity/root", "self.MaxResults > 60", "self.MaxResults >= 60"),
     ('Cognito Identity guest', 'services/cognitoidentity/root', 'AllowUnauthenticatedIdentities: bool = false', 'AllowUnauthenticatedIdentities: bool = true'),

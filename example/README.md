@@ -198,6 +198,11 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [emr/describe_security_configuration.zig](emr/describe_security_configuration.zig) | `zig build example-emr-describe-security-configuration` |
 | [emr/list_security_configurations.zig](emr/list_security_configurations.zig) | `zig build example-emr-list-security-configurations` |
 | [emr/delete_security_configuration.zig](emr/delete_security_configuration.zig) | `zig build example-emr-delete-security-configuration` |
+| [ssoadmin/list_instances.zig](ssoadmin/list_instances.zig) | `zig build example-ssoadmin-list-instances` |
+| [ssoadmin/create_permission_set.zig](ssoadmin/create_permission_set.zig) | `zig build example-ssoadmin-create-permission-set` |
+| [ssoadmin/describe_permission_set.zig](ssoadmin/describe_permission_set.zig) | `zig build example-ssoadmin-describe-permission-set` |
+| [ssoadmin/list_permission_sets.zig](ssoadmin/list_permission_sets.zig) | `zig build example-ssoadmin-list-permission-sets` |
+| [ssoadmin/delete_permission_set.zig](ssoadmin/delete_permission_set.zig) | `zig build example-ssoadmin-delete-permission-set` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

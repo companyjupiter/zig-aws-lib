@@ -74,6 +74,14 @@ def services(base, port, cli, env):
             sys.exit(f"Emulator setup failed: {service} {operation}")
         return json.loads(result.stdout or "{}")
 
+    env.pop("ACCOUNT_INSTANCE_ARN", None)
+    instance = call("sso-admin", "list-instances")["Instances"][0]["InstanceArn"]
+    probe = subprocess.run([*cli, "sso-admin", "list-permission-sets", "--instance-arn", instance],
+                           env=env, text=True, capture_output=True, timeout=45)
+    if probe.returncode:
+        if "not supported for account instances of IAM Identity Center" not in probe.stderr:
+            sys.exit("Unexpected Identity Center capability check failure")
+        env["ACCOUNT_INSTANCE_ARN"] = instance
     call("s3api", "create-bucket", "--bucket", "examplebucket")
     (base / "build.zig").write_text("// example payload\n")
     call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))
