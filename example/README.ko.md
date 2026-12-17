@@ -337,6 +337,16 @@ cd ../ecr-demo
 zig build run
 ```
 
+### 비밀 값 없이 자동 교체 상태 확인
+
+secretsmanager:ListSecrets, secretsmanager:DescribeSecret, secretsmanager:ListSecretVersionIds 권한으로 자동 교체 설정과 AWSCURRENT 누락 건수를 집계합니다. GetSecretValue 권한은 필요하지 않습니다.
+
+```sh
+python3 example/new_app.py secretsmanager/list_secrets ../secretsmanager-demo
+cd ../secretsmanager-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -418,6 +428,9 @@ zig build run
 | [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
 | [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
+| [secretsmanager/list_secrets.zig](secretsmanager/list_secrets.zig) | `zig build example-secretsmanager-list-secrets` |
+| [secretsmanager/describe_secret.zig](secretsmanager/describe_secret.zig) | `zig build example-secretsmanager-describe-secret` |
+| [secretsmanager/list_secret_version_ids.zig](secretsmanager/list_secret_version_ids.zig) | `zig build example-secretsmanager-list-secret-version-ids` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
 | [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |

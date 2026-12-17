@@ -20,6 +20,35 @@ const Response = struct {
     }
 };
 
+pub const Metadata = struct { ARN: S, Name: S, RotationEnabled: ?bool = null };
+pub const Options = struct { MaxResults: u32 = 50, NextToken: ?S = null };
+pub const Secrets = struct { SecretList: []const Metadata = &.{}, NextToken: ?S = null };
+pub const Versions = struct { Versions: []const struct { VersionId: S, VersionStages: []const S = &.{} } = &.{}, NextToken: ?S = null };
+
+fn validatePage(options: Options) !void {
+    if (options.MaxResults == 0 or options.MaxResults > 100) return error.InvalidPageSize;
+}
+fn checkCursor(previous: ?S, next: ?S) !void {
+    if (next) |value| if (value.len == 0 or std.mem.eql(u8, value, previous orelse "")) return error.InvalidNextToken;
+}
+pub fn listSecrets(c: *Client, a: std.mem.Allocator, options: Options) !Secrets {
+    try validatePage(options);
+    const page = try c.json(a, .ListSecrets, options, Secrets);
+    try checkCursor(options.NextToken, page.NextToken);
+    return page;
+}
+pub fn describeSecret(c: *Client, a: std.mem.Allocator, id: S) !Metadata {
+    if (id.len == 0 or id.len > 2048) return error.InvalidSecretId;
+    return c.json(a, .DescribeSecret, .{ .SecretId = id }, Metadata);
+}
+pub fn listSecretVersionIds(c: *Client, a: std.mem.Allocator, id: S, options: Options) !Versions {
+    if (id.len == 0 or id.len > 2048) return error.InvalidSecretId;
+    try validatePage(options);
+    const page = try c.json(a, .ListSecretVersionIds, .{ .SecretId = id, .MaxResults = options.MaxResults, .NextToken = options.NextToken }, Versions);
+    try checkCursor(options.NextToken, page.NextToken);
+    return page;
+}
+
 /// Fetch the current version. Accepts a secret name or full ARN.
 pub fn getSecretValue(client: *Client, a: std.mem.Allocator, id: S) !Value {
     if (id.len == 0 or id.len > 2048) return error.InvalidSecretId;
@@ -35,4 +64,14 @@ test "secret responses select exactly one payload and decode binary bytes" {
     try std.testing.expectEqualStrings("\x00\xff", (try (Response{ .SecretBinary = "AP8=" }).value(a)).binary);
     try std.testing.expectError(error.InvalidSecretResponse, (Response{}).value(a));
     try std.testing.expectError(error.InvalidSecretResponse, (Response{ .SecretString = "", .SecretBinary = "" }).value(a));
+}
+
+test "Secrets Manager metadata pages allow up to 100 entries" {
+    try validatePage(.{ .MaxResults = 100 });
+    for ([_]u32{ 0, 101 }) |limit| try std.testing.expectError(error.InvalidPageSize, validatePage(.{ .MaxResults = limit }));
+}
+test "Secrets Manager cursors must advance" {
+    try checkCursor("a", "b");
+    try std.testing.expectError(error.InvalidNextToken, checkCursor("a", "a"));
+    try std.testing.expectError(error.InvalidNextToken, checkCursor("a", ""));
 }

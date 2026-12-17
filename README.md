@@ -182,7 +182,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [sns](src/services/sns/root.zig) | Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
-| [secretsmanager](src/services/secretsmanager/root.zig) | Read the current secret as text or binary. |
+| [secretsmanager](src/services/secretsmanager/root.zig) | Audit rotation and version stages without reading values. Read the current secret as text or binary. |
 | [kms](src/services/kms/root.zig) | Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |
 | [iam](src/services/iam/root.zig) | Generate 15-minute RDS and ElastiCache tokens in caller-owned buffers for provisioned or serverless caches. |
 | [dynamodb](src/services/dynamodb/root.zig) | Manage TTL and inspect backup and recovery status. Create, describe and delete on-demand tables. Get, put, update and delete items, list tables, query and scan. |
