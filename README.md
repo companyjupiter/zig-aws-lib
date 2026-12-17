@@ -134,6 +134,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [emr](src/services/emr/root.zig) | Create, describe, list and delete EMR security configurations |
 | [ssoadmin](src/services/ssoadmin/root.zig) | List IAM Identity Center instances and manage permission sets |
 | [identitystore](src/services/identitystore/root.zig) | Create, describe, list and delete IAM Identity Store groups |
+| [transfer](src/services/transfer/root.zig) | Create SFTP servers and describe, list and delete Transfer Family servers |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
