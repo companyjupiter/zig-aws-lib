@@ -77,6 +77,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### Inspect ECR Public images
+
+Use us-east-1 for this example. The report passes each repository name and registry ID to DescribeImages and prints digests and tag counts. Grant ecr-public:DescribeRepositories and ecr-public:DescribeImages. Anyone can pull images pushed to public repositories.
+
+```sh
+python3 example/new_app.py ecrpublic/describe_repositories ../public-images
+cd ../public-images
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -377,6 +387,10 @@ zig build run
 | [autoscalingplans/describe_scaling_plans.zig](autoscalingplans/describe_scaling_plans.zig) | `zig build example-autoscalingplans-describe-scaling-plans` |
 | [autoscalingplans/describe_scaling_plan_resources.zig](autoscalingplans/describe_scaling_plan_resources.zig) | `zig build example-autoscalingplans-describe-scaling-plan-resources` |
 | [autoscalingplans/delete_scaling_plan.zig](autoscalingplans/delete_scaling_plan.zig) | `zig build example-autoscalingplans-delete-scaling-plan` |
+| [ecrpublic/create_repository.zig](ecrpublic/create_repository.zig) | `zig build example-ecrpublic-create-repository` |
+| [ecrpublic/describe_repositories.zig](ecrpublic/describe_repositories.zig) | `zig build example-ecrpublic-describe-repositories` |
+| [ecrpublic/describe_images.zig](ecrpublic/describe_images.zig) | `zig build example-ecrpublic-describe-images` |
+| [ecrpublic/delete_repository.zig](ecrpublic/delete_repository.zig) | `zig build example-ecrpublic-delete-repository` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -161,6 +161,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [codeconnections](src/services/codeconnections/root.zig) | 소스 공급자 연결 생성·상태 조회·필터링·삭제 |
 | [directoryservice](src/services/directoryservice/root.zig) | 디렉터리 목록과 계정 한도 및 로그 구독 조회 |
 | [autoscalingplans](src/services/autoscalingplans/root.zig) | 사전 정의 지표로 목표 추적 플랜 생성, 플랜·리소스 조회 및 버전 삭제 |
+| [ecrpublic](src/services/ecrpublic/root.zig) | 공개 리포지토리 생성·조회, 이미지 목록 조회 및 빈 리포지토리 삭제 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | String, StringList, SecureString 설정 생성·수정·삭제. Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |

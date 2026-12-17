@@ -77,6 +77,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### ECR Public 이미지 조회
+
+리전은 us-east-1로 설정하세요. 조회 앱은 공개 리포지토리의 이름과 레지스트리 ID로 이미지 다이제스트와 태그 수를 조회합니다. ecr-public:DescribeRepositories와 ecr-public:DescribeImages 권한이 필요합니다. 공개 리포지토리에 올린 이미지는 누구나 받을 수 있습니다.
+
+```sh
+python3 example/new_app.py ecrpublic/describe_repositories ../public-images
+cd ../public-images
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -377,6 +387,10 @@ zig build run
 | [autoscalingplans/describe_scaling_plans.zig](autoscalingplans/describe_scaling_plans.zig) | `zig build example-autoscalingplans-describe-scaling-plans` |
 | [autoscalingplans/describe_scaling_plan_resources.zig](autoscalingplans/describe_scaling_plan_resources.zig) | `zig build example-autoscalingplans-describe-scaling-plan-resources` |
 | [autoscalingplans/delete_scaling_plan.zig](autoscalingplans/delete_scaling_plan.zig) | `zig build example-autoscalingplans-delete-scaling-plan` |
+| [ecrpublic/create_repository.zig](ecrpublic/create_repository.zig) | `zig build example-ecrpublic-create-repository` |
+| [ecrpublic/describe_repositories.zig](ecrpublic/describe_repositories.zig) | `zig build example-ecrpublic-describe-repositories` |
+| [ecrpublic/describe_images.zig](ecrpublic/describe_images.zig) | `zig build example-ecrpublic-describe-images` |
+| [ecrpublic/delete_repository.zig](ecrpublic/delete_repository.zig) | `zig build example-ecrpublic-delete-repository` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
