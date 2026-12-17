@@ -7,7 +7,9 @@ const Header = std.http.Header;
 const Io = std.Io;
 const fmt = std.fmt.allocPrint;
 const eq = std.mem.eql;
-const fixture = @import("transport").loopback;
+const transport = @import("transport");
+const fixture = transport.loopback;
+const fixture_tls = fixture and @hasDecl(transport, "tls") and transport.tls;
 
 pub const Provider = @import("credentials.zig").Provider;
 const json_protocol = @import("../protocol/json.zig");
@@ -207,7 +209,10 @@ pub const Client = struct {
         for (headers.items) |h| {
             if (!eq(u8, h.name, "host") and !eq(u8, h.name, "content-type")) try extra.append(a, h);
         }
-        const origin = if (fixture) try fmt(a, "http://127.0.0.1:{d}", .{c.test_port}) else try fmt(a, "https://{s}", .{input.host});
+        const origin = if (fixture)
+            try fmt(a, if (fixture_tls) "https://localhost:{d}" else "http://127.0.0.1:{d}", .{c.test_port})
+        else
+            try fmt(a, "https://{s}", .{input.host});
         const url = try fmt(a, "{s}{s}{s}{s}", .{ origin, input.path, if (input.query.len > 0) @as(S, "?") else "", input.query });
         const options: std.http.Client.RequestOptions = .{
             .headers = .{ .host = .{ .override = input.host }, .authorization = .{ .override = auth }, .content_type = if (content_type) |value| .{ .override = value } else .omit, .accept_encoding = .omit },
@@ -271,6 +276,9 @@ pub const Client = struct {
             try body.writer.writeAll(input.body);
             try body.end();
         } else try req.sendBodiless();
+        // BodyWriter.end flushes the TLS writer but can leave encrypted bytes
+        // buffered in the underlying stream. Flush before awaiting the reply.
+        if (method.requestHasBody()) try req.connection.?.flush();
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };
         if (reply.status >= 400) {

@@ -143,17 +143,20 @@ if (tables.LastEvaluatedTableName) |name| {
 - 고정 버퍼를 사용하는 경우 `credentialScope`, `stringToSign`, `deriveSigningKey`, `signWithKey`, `authorizationHeader`를 순서대로 사용할 수 있습니다. 출력 공간이 모자라면 `NoSpaceLeft`가 반환됩니다. 파생 키는 사용 후 지우세요.
 - ElastiCache 복제 그룹에는 `iam.elastiCache`, 서버리스 캐시에는 `iam.elastiCacheServerless`를 사용합니다. 서버리스 호출에는 캐시 이름을 넘깁니다.
 
-## LocalStack으로 SQS 테스트하기
+## AWS Emulator로 SQS 테스트하기
 
-로컬 Docker 엔진과 Python 3.9 이상이 있으면 저장소 루트에서 실행하세요.
+`zig build emulator`는 [AWS 공식 에뮬레이터](https://github.com/aws/aws-emulator)를 사용합니다. 로컬 Docker, AWS CLI v2와 Python 3.9 이상이 필요합니다. 저장소 루트에서 [AWS의 Docker 안내](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.html)에 맞춰 이미지를 한 번 빌드하세요.
 
 ```sh
+docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' | sed 's/arm64/aarch64/;s/amd64/x86_64/')" -t aws-emulator -f tests/integration/aws-emulator.Dockerfile tests/integration
 zig build emulator
 ```
 
-이 선택 검사는 `zig build test`와 별도로 실행합니다. Docker가 필요하면 `localstack/localstack:3` 이미지를 받아 임시 컨테이너를 실행합니다. LocalStack 3.8.1에서 확인했습니다. 임의의 로컬 포트를 사용하고 테스트가 끝나면 컨테이너를 삭제합니다. 실제 AWS 키나 Docker 소켓을 컨테이너에 전달하지 않습니다.
+이미 빌드한 이미지가 있다면 `AWS_EMULATOR_IMAGE=my-image:tag zig build emulator`로 실행하세요. AWS Emulator 1.0.385와 1.0.1295에서 검증했습니다. [실행기](tests/integration/emulator.py)는 임시 컨테이너를 로컬 임의 포트에 연결하고 텔레메트리를 끕니다. 컨테이너가 발급한 키와 CA로 HTTPS 및 SigV4 인증을 사용합니다. AWS CLI로 큐를 준비하고 Zig로 SQS API 7종을 호출합니다. 실제 AWS 계정은 필요 없습니다.
 
-[테스트](tests/integration/localstack.zig)는 표준 큐에서 URL·목록·속성, 한글 본문 송수신, 가시성 변경 후 재수신, 삭제 후 미수신을 확인합니다. FIFO 큐에서는 같은 중복 제거 ID로 두 번 전송한 메시지가 한 번만 전달되는지 검사합니다. 가시성 제한 시간을 잘못 설정한 변이도 검출합니다. AWS의 실제 서명 검증과 IAM 권한은 별도로 확인해야 합니다.
+[시나리오](tests/integration/emulator.zig)는 큐 조회, 한글 본문 송수신, 가시성 변경 후 재수신, 삭제, FIFO 중복 제거를 검증합니다. 가시성 오류와 TLS 연결 버퍼 전송 누락 변이를 각각 검사합니다. 후자는 30초 시간 초과를 기다립니다. 실행이 끝나면 컨테이너와 임시 인증 파일을 삭제합니다.
+
+기존 LocalStack 3 검사는 `zig build localstack`으로 실행하세요. 두 명령은 기본 `zig build test`에 포함되지 않으며 실제 AWS IAM 권한은 확인하지 않습니다.
 
 ## 테스트와 뮤테이션 검사
 
