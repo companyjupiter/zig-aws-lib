@@ -109,6 +109,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [athena](src/services/athena/root.zig) | Create, get, list and delete Athena workgroups |
 | [acm](src/services/acm/root.zig) | Request, describe, list and delete ACM certificates |
 | [rekognition](src/services/rekognition/root.zig) | Create, describe, list and delete Rekognition collections |
+| [transcribe](src/services/transcribe/root.zig) | Create, get, list and delete custom vocabularies |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
