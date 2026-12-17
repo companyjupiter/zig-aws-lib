@@ -109,6 +109,15 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const sf = aws.stepfunctions;
+        const machine = try sf.createStateMachine(&client, a, "zig-demo", "arn:aws:iam::123456789012:role/demo", "{\"StartAt\":\"Done\",\"States\":{\"Done\":{\"Type\":\"Succeed\"}}}");
+        const described = try sf.describeStateMachine(&client, a, machine.stateMachineArn);
+        if (!eq(u8, described.name, "zig-demo")) return error.BadStateMachine;
+        const execution = try sf.startExecution(&client, a, machine.stateMachineArn, "{}");
+        const details = try sf.describeExecution(&client, a, execution.executionArn);
+        if (!eq(u8, details.stateMachineArn, machine.stateMachineArn) or !(eq(u8, details.status, "RUNNING") or eq(u8, details.status, "SUCCEEDED"))) return error.BadExecution;
+        try sf.deleteStateMachine(&client, a, machine.stateMachineArn);
+        std.debug.print("PASS Step Functions lifecycle\n", .{});
         const k = aws.kinesis;
         try k.createStream(&client, a, "zig-demo", 1);
         const stream_info = try k.describeStream(&client, a, "zig-demo");
