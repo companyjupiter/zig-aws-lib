@@ -14,6 +14,7 @@ pub const athena = @import("services/athena/root.zig");
 pub const acm = @import("services/acm/root.zig");
 pub const rekognition = @import("services/rekognition/root.zig");
 pub const transcribe = @import("services/transcribe/root.zig");
+pub const translate = @import("services/translate/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -48,6 +49,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = acm;
     _ = rekognition;
     _ = transcribe;
+    _ = translate;
     _ = sns;
     _ = sqs;
     _ = ssm;

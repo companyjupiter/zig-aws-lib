@@ -1,4 +1,4 @@
-"""Verify Cost Explorer and SQS HTTP contracts with fixed responses."""
+"""Verify Cost Explorer, Translate and SQS HTTP contracts with fixed responses."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
@@ -16,6 +16,8 @@ PERIOD = {"Start": "2026-01-01", "End": "2026-01-02"}
 CASES = [
     ("GetCostAndUsage", {"TimePeriod": PERIOD, "Metrics": ["UnblendedCost"], "Granularity": "DAILY"},
      {"ResultsByTime": [{"TimePeriod": PERIOD, "Total": {"UnblendedCost": {"Amount": "0.01230", "Unit": "USD"}}}]}),
+    ("ListLanguages", {"DisplayLanguageCode": "en", "MaxResults": 1},
+     {"Languages": [{"LanguageCode": "ko", "LanguageName": "Korean"}], "NextToken": "next"}),
     ("GetQueueUrl", {"QueueName": "jobs"}, {"QueueUrl": URL}),
     ("ListQueues", {"MaxResults": 1}, {"QueueUrls": [URL]}),
     ("GetQueueAttributes", {"QueueUrl": URL, "AttributeNames": ["VisibilityTimeout"]},
@@ -42,6 +44,9 @@ class Handler(BaseHTTPRequestHandler):
         target = "AWSInsightsIndexService." if ce else "AmazonSQS."
         version = "1.1" if ce else "1.0"
         service = "ce" if ce else "sqs"
+        if op == "ListLanguages":
+            host, service = "translate.us-east-1.amazonaws.com", "translate"
+            target, version = "AWSShineFrontendService_20170701.", "1.1"
         if (self.path != "/" or self.headers.get("Host") != host
                 or self.headers.get("X-Amz-Target") != target + op
                 or self.headers.get("Content-Type") != "application/x-amz-json-" + version
@@ -64,6 +69,12 @@ def check(tmp, mutated):
         if service.read_text().count(old) != 1:
             sys.exit("Stale cost mutation")
         service.write_text(service.read_text().replace(old, old.replace("= .DAILY", "= .MONTHLY")))
+    elif mutated == "languages":
+        service = tmp / "src/services/translate/root.zig"
+        old = ".ListLanguages, options, Languages"
+        if service.read_text().count(old) != 1:
+            sys.exit("Stale language mutation")
+        service.write_text(service.read_text().replace(old, ".ListLanguages, .{ .MaxResults = options.MaxResults }, Languages"))
     elif mutated == "receipt":
         service = tmp / "src/services/sqs/root.zig"
         old = ".ReceiptHandle = receipt }, void)"
@@ -85,13 +96,15 @@ def check(tmp, mutated):
         expected = [body for _, body, _ in CASES]
         if mutated == "cost":
             expected = [{**expected[0], "Granularity": "MONTHLY"}]
+        elif mutated == "languages":
+            expected = [expected[0], {"MaxResults": 1}]
         elif mutated == "receipt":
             expected[-1] = {"QueueUrl": URL, "MessageId": "handle"}
         if server.calls != expected or (result.returncode != 0) != bool(mutated) or (mutated and "error: Aws" not in result.stderr):
             sys.exit(f"Loopback check failed after {len(server.calls)} requests\n{result.stderr}")
 
 
-for mutated in (None, "cost", "receipt"):
+for mutated in (None, "cost", "languages", "receipt"):
     with tempfile.TemporaryDirectory() as directory:
         check(Path(directory), mutated)
-print("Cost Explorer and SQS passed, granularity and receipt mutations detected")
+print("Cost Explorer, Translate and SQS passed, granularity, language and receipt mutations detected")
