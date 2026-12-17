@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Pricing page', 'services/pricing/root', 'size > maximum', 'size >= maximum'),
     ('Service Quotas page', 'services/servicequotas/root', 'size > 100', 'size >= 100'),
     ('DMS filters', 'services/dms/root', 'filter.Values.len == 0', 'filter.Values.len == 1'),
     ('Transfer server', 'services/transfer/root', 'id.len != 19', 'id.len != 18'),

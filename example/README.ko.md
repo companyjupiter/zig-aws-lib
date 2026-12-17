@@ -221,6 +221,9 @@ zig build examples  # 전체 실행
 | [servicequotas/list_aws_default_service_quotas.zig](servicequotas/list_aws_default_service_quotas.zig) | `zig build example-servicequotas-list-aws-default-service-quotas` |
 | [servicequotas/get_service_quota.zig](servicequotas/get_service_quota.zig) | `zig build example-servicequotas-get-service-quota` |
 | [servicequotas/get_aws_default_service_quota.zig](servicequotas/get_aws_default_service_quota.zig) | `zig build example-servicequotas-get-aws-default-service-quota` |
+| [pricing/describe_services.zig](pricing/describe_services.zig) | `zig build example-pricing-describe-services` |
+| [pricing/get_attribute_values.zig](pricing/get_attribute_values.zig) | `zig build example-pricing-get-attribute-values` |
+| [pricing/get_products.zig](pricing/get_products.zig) | `zig build example-pricing-get-products` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

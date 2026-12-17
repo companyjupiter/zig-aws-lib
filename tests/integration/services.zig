@@ -559,6 +559,18 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, current.QuotaCode, applied.Quotas[0].QuotaCode) or !eq(u8, baseline.QuotaCode, defaults.Quotas[0].QuotaCode)) return error.WrongQuota;
             std.debug.print("PASS Service Quotas pagination and applied and default quotas\n", .{});
         }
+        {
+            const pricing = aws.pricing;
+            const catalog_page = try pricing.describeServices(&client, a, .{ .ServiceCode = "AmazonEC2" });
+            if (catalog_page.Services.len != 1 or !eq(u8, catalog_page.Services[0].ServiceCode, "AmazonEC2")) return error.MissingService;
+            const attrs = try pricing.getAttributeValues(&client, a, .{ .ServiceCode = "AmazonEC2", .AttributeName = "instanceType", .MaxResults = 1 });
+            if (attrs.AttributeValues.len != 1) return error.MissingAttribute;
+            const products = try pricing.getProducts(&client, a, .{ .ServiceCode = "AmazonEC2", .Filters = &.{.{ .Field = "instanceType", .Value = "m5.large" }}, .MaxResults = 1 });
+            if (products.PriceList.len != 1) return error.MissingPrice;
+            const entry = try std.json.parseFromSliceLeaky(struct { product: struct { attributes: struct { instanceType: S } } }, a, products.PriceList[0], .{ .ignore_unknown_fields = true });
+            if (!eq(u8, entry.product.attributes.instanceType, "m5.large")) return error.IncorrectPriceFilter;
+            std.debug.print("PASS Pricing services, attributes and filtered products\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
