@@ -104,6 +104,10 @@ zig build examples  # 전체 실행
 | [rekognition/describe_collection.zig](rekognition/describe_collection.zig) | `zig build example-rekognition-describe-collection` |
 | [rekognition/list_collections.zig](rekognition/list_collections.zig) | `zig build example-rekognition-list-collections` |
 | [rekognition/delete_collection.zig](rekognition/delete_collection.zig) | `zig build example-rekognition-delete-collection` |
+| [transcribe/create_vocabulary.zig](transcribe/create_vocabulary.zig) | `zig build example-transcribe-create-vocabulary` |
+| [transcribe/get_vocabulary.zig](transcribe/get_vocabulary.zig) | `zig build example-transcribe-get-vocabulary` |
+| [transcribe/list_vocabularies.zig](transcribe/list_vocabularies.zig) | `zig build example-transcribe-list-vocabularies` |
+| [transcribe/delete_vocabulary.zig](transcribe/delete_vocabulary.zig) | `zig build example-transcribe-delete-vocabulary` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

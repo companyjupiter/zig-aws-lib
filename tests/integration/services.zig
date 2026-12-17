@@ -182,6 +182,26 @@ pub fn main(init: std.process.Init) !void {
             if (try rek.deleteCollection(&client, a, "zig-demo") != 200) return error.DeleteCollectionFailed;
             std.debug.print("PASS Rekognition collection lifecycle\n", .{});
         }
+        {
+            const tr = aws.transcribe;
+            const created = try tr.createVocabulary(&client, a, .{ .VocabularyName = "zig-demo", .LanguageCode = "en-US", .Phrases = &.{"Zig"} });
+            var info = try tr.getVocabulary(&client, a, created.VocabularyName);
+            for (0..20) |_| {
+                if (!eq(u8, info.VocabularyState, "PENDING")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+                info = try tr.getVocabulary(&client, a, created.VocabularyName);
+            }
+            if (!eq(u8, info.VocabularyState, "READY")) return error.VocabularyNotReady;
+            if (!eq(u8, info.VocabularyName, "zig-demo") or !eq(u8, info.LanguageCode, "en-US")) return error.WrongVocabulary;
+            const listing = try tr.listVocabularies(&client, a, .{});
+            var found = false;
+            for (listing.Vocabularies) |item| {
+                if (eq(u8, item.VocabularyName, "zig-demo")) found = true;
+            }
+            if (!found) return error.MissingVocabulary;
+            try tr.deleteVocabulary(&client, a, "zig-demo");
+            std.debug.print("PASS Transcribe vocabulary lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
