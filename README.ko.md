@@ -168,7 +168,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [secretsmanager](src/services/secretsmanager/root.zig) | 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
 | [kms](src/services/kms/root.zig) | 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
 | [iam](src/services/iam/root.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
-| [dynamodb](src/services/dynamodb/root.zig) | `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
+| [dynamodb](src/services/dynamodb/root.zig) | 온디맨드 테이블 생성·조회·삭제. `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
 | [sts](src/services/sts/root.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
 | [ec2](src/services/ec2/root.zig) | `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
 | [bedrock](src/services/bedrock/root.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 `invokeModel`의 비스트리밍 JSON 요청과 응답 |

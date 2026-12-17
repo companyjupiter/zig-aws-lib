@@ -87,6 +87,16 @@ cd ../public-images
 zig build run
 ```
 
+### Store an order in DynamoDB
+
+The app creates zig-order-demo with a string partition key and numeric sort key. It waits for ACTIVE, conditionally writes an order and reads it back consistently. The table remains after the run and can incur charges. Clean up with dynamodb/delete_table only after verifying the table is yours.
+
+```sh
+python3 example/new_app.py dynamodb/create_table ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -140,6 +150,9 @@ zig build run
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
+| [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
+| [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |
+| [dynamodb/delete_table.zig](dynamodb/delete_table.zig) | `zig build example-dynamodb-delete-table` |
 | [dynamodb/list_tables.zig](dynamodb/list_tables.zig) | `zig build example-dynamodb-list-tables` |
 | [dynamodb/put_item.zig](dynamodb/put_item.zig) | `zig build example-dynamodb-put-item` |
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |

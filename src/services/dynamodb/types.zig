@@ -13,3 +13,16 @@ pub const Page = struct {
     LastEvaluatedKey: ?Value = null,
     ConsumedCapacity: ?Value = null,
 };
+
+pub const Key = struct { name: S, kind: enum { S, N, B } = .S };
+pub const CreateOptions = struct { name: S, partition_key: Key, sort_key: ?Key = null };
+pub const Attribute = struct { AttributeName: S, AttributeType: S };
+pub const Schema = struct { AttributeName: S, KeyType: S };
+pub const Table = struct {
+    TableName: S,
+    TableStatus: S,
+    TableArn: ?S = null,
+    ItemCount: ?u64 = null,
+    KeySchema: []const Schema = &.{},
+    AttributeDefinitions: []const Attribute = &.{},
+};
