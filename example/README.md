@@ -45,6 +45,16 @@ zig build run
 
 In an existing project, use the [build configuration](application/build.zig) to import aws and copy the chosen file to src/operation.zig. Pass an initialized client and a per-request arena to `try @import("operation.zig").run(&client, arena.allocator());`. Release the arena after consuming the response.
 
+### Inspect a monthly budget
+
+The app resolves the current account with STS, then prints the budget limit and actual spend when available. Replace zig-demo with an existing budget in src/operation.zig. Review the live request instructions above before running.
+
+```sh
+python3 example/new_app.py budgets/describe_budget ../budget-report
+cd ../budget-report
+zig build run
+```
+
 ## Service examples
 
 | Source | Command |
@@ -285,6 +295,10 @@ In an existing project, use the [build configuration](application/build.zig) to 
 | [globalaccelerator/describe_accelerator.zig](globalaccelerator/describe_accelerator.zig) | `zig build example-globalaccelerator-describe-accelerator` |
 | [globalaccelerator/list_accelerators.zig](globalaccelerator/list_accelerators.zig) | `zig build example-globalaccelerator-list-accelerators` |
 | [globalaccelerator/delete_accelerator.zig](globalaccelerator/delete_accelerator.zig) | `zig build example-globalaccelerator-delete-accelerator` |
+| [budgets/create_budget.zig](budgets/create_budget.zig) | `zig build example-budgets-create-budget` |
+| [budgets/describe_budget.zig](budgets/describe_budget.zig) | `zig build example-budgets-describe-budget` |
+| [budgets/describe_budgets.zig](budgets/describe_budgets.zig) | `zig build example-budgets-describe-budgets` |
+| [budgets/delete_budget.zig](budgets/delete_budget.zig) | `zig build example-budgets-delete-budget` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

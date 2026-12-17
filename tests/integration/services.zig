@@ -663,6 +663,20 @@ pub fn main(init: std.process.Init) !void {
             try ga.deleteAccelerator(&client, a, arn_ga);
             std.debug.print("PASS Global Accelerator lifecycle\n", .{});
         }
+        {
+            const budgets = aws.budgets;
+            const owner = try aws.sts.getCallerIdentity(&client, a);
+            try budgets.createBudget(&client, a, owner.account, .{ .BudgetName = "zig-demo", .BudgetLimit = .{ .Amount = "25", .Unit = "USD" } });
+            const budget = try budgets.describeBudget(&client, a, owner.account, "zig-demo");
+            const limit = budget.BudgetLimit orelse return error.MissingBudgetLimit;
+            if (!eq(u8, budget.BudgetName, "zig-demo") or !eq(u8, budget.TimeUnit, "MONTHLY") or !eq(u8, budget.BudgetType, "COST") or !eq(u8, limit.Unit, "USD") or try std.fmt.parseFloat(f64, limit.Amount) != 25) return error.WrongBudget;
+            const listed_budgets = try budgets.describeBudgets(&client, a, owner.account, .{ .MaxResults = 20 });
+            for (listed_budgets.Budgets) |item| {
+                if (eq(u8, item.BudgetName, budget.BudgetName)) break;
+            } else return error.MissingBudget;
+            try budgets.deleteBudget(&client, a, owner.account, budget.BudgetName);
+            std.debug.print("PASS Budgets monthly cost lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

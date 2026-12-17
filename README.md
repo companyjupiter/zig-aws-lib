@@ -157,6 +157,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [fsx](src/services/fsx/root.zig) | Create FSx for Lustre SCRATCH_2 file systems, describe and delete file systems. Supply the same ClientRequestToken when retrying a create or delete call, otherwise each call generates a fresh token. |
 | [directconnect](src/services/directconnect/root.zig) | Manage Direct Connect gateways and inspect locations, connections and virtual interfaces |
 | [globalaccelerator](src/services/globalaccelerator/root.zig) | Create, describe, list and delete standard accelerators |
+| [budgets](src/services/budgets/root.zig) | Create monthly cost budgets, inspect limits and actual spend, list and delete budgets |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |

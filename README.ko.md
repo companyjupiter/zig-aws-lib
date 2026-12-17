@@ -155,6 +155,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [fsx](src/services/fsx/root.zig) | FSx for Lustre SCRATCH_2 파일 시스템 생성 및 파일 시스템 조회·삭제. 생성·삭제 재시도 시 같은 ClientRequestToken을 지정하세요. 생략하면 호출마다 새 토큰을 생성합니다. |
 | [directconnect](src/services/directconnect/root.zig) | Direct Connect 게이트웨이 관리 및 위치·연결·가상 인터페이스 조회 |
 | [globalaccelerator](src/services/globalaccelerator/root.zig) | 표준 액셀러레이터 생성·조회·목록·삭제 |
+| [budgets](src/services/budgets/root.zig) | 월별 비용 예산 생성, 예산 한도와 실제 지출 조회, 목록 및 삭제 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
