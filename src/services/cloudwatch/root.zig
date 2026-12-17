@@ -4,6 +4,35 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
+pub const Dashboard = struct { DashboardName: S, DashboardArn: S, DashboardBody: S };
+pub const DashboardPage = struct { DashboardEntries: []const struct { DashboardName: S, DashboardArn: S, Size: ?u64 = null } = &.{}, NextToken: ?S = null };
+pub const ValidationMessage = struct { DataPath: ?S = null, Message: S };
+
+fn validateDashboard(name: S) !void {
+    if (name.len == 0 or name.len > 255) return error.InvalidDashboardName;
+    for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidDashboardName;
+}
+pub fn listDashboards(c: *Client, a: Allocator, prefix: ?S, token: ?S) !DashboardPage {
+    const page = try c.json(a, .ListDashboards, .{ .DashboardNamePrefix = prefix, .NextToken = token }, DashboardPage);
+    if (page.NextToken) |next| if (next.len == 0 or std.mem.eql(u8, next, token orelse "")) return error.InvalidNextToken;
+    return page;
+}
+pub fn getDashboard(c: *Client, a: Allocator, name: S) !Dashboard {
+    try validateDashboard(name);
+    return c.json(a, .GetDashboard, .{ .DashboardName = name }, Dashboard);
+}
+/// Replaces the entire dashboard. Inspect the returned validation messages.
+pub fn putDashboard(c: *Client, a: Allocator, name: S, body: S) ![]const ValidationMessage {
+    try validateDashboard(name);
+    const reply = try c.json(a, .PutDashboard, .{ .DashboardName = name, .DashboardBody = body }, struct { DashboardValidationMessages: []const ValidationMessage = &.{} });
+    return reply.DashboardValidationMessages;
+}
+pub fn deleteDashboards(c: *Client, a: Allocator, names: []const S) !void {
+    if (names.len == 0 or names.len > 100) return error.InvalidDashboardCount;
+    for (names) |name| try validateDashboard(name);
+    return c.json(a, .DeleteDashboards, .{ .DashboardNames = names }, void);
+}
+
 pub const Dimension = struct { Name: S, Value: S };
 pub const Metric = struct { Namespace: S, MetricName: S, Dimensions: []const Dimension = &.{} };
 pub const Datum = struct { MetricName: S, Value: f64, Unit: ?S = null, Dimensions: ?[]const Dimension = null };
@@ -114,4 +143,12 @@ test "CloudWatch rejects nonfinite and oversized scalar values" {
         try std.testing.expectError(error.InvalidMetricValue, putMetricData(&c, a, "Demo", &.{.{ .MetricName = "Jobs", .Value = bad }}));
     }
     try std.testing.expectError(error.MissingCredentials, putMetricData(&c, a, "Demo", &.{.{ .MetricName = "Jobs", .Value = 0x1p360 }}));
+}
+
+test "CloudWatch dashboard names accept up to 255 characters" {
+    const name: [256]u8 = @splat('a');
+    try validateDashboard(name[0..255]);
+    try validateDashboard("zig_demo-1");
+    try std.testing.expectError(error.InvalidDashboardName, validateDashboard(&name));
+    try std.testing.expectError(error.InvalidDashboardName, validateDashboard("a/b"));
 }

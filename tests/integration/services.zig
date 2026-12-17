@@ -1030,6 +1030,18 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "resourcegroups-list-groups").run(&client, a);
             std.debug.print("PASS Resource Groups inventory\n", .{});
         }
+        {
+            const cw = aws.cloudwatch;
+            try @field(catalog, "cloudwatch-put-dashboard").run(&client, a);
+            const dashboards = try cw.listDashboards(&client, a, "zig-demo", null);
+            if (dashboards.DashboardEntries.len != 1) return error.ExpectedDashboard;
+            const board = try cw.getDashboard(&client, a, dashboards.DashboardEntries[0].DashboardName);
+            if (std.mem.indexOf(u8, board.DashboardBody, "Job monitor") == null) return error.WrongDashboard;
+            try @field(catalog, "cloudwatch-list-dashboards").run(&client, a);
+            try @field(catalog, "cloudwatch-delete-dashboards").run(&client, a);
+            if ((try cw.listDashboards(&client, a, "zig-demo", null)).DashboardEntries.len != 0) return error.DashboardStillExists;
+            std.debug.print("PASS CloudWatch dashboard lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
