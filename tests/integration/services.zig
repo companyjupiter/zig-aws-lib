@@ -109,6 +109,17 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const k = aws.kinesis;
+        try k.createStream(&client, a, "zig-demo", 1);
+        const stream_info = try k.describeStream(&client, a, "zig-demo");
+        if (stream_info.Shards.len != 1) return error.MissingShard;
+        const written = try k.putRecord(&client, a, "zig-demo", "key", "hello");
+        if (!eq(u8, written.ShardId, stream_info.Shards[0].ShardId)) return error.WrongShard;
+        const cursor = try k.getShardIterator(&client, a, "zig-demo", written.ShardId);
+        const records = try k.getRecords(&client, a, cursor, 10);
+        if (records.Records.len != 1 or !eq(u8, records.Records[0].Data, "hello") or !eq(u8, records.Records[0].SequenceNumber, written.SequenceNumber)) return error.BadRecord;
+        try k.deleteStream(&client, a, "zig-demo");
+        std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;
         try logs.createLogGroup(&client, a, "zig-demo");
         try logs.createLogStream(&client, a, "zig-demo", "jobs");
