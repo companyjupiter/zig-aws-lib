@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('ECS batch', 'services/ecs/root', 'clusters.len > 100', 'clusters.len > 101'),
     ("Cognito page", "services/cognito/root", "limit > 60", "limit >= 60"),
     ("CodeBuild project", "services/codebuild/root", "names.len > 100", "names.len > 101"),
     ("ECR endpoint", "core/client", '"api.ecr"', '"ecr"'),
