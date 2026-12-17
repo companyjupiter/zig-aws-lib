@@ -47,6 +47,16 @@ In an existing project, use the [build configuration](application/build.zig) to 
 
 The sender resolves the queue name and needs sqs:GetQueueUrl and sqs:SendMessage. create_queue can return an existing queue with matching attributes. Confirm you own the test queue before running delete_queue, which also deletes remaining messages.
 
+### Inspect directory logging
+
+The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
+
+```sh
+python3 example/new_app.py directoryservice/describe_directories ../directory-report
+cd ../directory-report
+zig build run
+```
+
 ### KMS round trip
 
 The app encrypts, decrypts with the same context and checks the result without printing plaintext. In src/operation.zig set a symmetric key ARN in your region. Grant kms:Encrypt and kms:Decrypt. Keep sensitive values out of the context.
@@ -327,6 +337,9 @@ zig build run
 | [codeconnections/get_connection.zig](codeconnections/get_connection.zig) | `zig build example-codeconnections-get-connection` |
 | [codeconnections/list_connections.zig](codeconnections/list_connections.zig) | `zig build example-codeconnections-list-connections` |
 | [codeconnections/delete_connection.zig](codeconnections/delete_connection.zig) | `zig build example-codeconnections-delete-connection` |
+| [directoryservice/describe_directories.zig](directoryservice/describe_directories.zig) | `zig build example-directoryservice-describe-directories` |
+| [directoryservice/get_directory_limits.zig](directoryservice/get_directory_limits.zig) | `zig build example-directoryservice-get-directory-limits` |
+| [directoryservice/list_log_subscriptions.zig](directoryservice/list_log_subscriptions.zig) | `zig build example-directoryservice-list-log-subscriptions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
