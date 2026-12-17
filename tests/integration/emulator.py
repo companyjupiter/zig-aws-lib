@@ -97,6 +97,11 @@ def services(base, port, cli, env):
     env["FSX_SUBNET"] = first["SubnetId"]
     second = next(s for s in subnets if s["VpcId"] == first["VpcId"] and s["AvailabilityZone"] != first["AvailabilityZone"])
     network = {"VpcId": first["VpcId"], "SubnetIds": [first["SubnetId"], second["SubnetId"]]}
+    call("elasticache", "create-cache-subnet-group", "--cache-subnet-group-name", "zig-subnets",
+         "--cache-subnet-group-description", "Demo subnets", "--subnet-ids", *network["SubnetIds"])
+    call("elasticache", "create-replication-group", "--replication-group-id", "zig-demo",
+         "--replication-group-description", "Demo", "--cache-node-type", "cache.t3.micro",
+         "--engine", "redis", "--num-cache-clusters", "1")
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")

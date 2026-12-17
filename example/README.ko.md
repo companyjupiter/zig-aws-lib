@@ -107,6 +107,16 @@ cd ../snapshot-report
 zig build run
 ```
 
+### ElastiCache 상태 확인
+
+복제 그룹을 ID로 찾아 클러스터와 그룹 상태를 함께 표시합니다. 단독 클러스터도 조회합니다. elasticache:DescribeCacheClusters와 elasticache:DescribeReplicationGroups 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py elasticache/describe_cache_clusters ../elasticache-report
+cd ../elasticache-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -417,6 +427,9 @@ zig build run
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |
+| [elasticache/describe_cache_clusters.zig](elasticache/describe_cache_clusters.zig) | `zig build example-elasticache-describe-cache-clusters` |
+| [elasticache/describe_replication_groups.zig](elasticache/describe_replication_groups.zig) | `zig build example-elasticache-describe-replication-groups` |
+| [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
