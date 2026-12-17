@@ -175,6 +175,14 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [workspaces/describe_ip_groups.zig](workspaces/describe_ip_groups.zig) | `zig build example-workspaces-describe-ip-groups` |
 | [workspaces/update_rules_of_ip_group.zig](workspaces/update_rules_of_ip_group.zig) | `zig build example-workspaces-update-rules-of-ip-group` |
 | [workspaces/delete_ip_group.zig](workspaces/delete_ip_group.zig) | `zig build example-workspaces-delete-ip-group` |
+| [redshiftserverless/create_namespace.zig](redshiftserverless/create_namespace.zig) | `zig build example-redshiftserverless-create-namespace` |
+| [redshiftserverless/get_namespace.zig](redshiftserverless/get_namespace.zig) | `zig build example-redshiftserverless-get-namespace` |
+| [redshiftserverless/list_namespaces.zig](redshiftserverless/list_namespaces.zig) | `zig build example-redshiftserverless-list-namespaces` |
+| [redshiftserverless/delete_namespace.zig](redshiftserverless/delete_namespace.zig) | `zig build example-redshiftserverless-delete-namespace` |
+| [redshiftserverless/create_workgroup.zig](redshiftserverless/create_workgroup.zig) | `zig build example-redshiftserverless-create-workgroup` |
+| [redshiftserverless/get_workgroup.zig](redshiftserverless/get_workgroup.zig) | `zig build example-redshiftserverless-get-workgroup` |
+| [redshiftserverless/list_workgroups.zig](redshiftserverless/list_workgroups.zig) | `zig build example-redshiftserverless-list-workgroups` |
+| [redshiftserverless/delete_workgroup.zig](redshiftserverless/delete_workgroup.zig) | `zig build example-redshiftserverless-delete-workgroup` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

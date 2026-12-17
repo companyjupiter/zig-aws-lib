@@ -415,6 +415,20 @@ pub fn main(init: std.process.Init) !void {
             try ws.deleteIpGroup(&client, a, id);
             std.debug.print("PASS WorkSpaces IP group lifecycle and rule replacement\n", .{});
         }
+        {
+            const rs = aws.redshiftserverless;
+            const ns = try rs.createNamespace(&client, a, .{ .namespaceName = "zig-demo" });
+            const stored = try rs.getNamespace(&client, a, ns.namespaceName);
+            const spaces = try rs.listNamespaces(&client, a, .{});
+            if (spaces.namespaces.len != 1 or !eq(u8, stored.namespaceArn, ns.namespaceArn) or !eq(u8, spaces.namespaces[0].namespaceId, ns.namespaceId)) return error.WrongRedshiftNamespace;
+            const wg = try rs.createWorkgroup(&client, a, .{ .namespaceName = ns.namespaceName, .workgroupName = "zig-demo" });
+            const fetched = try rs.getWorkgroup(&client, a, wg.workgroupName);
+            const groups = try rs.listWorkgroups(&client, a, .{});
+            if (groups.workgroups.len != 1 or !eq(u8, fetched.namespaceName, ns.namespaceName) or !eq(u8, groups.workgroups[0].workgroupArn, wg.workgroupArn)) return error.WrongRedshiftWorkgroup;
+            _ = try rs.deleteWorkgroup(&client, a, wg.workgroupName);
+            _ = try rs.deleteNamespace(&client, a, ns.namespaceName);
+            std.debug.print("PASS Redshift Serverless namespace and workgroup lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
