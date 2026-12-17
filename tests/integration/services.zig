@@ -582,6 +582,19 @@ pub fn main(init: std.process.Init) !void {
             try textract.deleteAdapter(&client, a, id);
             std.debug.print("PASS Textract query adapter lifecycle\n", .{});
         }
+        {
+            const waf = aws.wafv2;
+            const created = try waf.createIPSet(&client, a, .{ .Name = "zig-demo", .Addresses = &.{"192.0.2.0/24"} });
+            const key = waf.Key{ .Name = created.Name, .Id = created.Id };
+            const before = try waf.getIPSet(&client, a, key);
+            const token = try waf.updateIPSet(&client, a, .{ .Name = key.Name, .Id = key.Id, .LockToken = before.LockToken, .Addresses = &.{"198.51.100.0/24"} });
+            const after = try waf.getIPSet(&client, a, key);
+            if (eq(u8, before.LockToken, token) or !eq(u8, after.LockToken, token) or after.IPSet.Addresses.len != 1 or !eq(u8, after.IPSet.Addresses[0], "198.51.100.0/24")) return error.IpSetUpdateFailed;
+            const listing = try waf.listIPSets(&client, a, .{});
+            if (listing.IPSets.len != 1 or !eq(u8, listing.IPSets[0].Id, key.Id)) return error.MissingIpSet;
+            try waf.deleteIPSet(&client, a, .{ .Name = key.Name, .Id = key.Id, .LockToken = token });
+            std.debug.print("PASS WAF IP set lifecycle and lock token rotation\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
