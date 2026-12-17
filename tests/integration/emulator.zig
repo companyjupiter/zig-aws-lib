@@ -28,6 +28,21 @@ pub fn main(init: std.process.Init) !void {
     const attrs = try sqs.getQueueAttributes(&client, a, url, &.{"VisibilityTimeout"});
     if (!std.mem.eql(u8, attrs.map.get("VisibilityTimeout") orelse return error.MissingTimeout, "30")) return error.BadTimeout;
 
+    if (std.mem.eql(u8, config.queue, "jobs")) {
+        for ([_][]const u8{ "zig-temp", "zig-orders.fifo" }) |name| {
+            const created = try sqs.createQueue(&client, a, name);
+            const resolved = try sqs.getQueueUrl(&client, a, name);
+            if (!std.mem.eql(u8, created, resolved)) return error.WrongQueueUrl;
+            if (std.mem.endsWith(u8, name, ".fifo")) {
+                const flags = try sqs.getQueueAttributes(&client, a, created, &.{"FifoQueue"});
+                if (!std.mem.eql(u8, flags.map.get("FifoQueue") orelse return error.MissingFifoFlag, "true")) return error.NotFifo;
+            }
+            try sqs.deleteQueue(&client, a, created);
+            const remaining = try sqs.listQueues(&client, a, .{ .QueueNamePrefix = name });
+            if (remaining.QueueUrls.len != 0) return error.QueueStillExists;
+        }
+        std.debug.print("PASS SQS standard and FIFO queue lifecycle\n", .{});
+    }
     const body = "hello, SQS! 안녕하세요";
     const sent = try sqs.sendMessage(&client, a, .{ .QueueUrl = url, .MessageBody = body });
     const first = try sqs.receiveMessage(&client, a, .{ .QueueUrl = url, .WaitTimeSeconds = 2 });

@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SQS creation", "services/sqs/root", "name.len > 80", "name.len >= 80"),
     ('Budgets endpoint', 'core/client', 'op == .GetCostAndUsage or op.isBudgets()', 'op == .GetCostAndUsage'),
     ('Budgets page', 'services/budgets/root', 'size > 1000', 'size >= 1000'),
     ('Global Accelerator endpoint', 'core/client', 'if (op.serviceIsGlobalAccelerator()) return "us-west-2";', 'if (op.serviceIsGlobalAccelerator()) return client_region;'),

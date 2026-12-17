@@ -41,9 +41,11 @@ cd ../sender
 zig build run
 ```
 
-**Live requests can incur costs, change resources or delete data.** Review the target and inputs in `src/operation.zig`. For the sender, replace QueueUrl and MessageBody, then run `AWS_REGION=us-east-1 zig build run -- --live` in the queue's region to see the message ID. Update the relative library path in `build.zig.zon` if you move the app.
+**Live requests can incur costs, change resources or delete data.** Review the target and inputs in `src/operation.zig`. For the sender, replace the queue name jobs and MessageBody, then run `AWS_REGION=us-east-1 zig build run -- --live` in the queue's region to see the message ID. Update the relative library path in `build.zig.zon` if you move the app.
 
 In an existing project, use the [build configuration](application/build.zig) to import aws and copy the chosen file to src/operation.zig. Pass an initialized client and a per-request arena to `try @import("operation.zig").run(&client, arena.allocator());`. Release the arena after consuming the response.
+
+The sender resolves the queue name and needs sqs:GetQueueUrl and sqs:SendMessage. create_queue can return an existing queue with matching attributes. Confirm you own the test queue before running delete_queue, which also deletes remaining messages.
 
 ### Inspect a monthly budget
 
@@ -303,6 +305,9 @@ zig build run
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
 | [sns/delete_topic.zig](sns/delete_topic.zig) | `zig build example-sns-delete-topic` |
+| [sqs/create_queue.zig](sqs/create_queue.zig) | `zig build example-sqs-create-queue` |
+| [sqs/create_fifo_queue.zig](sqs/create_fifo_queue.zig) | `zig build example-sqs-create-fifo-queue` |
+| [sqs/delete_queue.zig](sqs/delete_queue.zig) | `zig build example-sqs-delete-queue` |
 | [sqs/get_queue_url.zig](sqs/get_queue_url.zig) | `zig build example-sqs-get-queue-url` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
