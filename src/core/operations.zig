@@ -235,6 +235,8 @@ pub const Operation = enum {
     ReceiveMessage,
     ChangeMessageVisibility,
     DeleteMessage,
+    PutParameter,
+    DeleteParameter,
     GetParameter,
     GetParametersByPath,
     GetSecretValue,
@@ -929,6 +931,8 @@ const services = [_]Service{
         .name = "ssm",
         .protocol = .{ .json11 = "AmazonSSM" },
         .operations = &.{
+            .{ .id = .PutParameter },
+            .{ .id = .DeleteParameter },
             .{ .id = .GetParameter, .retry = true },
             .{ .id = .GetParametersByPath },
         },

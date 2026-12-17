@@ -47,6 +47,16 @@ In an existing project, use the [build configuration](application/build.zig) to 
 
 The sender resolves the queue name and needs sqs:GetQueueUrl and sqs:SendMessage. create_queue can return an existing queue with matching attributes. Confirm you own the test queue before running delete_queue, which also deletes remaining messages.
 
+### Check a Parameter Store write
+
+The app creates /zig-demo/feature-flag and verifies it without printing the value. Existing parameters are protected unless you set Overwrite to true. Use SecureString for secrets. Only run delete_parameter for a demo parameter you own.
+
+```sh
+python3 example/new_app.py ssm/put_parameter ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -354,6 +364,8 @@ zig build run
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
 | [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
+| [ssm/put_parameter.zig](ssm/put_parameter.zig) | `zig build example-ssm-put-parameter` |
+| [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

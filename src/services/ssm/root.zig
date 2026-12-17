@@ -4,6 +4,33 @@ const api = @import("../../core/client.zig");
 const S = []const u8;
 pub const Parameter = struct { Name: S, Value: S, Type: S };
 
+pub const PutOptions = struct {
+    Name: S,
+    Value: S,
+    Type: enum { String, StringList, SecureString },
+    Overwrite: bool = false,
+    KeyId: ?S = null,
+};
+
+fn validateWriteName(name: S) !void {
+    if (name.len == 0 or name.len > 2048) return error.InvalidParameterName;
+    for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, "/_.-", ch) == null) return error.InvalidParameterName;
+}
+
+/// Creates a parameter by default. Explicitly set Overwrite to update one.
+/// Use SecureString for secrets. KeyId selects the KMS key for SecureString.
+pub fn putParameter(c: *api.Client, a: std.mem.Allocator, input: PutOptions) !i64 {
+    try validateWriteName(input.Name);
+    if (input.KeyId != null and input.Type != .SecureString) return error.UnexpectedKeyId;
+    const result = try c.json(a, .PutParameter, .{ .Name = input.Name, .Value = input.Value, .Type = @tagName(input.Type), .Overwrite = input.Overwrite, .KeyId = input.KeyId }, struct { Version: i64 });
+    return result.Version;
+}
+
+pub fn deleteParameter(c: *api.Client, a: std.mem.Allocator, name: S) !void {
+    try validateWriteName(name);
+    return c.json(a, .DeleteParameter, .{ .Name = name }, void);
+}
+
 pub fn getParameter(c: *api.Client, a: std.mem.Allocator, name: S, decrypt: bool) !S {
     const response = try c.json(a, .GetParameter, .{ .Name = name, .WithDecryption = decrypt }, struct { Parameter: struct { Name: S, Value: S } });
     try verifyName(name, response.Parameter.Name);
@@ -33,4 +60,18 @@ fn verifyName(requested: S, received: S) !void {
 test "SSM parameter names must match the request exactly" {
     try verifyName("/app/config", "/app/config");
     try std.testing.expectError(error.InvalidParameter, verifyName("/app/config", "/app/config-old"));
+}
+
+test "SSM writes require a valid name and restrict KMS keys to encrypted parameters" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var client = try api.Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    for ([_]S{ "", "bad name", "/app:key" }) |name| try std.testing.expectError(error.InvalidParameterName, deleteParameter(&client, a, name));
+    var input: PutOptions = .{ .Name = "/app/feature_flag-v1.0", .Type = .String, .Value = "on", .KeyId = "alias/demo" };
+    try std.testing.expect(!input.Overwrite);
+    try std.testing.expectError(error.UnexpectedKeyId, putParameter(&client, a, input));
+    input.Type = .SecureString;
+    try std.testing.expectError(error.MissingCredentials, putParameter(&client, a, input));
 }

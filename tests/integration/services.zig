@@ -704,6 +704,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "directoryservice-describe-directories").run(&client, a);
             std.debug.print("PASS Directory Service directory lookup, limits and log subscriptions\n", .{});
         }
+        {
+            const ssm = aws.ssm;
+            const flag = "/zig-demo/feature-flag";
+            try @field(catalog, "ssm-put-parameter").run(&client, a);
+            const version = try ssm.putParameter(&client, a, .{ .Name = flag, .Value = "off", .Type = .String, .Overwrite = true });
+            if (version != 2 or !eq(u8, try ssm.getParameter(&client, a, flag, false), "off")) return error.BadParameterUpdate;
+            try @field(catalog, "ssm-delete-parameter").run(&client, a);
+            if ((try ssm.getParametersByPath(&client, a, "/zig-demo", false)).len != 0) return error.ParameterStillExists;
+            std.debug.print("PASS SSM parameter creation, update and removal\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
