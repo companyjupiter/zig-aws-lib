@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Personalize group', 'services/personalize/root', 'name.len > 63', 'name.len >= 63'),
     ('Service Catalog token', 'services/servicecatalog/root', 'token.len > 128', 'token.len >= 128'),
     ('CodePipeline artifact', 'services/codepipeline/root', 'self.minimumCount > self.maximumCount', 'self.minimumCount >= self.maximumCount'),
     ('CodeDeploy application', 'services/codedeploy/root', 'name.len > 100', 'name.len >= 100'),

@@ -349,6 +349,21 @@ pub fn main(init: std.process.Init) !void {
             try sc.deletePortfolio(&client, a, created.Id);
             std.debug.print("PASS Service Catalog portfolio lifecycle\n", .{});
         }
+        {
+            const p = aws.personalize;
+            const arn = try p.createDatasetGroup(&client, a, .{ .name = "zig-demo" });
+            var dataset = try p.describeDatasetGroup(&client, a, arn);
+            for (0..20) |_| {
+                if (eq(u8, dataset.status, "ACTIVE")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+                dataset = try p.describeDatasetGroup(&client, a, arn);
+            }
+            if (!eq(u8, dataset.status, "ACTIVE") or !eq(u8, dataset.name, "zig-demo")) return error.WrongDatasetGroup;
+            const listing = try p.listDatasetGroups(&client, a, .{});
+            if (listing.datasetGroups.len != 1 or !eq(u8, listing.datasetGroups[0].datasetGroupArn, arn)) return error.MissingDatasetGroup;
+            try p.deleteDatasetGroup(&client, a, arn);
+            std.debug.print("PASS Personalize dataset group lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
