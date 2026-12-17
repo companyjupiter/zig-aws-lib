@@ -309,6 +309,9 @@ pub const Operation = enum {
     ListTags,
     TagResource,
     UntagResource,
+    EksListClusters,
+    DescribeCluster,
+    ListNodegroups,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1199,6 +1202,15 @@ const services = [_]Service{
             .{ .id = .ResourceListGroups, .retry = true },
             .{ .id = .ResourceGetGroup, .retry = true },
             .{ .id = .ListGroupResources, .retry = true },
+        },
+    },
+    .{
+        .name = "eks",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .EksListClusters, .method = .GET, .retry = true },
+            .{ .id = .DescribeCluster, .method = .GET, .retry = true },
+            .{ .id = .ListNodegroups, .method = .GET, .retry = true },
         },
     },
     .{

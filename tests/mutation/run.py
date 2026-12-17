@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("EKS cluster names", "services/eks/root", "!std.ascii.isAlphanumeric(name[0])", "std.ascii.isAlphanumeric(name[0])"),
+    ("EKS pagination", "services/eks/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("ECS service batches", "services/ecs/root", "names.len > 10", "names.len >= 10"),
     ("ECS cursors", "services/ecs/root", "token.len == 0", "token.len == 1"),
     ("DynamoDB snapshot names", "services/dynamodb/root", "name.len < 3 or name.len > 255", "name.len < 2 or name.len > 255"),

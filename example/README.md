@@ -457,6 +457,16 @@ cd ../ecs-demo
 zig build run
 ```
 
+### Review EKS managed node groups
+
+Grant eks:ListClusters, eks:DescribeCluster and eks:ListNodegroups to report the Kubernetes version and managed node groups for each cluster.
+
+```sh
+python3 example/new_app.py eks/list_clusters ../eks-report
+cd ../eks-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -871,6 +881,9 @@ zig build run
 | [resourcegroups/list_groups.zig](resourcegroups/list_groups.zig) | `zig build example-resourcegroups-list-groups` |
 | [resourcegroups/get_group.zig](resourcegroups/get_group.zig) | `zig build example-resourcegroups-get-group` |
 | [resourcegroups/list_group_resources.zig](resourcegroups/list_group_resources.zig) | `zig build example-resourcegroups-list-group-resources` |
+| [eks/list_clusters.zig](eks/list_clusters.zig) | `zig build example-eks-list-clusters` |
+| [eks/describe_cluster.zig](eks/describe_cluster.zig) | `zig build example-eks-describe-cluster` |
+| [eks/list_nodegroups.zig](eks/list_nodegroups.zig) | `zig build example-eks-list-nodegroups` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

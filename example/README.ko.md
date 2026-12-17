@@ -457,6 +457,16 @@ cd ../ecs-demo
 zig build run
 ```
 
+### EKS 관리형 노드 그룹 확인
+
+eks:ListClusters, eks:DescribeCluster, eks:ListNodegroups 권한으로 클러스터별 Kubernetes 버전과 관리형 노드 그룹을 조회합니다.
+
+```sh
+python3 example/new_app.py eks/list_clusters ../eks-report
+cd ../eks-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -871,6 +881,9 @@ zig build run
 | [resourcegroups/list_groups.zig](resourcegroups/list_groups.zig) | `zig build example-resourcegroups-list-groups` |
 | [resourcegroups/get_group.zig](resourcegroups/get_group.zig) | `zig build example-resourcegroups-get-group` |
 | [resourcegroups/list_group_resources.zig](resourcegroups/list_group_resources.zig) | `zig build example-resourcegroups-list-group-resources` |
+| [eks/list_clusters.zig](eks/list_clusters.zig) | `zig build example-eks-list-clusters` |
+| [eks/describe_cluster.zig](eks/describe_cluster.zig) | `zig build example-eks-describe-cluster` |
+| [eks/list_nodegroups.zig](eks/list_nodegroups.zig) | `zig build example-eks-list-nodegroups` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
