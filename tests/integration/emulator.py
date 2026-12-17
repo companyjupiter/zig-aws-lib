@@ -156,7 +156,7 @@ def services(base, port, cli, env):
     call("dynamodb", "create-table", "--table-name", "ScalingDemo", "--attribute-definitions",
          "AttributeName=pk,AttributeType=S", "--key-schema", "AttributeName=pk,KeyType=HASH",
          "--billing-mode", "PROVISIONED", "--provisioned-throughput", "ReadCapacityUnits=1,WriteCapacityUnits=1")
-    call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1")
+    call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1", "--tags", "Key=team,Value=demo")
     call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
     key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")
     if key:

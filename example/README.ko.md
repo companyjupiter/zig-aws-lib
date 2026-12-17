@@ -357,6 +357,16 @@ cd ../kms-demo
 zig build run
 ```
 
+### Parameter Store 담당 팀 누락 확인
+
+ssm:DescribeParameters와 ssm:ListTagsForResource 권한으로 모든 페이지를 순회하며 team 태그가 없거나 비어 있는 파라미터 수를 집계합니다. 이름과 태그 값은 출력하지 않습니다.
+
+```sh
+python3 example/new_app.py ssm/describe_parameters ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -763,6 +773,8 @@ zig build run
 | [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
 | [ssm/put_parameter.zig](ssm/put_parameter.zig) | `zig build example-ssm-put-parameter` |
 | [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |
+| [ssm/describe_parameters.zig](ssm/describe_parameters.zig) | `zig build example-ssm-describe-parameters` |
+| [ssm/list_parameter_tags.zig](ssm/list_parameter_tags.zig) | `zig build example-ssm-list-parameter-tags` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

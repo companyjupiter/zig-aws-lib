@@ -4,6 +4,28 @@ const api = @import("../../core/client.zig");
 const S = []const u8;
 pub const Parameter = struct { Name: S, Value: S, Type: S };
 
+pub const Metadata = struct { Name: S, Type: S, Version: ?i64 = null, Tier: ?S = null };
+pub const InventoryOptions = struct { NextToken: ?S = null, MaxResults: u32 = 50 };
+pub const Inventory = struct { Parameters: []const Metadata = &.{}, NextToken: ?S = null };
+pub const Tag = struct { Key: S, Value: S };
+
+fn checkInventorySize(size: u32) !void {
+    if (size == 0 or size > 50) return error.InvalidPageSize;
+}
+/// Returns metadata without parameter values.
+pub fn describeParameters(c: *api.Client, a: std.mem.Allocator, options: InventoryOptions) !Inventory {
+    try checkInventorySize(options.MaxResults);
+    const page = try c.json(a, .SsmDescribeParameters, options, Inventory);
+    if (page.NextToken) |token| if (token.len == 0 or std.mem.eql(u8, token, options.NextToken orelse "")) return error.InvalidNextToken;
+    return page;
+}
+/// ListTagsForResource scoped to Parameter Store names.
+pub fn listParameterTags(c: *api.Client, a: std.mem.Allocator, name: S) ![]const Tag {
+    try validateWriteName(name);
+    const reply = try c.json(a, .SsmListTagsForResource, .{ .ResourceType = "Parameter", .ResourceId = name }, struct { TagList: []const Tag = &.{} });
+    return reply.TagList;
+}
+
 pub const PutOptions = struct {
     Name: S,
     Value: S,
@@ -74,4 +96,11 @@ test "SSM writes require a valid name and restrict KMS keys to encrypted paramet
     try std.testing.expectError(error.UnexpectedKeyId, putParameter(&client, a, input));
     input.Type = .SecureString;
     try std.testing.expectError(error.MissingCredentials, putParameter(&client, a, input));
+}
+
+test "SSM metadata page size accepts one through fifty" {
+    try checkInventorySize(1);
+    try checkInventorySize(50);
+    try std.testing.expectError(error.InvalidPageSize, checkInventorySize(0));
+    try std.testing.expectError(error.InvalidPageSize, checkInventorySize(51));
 }

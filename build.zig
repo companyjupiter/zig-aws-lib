@@ -421,6 +421,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-delete-message",
         "ssm-put-parameter",
         "ssm-delete-parameter",
+        "ssm-describe-parameters",
+        "ssm-list-parameter-tags",
         "ssm-get-parameter",
         "ssm-get-parameters-by-path",
         "sts-assume-role",
