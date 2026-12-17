@@ -178,6 +178,22 @@ def services(base, port, cli, env):
     call("logs", "create-log-group", "--log-group-name", "filter-report")
     call("logs", "put-metric-filter", "--log-group-name", "filter-report", "--filter-name", "errors",
          "--filter-pattern", "ERROR", "--metric-transformations", "metricName=Errors,metricNamespace=Demo,metricValue=1")
+    def wait_map(op_id):
+        for _ in range(30):
+            op = call("servicediscovery", "get-operation", "--operation-id", op_id)["Operation"]
+            if op["Status"] == "SUCCESS":
+                return op
+            if op["Status"] == "FAIL":
+                sys.exit("Cloud Map fixture failed")
+            time.sleep(0.25)
+        sys.exit("Cloud Map fixture timed out")
+
+    ns_op = call("servicediscovery", "create-http-namespace", "--name", "zig-map")
+    ns_id = wait_map(ns_op["OperationId"])["Targets"]["NAMESPACE"]
+    service_id = call("servicediscovery", "create-service", "--namespace-id", ns_id, "--name", "api")["Service"]["Id"]
+    wait_map(call("servicediscovery", "register-instance", "--service-id", service_id, "--instance-id", "worker",
+                  "--attributes", "stage=test")["OperationId"])
+    env["TEST_MAP_NS"] = ns_id
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

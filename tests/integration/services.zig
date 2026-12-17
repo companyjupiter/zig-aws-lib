@@ -403,7 +403,17 @@ pub fn main(init: std.process.Init) !void {
             const ns = try cm.getNamespace(&client, a, targets.NAMESPACE orelse return error.MissingNamespaceId);
             if (!eq(u8, ns.Name, "zig-demo") or !eq(u8, ns.Type, "HTTP")) return error.WrongNamespace;
             const listing = try cm.listNamespaces(&client, a, .{});
-            if (listing.Namespaces.len != 1 or !eq(u8, ns.Id, listing.Namespaces[0].Id)) return error.MissingNamespace;
+            for (listing.Namespaces) |entry| {
+                if (eq(u8, entry.Id, ns.Id)) break;
+            } else return error.MissingNamespace;
+            const map_services = try cm.listServices(&client, a, init.environ_map.get("TEST_MAP_NS") orelse return error.NoMapNamespace, .{});
+            if (map_services.Services.len != 1) return error.MissingMapService;
+            const map_service = try cm.getService(&client, a, map_services.Services[0].Id);
+            const map_instances = try cm.listInstances(&client, a, map_service.Id, .{});
+            if (!eq(u8, map_service.Name, "api") or map_instances.Instances.len != 1 or !eq(u8, map_instances.Instances[0].Id, "worker")) return error.WrongMapInstance;
+            if ((try cm.listServices(&client, a, ns.Id, .{})).Services.len != 0) return error.WrongMapFilter;
+            try @field(catalog, "cloudmap-list-services").run(&client, a);
+            std.debug.print("PASS Cloud Map service and instance inventory\n", .{});
             const deletion = try cm.deleteNamespace(&client, a, ns.Id);
             _ = try waitCloudMap(&client, a, deletion);
             std.debug.print("PASS Cloud Map HTTP namespace lifecycle\n", .{});
