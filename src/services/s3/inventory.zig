@@ -51,6 +51,17 @@ pub fn listBuckets(c: *api.Client, a: A, options: ListOptions) !BucketPage {
     if (next) |token| if (token.len == 0 or eq(u8, token, options.continuation_token orelse "")) return error.InvalidNextToken;
     return .{ .items = items.items, .next_token = next };
 }
+pub const Tag = struct { key: S, value: S };
+pub fn parseTags(a: A, body: S) ![]const Tag {
+    const root = try xml.root(a, body, "Tagging");
+    const set = try xml.child(root, "TagSet");
+    var tags: std.ArrayList(Tag) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !xml.named(set, entry.element, "Tag")) continue;
+        try tags.append(a, .{ .key = try xml.required(a, entry.element, "Key"), .value = try xml.text(a, entry.element, "Value") orelse return error.MissingField });
+    }
+    return tags.items;
+}
 pub fn parseLocation(a: A, body: S) !S {
     const root = try xml.root(a, body, "LocationConstraint");
     const value = try root.text(a);
@@ -93,4 +104,14 @@ test "S3 bucket versioning distinguishes absent and suspended states" {
     try std.testing.expect((try parseVersioning(a, "<VersioningConfiguration/>")).status == .unversioned);
     const result = try parseVersioning(a, "<VersioningConfiguration><Status>Suspended</Status><MfaDelete>Enabled</MfaDelete></VersioningConfiguration>");
     try std.testing.expect(result.status == .suspended and result.mfa_delete == true);
+}
+
+test "S3 tags preserve empty values and decode XML entities" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const tags = try parseTags(a, "<Tagging><TagSet><Tag><Key>a&amp;b</Key><Value/></Tag></TagSet></Tagging>");
+    try std.testing.expectEqualStrings("a&b", tags[0].key);
+    try std.testing.expectEqualStrings("", tags[0].value);
+    try std.testing.expectError(error.MissingField, parseTags(a, "<Tagging><TagSet><Tag><Key>a</Key></Tag></TagSet></Tagging>"));
 }

@@ -487,6 +487,16 @@ cd ../rds-demo
 zig build run
 ```
 
+### S3 태그 지정 현황 확인
+
+examplebucket과 demo/를 대상 버킷과 작은 접두사로 교체하세요. s3:GetBucketTagging, s3:ListBucket, s3:GetObjectTagging 권한이 필요합니다. 객체마다 태그 요청을 한 번 보내고 개수만 출력합니다.
+
+```sh
+python3 example/new_app.py s3/get_bucket_tagging ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -568,6 +578,8 @@ zig build run
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
 | [s3/list_buckets.zig](s3/list_buckets.zig) | `zig build example-s3-list-buckets` |
 | [s3/get_bucket_location.zig](s3/get_bucket_location.zig) | `zig build example-s3-get-bucket-location` |
+| [s3/get_bucket_tagging.zig](s3/get_bucket_tagging.zig) | `zig build example-s3-get-bucket-tagging` |
+| [s3/get_object_tagging.zig](s3/get_object_tagging.zig) | `zig build example-s3-get-object-tagging` |
 | [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
 | [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |

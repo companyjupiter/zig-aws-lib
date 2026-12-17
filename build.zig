@@ -96,6 +96,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-delete-object",
         "s3-list-buckets",
         "s3-get-bucket-location",
+        "s3-get-bucket-tagging",
+        "s3-get-object-tagging",
         "s3-get-bucket-versioning",
         "s3-get-object",
         "s3-head-object",

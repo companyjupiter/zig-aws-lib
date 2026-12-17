@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("S3 tags preserve", "services/s3/inventory", 'xml.text(a, entry.element, "Value")', 'xml.text(a, entry.element, "Key")'),
     ("RDS parameter metadata", "services/rds/root", '"ApplyType"', '"ApplyMethod"'),
     ("EC2 subnet availability", "services/ec2/root", '"availableIpAddressCount"', '"ipAddressCount"'),
     ("EKS cluster names", "services/eks/root", "!std.ascii.isAlphanumeric(name[0])", "std.ascii.isAlphanumeric(name[0])"),

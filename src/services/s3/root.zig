@@ -8,4 +8,5 @@ pub const listBuckets = inventory.listBuckets;
 pub const BucketInfo = inventory.BucketInfo;
 pub const BucketPage = inventory.BucketPage;
 pub const ListOptions = inventory.ListOptions;
+pub const Tag = inventory.Tag;
 pub const Versioning = inventory.Versioning;

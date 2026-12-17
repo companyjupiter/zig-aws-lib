@@ -487,6 +487,16 @@ cd ../rds-demo
 zig build run
 ```
 
+### Check S3 tag coverage
+
+Replace examplebucket and demo/ with a bucket and a small prefix. Grant s3:GetBucketTagging, s3:ListBucket and s3:GetObjectTagging. The report makes one tag request per listed object and prints counts only.
+
+```sh
+python3 example/new_app.py s3/get_bucket_tagging ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -568,6 +578,8 @@ zig build run
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |
 | [s3/list_buckets.zig](s3/list_buckets.zig) | `zig build example-s3-list-buckets` |
 | [s3/get_bucket_location.zig](s3/get_bucket_location.zig) | `zig build example-s3-get-bucket-location` |
+| [s3/get_bucket_tagging.zig](s3/get_bucket_tagging.zig) | `zig build example-s3-get-bucket-tagging` |
+| [s3/get_object_tagging.zig](s3/get_object_tagging.zig) | `zig build example-s3-get-object-tagging` |
 | [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
 | [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
