@@ -216,6 +216,20 @@ pub fn main(init: std.process.Init) !void {
             _ = try translate.listTerminologies(&client, a, .{});
             std.debug.print("PASS Translate text and terminologies\n", .{});
         }
+        {
+            const comp = aws.comprehend;
+            const input = comp.Input{ .Text = "I love visiting Seattle in the summer.", .LanguageCode = "en" };
+            const languages = try comp.detectDominantLanguage(&client, a, input.Text);
+            if (languages.Languages.len == 0 or languages.Languages[0].LanguageCode.len == 0) return error.MissingLanguage;
+            const sentiment = try comp.detectSentiment(&client, a, input);
+            if (sentiment.Sentiment.len == 0) return error.MissingSentiment;
+            const phrases = try comp.detectKeyPhrases(&client, a, input);
+            const entities = try comp.detectEntities(&client, a, input);
+            for ([_][]const comp.Span{ phrases.KeyPhrases, entities.Entities }) |spans| {
+                for (spans) |span| if (span.BeginOffset > span.EndOffset or span.EndOffset > input.Text.len) return error.InvalidSpan;
+            }
+            std.debug.print("PASS Comprehend language, sentiment, key phrases and entities\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

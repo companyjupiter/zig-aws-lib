@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ('Comprehend rejects', 'services/comprehend/root', 'text.len == 0', 'text.len == 1'),
     ('Translate UTF', 'services/translate/root', 'self.Text.len > 10000', 'self.Text.len >= 10000'),
     ('Transcribe vocabulary', 'services/transcribe/root', '(self.Phrases == null) == (self.VocabularyFileUri == null)', '(self.Phrases == null) != (self.VocabularyFileUri == null)'),
     ('Rekognition collection', 'services/rekognition/root', 'id.len > 255', 'id.len >= 255'),
