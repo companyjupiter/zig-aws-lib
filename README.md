@@ -173,6 +173,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [cloudfront](src/services/cloudfront/root.zig) | Inspect distributions, default cache behaviors and cache policies |
 | [apigatewayv2](src/services/apigatewayv2/root.zig) | Inspect HTTP and WebSocket APIs, routes and stages |
 | [opensearch](src/services/opensearch/root.zig) | Inspect OpenSearch domains, data nodes and engine versions |
+| [kinesisvideo](src/services/kinesisvideo/root.zig) | Inspect video stream retention and discover media endpoints |
 | [sns](src/services/sns/root.zig) | Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

@@ -123,6 +123,7 @@ def services(base, port, cli, env):
     call("apigatewayv2", "create-route", "--api-id", api_id, "--route-key", "GET /jobs")
     call("apigatewayv2", "create-stage", "--api-id", api_id, "--stage-name", "demo")
     call("opensearch", "create-domain", "--domain-name", "zig-demo", "--engine-version", "OpenSearch_2.11", "--cluster-config", "InstanceType=t3.small.search,InstanceCount=1", "--ebs-options", "EBSEnabled=true,VolumeSize=10,VolumeType=gp3")
+    call("kinesisvideo", "create-stream", "--stream-name", "zig-demo", "--data-retention-in-hours", "24")
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
