@@ -219,6 +219,9 @@ pub const Operation = enum {
     GetConnection,
     ListConnections,
     DeleteConnection,
+    DescribeDirectories,
+    GetDirectoryLimits,
+    ListLogSubscriptions,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -355,6 +358,15 @@ comptime {
 }
 
 const services = [_]Service{
+    .{
+        .name = "ds",
+        .protocol = .{ .json11 = "DirectoryService_20150416" },
+        .operations = &.{
+            .{ .id = .DescribeDirectories },
+            .{ .id = .GetDirectoryLimits },
+            .{ .id = .ListLogSubscriptions },
+        },
+    },
     .{
         .name = "sns",
         .protocol = .query,

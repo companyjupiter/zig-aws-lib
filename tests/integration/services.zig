@@ -692,6 +692,18 @@ pub fn main(init: std.process.Init) !void {
             try links.deleteConnection(&client, a, connection_arn);
             std.debug.print("PASS CodeConnections pending GitHub connection lifecycle\n", .{});
         }
+        {
+            const directory = aws.directoryservice;
+            const directory_id = init.environ_map.get("TEST_DIRECTORY") orelse return error.MissingDirectory;
+            const inventory = try directory.describeDirectories(&client, a, .{ .DirectoryIds = &.{directory_id} });
+            if (inventory.DirectoryDescriptions.len != 1 or !eq(u8, inventory.DirectoryDescriptions[0].DirectoryId, directory_id) or !eq(u8, inventory.DirectoryDescriptions[0].Name, "zig.example.com")) return error.WrongDirectory;
+            const limits = try directory.getDirectoryLimits(&client, a);
+            if (limits.CloudOnlyDirectoriesLimit == 0) return error.MissingDirectoryLimits;
+            const subscriptions = try directory.listLogSubscriptions(&client, a, .{ .DirectoryId = directory_id });
+            if (subscriptions.LogSubscriptions.len != 0) return error.UnexpectedSubscription;
+            try @field(catalog, "directoryservice-describe-directories").run(&client, a);
+            std.debug.print("PASS Directory Service directory lookup, limits and log subscriptions\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

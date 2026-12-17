@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Directory Service cursors", "services/directoryservice/root", "value.len == 0 or std.mem.eql", "value.len == 0 and std.mem.eql"),
+    ('Directory Service identifiers', 'services/directoryservice/root', 'id.len != 12', 'id.len != 13'),
     ("symmetric encrypt", "services/kms/root", "plaintext.len > 4096", "plaintext.len >= 4096"),
     ("KMS ciphertext", "services/kms/root", "!std.mem.eql(u8, expected, r.KeyId)", "std.mem.eql(u8, expected, r.KeyId)"),
     ("CodeConnections page", "services/codeconnections/root", "n > 100", "n >= 100"),

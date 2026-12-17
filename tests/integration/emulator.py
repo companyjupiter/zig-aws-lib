@@ -86,7 +86,13 @@ def services(base, port, cli, env):
         if "not supported for account instances of IAM Identity Center" not in probe.stderr:
             sys.exit("Unexpected Identity Center capability check failure")
         env["ACCOUNT_INSTANCE_ARN"] = instance
-    env["FSX_SUBNET"] = call("ec2", "describe-subnets")["Subnets"][0]["SubnetId"]
+    subnets = call("ec2", "describe-subnets")["Subnets"]
+    first = subnets[0]
+    env["FSX_SUBNET"] = first["SubnetId"]
+    second = next(s for s in subnets if s["VpcId"] == first["VpcId"] and s["AvailabilityZone"] != first["AvailabilityZone"])
+    network = {"VpcId": first["VpcId"], "SubnetIds": [first["SubnetId"], second["SubnetId"]]}
+    env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
+                                 "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")
     (base / "build.zig").write_text("// example payload\n")
     call("s3api", "put-object", "--bucket", "examplebucket", "--key", "hello.txt", "--body", str(base / "build.zig"))

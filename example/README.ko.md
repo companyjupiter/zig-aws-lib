@@ -47,6 +47,16 @@ zig build run
 
 큐 이름으로 URL을 조회하므로 발송 앱에는 sqs:GetQueueUrl과 sqs:SendMessage 권한이 필요합니다. create_queue는 같은 이름과 속성의 기존 큐 URL을 반환할 수 있습니다. delete_queue는 남은 메시지까지 삭제하므로 테스트용 큐인지 먼저 확인하세요.
 
+### 디렉터리별 로그 구독 수 확인
+
+디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py directoryservice/describe_directories ../directory-report
+cd ../directory-report
+zig build run
+```
+
 ### KMS 암호화와 복호화
 
 앱은 같은 문맥으로 암호화한 뒤 복호화하고 원문과 비교합니다. src/operation.zig에서 키 ARN을 같은 리전의 대칭 키로 교체하세요. kms:Encrypt와 kms:Decrypt 권한이 필요합니다. 문맥에 민감한 값을 넣지 마세요.
@@ -327,6 +337,9 @@ zig build run
 | [codeconnections/get_connection.zig](codeconnections/get_connection.zig) | `zig build example-codeconnections-get-connection` |
 | [codeconnections/list_connections.zig](codeconnections/list_connections.zig) | `zig build example-codeconnections-list-connections` |
 | [codeconnections/delete_connection.zig](codeconnections/delete_connection.zig) | `zig build example-codeconnections-delete-connection` |
+| [directoryservice/describe_directories.zig](directoryservice/describe_directories.zig) | `zig build example-directoryservice-describe-directories` |
+| [directoryservice/get_directory_limits.zig](directoryservice/get_directory_limits.zig) | `zig build example-directoryservice-get-directory-limits` |
+| [directoryservice/list_log_subscriptions.zig](directoryservice/list_log_subscriptions.zig) | `zig build example-directoryservice-list-log-subscriptions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
