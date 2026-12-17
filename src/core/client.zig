@@ -310,6 +310,14 @@ test "CloudFormation and AppStream select separate DescribeStacks protocols" {
     try std.testing.expect(op.target() == null);
     try std.testing.expectEqualStrings("PhotonAdminProxyService.DescribeStacks", Operation.DescribeStacks.target().?);
 }
+test "SES uses the email endpoint with ses signing" {
+    const op = Operation.GetSendQuota;
+    const host = try op.host(std.testing.allocator, "us-east-1");
+    defer std.testing.allocator.free(host);
+    try std.testing.expectEqualStrings("email.us-east-1.amazonaws.com", host);
+    try std.testing.expectEqualStrings("ses", op.service());
+    try std.testing.expectEqual(1, Operation.CreateTemplate.attempts());
+}
 test "ECR Public signing and endpoint are distinct from ECR" {
     inline for ([_]Operation{ .EcrPublicCreateRepository, .EcrPublicDescribeRepositories, .EcrPublicDescribeImages, .EcrPublicDeleteRepository }, [_]S{ "CreateRepository", "DescribeRepositories", "DescribeImages", "DeleteRepository" }) |op, action| {
         const host_name = try op.host(std.testing.allocator, "us-east-1");

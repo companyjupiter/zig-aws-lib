@@ -157,6 +157,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### Verify an SES template
+
+The app creates zig-demo-welcome, then reads back its subject, text and HTML. It sends no email. Grant ses:CreateTemplate and ses:GetTemplate. Use ses/delete_template to remove the test template after checking its name.
+
+```sh
+python3 example/new_app.py ses/create_template ../ses-report
+cd ../ses-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -483,6 +493,11 @@ zig build run
 | [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
 | [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
+| [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
+| [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |
+| [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
+| [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
+| [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
