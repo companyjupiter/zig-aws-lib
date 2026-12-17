@@ -687,6 +687,16 @@ cd ../cloudwatch-demo
 zig build run
 ```
 
+### Check required application settings
+
+Edit names in src/operation.zig and grant ssm:GetParameters. The app checks two settings without decryption, prints names and types only, and exits with IncompleteConfiguration for missing settings.
+
+```sh
+python3 example/new_app.py ssm/get_parameters ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1180,6 +1190,7 @@ zig build run
 | [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |
 | [ssm/describe_parameters.zig](ssm/describe_parameters.zig) | `zig build example-ssm-describe-parameters` |
 | [ssm/list_parameter_tags.zig](ssm/list_parameter_tags.zig) | `zig build example-ssm-list-parameter-tags` |
+| [ssm/get_parameters.zig](ssm/get_parameters.zig) | `zig build example-ssm-get-parameters` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

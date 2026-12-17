@@ -59,6 +59,17 @@ pub fn getParameter(c: *api.Client, a: std.mem.Allocator, name: S, decrypt: bool
     return response.Parameter.Value;
 }
 
+pub const ParameterBatch = struct { Parameters: []const Parameter = &.{}, InvalidParameters: []const S = &.{} };
+fn checkBatch(names: []const S) !void {
+    if (names.len == 0 or names.len > 10) return error.InvalidParameterCount;
+    for (names) |name| if (name.len == 0) return error.InvalidParameterName;
+}
+/// Results can arrive out of request order. Check InvalidParameters for partial success.
+pub fn getParameters(c: *api.Client, a: std.mem.Allocator, names: []const S, decrypt: bool) !ParameterBatch {
+    try checkBatch(names);
+    return c.json(a, .GetParameters, .{ .Names = names, .WithDecryption = decrypt }, ParameterBatch);
+}
+
 pub fn getParametersByPath(c: *api.Client, a: std.mem.Allocator, path: S, decrypt: bool) ![]const Parameter {
     const Page = struct { Parameters: []const Parameter, NextToken: ?S = null };
     var params: std.ArrayList(Parameter) = .empty;
@@ -103,4 +114,13 @@ test "SSM metadata page size accepts one through fifty" {
     try checkInventorySize(50);
     try std.testing.expectError(error.InvalidPageSize, checkInventorySize(0));
     try std.testing.expectError(error.InvalidPageSize, checkInventorySize(51));
+}
+
+test "SSM batch supports one to ten names" {
+    const names = [_]S{ "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k" };
+    try checkBatch(names[0..10]);
+    try checkBatch(names[0..1]);
+    try std.testing.expectError(error.InvalidParameterCount, checkBatch(&names));
+    try std.testing.expectError(error.InvalidParameterCount, checkBatch(&.{}));
+    try std.testing.expectError(error.InvalidParameterName, checkBatch(&.{ "ok", "" }));
 }
