@@ -149,6 +149,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "cloudwatchlogs-delete-log-group",
         "cloudwatchlogs-create-log-stream",
         "cloudwatchlogs-put-log-events",
+        "cloudwatchlogs-filter-log-events",
         "cloudwatchlogs-get-log-events",
         "kinesis-create-stream",
         "kinesis-add-tags-to-stream",

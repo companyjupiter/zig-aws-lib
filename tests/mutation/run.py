@@ -12,6 +12,7 @@ CASES = [
     ("Cognito app client cursors", "services/cognito/root", "token.len == 0", "token.len == 1"),
     ("CodeCommit listing", "services/codecommit/root", "token.len == 0", "token.len == 1"),
     ("Cloud Map service cursors", "services/cloudmap/root", "token.len == 0", "token.len == 1"),
+    ("CloudWatch Logs event search", "services/cloudwatchlogs/root", "n == 0 or n > 10000", "n == 0 or n >= 10000"),
     ("CloudWatch Logs filter samples", "services/cloudwatchlogs/root", "count > 50", "count >= 50"),
     ("ACM tag lists", "services/acm/root", "tags.len > 50", "tags.len >= 50"),
     ("ELB listeners", "services/elbv2/root", '"Port"', '"MissingPort"'),
