@@ -3,6 +3,36 @@ const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 
+pub const Options = struct { Limit: u32 = 100, Marker: ?S = null };
+pub const Keys = struct { Keys: []const struct { KeyId: S, KeyArn: S }, Truncated: bool, NextMarker: ?S = null };
+pub const Metadata = struct { KeyId: S, Arn: S, KeyState: S, Enabled: bool, KeyUsage: S };
+pub const Aliases = struct { Aliases: []const struct { AliasName: S, TargetKeyId: ?S = null }, Truncated: bool, NextMarker: ?S = null };
+
+fn validateLimit(limit: u32) !void {
+    if (limit == 0 or limit > 1000) return error.InvalidPageSize;
+}
+fn checkMarker(truncated: bool, previous: ?S, next: ?S) !void {
+    if (!truncated) return;
+    const marker = next orelse return error.MissingMarker;
+    if (marker.len == 0 or std.mem.eql(u8, marker, previous orelse "")) return error.InvalidMarker;
+}
+pub fn listKeys(c: *Client, a: std.mem.Allocator, options: Options) !Keys {
+    try validateLimit(options.Limit);
+    const page = try c.json(a, .ListKeys, options, Keys);
+    try checkMarker(page.Truncated, options.Marker, page.NextMarker);
+    return page;
+}
+pub fn describeKey(c: *Client, a: std.mem.Allocator, id: S) !Metadata {
+    if (id.len == 0) return error.InvalidKeyId;
+    return (try c.json(a, .DescribeKey, .{ .KeyId = id }, struct { KeyMetadata: Metadata })).KeyMetadata;
+}
+pub fn listAliases(c: *Client, a: std.mem.Allocator, key_id: ?S, options: Options) !Aliases {
+    try validateLimit(options.Limit);
+    const page = try c.json(a, .KmsListAliases, .{ .KeyId = key_id, .Limit = options.Limit, .Marker = options.Marker }, Aliases);
+    try checkMarker(page.Truncated, options.Marker, page.NextMarker);
+    return page;
+}
+
 const Response = struct {
     KeyId: S,
     EncryptionAlgorithm: S,
@@ -119,4 +149,17 @@ test "KMS ciphertext is bound to the selected symmetric key" {
     try std.testing.expectEqualSlices(u8, &.{ 0, 255 }, bytes);
     response.EncryptionAlgorithm = "other";
     try std.testing.expectError(error.InvalidEncryptResponse, response.decode(a, "trusted"));
+}
+
+test "KMS inventory page limit accepts one to 1000" {
+    try validateLimit(1);
+    try validateLimit(1000);
+    try std.testing.expectError(error.InvalidPageSize, validateLimit(1001));
+    try std.testing.expectError(error.InvalidPageSize, validateLimit(0));
+}
+test "KMS truncated pages require a new marker" {
+    try checkMarker(false, null, null);
+    try checkMarker(true, "a", "b");
+    try std.testing.expectError(error.MissingMarker, checkMarker(true, null, null));
+    try std.testing.expectError(error.InvalidMarker, checkMarker(true, "a", "a"));
 }

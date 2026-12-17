@@ -347,6 +347,16 @@ cd ../secretsmanager-demo
 zig build run
 ```
 
+### KMS 키와 별칭 확인
+
+kms:ListKeys, kms:DescribeKey, kms:ListAliases 권한으로 리전별 키 상태와 용도, 별칭을 조회합니다. 단일 키 예제에서는 alias/zig-demo를 실제 별칭으로 바꾸세요.
+
+```sh
+python3 example/new_app.py kms/list_keys ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -415,6 +425,9 @@ zig build run
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
+| [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
+| [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |
 | [kms/encrypt.zig](kms/encrypt.zig) | `zig build example-kms-encrypt` |
 | [kms/decrypt.zig](kms/decrypt.zig) | `zig build example-kms-decrypt` |
 | [s3/delete_object.zig](s3/delete_object.zig) | `zig build example-s3-delete-object` |

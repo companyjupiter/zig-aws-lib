@@ -61,6 +61,12 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
         try signedTransfer(client, a, comptime eq(u8, name, "s3-presign-upload"));
     } else if (comptime eq(u8, name, "kms-decrypt")) {
         const key_arn = init.environ_map.get("TEST_KEY") orelse return error.MissingKey;
+        const info = try aws.kms.describeKey(client, a, "alias/zig-demo");
+        if (!info.Enabled or !eq(u8, info.Arn, key_arn)) return error.WrongKeyMetadata;
+        const aliases = try aws.kms.listAliases(client, a, info.KeyId, .{});
+        if (aliases.Aliases.len != 1 or !eq(u8, aliases.Aliases[0].AliasName, "alias/zig-demo")) return error.WrongAlias;
+        try @field(catalog, "kms-list-keys").run(client, a);
+        std.debug.print("PASS KMS inventory and alias\n", .{});
         try @field(catalog, "kms-encrypt").roundTrip(client, a, key_arn);
         const encoded = init.environ_map.get("TEST_CIPHER") orelse return error.MissingCiphertext;
         const decoder = std.base64.standard.Decoder;
