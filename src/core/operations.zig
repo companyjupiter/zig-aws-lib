@@ -273,6 +273,10 @@ pub const Operation = enum {
     DescribeCacheClusters,
     DescribeReplicationGroups,
     DescribeCacheSubnetGroups,
+    ListStacks,
+    CloudFormationDescribeStacks,
+    ListStackResources,
+    DescribeStackEvents,
     DescribeDBInstances,
     DescribeDBClusters,
     DescribeDBSnapshots,
@@ -289,10 +293,15 @@ pub const Operation = enum {
         return comptime route(op).service.name;
     }
 
+    /// Wire action names can differ from the unique Zig operation ID.
+    pub fn action(comptime op: Operation) S {
+        return comptime route(op).binding.action orelse @tagName(op);
+    }
+
     pub fn target(comptime op: Operation) ?S {
         const entry = comptime route(op);
         return comptime switch (entry.service.protocol) {
-            .json10, .json11 => |prefix| prefix ++ "." ++ (entry.binding.action orelse @tagName(op)),
+            .json10, .json11 => |prefix| prefix ++ "." ++ op.action(),
             else => null,
         };
     }
@@ -1038,6 +1047,16 @@ const services = [_]Service{
             .{ .id = .DescribeCacheClusters, .retry = true },
             .{ .id = .DescribeReplicationGroups, .retry = true },
             .{ .id = .DescribeCacheSubnetGroups, .retry = true },
+        },
+    },
+    .{
+        .name = "cloudformation",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .ListStacks, .retry = true },
+            .{ .id = .CloudFormationDescribeStacks, .action = "DescribeStacks", .retry = true },
+            .{ .id = .ListStackResources, .retry = true },
+            .{ .id = .DescribeStackEvents, .retry = true },
         },
     },
     .{

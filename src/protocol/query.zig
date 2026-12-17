@@ -10,16 +10,18 @@ pub const Element = xml.Element;
 pub const Field = struct { S, ?S };
 
 pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []const Field) !*const Element {
+    const action = comptime op.action();
     const version = switch (op) {
         .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "2010-03-31",
         .DescribeCacheClusters, .DescribeReplicationGroups, .DescribeCacheSubnetGroups => "2015-02-02",
+        .ListStacks, .CloudFormationDescribeStacks, .ListStackResources, .DescribeStackEvents => "2010-05-15",
         .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSnapshots => "2014-10-31",
         .DescribeInstances => "2016-11-15",
         .AssumeRole, .GetCallerIdentity => "2011-06-15",
         else => @compileError("Not an AWS Query operation"),
     };
     var body = std.Io.Writer.Allocating.init(a);
-    try body.writer.writeAll("Action=" ++ @tagName(op) ++ "&Version=" ++ version);
+    try body.writer.writeAll("Action=" ++ action ++ "&Version=" ++ version);
     for (fields) |field| {
         const value = field[1] orelse continue;
         try body.writer.writeByte('&');
@@ -28,7 +30,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         try sig.writeEncoded(&body.writer, value, false);
     }
     const reply = try c.request(a, op, .{ .host = try op.host(a, c.region), .body = body.written() });
-    return root(a, reply.body, @tagName(op) ++ "Response");
+    return root(a, reply.body, action ++ "Response");
 }
 
 pub fn root(a: Allocator, body: S, expected: S) !*const Element {

@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CloudFormation and AppStream", "core/operations", '.CloudFormationDescribeStacks, .action = "DescribeStacks"', '.CloudFormationDescribeStacks, .action = "ListStacks"'),
+    ('CloudFormation pending', 'services/cloudformation/root', 'q.text(a, node, "PhysicalResourceId")', 'q.text(a, node, "LogicalResourceId")'),
     ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),
     ('ElastiCache standalone', 'services/elasticache/root', 'q.text(a, node, "ReplicationGroupId")', 'q.text(a, node, "CacheClusterId")'),
     ("RDS page limits", "services/rds/root", "n < 20", "n <= 20"),

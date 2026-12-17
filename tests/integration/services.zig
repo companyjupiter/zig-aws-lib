@@ -775,6 +775,25 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "elasticache-describe-cache-clusters").run(&client, a);
             std.debug.print("PASS ElastiCache clusters, replication groups and subnet groups\n", .{});
         }
+        {
+            const cf = aws.cloudformation;
+            const stacks = try cf.listStacks(&client, a, null);
+            for (stacks.items) |item| {
+                if (eq(u8, item.name, "zig-demo")) break;
+            } else return error.StackMissing;
+            const stack_id = for (0..40) |_| {
+                const detail = try cf.describeStacks(&client, a, "zig-demo", null);
+                if (detail.items.len != 1) return error.WrongStack;
+                if (eq(u8, detail.items[0].status, "CREATE_COMPLETE")) break detail.items[0].id orelse return error.MissingStackId;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.StackCreationTimeout;
+            const stack_resources = try cf.listStackResources(&client, a, stack_id, null);
+            if (stack_resources.items.len != 1 or !eq(u8, stack_resources.items[0].logical_id, "Jobs") or !eq(u8, stack_resources.items[0].resource_type, "AWS::SQS::Queue")) return error.WrongStackResource;
+            const stack_events = try cf.describeStackEvents(&client, a, stack_id, null);
+            if (stack_events.items.len == 0 or !eq(u8, stack_events.items[0].stack_id, stack_id)) return error.WrongStackEvent;
+            try @field(catalog, "cloudformation-describe-stacks").run(&client, a);
+            std.debug.print("PASS CloudFormation stacks, resources and events\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

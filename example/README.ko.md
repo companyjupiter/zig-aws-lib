@@ -117,6 +117,16 @@ cd ../elasticache-report
 zig build run
 ```
 
+### CloudFormation 배포 상태 확인
+
+src/operation.zig에서 zig-demo를 스택 이름으로 바꾸세요. 조회된 스택 ID로 리소스 상태를 끝까지 읽습니다. cloudformation:DescribeStacks와 cloudformation:ListStackResources 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudformation/describe_stacks ../cloudformation-report
+cd ../cloudformation-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -430,6 +440,10 @@ zig build run
 | [elasticache/describe_cache_clusters.zig](elasticache/describe_cache_clusters.zig) | `zig build example-elasticache-describe-cache-clusters` |
 | [elasticache/describe_replication_groups.zig](elasticache/describe_replication_groups.zig) | `zig build example-elasticache-describe-replication-groups` |
 | [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |
+| [cloudformation/list_stacks.zig](cloudformation/list_stacks.zig) | `zig build example-cloudformation-list-stacks` |
+| [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
+| [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
+| [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
