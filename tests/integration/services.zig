@@ -969,6 +969,16 @@ pub fn main(init: std.process.Init) !void {
         const cursor = try k.getShardIterator(&client, a, "zig-demo", written.ShardId);
         const records = try k.getRecords(&client, a, cursor, 10);
         if (records.Records.len != 1 or !eq(u8, records.Records[0].Data, "hello") or !eq(u8, records.Records[0].SequenceNumber, written.SequenceNumber)) return error.BadRecord;
+        {
+            const inventory = try k.listStreams(&client, a, null, 100);
+            if (inventory.StreamNames.len != 1) return error.ExpectedStream;
+            const metadata = try k.describeStreamSummary(&client, a, inventory.StreamNames[0]);
+            if (metadata.OpenShardCount != 1 or metadata.RetentionPeriodHours == 0) return error.BadStreamSummary;
+            const shards = try k.listShards(&client, a, .{ .stream = metadata.StreamName });
+            if (shards.Shards.len != 1 or !eq(u8, shards.Shards[0].ShardId, written.ShardId)) return error.UnexpectedShard;
+            try @field(catalog, "kinesis-list-streams").run(&client, a);
+            std.debug.print("PASS Kinesis inventory and retention\n", .{});
+        }
         try k.deleteStream(&client, a, "zig-demo");
         std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;

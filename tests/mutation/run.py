@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Kinesis stream pages", "services/kinesis/root", "if (!page.HasMoreStreams) return;", "if (page.HasMoreStreams) return;"),
     ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),
     ("OpenSearch domain paths", "services/opensearch/root", 'name.len < 3', 'name.len < 2'),
     ("OpenSearch version queries", "services/opensearch/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
