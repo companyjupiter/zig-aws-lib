@@ -106,7 +106,7 @@ pub const Client = struct {
         if (comptime op.target()) |target| try headers.append(a, .{ .name = "x-amz-target", .value = target });
         try headers.appendSlice(a, input.extra);
         // Bedrock signs the already escaped URI. S3 signs its exact wire path.
-        const canonical = if (comptime op.bedrock() or op == .GetFunctionConfiguration) try sig.escape(a, input.path, true) else input.path;
+        const canonical = try canonicalPath(a, op, input.path);
         const auth = try sig.authorization(a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
         var extra: std.ArrayList(Header) = .empty;
         for (headers.items) |h| {
@@ -212,6 +212,11 @@ pub const Client = struct {
     }
 };
 
+fn canonicalPath(a: Allocator, comptime op: Operation, path: S) !S {
+    if (comptime op.bedrock() or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
+    return path;
+}
+
 fn errorCode(a: Allocator, reply: Reply) !S {
     // last_error also serves as a map key after the per-request arena is gone.
     const fallback: S = switch (reply.status) {
@@ -309,6 +314,14 @@ test "CloudFormation and AppStream select separate DescribeStacks protocols" {
     try std.testing.expectEqualStrings("application/x-www-form-urlencoded", op.contentType().?);
     try std.testing.expect(op.target() == null);
     try std.testing.expectEqualStrings("PhotonAdminProxyService.DescribeStacks", Operation.DescribeStacks.target().?);
+}
+test "Lambda ARN paths escape percent signs again when signing" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    inline for ([_]Operation{ .GetFunctionConfiguration, .ListVersionsByFunction, .ListAliases, .GetAlias }) |op| {
+        const canonical = try canonicalPath(arena.allocator(), op, "/functions/arn%3Aaws%3Alambda/aliases");
+        try std.testing.expectEqualStrings("/functions/arn%253Aaws%253Alambda/aliases", canonical);
+    }
 }
 test "SES uses the email endpoint with ses signing" {
     const op = Operation.GetSendQuota;

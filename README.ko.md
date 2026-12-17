@@ -107,7 +107,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | 모듈 | 기능 |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
-| [lambda](src/services/lambda/root.zig) | NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
+| [lambda](src/services/lambda/root.zig) | 함수 버전·별칭 목록과 별칭의 기본 버전 조회. NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
 | [cloudwatch](src/services/cloudwatch/root.zig) | 고정 임계값 지표 경보 생성·수정·조회·삭제. 사용자 지정 지표 값을 전송하고 NextToken으로 지표 목록을 탐색합니다. |
 | [eventbridge](src/services/eventbridge/root.zig) | 사용자 지정 이벤트 버스 생성·조회·삭제, 이벤트 발행 및 항목별 실패 확인 |
 | [cloudwatchlogs](src/services/cloudwatchlogs/root.zig) | 로그 그룹과 스트림 목록 페이지 조회 및 스트림 삭제. 로그 그룹 생성·삭제, 스트림 생성, 로그 전송·조회 |

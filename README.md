@@ -109,7 +109,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | Module | Operations |
 | --- | --- |
 | [s3](src/services/s3/root.zig) | List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
-| [lambda](src/services/lambda/root.zig) | List functions using NextMarker and read configuration metadata by name or ARN. |
+| [lambda](src/services/lambda/root.zig) | List versions and aliases and inspect the primary version of an alias. List functions using NextMarker and read configuration metadata by name or ARN. |
 | [cloudwatch](src/services/cloudwatch/root.zig) | Create, update, inspect and delete fixed-threshold metric alarms. Publish scalar custom metrics and list metrics using NextToken. |
 | [eventbridge](src/services/eventbridge/root.zig) | Create, describe and delete custom buses, publish events and inspect individual failures |
 | [cloudwatchlogs](src/services/cloudwatchlogs/root.zig) | List groups and streams with pagination and delete streams. Create and delete groups, create streams, write and read log events |

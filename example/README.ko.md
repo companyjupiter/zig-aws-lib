@@ -167,6 +167,16 @@ cd ../ses-report
 zig build run
 ```
 
+### Lambda 배포 확인
+
+src/operation.zig에서 함수 이름을 바꾸세요. lambda:ListVersionsByFunction과 lambda:ListAliases 권한으로 버전별 런타임을 별칭에 연결합니다. 기본 버전만 표시하며 가중치 기반 트래픽 비율은 제외합니다.
+
+```sh
+python3 example/new_app.py lambda/list_aliases ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -244,6 +254,9 @@ zig build run
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
 | [sigv4/sign.zig](sigv4/sign.zig) | `zig build example-sigv4-sign` |
+| [lambda/list_versions_by_function.zig](lambda/list_versions_by_function.zig) | `zig build example-lambda-list-versions-by-function` |
+| [lambda/list_aliases.zig](lambda/list_aliases.zig) | `zig build example-lambda-list-aliases` |
+| [lambda/get_alias.zig](lambda/get_alias.zig) | `zig build example-lambda-get-alias` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |

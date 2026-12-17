@@ -13,34 +13,88 @@ pub const Configuration = struct {
     MemorySize: ?u32 = null,
     Timeout: ?u32 = null,
     State: ?S = null,
+    Version: ?S = null,
 };
 
 pub const Page = struct { Functions: []const Configuration = &.{}, NextMarker: ?S = null };
 pub const Options = struct { Marker: ?S = null, MaxItems: u16 = 50 };
 
-pub fn listFunctions(c: *api.Client, a: Allocator, options: Options) !Page {
+pub const Alias = struct { AliasArn: S, Name: S, FunctionVersion: S };
+pub const Aliases = struct { Aliases: []const Alias = &.{}, NextMarker: ?S = null };
+pub const Versions = struct { Versions: []const Configuration = &.{}, NextMarker: ?S = null };
+pub const AliasOptions = struct { FunctionVersion: ?S = null, Marker: ?S = null, MaxItems: u16 = 50 };
+
+fn pageQuery(a: Allocator, options: Options) !S {
     if (options.MaxItems < 1 or options.MaxItems > 10000) return error.InvalidPageSize;
-    const query = if (options.Marker) |marker|
+    return if (options.Marker) |marker|
         try std.fmt.allocPrint(a, "Marker={s}&MaxItems={d}", .{ try sig.escape(a, marker, false), options.MaxItems })
     else
         try std.fmt.allocPrint(a, "MaxItems={d}", .{options.MaxItems});
-    const reply = try c.request(a, .ListFunctions, .{
-        .host = try api.Operation.ListFunctions.host(a, c.region),
-        .path = "/2015-03-31/functions/",
-        .query = query,
-    });
-    const page = try json.decode(Page, a, reply.body);
-    if (page.NextMarker) |next| if (next.len == 0 or std.mem.eql(u8, next, options.Marker orelse "")) return error.InvalidNextToken;
-    return page;
 }
 
-pub fn getFunctionConfiguration(c: *api.Client, a: Allocator, name: S) !Configuration {
+fn functionPath(a: Allocator, name: S, comptime suffix: S) !S {
     if (name.len == 0 or name.len > 256 or std.mem.eql(u8, name, ".") or std.mem.eql(u8, name, "..")) return error.InvalidFunctionName;
-    const reply = try c.request(a, .GetFunctionConfiguration, .{
-        .host = try api.Operation.GetFunctionConfiguration.host(a, c.region),
-        .path = try std.fmt.allocPrint(a, "/2015-03-31/functions/{s}/configuration", .{try sig.escape(a, name, false)}),
-    });
-    return json.decode(Configuration, a, reply.body);
+    return std.fmt.allocPrint(a, "/2015-03-31/functions/{s}/" ++ suffix, .{try sig.escape(a, name, false)});
+}
+fn read(c: *api.Client, a: Allocator, comptime op: api.Operation, path: S, query: S, comptime T: type) !T {
+    const reply = try c.request(a, op, .{ .host = try op.host(a, c.region), .path = path, .query = query });
+    return json.decode(T, a, reply.body);
+}
+fn checkMarker(current: ?S, next: ?S) !void {
+    if (next) |value| if (value.len == 0 or std.mem.eql(u8, value, current orelse "")) return error.InvalidNextToken;
+}
+
+pub fn listFunctions(c: *api.Client, a: Allocator, options: Options) !Page {
+    const page = try read(c, a, .ListFunctions, "/2015-03-31/functions/", try pageQuery(a, options), Page);
+    try checkMarker(options.Marker, page.NextMarker);
+    return page;
+}
+pub fn getFunctionConfiguration(c: *api.Client, a: Allocator, name: S) !Configuration {
+    return read(c, a, .GetFunctionConfiguration, try functionPath(a, name, "configuration"), "", Configuration);
+}
+
+pub fn listVersionsByFunction(c: *api.Client, a: Allocator, name: S, options: Options) !Versions {
+    const page = try read(c, a, .ListVersionsByFunction, try functionPath(a, name, "versions"), try pageQuery(a, options), Versions);
+    try checkMarker(options.Marker, page.NextMarker);
+    return page;
+}
+fn aliasQuery(a: Allocator, options: AliasOptions) !S {
+    const query = try pageQuery(a, .{ .MaxItems = options.MaxItems, .Marker = options.Marker });
+    if (options.FunctionVersion) |version| return std.fmt.allocPrint(a, "FunctionVersion={s}&{s}", .{ try sig.escape(a, version, false), query });
+    return query;
+}
+pub fn listAliases(c: *api.Client, a: Allocator, name: S, options: AliasOptions) !Aliases {
+    const page = try read(c, a, .ListAliases, try functionPath(a, name, "aliases"), try aliasQuery(a, options), Aliases);
+    try checkMarker(options.Marker, page.NextMarker);
+    return page;
+}
+fn validateAlias(alias: S) !void {
+    if (alias.len == 0 or alias.len > 128) return error.InvalidAlias;
+    var digits = true;
+    for (alias) |ch| {
+        if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidAlias;
+        if (!std.ascii.isDigit(ch)) digits = false;
+    }
+    if (digits) return error.InvalidAlias;
+}
+pub fn getAlias(c: *api.Client, a: Allocator, name: S, alias: S) !Alias {
+    try validateAlias(alias);
+    const path = try std.fmt.allocPrint(a, "{s}/{s}", .{ try functionPath(a, name, "aliases"), alias });
+    return read(c, a, .GetAlias, path, "", Alias);
+}
+
+test "Lambda aliases exclude numeric versions and path separators" {
+    const long: [129]u8 = @splat('a');
+    try validateAlias(long[0..128]);
+    try validateAlias("test_v1-2");
+    for ([_]S{ "", "123", "../prod", "a/b", &long }) |bad| try std.testing.expectError(error.InvalidAlias, validateAlias(bad));
+}
+test "Lambda alias pagination signs sorted and escaped parameters" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const query = try aliasQuery(arena.allocator(), .{ .FunctionVersion = "1", .Marker = "a+/=", .MaxItems = 5 });
+    try std.testing.expectEqualStrings("FunctionVersion=1&Marker=a%2B%2F%3D&MaxItems=5", query);
+    try std.testing.expectError(error.InvalidNextToken, checkMarker("same", "same"));
 }
 
 test "Lambda metadata validates limits before transport" {
