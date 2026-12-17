@@ -72,6 +72,10 @@ zig build examples  # 전체 실행
 | [stepfunctions/delete_state_machine.zig](stepfunctions/delete_state_machine.zig) | `zig build example-stepfunctions-delete-state-machine` |
 | [stepfunctions/start_execution.zig](stepfunctions/start_execution.zig) | `zig build example-stepfunctions-start-execution` |
 | [stepfunctions/describe_execution.zig](stepfunctions/describe_execution.zig) | `zig build example-stepfunctions-describe-execution` |
+| [ecr/create_repository.zig](ecr/create_repository.zig) | `zig build example-ecr-create-repository` |
+| [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
+| [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
+| [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -109,6 +109,15 @@ pub fn main(init: std.process.Init) !void {
         const metrics = try aws.cloudwatch.listMetrics(&client, a, .{ .Namespace = "Demo", .MetricName = "Jobs" });
         if (metrics.Metrics.len != 1 or !eq(u8, metrics.Metrics[0].MetricName, "Jobs")) return error.MissingMetric;
         std.debug.print("PASS CloudWatch publish and list\n", .{});
+        const ecr = aws.ecr;
+        const repo = try ecr.createRepository(&client, a, "zig-demo");
+        const repos = try ecr.describeRepositories(&client, a, .{ .repositoryNames = &.{repo.repositoryName} });
+        if (repos.repositories.len != 1 or !eq(u8, repo.repositoryArn, repos.repositories[0].repositoryArn)) return error.BadRepository;
+        const images = try ecr.listImages(&client, a, .{ .repositoryName = repo.repositoryName });
+        if (images.imageIds.len != 0) return error.UnexpectedImage;
+        const deleted_repo = try ecr.deleteRepository(&client, a, repo.repositoryName);
+        if (!eq(u8, repo.repositoryArn, deleted_repo.repositoryArn)) return error.WrongRepository;
+        std.debug.print("PASS ECR repository lifecycle and image list\n", .{});
         const sf = aws.stepfunctions;
         const machine = try sf.createStateMachine(&client, a, "zig-demo", "arn:aws:iam::123456789012:role/demo", "{\"StartAt\":\"Done\",\"States\":{\"Done\":{\"Type\":\"Succeed\"}}}");
         const described = try sf.describeStateMachine(&client, a, machine.stateMachineArn);
