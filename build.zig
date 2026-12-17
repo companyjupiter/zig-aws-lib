@@ -90,6 +90,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sigv4-sign",
         "lambda-list-functions",
         "lambda-get-function-configuration",
+        "cloudwatch-put-metric-data",
+        "cloudwatch-list-metrics",
         "sns-create-topic",
         "sns-list-topics",
         "sns-publish",
