@@ -5,6 +5,30 @@ const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
+pub const Attributes = std.StringHashMapUnmanaged(S);
+fn parseAttributes(a: Allocator, result: *const q.Element) !Attributes {
+    var values = Attributes.empty;
+    const attrs = try q.child(result, "Attributes");
+    for (attrs.children) |entry| {
+        if (entry != .element or !q.named(attrs, entry.element, "entry")) continue;
+        const key = try q.required(a, entry.element, "key");
+        if (values.contains(key)) return error.DuplicateAttribute;
+        const value = try q.text(a, entry.element, "value") orelse return error.MissingField;
+        try values.put(a, key, value);
+    }
+    return values;
+}
+pub fn getTopicAttributes(c: *Client, a: Allocator, arn: S) !Attributes {
+    if (arn.len == 0) return error.InvalidTopicArn;
+    const doc = try q.send(c, a, .GetTopicAttributes, &.{.{ "TopicArn", arn }});
+    return parseAttributes(a, try q.child(doc, "GetTopicAttributesResult"));
+}
+pub fn getSubscriptionAttributes(c: *Client, a: Allocator, arn: S) !Attributes {
+    if (!std.mem.startsWith(u8, arn, "arn:")) return error.InvalidSubscriptionArn;
+    const doc = try q.send(c, a, .GetSubscriptionAttributes, &.{.{ "SubscriptionArn", arn }});
+    return parseAttributes(a, try q.child(doc, "GetSubscriptionAttributesResult"));
+}
+
 pub fn createTopic(c: *Client, a: Allocator, name: S) !S {
     if (name.len == 0 or name.len > 256) return error.InvalidTopicName;
     for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '_' and ch != '-') return error.InvalidTopicName;
@@ -100,4 +124,14 @@ test "SNS standard topic names and message boundaries" {
     try std.testing.expectError(error.InvalidMessage, publish(&c, a, "arn", ""));
     try std.testing.expectError(error.InvalidMessage, publish(&c, a, "arn", "\xff"));
     try std.testing.expectError(error.InvalidTopicArn, deleteTopic(&c, a, ""));
+}
+
+test "SNS attribute maps preserve empty values and reject duplicates" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const item = "<entry><key>DisplayName</key><value/></entry>";
+    const attrs = try parseAttributes(a, try q.root(a, "<r><Attributes>" ++ item ++ "</Attributes></r>", "r"));
+    try std.testing.expectEqualStrings("", attrs.get("DisplayName").?);
+    try std.testing.expectError(error.DuplicateAttribute, parseAttributes(a, try q.root(a, "<r><Attributes>" ++ item ++ item ++ "</Attributes></r>", "r")));
 }

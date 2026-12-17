@@ -447,6 +447,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "batch-describe-compute-environments",
         "batch-describe-job-definitions",
         "sns-create-topic",
+        "sns-get-topic-attributes",
+        "sns-get-subscription-attributes",
         "sns-list-topics",
         "sns-publish",
         "sns-delete-topic",

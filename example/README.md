@@ -527,6 +527,16 @@ cd ../config-demo
 zig build run
 ```
 
+### Review SNS subscriptions
+
+Grant sns:ListTopics, sns:GetTopicAttributes, sns:ListSubscriptionsByTopic and sns:GetSubscriptionAttributes. The report skips attribute requests for pending subscriptions without an ARN and omits endpoint addresses.
+
+```sh
+python3 example/new_app.py sns/get_topic_attributes ../sns-demo
+cd ../sns-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -959,6 +969,8 @@ zig build run
 | [batch/describe_compute_environments.zig](batch/describe_compute_environments.zig) | `zig build example-batch-describe-compute-environments` |
 | [batch/describe_job_definitions.zig](batch/describe_job_definitions.zig) | `zig build example-batch-describe-job-definitions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
+| [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
+| [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
 | [sns/delete_topic.zig](sns/delete_topic.zig) | `zig build example-sns-delete-topic` |

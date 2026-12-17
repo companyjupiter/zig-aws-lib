@@ -181,7 +181,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [resourcegroups](src/services/resourcegroups/root.zig) | 그룹별 리소스 유형과 수량 조회 |
 | [eks](src/services/eks/root.zig) | EKS 클러스터 버전·상태와 관리형 노드 그룹 조회 |
 | [batch](src/services/batch/root.zig) | AWS Batch 대기열·컴퓨팅 환경·작업 정의 조회 |
-| [sns](src/services/sns/root.zig) | 구독 생성·토픽별 목록 조회·구독 해제. 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
+| [sns](src/services/sns/root.zig) | 구독 확인 상태와 원본 메시지 전달 설정 조회. 구독 생성·토픽별 목록 조회·구독 해제. 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 대기열 태그 관리와 담당 팀 확인. 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | 파라미터 값을 읽지 않고 메타데이터와 태그 조회. String, StringList, SecureString 설정 생성·수정·삭제. Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 값을 읽지 않고 자동 교체와 버전 단계 조회. 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
