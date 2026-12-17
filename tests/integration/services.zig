@@ -6,6 +6,16 @@ const catalog = @import("catalog");
 const S = []const u8;
 const eq = std.mem.eql;
 
+fn waitCloudMap(client: *aws.Client, a: std.mem.Allocator, id: S) !aws.cloudmap.Operation {
+    for (0..30) |_| {
+        const op = try aws.cloudmap.getOperation(client, a, id);
+        if (eq(u8, op.Status, "SUCCESS")) return op;
+        if (eq(u8, op.Status, "FAIL")) return error.CloudMapFailed;
+        try client.http.io.sleep(.fromMilliseconds(250), .awake);
+    }
+    return error.CloudMapTimeout;
+}
+
 // Keep the signed host and query intact, connecting only to the container.
 fn signedTransfer(client: *aws.Client, a: std.mem.Allocator, upload: bool) !void {
     const b = try aws.s3.Bucket.init(client, a, "examplebucket");
@@ -283,6 +293,19 @@ pub fn main(init: std.process.Init) !void {
             if (result.RecordId.len == 0) return error.MissingRecordId;
             try fh.deleteDeliveryStream(&client, a, "zig-demo");
             std.debug.print("PASS Firehose delivery stream lifecycle and PutRecord\n", .{});
+        }
+        {
+            const cm = aws.cloudmap;
+            const creation = try cm.createHttpNamespace(&client, a, .{ .Name = "zig-demo" });
+            const op = try waitCloudMap(&client, a, creation);
+            const targets = op.Targets orelse return error.MissingTargets;
+            const ns = try cm.getNamespace(&client, a, targets.NAMESPACE orelse return error.MissingNamespaceId);
+            if (!eq(u8, ns.Name, "zig-demo") or !eq(u8, ns.Type, "HTTP")) return error.WrongNamespace;
+            const listing = try cm.listNamespaces(&client, a, .{});
+            if (listing.Namespaces.len != 1 or !eq(u8, ns.Id, listing.Namespaces[0].Id)) return error.MissingNamespace;
+            const deletion = try cm.deleteNamespace(&client, a, ns.Id);
+            _ = try waitCloudMap(&client, a, deletion);
+            std.debug.print("PASS Cloud Map HTTP namespace lifecycle\n", .{});
         }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");

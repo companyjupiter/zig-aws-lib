@@ -21,6 +21,7 @@ pub const tagging = @import("services/tagging/root.zig");
 pub const config = @import("services/config/root.zig");
 pub const sagemaker = @import("services/sagemaker/root.zig");
 pub const firehose = @import("services/firehose/root.zig");
+pub const cloudmap = @import("services/cloudmap/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const ec2 = @import("services/ec2/root.zig");
@@ -62,6 +63,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = config;
     _ = sagemaker;
     _ = firehose;
+    _ = cloudmap;
     _ = sns;
     _ = sqs;
     _ = ssm;
