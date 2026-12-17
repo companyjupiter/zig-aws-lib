@@ -293,6 +293,9 @@ pub const Operation = enum {
     ListThings,
     DescribeThing,
     ListThingPrincipals,
+    GetGroups,
+    GetGroup,
+    GetSamplingRules,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1155,6 +1158,15 @@ const services = [_]Service{
             .{ .id = .ListThings, .method = .GET, .retry = true },
             .{ .id = .DescribeThing, .method = .GET, .retry = true },
             .{ .id = .ListThingPrincipals, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "xray",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .GetGroups, .retry = true },
+            .{ .id = .GetGroup, .retry = true },
+            .{ .id = .GetSamplingRules, .retry = true },
         },
     },
     .{

@@ -397,6 +397,16 @@ cd ../codebuild-demo
 zig build run
 ```
 
+### X-Ray 그룹별 인사이트 확인
+
+xray:GetGroups와 xray:GetGroup 권한으로 그룹별 인사이트 및 알림 설정을 확인합니다.
+
+```sh
+python3 example/new_app.py xray/get_groups ../xray-report
+cd ../xray-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -792,6 +802,9 @@ zig build run
 | [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
 | [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |
 | [iot/list_thing_principals.zig](iot/list_thing_principals.zig) | `zig build example-iot-list-thing-principals` |
+| [xray/get_groups.zig](xray/get_groups.zig) | `zig build example-xray-get-groups` |
+| [xray/get_group.zig](xray/get_group.zig) | `zig build example-xray-get-group` |
+| [xray/get_sampling_rules.zig](xray/get_sampling_rules.zig) | `zig build example-xray-get-sampling-rules` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -1011,6 +1011,16 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "ssm-describe-parameters").run(&client, a);
             std.debug.print("PASS SSM parameter metadata and tags\n", .{});
         }
+        {
+            const xray = aws.xray;
+            const trace_group = try xray.getGroup(&client, a, "zig-demo");
+            if (!eq(u8, trace_group.FilterExpression orelse "", "responsetime > 1")) return error.WrongTraceFilter;
+            const sampling = try xray.getSamplingRules(&client, a, null);
+            if (sampling.SamplingRuleRecords.len == 0) return error.MissingSamplingRule;
+            try @field(catalog, "xray-get-groups").run(&client, a);
+            try @field(catalog, "xray-get-sampling-rules").run(&client, a);
+            std.debug.print("PASS X-Ray group settings and sampling rules\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);
