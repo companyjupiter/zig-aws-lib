@@ -226,6 +226,10 @@ pub const Operation = enum {
     DescribeBudget,
     DescribeBudgets,
     DeleteBudget,
+    CreateConnection,
+    GetConnection,
+    ListConnections,
+    DeleteConnection,
     PutMetricData,
     ListMetrics,
     ListFunctions,
@@ -327,6 +331,7 @@ pub const Operation = enum {
             .CreateDirectConnectGateway, .DescribeDirectConnectGateways, .DeleteDirectConnectGateway, .DescribeLocations, .DescribeConnections, .DescribeVirtualInterfaces => "directconnect",
             .CreateAccelerator, .DescribeAccelerator, .ListAccelerators, .DeleteAccelerator => "globalaccelerator",
             .CreateBudget, .DescribeBudget, .DescribeBudgets, .DeleteBudget => "budgets",
+            .CreateConnection, .GetConnection, .ListConnections, .DeleteConnection => "codeconnections",
             .PutMetricData, .ListMetrics => "monitoring",
             .ListFunctions, .GetFunctionConfiguration => "lambda",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "sns",
@@ -397,6 +402,7 @@ pub const Operation = enum {
             .CreateDirectConnectGateway, .DescribeDirectConnectGateways, .DeleteDirectConnectGateway, .DescribeLocations, .DescribeConnections, .DescribeVirtualInterfaces => "OvertureService." ++ @tagName(op),
             .CreateAccelerator, .DescribeAccelerator, .ListAccelerators, .DeleteAccelerator => "GlobalAccelerator_V20180706." ++ @tagName(op),
             .CreateBudget, .DescribeBudget, .DescribeBudgets, .DeleteBudget => "AWSBudgetServiceGateway." ++ @tagName(op),
+            .CreateConnection, .GetConnection, .ListConnections, .DeleteConnection => "com.amazonaws.codeconnections.CodeConnections_20231201." ++ @tagName(op),
             .PutMetricData, .ListMetrics => "GraniteServiceVersion20100801." ++ @tagName(op),
             .GetCostAndUsage => "AWSInsightsIndexService.GetCostAndUsage",
             else => null,
@@ -405,7 +411,7 @@ pub const Operation = enum {
 
     fn contentType(comptime op: Operation) ?S {
         return switch (op) {
-            .CreateFirewallPolicy, .DescribeFirewallPolicy, .ListFirewallPolicies, .DeleteFirewallPolicy, .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .CreateQueue, .DeleteQueue, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
+            .CreateConnection, .GetConnection, .ListConnections, .DeleteConnection, .CreateFirewallPolicy, .DescribeFirewallPolicy, .ListFirewallPolicies, .DeleteFirewallPolicy, .GetItem, .PutItem, .UpdateItem, .DeleteItem, .ListTables, .Query, .Scan, .CreateQueue, .DeleteQueue, .GetQueueUrl, .ListQueues, .GetQueueAttributes, .SendMessage, .ReceiveMessage, .ChangeMessageVisibility, .DeleteMessage, .PutMetricData, .ListMetrics => "application/x-amz-json-1.0",
             .GetParameter, .GetParametersByPath, .GetSecretValue, .Decrypt, .CreateEventBus, .DescribeEventBus, .DeleteEventBus, .PutEvents, .CreateLogGroup, .DeleteLogGroup, .CreateLogStream, .PutLogEvents, .GetLogEvents, .CreateStream, .DescribeStream, .DeleteStream, .PutRecord, .GetShardIterator, .GetRecords, .CreateStateMachine, .DescribeStateMachine, .DeleteStateMachine, .StartExecution, .DescribeExecution, .CreateRepository, .DescribeRepositories, .DeleteRepository, .ListImages, .CreateProject, .ListProjects, .BatchGetProjects, .DeleteProject, .CreateUserPool, .ListUserPools, .DescribeUserPool, .DeleteUserPool, .CreateCluster, .ListClusters, .DescribeClusters, .DeleteCluster, .CreateDatabase, .GetDatabase, .GetDatabases, .DeleteDatabase, .CreateWorkGroup, .GetWorkGroup, .ListWorkGroups, .DeleteWorkGroup, .RequestCertificate, .DescribeCertificate, .ListCertificates, .DeleteCertificate, .CreateCollection, .DescribeCollection, .ListCollections, .DeleteCollection, .CreateVocabulary, .GetVocabulary, .ListVocabularies, .DeleteVocabulary, .TranslateText, .ListLanguages, .ListTerminologies, .DetectDominantLanguage, .DetectSentiment, .DetectKeyPhrases, .DetectEntities, .ListTrails, .DescribeTrails, .LookupEvents, .GetResources, .GetTagKeys, .GetTagValues, .PutConfigRule, .DescribeConfigRules, .DeleteConfigRule, .CreateModel, .DescribeModel, .ListModels, .DeleteModel, .CreateDeliveryStream, .DescribeDeliveryStream, .ListDeliveryStreams, .FirehosePutRecord, .DeleteDeliveryStream, .CreateHttpNamespace, .GetOperation, .GetNamespace, .ListNamespaces, .DeleteNamespace, .CodeCommitCreateRepository, .GetRepository, .ListRepositories, .CodeCommitDeleteRepository, .CreateApplication, .GetApplication, .ListApplications, .DeleteApplication, .CreateCustomActionType, .ListActionTypes, .DeleteCustomActionType, .ListPipelines, .CreatePortfolio, .DescribePortfolio, .ListPortfolios, .DeletePortfolio, .CreateDatasetGroup, .DescribeDatasetGroup, .ListDatasetGroups, .DeleteDatasetGroup, .CreateStack, .DescribeStacks, .UpdateStack, .DeleteStack, .CreateResolverRule, .GetResolverRule, .ListResolverRules, .DeleteResolverRule, .CreateParameterGroup, .DescribeParameterGroups, .DescribeParameters, .UpdateParameterGroup, .DeleteParameterGroup, .CreateIpGroup, .DescribeIpGroups, .UpdateRulesOfIpGroup, .DeleteIpGroup, .RedshiftCreateNamespace, .RedshiftGetNamespace, .RedshiftListNamespaces, .RedshiftDeleteNamespace, .RedshiftCreateWorkgroup, .RedshiftGetWorkgroup, .RedshiftListWorkgroups, .RedshiftDeleteWorkgroup, .ExecuteStatement, .DescribeStatement, .ListStatements, .GetStatementResult, .RegisterScalableTarget, .DescribeScalableTargets, .DeregisterScalableTarget, .CreateIdentityPool, .DescribeIdentityPool, .ListIdentityPools, .DeleteIdentityPool, .CreateSecurityConfiguration, .DescribeSecurityConfiguration, .ListSecurityConfigurations, .DeleteSecurityConfiguration, .ListInstances, .CreatePermissionSet, .DescribePermissionSet, .ListPermissionSets, .DeletePermissionSet, .CreateGroup, .DescribeGroup, .ListGroups, .DeleteGroup, .CreateServer, .DescribeServer, .ListServers, .DeleteServer, .CreateEndpoint, .DescribeEndpoints, .DeleteEndpoint, .DescribeReplicationInstances, .DescribeReplicationTasks, .ListServices, .ListServiceQuotas, .ListAWSDefaultServiceQuotas, .GetServiceQuota, .GetAWSDefaultServiceQuota, .DescribeServices, .GetAttributeValues, .GetProducts, .CreateAdapter, .GetAdapter, .ListAdapters, .UpdateAdapter, .DeleteAdapter, .CreateIPSet, .GetIPSet, .ListIPSets, .UpdateIPSet, .DeleteIPSet, .CreateLocationS3, .DescribeLocationS3, .ListLocations, .DeleteLocation, .CreateFileSystem, .DescribeFileSystems, .DeleteFileSystem, .CreateDirectConnectGateway, .DescribeDirectConnectGateways, .DeleteDirectConnectGateway, .DescribeLocations, .DescribeConnections, .DescribeVirtualInterfaces, .CreateAccelerator, .DescribeAccelerator, .ListAccelerators, .DeleteAccelerator, .CreateBudget, .DescribeBudget, .DescribeBudgets, .DeleteBudget, .GetCostAndUsage => "application/x-amz-json-1.1",
             .CreateTopic, .ListTopics, .Publish, .DeleteTopic, .DescribeInstances, .GetCallerIdentity, .AssumeRole => "application/x-www-form-urlencoded",
             .InvokeModel, .Converse => "application/json",

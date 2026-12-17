@@ -677,6 +677,19 @@ pub fn main(init: std.process.Init) !void {
             try budgets.deleteBudget(&client, a, owner.account, budget.BudgetName);
             std.debug.print("PASS Budgets monthly cost lifecycle\n", .{});
         }
+        {
+            const links = aws.codeconnections;
+            const connection_arn = try links.createConnection(&client, a, .{ .ConnectionName = "zig-demo", .ProviderType = "GitHub" });
+            const connection = try links.getConnection(&client, a, connection_arn);
+            if (!eq(u8, connection.ConnectionName, "zig-demo") or !eq(u8, connection.ConnectionStatus, "PENDING") or !eq(u8, connection.ProviderType orelse "", "GitHub")) return error.WrongConnection;
+            const items = try links.listConnections(&client, a, .{ .ProviderTypeFilter = "GitHub", .MaxResults = 10 });
+            for (items.Connections) |item| {
+                if (eq(u8, item.ConnectionArn, connection_arn)) break;
+            } else return error.MissingConnection;
+            try @field(catalog, "codeconnections-list-connections").run(&client, a);
+            try links.deleteConnection(&client, a, connection_arn);
+            std.debug.print("PASS CodeConnections pending GitHub connection lifecycle\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

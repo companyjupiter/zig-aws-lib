@@ -47,6 +47,16 @@ In an existing project, use the [build configuration](application/build.zig) to 
 
 The sender resolves the queue name and needs sqs:GetQueueUrl and sqs:SendMessage. create_queue can return an existing queue with matching attributes. Confirm you own the test queue before running delete_queue, which also deletes remaining messages.
 
+### Check GitHub connection status
+
+List GitHub connections in the configured region with their names, status and ARNs. A newly created connection may be PENDING until you authorize the provider in the AWS console.
+
+```sh
+python3 example/new_app.py codeconnections/list_connections ../connection-report
+cd ../connection-report
+zig build run
+```
+
 ### Inspect a monthly budget
 
 The app resolves the current account with STS, then prints the budget limit and actual spend when available. Replace zig-demo with an existing budget in src/operation.zig. Review the live request instructions above before running.
@@ -301,6 +311,10 @@ zig build run
 | [budgets/describe_budget.zig](budgets/describe_budget.zig) | `zig build example-budgets-describe-budget` |
 | [budgets/describe_budgets.zig](budgets/describe_budgets.zig) | `zig build example-budgets-describe-budgets` |
 | [budgets/delete_budget.zig](budgets/delete_budget.zig) | `zig build example-budgets-delete-budget` |
+| [codeconnections/create_connection.zig](codeconnections/create_connection.zig) | `zig build example-codeconnections-create-connection` |
+| [codeconnections/get_connection.zig](codeconnections/get_connection.zig) | `zig build example-codeconnections-get-connection` |
+| [codeconnections/list_connections.zig](codeconnections/list_connections.zig) | `zig build example-codeconnections-list-connections` |
+| [codeconnections/delete_connection.zig](codeconnections/delete_connection.zig) | `zig build example-codeconnections-delete-connection` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

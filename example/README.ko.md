@@ -47,6 +47,16 @@ zig build run
 
 큐 이름으로 URL을 조회하므로 발송 앱에는 sqs:GetQueueUrl과 sqs:SendMessage 권한이 필요합니다. create_queue는 같은 이름과 속성의 기존 큐 URL을 반환할 수 있습니다. delete_queue는 남은 메시지까지 삭제하므로 테스트용 큐인지 먼저 확인하세요.
 
+### GitHub 연결 상태 조회
+
+선택한 리전의 GitHub 연결 이름과 상태, ARN을 조회합니다. 새 연결은 AWS 콘솔에서 공급자 인증을 완료하기 전까지 PENDING 상태일 수 있습니다.
+
+```sh
+python3 example/new_app.py codeconnections/list_connections ../connection-report
+cd ../connection-report
+zig build run
+```
+
 ### 월별 비용 예산 확인
 
 앱은 STS에서 현재 계정 ID를 얻은 뒤 설정된 예산 한도와 실제 지출이 있으면 표시합니다. src/operation.zig의 zig-demo를 기존 예산 이름으로 바꾸고 위의 실제 호출 안내를 확인하세요.
@@ -301,6 +311,10 @@ zig build run
 | [budgets/describe_budget.zig](budgets/describe_budget.zig) | `zig build example-budgets-describe-budget` |
 | [budgets/describe_budgets.zig](budgets/describe_budgets.zig) | `zig build example-budgets-describe-budgets` |
 | [budgets/delete_budget.zig](budgets/delete_budget.zig) | `zig build example-budgets-delete-budget` |
+| [codeconnections/create_connection.zig](codeconnections/create_connection.zig) | `zig build example-codeconnections-create-connection` |
+| [codeconnections/get_connection.zig](codeconnections/get_connection.zig) | `zig build example-codeconnections-get-connection` |
+| [codeconnections/list_connections.zig](codeconnections/list_connections.zig) | `zig build example-codeconnections-list-connections` |
+| [codeconnections/delete_connection.zig](codeconnections/delete_connection.zig) | `zig build example-codeconnections-delete-connection` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("CodeConnections page", "services/codeconnections/root", "n > 100", "n >= 100"),
+    ("CodeConnections names", "services/codeconnections/root", "length > 32", "length >= 32"),
     ("SQS creation", "services/sqs/root", "name.len > 80", "name.len >= 80"),
     ('Budgets endpoint', 'core/client', 'op == .GetCostAndUsage or op.isBudgets()', 'op == .GetCostAndUsage'),
     ('Budgets page', 'services/budgets/root', 'size > 1000', 'size >= 1000'),
