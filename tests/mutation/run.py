@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("EventBridge registry paths", "services/schemas/root", '"_.-"', '"_.-/"'),
+    ("EventBridge schema pagination", "services/schemas/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Scheduler group names", "services/scheduler/root", '"_.-"', '"_.-/"'),
     ("Scheduler tokens", "services/scheduler/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("CloudWatch Logs retention", "services/cloudwatchlogs/root", "3288, 3653", "3288, 3652"),

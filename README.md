@@ -177,6 +177,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [backup](src/services/backup/root.zig) | Inspect AWS Backup vaults, locks and recovery points |
 | [efs](src/services/efs/root.zig) | Inspect EFS storage usage, mount targets and access points |
 | [scheduler](src/services/scheduler/root.zig) | Inspect EventBridge Scheduler groups and schedules |
+| [schemas](src/services/schemas/root.zig) | Inspect EventBridge schema registries and schema version counts |
 | [sns](src/services/sns/root.zig) | Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

@@ -134,6 +134,9 @@ def services(base, port, cli, env):
     else:
         sys.exit("EFS fixture did not become available")
     call("efs", "create-access-point", "--file-system-id", fs_id, "--client-token", "zig-demo")
+    call("schemas", "create-registry", "--registry-name", "zig-demo")
+    call("schemas", "create-schema", "--registry-name", "zig-demo", "--schema-name", "Order",
+         "--type", "JSONSchemaDraft4", "--content", '{"type":"object"}')
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",

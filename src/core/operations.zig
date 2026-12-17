@@ -280,6 +280,9 @@ pub const Operation = enum {
     ListScheduleGroups,
     GetScheduleGroup,
     ListSchedules,
+    ListRegistries,
+    DescribeRegistry,
+    ListSchemas,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1106,6 +1109,15 @@ const services = [_]Service{
             .{ .id = .ListScheduleGroups, .method = .GET, .retry = true },
             .{ .id = .GetScheduleGroup, .method = .GET, .retry = true },
             .{ .id = .ListSchedules, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "schemas",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListRegistries, .method = .GET, .retry = true },
+            .{ .id = .DescribeRegistry, .method = .GET, .retry = true },
+            .{ .id = .ListSchemas, .method = .GET, .retry = true },
         },
     },
     .{
