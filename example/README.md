@@ -607,6 +607,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### Review Cloud Map registrations
+
+Grant servicediscovery:ListNamespaces, servicediscovery:ListServices and servicediscovery:ListInstances to count registrations, including unhealthy instances. Replace the example service ID for individual lookups.
+
+```sh
+python3 example/new_app.py cloudmap/list_services ../cloudmap-demo
+cd ../cloudmap-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -845,6 +855,9 @@ zig build run
 | [cloudmap/create_http_namespace.zig](cloudmap/create_http_namespace.zig) | `zig build example-cloudmap-create-http-namespace` |
 | [cloudmap/get_operation.zig](cloudmap/get_operation.zig) | `zig build example-cloudmap-get-operation` |
 | [cloudmap/get_namespace.zig](cloudmap/get_namespace.zig) | `zig build example-cloudmap-get-namespace` |
+| [cloudmap/list_services.zig](cloudmap/list_services.zig) | `zig build example-cloudmap-list-services` |
+| [cloudmap/list_instances.zig](cloudmap/list_instances.zig) | `zig build example-cloudmap-list-instances` |
+| [cloudmap/get_service.zig](cloudmap/get_service.zig) | `zig build example-cloudmap-get-service` |
 | [cloudmap/list_namespaces.zig](cloudmap/list_namespaces.zig) | `zig build example-cloudmap-list-namespaces` |
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |

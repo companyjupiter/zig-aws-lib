@@ -607,6 +607,16 @@ cd ../cloudwatchlogs-demo
 zig build run
 ```
 
+### Cloud Map 등록 현황 확인
+
+servicediscovery:ListNamespaces, servicediscovery:ListServices, servicediscovery:ListInstances 권한으로 상태와 무관하게 등록된 인스턴스 수를 집계합니다. 개별 예제에서는 서비스 ID를 교체하세요.
+
+```sh
+python3 example/new_app.py cloudmap/list_services ../cloudmap-demo
+cd ../cloudmap-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -845,6 +855,9 @@ zig build run
 | [cloudmap/create_http_namespace.zig](cloudmap/create_http_namespace.zig) | `zig build example-cloudmap-create-http-namespace` |
 | [cloudmap/get_operation.zig](cloudmap/get_operation.zig) | `zig build example-cloudmap-get-operation` |
 | [cloudmap/get_namespace.zig](cloudmap/get_namespace.zig) | `zig build example-cloudmap-get-namespace` |
+| [cloudmap/list_services.zig](cloudmap/list_services.zig) | `zig build example-cloudmap-list-services` |
+| [cloudmap/list_instances.zig](cloudmap/list_instances.zig) | `zig build example-cloudmap-list-instances` |
+| [cloudmap/get_service.zig](cloudmap/get_service.zig) | `zig build example-cloudmap-get-service` |
 | [cloudmap/list_namespaces.zig](cloudmap/list_namespaces.zig) | `zig build example-cloudmap-list-namespaces` |
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |
