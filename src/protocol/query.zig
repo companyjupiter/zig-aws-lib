@@ -12,6 +12,7 @@ pub const Field = struct { S, ?S };
 pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []const Field) !*const Element {
     const action = comptime op.action();
     const version = switch (op) {
+        .DescribeAutoScalingGroups, .DescribePolicies, .DescribeScalingActivities => "2011-01-01",
         .GetTopicAttributes, .GetSubscriptionAttributes, .Subscribe, .Unsubscribe, .ListSubscriptionsByTopic, .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "2010-03-31",
         .DescribeCacheClusters, .DescribeReplicationGroups, .DescribeCacheSubnetGroups => "2015-02-02",
         .ListStacks, .CloudFormationDescribeStacks, .ListStackResources, .DescribeStackEvents => "2010-05-15",

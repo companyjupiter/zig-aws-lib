@@ -331,6 +331,9 @@ pub const Operation = enum {
     AppConfigListApplications,
     ListEnvironments,
     ListConfigurationProfiles,
+    DescribeAutoScalingGroups,
+    DescribePolicies,
+    DescribeScalingActivities,
     ListFunctions,
     GetFunctionConfiguration,
     CreateQueue,
@@ -1267,6 +1270,15 @@ const services = [_]Service{
             .{ .id = .AppConfigListApplications, .method = .GET, .retry = true },
             .{ .id = .ListEnvironments, .method = .GET, .retry = true },
             .{ .id = .ListConfigurationProfiles, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "autoscaling",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .DescribeAutoScalingGroups, .retry = true },
+            .{ .id = .DescribePolicies, .retry = true },
+            .{ .id = .DescribeScalingActivities, .retry = true },
         },
     },
     .{

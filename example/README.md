@@ -567,6 +567,16 @@ cd ../appconfig-report
 zig build run
 ```
 
+### Check EC2 Auto Scaling capacity
+
+Grant autoscaling:DescribeAutoScalingGroups, autoscaling:DescribePolicies and autoscaling:DescribeScalingActivities. The report follows each group name to retrieve policies and scaling activity history.
+
+~~~sh
+python3 example/new_app.py autoscaling/describe_auto_scaling_groups ../autoscaling-report
+cd ../autoscaling-report
+zig build run
+~~~
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1007,6 +1017,9 @@ zig build run
 | [appconfig/list_applications.zig](appconfig/list_applications.zig) | `zig build example-appconfig-list-applications` |
 | [appconfig/list_environments.zig](appconfig/list_environments.zig) | `zig build example-appconfig-list-environments` |
 | [appconfig/list_configuration_profiles.zig](appconfig/list_configuration_profiles.zig) | `zig build example-appconfig-list-configuration-profiles` |
+| [autoscaling/describe_auto_scaling_groups.zig](autoscaling/describe_auto_scaling_groups.zig) | `zig build example-autoscaling-describe-auto-scaling-groups` |
+| [autoscaling/describe_policies.zig](autoscaling/describe_policies.zig) | `zig build example-autoscaling-describe-policies` |
+| [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
