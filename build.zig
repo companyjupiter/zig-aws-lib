@@ -89,6 +89,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "iam-elasti-cache-serverless",
         "iam-rds",
         "kms-list-keys",
+        "kms-get-key-rotation-status",
         "kms-describe-key",
         "kms-list-aliases",
         "kms-encrypt",

@@ -386,6 +386,7 @@ pub const Operation = enum {
     DescribeSecret,
     ListSecretVersionIds,
     GetSecretValue,
+    GetKeyRotationStatus,
     ListKeys,
     DescribeKey,
     KmsListAliases,
@@ -1401,6 +1402,7 @@ const services = [_]Service{
         .name = "kms",
         .protocol = .{ .json11 = "TrentService" },
         .operations = &.{
+            .{ .id = .GetKeyRotationStatus, .retry = true },
             .{ .id = .ListKeys, .retry = true },
             .{ .id = .DescribeKey, .retry = true },
             .{ .id = .KmsListAliases, .action = "ListAliases", .retry = true },

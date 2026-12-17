@@ -22,6 +22,21 @@ pub fn listKeys(c: *Client, a: std.mem.Allocator, options: Options) !Keys {
     try checkMarker(page.Truncated, options.Marker, page.NextMarker);
     return page;
 }
+pub const RotationStatus = struct {
+    KeyRotationEnabled: bool,
+    KeyId: ?S = null,
+    RotationPeriodInDays: ?u32 = null,
+    NextRotationDate: ?f64 = null,
+    OnDemandRotationStartDate: ?f64 = null,
+};
+fn validateRotationKey(id: S) !void {
+    if (id.len == 0 or id.len > 2048 or std.mem.startsWith(u8, id, "alias/") or std.mem.find(u8, id, ":alias/") != null) return error.InvalidKeyId;
+}
+/// Resolve aliases with describeKey first. Use the resulting key ID or key ARN.
+pub fn getKeyRotationStatus(c: *Client, a: std.mem.Allocator, id: S) !RotationStatus {
+    try validateRotationKey(id);
+    return c.json(a, .GetKeyRotationStatus, .{ .KeyId = id }, RotationStatus);
+}
 pub fn describeKey(c: *Client, a: std.mem.Allocator, id: S) !Metadata {
     if (id.len == 0) return error.InvalidKeyId;
     return (try c.json(a, .DescribeKey, .{ .KeyId = id }, struct { KeyMetadata: Metadata })).KeyMetadata;
@@ -162,4 +177,11 @@ test "KMS truncated pages require a new marker" {
     try checkMarker(true, "a", "b");
     try std.testing.expectError(error.MissingMarker, checkMarker(true, null, null));
     try std.testing.expectError(error.InvalidMarker, checkMarker(true, "a", "a"));
+}
+
+test "KMS rotation accepts key identifiers but rejects aliases" {
+    try validateRotationKey("arn:aws:kms:us-east-1:123456789012:key/demo");
+    try std.testing.expectError(error.InvalidKeyId, validateRotationKey(""));
+    try std.testing.expectError(error.InvalidKeyId, validateRotationKey("alias/demo"));
+    try std.testing.expectError(error.InvalidKeyId, validateRotationKey("arn:aws:kms:us-east-1:123456789012:alias/demo"));
 }
