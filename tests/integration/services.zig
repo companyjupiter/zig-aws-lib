@@ -883,6 +883,19 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "cloudfront-list-distributions").run(&client, a);
             std.debug.print("PASS CloudFront distributions and managed cache policies\n", .{});
         }
+        {
+            const gw = aws.apigatewayv2;
+            const apis = try gw.getApis(&client, a, .{});
+            if (apis.items.len != 1) return error.ExpectedApi;
+            const detail = try gw.getApi(&client, a, apis.items[0].apiId);
+            if (!eq(u8, detail.name, "zig-demo") or !eq(u8, detail.protocolType, "HTTP")) return error.WrongApi;
+            const routes = try gw.getRoutes(&client, a, detail.apiId, .{});
+            const stages = try gw.getStages(&client, a, detail.apiId, .{});
+            if (routes.items.len != 1 or !eq(u8, routes.items[0].routeKey, "GET /jobs")) return error.WrongRoute;
+            if (stages.items.len != 1 or !eq(u8, stages.items[0].stageName, "demo")) return error.WrongStage;
+            try @field(catalog, "apigatewayv2-get-apis").run(&client, a);
+            std.debug.print("PASS API Gateway v2 API, routes and stages\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

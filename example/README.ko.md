@@ -207,6 +207,16 @@ cd ../cdn-report
 zig build run
 ```
 
+### API Gateway v2 배포 확인
+
+리전의 API ID로 라우트와 스테이지를 각각 조회합니다. 라우트 목록은 현재 설정이며 각 스테이지에 배포된 버전과 다를 수 있습니다. /apis 및 하위 리소스에 apigateway:GET 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py apigatewayv2/get_apis ../gateway-report
+cd ../gateway-report
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -551,6 +561,10 @@ zig build run
 | [cloudfront/get_distribution.zig](cloudfront/get_distribution.zig) | `zig build example-cloudfront-get-distribution` |
 | [cloudfront/list_cache_policies.zig](cloudfront/list_cache_policies.zig) | `zig build example-cloudfront-list-cache-policies` |
 | [cloudfront/get_cache_policy.zig](cloudfront/get_cache_policy.zig) | `zig build example-cloudfront-get-cache-policy` |
+| [apigatewayv2/get_apis.zig](apigatewayv2/get_apis.zig) | `zig build example-apigatewayv2-get-apis` |
+| [apigatewayv2/get_api.zig](apigatewayv2/get_api.zig) | `zig build example-apigatewayv2-get-api` |
+| [apigatewayv2/get_routes.zig](apigatewayv2/get_routes.zig) | `zig build example-apigatewayv2-get-routes` |
+| [apigatewayv2/get_stages.zig](apigatewayv2/get_stages.zig) | `zig build example-apigatewayv2-get-stages` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

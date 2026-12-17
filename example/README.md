@@ -207,6 +207,16 @@ cd ../cdn-report
 zig build run
 ```
 
+### Review API Gateway v2 deployments
+
+For each regional API, the report reads routes and stages by API ID. Current routes can differ from the version deployed to a stage. Grant apigateway:GET on /apis and its child resources.
+
+```sh
+python3 example/new_app.py apigatewayv2/get_apis ../gateway-report
+cd ../gateway-report
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -551,6 +561,10 @@ zig build run
 | [cloudfront/get_distribution.zig](cloudfront/get_distribution.zig) | `zig build example-cloudfront-get-distribution` |
 | [cloudfront/list_cache_policies.zig](cloudfront/list_cache_policies.zig) | `zig build example-cloudfront-list-cache-policies` |
 | [cloudfront/get_cache_policy.zig](cloudfront/get_cache_policy.zig) | `zig build example-cloudfront-get-cache-policy` |
+| [apigatewayv2/get_apis.zig](apigatewayv2/get_apis.zig) | `zig build example-apigatewayv2-get-apis` |
+| [apigatewayv2/get_api.zig](apigatewayv2/get_api.zig) | `zig build example-apigatewayv2-get-api` |
+| [apigatewayv2/get_routes.zig](apigatewayv2/get_routes.zig) | `zig build example-apigatewayv2-get-routes` |
+| [apigatewayv2/get_stages.zig](apigatewayv2/get_stages.zig) | `zig build example-apigatewayv2-get-stages` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
