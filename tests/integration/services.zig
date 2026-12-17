@@ -202,6 +202,20 @@ pub fn main(init: std.process.Init) !void {
             try tr.deleteVocabulary(&client, a, "zig-demo");
             std.debug.print("PASS Transcribe vocabulary lifecycle\n", .{});
         }
+        {
+            const translate = aws.translate;
+            const result = try translate.translateText(&client, a, .{ .Text = "Hello", .SourceLanguageCode = "en", .TargetLanguageCode = "ko" });
+            if (result.TranslatedText.len == 0 or !eq(u8, result.SourceLanguageCode, "en") or !eq(u8, result.TargetLanguageCode, "ko")) return error.BadTranslation;
+            if (translate.listLanguages(&client, a, .{})) |languages| {
+                if (languages.Languages.len == 0) return error.NoLanguages;
+                std.debug.print("PASS Translate ListLanguages\n", .{});
+            } else |err| {
+                if (err != error.Aws or !eq(u8, client.last_error, "NotImplemented")) return err;
+                std.debug.print("SKIP Translate ListLanguages NotImplemented by emulator\n", .{});
+            }
+            _ = try translate.listTerminologies(&client, a, .{});
+            std.debug.print("PASS Translate text and terminologies\n", .{});
+        }
         const cognito = aws.cognito;
         const pool = try cognito.createUserPool(&client, a, "zig-demo");
         const detail = try cognito.describeUserPool(&client, a, pool.Id);

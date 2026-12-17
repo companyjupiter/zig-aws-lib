@@ -110,6 +110,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [acm](src/services/acm/root.zig) | Request, describe, list and delete ACM certificates |
 | [rekognition](src/services/rekognition/root.zig) | Create, describe, list and delete Rekognition collections |
 | [transcribe](src/services/transcribe/root.zig) | Create, get, list and delete custom vocabularies |
+| [translate](src/services/translate/root.zig) | Translate text and list supported languages and custom terminologies |
 | [sns](src/services/sns/root.zig) | Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read one parameter or recursively fetch a path, with optional decryption. |
@@ -180,7 +181,7 @@ Use `zig build localstack` for the existing LocalStack 3 checks. Both commands a
 
 After building the image, run `zig build services`. It runs the SQS scenario and [remaining examples](tests/integration/services.zig) in separate temporary containers. The AWS CLI creates fixtures and Zig calls the APIs. Checks include transferring data through presigned S3 URLs and comparing decrypted KMS plaintext. IAM token generation, the credential provider and SigV4 run locally.
 
-AWS Emulator 1.0.1295 returns NotImplemented for Cost Explorer GetCostAndUsage. Only this response is marked SKIP. A [loopback HTTP check](tests/integration/loopback.py) verifies the request format, decimal precision and unit against fixed data. Bedrock responses are simulated.
+AWS Emulator 1.0.1295 returns NotImplemented for Cost Explorer GetCostAndUsage and Translate ListLanguages. Only these NotImplemented responses are marked SKIP. The local HTTP tests check the Translate signing scope, display language and pagination token. A [loopback HTTP check](tests/integration/loopback.py) verifies the request format, decimal precision and unit against fixed data. Bedrock responses are simulated.
 
 ## Tests and contributions
 

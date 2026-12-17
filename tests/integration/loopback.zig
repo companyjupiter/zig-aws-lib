@@ -16,6 +16,8 @@ pub fn main(init: std.process.Init) !void {
     if (cost.ResultsByTime.len != 1) return error.BadPeriod;
     const metric = cost.ResultsByTime[0].Total.map.get("UnblendedCost") orelse return error.MissingMetric;
     if (!std.mem.eql(u8, metric.Amount, "0.01230") or !std.mem.eql(u8, metric.Unit, "USD")) return error.BadCost;
+    const language_page = try aws.translate.listLanguages(&client, a, .{ .DisplayLanguageCode = "en", .MaxResults = 1 });
+    if (language_page.Languages.len != 1 or !std.mem.eql(u8, language_page.Languages[0].LanguageCode, "ko") or !std.mem.eql(u8, language_page.Languages[0].LanguageName, "Korean") or !std.mem.eql(u8, language_page.NextToken orelse return error.MissingToken, "next")) return error.BadLanguage;
     const url = try sqs.getQueueUrl(&client, a, "jobs");
     const page = try sqs.listQueues(&client, a, .{ .MaxResults = 1 });
     if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.BadPage;

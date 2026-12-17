@@ -108,6 +108,9 @@ Each run function takes a client and an arena allocator. The S3 file example has
 | [transcribe/get_vocabulary.zig](transcribe/get_vocabulary.zig) | `zig build example-transcribe-get-vocabulary` |
 | [transcribe/list_vocabularies.zig](transcribe/list_vocabularies.zig) | `zig build example-transcribe-list-vocabularies` |
 | [transcribe/delete_vocabulary.zig](transcribe/delete_vocabulary.zig) | `zig build example-transcribe-delete-vocabulary` |
+| [translate/translate_text.zig](translate/translate_text.zig) | `zig build example-translate-translate-text` |
+| [translate/list_languages.zig](translate/list_languages.zig) | `zig build example-translate-list-languages` |
+| [translate/list_terminologies.zig](translate/list_terminologies.zig) | `zig build example-translate-list-terminologies` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |

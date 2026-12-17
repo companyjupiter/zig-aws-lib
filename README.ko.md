@@ -108,6 +108,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [acm](src/services/acm/root.zig) | ACM 인증서 요청·상세 조회·목록 조회·삭제 |
 | [rekognition](src/services/rekognition/root.zig) | Rekognition 컬렉션 생성·상세 조회·목록 조회·삭제 |
 | [transcribe](src/services/transcribe/root.zig) | 사용자 지정 어휘 생성·조회·목록 조회·삭제 |
+| [translate](src/services/translate/root.zig) | 텍스트 번역, 지원 언어 및 사용자 지정 용어 목록 조회 |
 | [sns](src/services/sns/root.zig) | 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
@@ -178,7 +179,7 @@ zig build emulator
 
 이미지를 준비한 뒤 `zig build services`를 실행하세요. SQS 시나리오와 [나머지 예제](tests/integration/services.zig)를 별도의 임시 컨테이너에서 실행합니다. AWS CLI로 테스트 리소스를 만들고 Zig로 호출합니다. S3 임시 URL은 실제로 업로드와 다운로드에 사용하며 KMS는 복호화한 값을 대조합니다. IAM 토큰 생성, 자격 증명 공급자와 SigV4는 로컬에서 검사합니다.
 
-AWS Emulator 1.0.1295에서 Cost Explorer의 GetCostAndUsage는 NotImplemented를 반환합니다. 이 응답만 SKIP으로 표시합니다. [로컬 HTTP 검사](tests/integration/loopback.py)는 고정된 비용 데이터로 요청 형식, 금액의 소수 자릿수와 단위를 검증합니다. Bedrock의 응답은 에뮬레이션 결과입니다.
+AWS Emulator 1.0.1295에서 Cost Explorer의 GetCostAndUsage와 Translate의 ListLanguages는 NotImplemented를 반환합니다. 두 작업에서 이 응답을 받은 경우에만 SKIP으로 표시합니다. 로컬 HTTP 테스트에서 Translate 서명 범위, 표시 언어와 페이지 토큰을 확인합니다. [로컬 HTTP 검사](tests/integration/loopback.py)는 고정된 비용 데이터로 요청 형식, 금액의 소수 자릿수와 단위를 검증합니다. Bedrock의 응답은 에뮬레이션 결과입니다.
 
 ## 테스트와 뮤테이션 검사
 
