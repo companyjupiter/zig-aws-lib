@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("AppStream endpoint", "core/client", '"appstream2"', '"appstream"'),
+    ('AppStream stack', 'services/appstream/root', 'name.len > 101', 'name.len >= 101'),
     ('Personalize group', 'services/personalize/root', 'name.len > 63', 'name.len >= 63'),
     ('Service Catalog token', 'services/servicecatalog/root', 'token.len > 128', 'token.len >= 128'),
     ('CodePipeline artifact', 'services/codepipeline/root', 'self.minimumCount > self.maximumCount', 'self.minimumCount >= self.maximumCount'),

@@ -158,6 +158,10 @@ zig build examples  # 전체 실행
 | [personalize/describe_dataset_group.zig](personalize/describe_dataset_group.zig) | `zig build example-personalize-describe-dataset-group` |
 | [personalize/list_dataset_groups.zig](personalize/list_dataset_groups.zig) | `zig build example-personalize-list-dataset-groups` |
 | [personalize/delete_dataset_group.zig](personalize/delete_dataset_group.zig) | `zig build example-personalize-delete-dataset-group` |
+| [appstream/create_stack.zig](appstream/create_stack.zig) | `zig build example-appstream-create-stack` |
+| [appstream/describe_stacks.zig](appstream/describe_stacks.zig) | `zig build example-appstream-describe-stacks` |
+| [appstream/update_stack.zig](appstream/update_stack.zig) | `zig build example-appstream-update-stack` |
+| [appstream/delete_stack.zig](appstream/delete_stack.zig) | `zig build example-appstream-delete-stack` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/list_topics.zig](sns/list_topics.zig) | `zig build example-sns-list-topics` |
 | [sns/publish.zig](sns/publish.zig) | `zig build example-sns-publish` |
