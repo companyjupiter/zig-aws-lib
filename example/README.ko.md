@@ -1207,6 +1207,16 @@ cd ../explorer-demo
 zig build run
 ```
 
+### Compute Optimizer 권장 사항 확인
+
+compute-optimizer:GetEnrollmentStatus와 compute-optimizer:GetRecommendationSummaries 권한이 필요합니다. 등록 상태가 Active인 경우 전체 페이지의 계정 ID와 리소스 유형별 권장 사항 수를 출력합니다. 등록 설정은 변경하지 않습니다.
+
+```sh
+python3 example/new_app.py computeoptimizer/get_recommendation_summaries ../computeoptimizer-demo
+cd ../computeoptimizer-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1769,6 +1779,8 @@ zig build run
 | [resourceexplorer2/list_indexes.zig](resourceexplorer2/list_indexes.zig) | `zig build example-resourceexplorer2-list-indexes` |
 | [resourceexplorer2/list_views.zig](resourceexplorer2/list_views.zig) | `zig build example-resourceexplorer2-list-views` |
 | [resourceexplorer2/get_index.zig](resourceexplorer2/get_index.zig) | `zig build example-resourceexplorer2-get-index` |
+| [computeoptimizer/get_enrollment_status.zig](computeoptimizer/get_enrollment_status.zig) | `zig build example-computeoptimizer-get-enrollment-status` |
+| [computeoptimizer/get_recommendation_summaries.zig](computeoptimizer/get_recommendation_summaries.zig) | `zig build example-computeoptimizer-get-recommendation-summaries` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
