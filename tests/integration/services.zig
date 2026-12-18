@@ -1536,6 +1536,28 @@ pub fn main(init: std.process.Init) !void {
             if (matches != 3) return error.MissingSensorReadings;
             std.debug.print("PASS Kinesis batch readings\n", .{});
         }
+        {
+            const stream_meta = try k.describeStreamSummary(&client, a, "zig-demo");
+            for (0..40) |_| {
+                if (eq(u8, (try k.describeStreamSummary(&client, a, "zig-demo")).StreamStatus, "ACTIVE")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.StreamNotReady;
+            try @field(catalog, "kinesis-register-stream-consumer").run(&client, a);
+            const consumers = try k.listStreamConsumers(&client, a, .{ .StreamARN = stream_meta.StreamARN });
+            if (consumers.Consumers.len != 1 or !eq(u8, consumers.Consumers[0].ConsumerName, "zig-worker")) return error.BadConsumer;
+            for (0..40) |_| {
+                const worker = try k.describeStreamConsumer(&client, a, consumers.Consumers[0].ConsumerARN);
+                if (eq(u8, worker.ConsumerStatus, "ACTIVE")) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.ConsumerNotReady;
+            try @field(catalog, "kinesis-describe-stream-consumer").run(&client, a);
+            try @field(catalog, "kinesis-deregister-stream-consumer").run(&client, a);
+            for (0..40) |_| {
+                if ((try k.listStreamConsumers(&client, a, .{ .StreamARN = stream_meta.StreamARN })).Consumers.len == 0) break;
+                try init.io.sleep(.fromMilliseconds(250), .awake);
+            } else return error.ConsumerStillPresent;
+            std.debug.print("PASS Kinesis consumers\n", .{});
+        }
         try k.deleteStream(&client, a, "zig-demo");
         std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;

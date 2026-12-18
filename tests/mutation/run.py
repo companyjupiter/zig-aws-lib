@@ -89,6 +89,7 @@ CASES = [
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),
     ("Kinesis batch size", "services/kinesis/root", "count > 500", "count >= 500"),
     ("Kinesis partial results", "services/kinesis/root", "count != failed", "count == failed"),
+    ("Kinesis consumer names", "services/kinesis/root", "name.len > 128", "name.len >= 128"),
     ("Kinesis tag pages", "services/kinesis/root", "if (!page.HasMoreTags) return;", "if (page.HasMoreTags) return;"),
     ("Kinesis stream pages", "services/kinesis/root", "if (!page.HasMoreStreams) return;", "if (page.HasMoreStreams) return;"),
     ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),

@@ -1017,6 +1017,16 @@ cd ../dynamodbstreams-demo
 zig build run
 ```
 
+### Inspect Kinesis stream consumers
+
+The report resolves zig-demo to its ARN and checks each consumer. Grant kinesis:DescribeStreamSummary, kinesis:ListStreamConsumers and kinesis:DescribeStreamConsumer. Registration may incur charges. Only use the write examples on a disposable stream with a dedicated zig-worker consumer. Deregistration interrupts its reads.
+
+```sh
+python3 example/new_app.py kinesis/describe_stream_consumer ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1168,6 +1178,10 @@ zig build run
 | [kinesis/list_tags_for_stream.zig](kinesis/list_tags_for_stream.zig) | `zig build example-kinesis-list-tags-for-stream` |
 | [kinesis/list_streams.zig](kinesis/list_streams.zig) | `zig build example-kinesis-list-streams` |
 | [kinesis/describe_stream_summary.zig](kinesis/describe_stream_summary.zig) | `zig build example-kinesis-describe-stream-summary` |
+| [kinesis/register_stream_consumer.zig](kinesis/register_stream_consumer.zig) | `zig build example-kinesis-register-stream-consumer` |
+| [kinesis/list_stream_consumers.zig](kinesis/list_stream_consumers.zig) | `zig build example-kinesis-list-stream-consumers` |
+| [kinesis/describe_stream_consumer.zig](kinesis/describe_stream_consumer.zig) | `zig build example-kinesis-describe-stream-consumer` |
+| [kinesis/deregister_stream_consumer.zig](kinesis/deregister_stream_consumer.zig) | `zig build example-kinesis-deregister-stream-consumer` |
 | [kinesis/list_shards.zig](kinesis/list_shards.zig) | `zig build example-kinesis-list-shards` |
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
 | [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |

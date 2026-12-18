@@ -1017,6 +1017,16 @@ cd ../dynamodbstreams-demo
 zig build run
 ```
 
+### Kinesis 스트림 소비자 확인
+
+zig-demo의 ARN을 조회하고 각 소비자의 상태를 확인합니다. kinesis:DescribeStreamSummary, kinesis:ListStreamConsumers, kinesis:DescribeStreamConsumer 권한이 필요합니다. 등록 시 비용이 발생할 수 있고 해제하면 읽기가 중단됩니다. 쓰기 예제는 테스트 전용 스트림과 zig-worker 소비자에서만 사용하세요.
+
+```sh
+python3 example/new_app.py kinesis/describe_stream_consumer ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1168,6 +1178,10 @@ zig build run
 | [kinesis/list_tags_for_stream.zig](kinesis/list_tags_for_stream.zig) | `zig build example-kinesis-list-tags-for-stream` |
 | [kinesis/list_streams.zig](kinesis/list_streams.zig) | `zig build example-kinesis-list-streams` |
 | [kinesis/describe_stream_summary.zig](kinesis/describe_stream_summary.zig) | `zig build example-kinesis-describe-stream-summary` |
+| [kinesis/register_stream_consumer.zig](kinesis/register_stream_consumer.zig) | `zig build example-kinesis-register-stream-consumer` |
+| [kinesis/list_stream_consumers.zig](kinesis/list_stream_consumers.zig) | `zig build example-kinesis-list-stream-consumers` |
+| [kinesis/describe_stream_consumer.zig](kinesis/describe_stream_consumer.zig) | `zig build example-kinesis-describe-stream-consumer` |
+| [kinesis/deregister_stream_consumer.zig](kinesis/deregister_stream_consumer.zig) | `zig build example-kinesis-deregister-stream-consumer` |
 | [kinesis/list_shards.zig](kinesis/list_shards.zig) | `zig build example-kinesis-list-shards` |
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
 | [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |

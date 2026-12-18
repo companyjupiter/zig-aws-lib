@@ -35,6 +35,31 @@ pub fn listTagsForStream(c: *Client, a: A, name: S, after: ?S, limit: u32) !Stre
 }
 
 pub const Streams = struct { StreamNames: []const S, HasMoreStreams: bool };
+pub const Consumer = struct { ConsumerName: S, ConsumerARN: S, ConsumerStatus: S, ConsumerCreationTimestamp: f64, StreamARN: ?S = null };
+pub const Consumers = struct { Consumers: []const Consumer = &.{}, NextToken: ?S = null };
+pub const ConsumerOptions = struct { StreamARN: S, NextToken: ?S = null, MaxResults: u32 = 100 };
+fn validateConsumer(name: S) !void {
+    if (name.len == 0 or name.len > 128) return error.InvalidConsumerName;
+    for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, "_.-", ch) == null) return error.InvalidConsumerName;
+}
+pub fn registerStreamConsumer(c: *Client, a: A, stream_arn: S, name: S) !Consumer {
+    try validateConsumer(name);
+    const result = try c.json(a, .RegisterStreamConsumer, .{ .StreamARN = stream_arn, .ConsumerName = name }, struct { Consumer: Consumer });
+    return result.Consumer;
+}
+pub fn listStreamConsumers(c: *Client, a: A, options: ConsumerOptions) !Consumers {
+    if (options.MaxResults == 0 or options.MaxResults > 10000) return error.InvalidLimit;
+    const page = try c.json(a, .ListStreamConsumers, options, Consumers);
+    if (page.NextToken) |next| if (next.len == 0 or std.mem.eql(u8, next, options.NextToken orelse "")) return error.InvalidNextToken;
+    return page;
+}
+pub fn describeStreamConsumer(c: *Client, a: A, consumer_arn: S) !Consumer {
+    const result = try c.json(a, .DescribeStreamConsumer, .{ .ConsumerARN = consumer_arn }, struct { ConsumerDescription: Consumer });
+    return result.ConsumerDescription;
+}
+pub fn deregisterStreamConsumer(c: *Client, a: A, consumer_arn: S) !void {
+    return c.json(a, .DeregisterStreamConsumer, .{ .ConsumerARN = consumer_arn }, void);
+}
 pub const Summary = struct { StreamName: S, StreamARN: S, StreamStatus: S, RetentionPeriodHours: u32, OpenShardCount: u32 };
 pub const Shards = struct { Shards: []const struct { ShardId: S } = &.{}, NextToken: ?S = null };
 
@@ -217,4 +242,12 @@ test "Kinesis partial results preserve entry count and failure count" {
     try std.testing.expectError(error.InvalidRecordResults, validateResults(batch, 1));
     batch.FailedRecordCount = 0;
     try std.testing.expectError(error.InvalidRecordResults, validateResults(batch, 2));
+}
+
+test "Kinesis consumer names allow 128 characters and no slashes" {
+    const name: [129]u8 = @splat('a');
+    try validateConsumer(name[0..128]);
+    try validateConsumer("worker_1.2-prod");
+    try std.testing.expectError(error.InvalidConsumerName, validateConsumer(&name));
+    try std.testing.expectError(error.InvalidConsumerName, validateConsumer("worker/test"));
 }
