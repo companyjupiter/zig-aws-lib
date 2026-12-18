@@ -1091,6 +1091,17 @@ pub fn main(init: std.process.Init) !void {
             std.debug.print("PASS CloudFront distributions and managed cache policies\n", .{});
         }
         {
+            const rest = aws.apigateway;
+            const inventory = try rest.getRestApis(&client, a, .{});
+            if (inventory.items.len != 1) return error.ExpectedRestApi;
+            const api_info = try rest.getRestApi(&client, a, inventory.items[0].id);
+            if (!eq(u8, api_info.name, "zig-rest")) return error.BadRestApi;
+            const paths = try rest.getResources(&client, a, api_info.id, .{});
+            for (paths.items) |resource| {
+                if (eq(u8, resource.path, "/orders")) break;
+            } else return error.MissingOrdersPath;
+            try @field(catalog, "apigateway-get-resources").run(&client, a);
+            std.debug.print("PASS API Gateway REST paths\n", .{});
             const gw = aws.apigatewayv2;
             const apis = try gw.getApis(&client, a, .{});
             if (apis.items.len != 1) return error.ExpectedApi;

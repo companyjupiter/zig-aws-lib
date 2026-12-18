@@ -897,6 +897,16 @@ cd ../apigatewayv2-demo
 zig build run
 ```
 
+### REST API 경로 목록 확인
+
+REST API 및 리소스에 apigateway:GET 권한이 필요합니다. 엔드포인트 호출 없이 API별 리소스 경로와 개수를 표시합니다.
+
+```sh
+python3 example/new_app.py apigateway/get_resources ../rest-demo
+cd ../rest-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1397,6 +1407,9 @@ zig build run
 | [redshift/describe_clusters.zig](redshift/describe_clusters.zig) | `zig build example-redshift-describe-clusters` |
 | [redshift/describe_cluster_parameter_groups.zig](redshift/describe_cluster_parameter_groups.zig) | `zig build example-redshift-describe-cluster-parameter-groups` |
 | [redshift/describe_cluster_subnet_groups.zig](redshift/describe_cluster_subnet_groups.zig) | `zig build example-redshift-describe-cluster-subnet-groups` |
+| [apigateway/get_rest_apis.zig](apigateway/get_rest_apis.zig) | `zig build example-apigateway-get-rest-apis` |
+| [apigateway/get_rest_api.zig](apigateway/get_rest_api.zig) | `zig build example-apigateway-get-rest-api` |
+| [apigateway/get_resources.zig](apigateway/get_resources.zig) | `zig build example-apigateway-get-resources` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
