@@ -198,6 +198,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [macie2](src/services/macie2/root.zig) | Check Macie session and automated discovery status. |
 | [securityhub](src/services/securityhub/root.zig) | Inspect Security Hub CSPM settings and standard subscriptions. |
 | [accessanalyzer](src/services/accessanalyzer/root.zig) | Check regional IAM Access Analyzer status. |
+| [resourceexplorer2](src/services/resourceexplorer2/root.zig) | Inspect regional index state and views. |
 | [sns](src/services/sns/root.zig) | Review subscription confirmation and raw delivery settings. Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Discover dead-letter queue sources. Delete processed messages in batches. Send batches with per-entry failures. Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Audit parameter versions. Read up to ten named parameters per request. Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |
