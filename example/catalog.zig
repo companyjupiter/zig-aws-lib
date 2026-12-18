@@ -103,6 +103,7 @@ pub const @"kinesis-list-shards" = @import("kinesis/list_shards.zig");
 pub const @"kinesis-describe-stream" = @import("kinesis/describe_stream.zig");
 pub const @"kinesis-describe-stream-page" = @import("kinesis/describe_stream_page.zig");
 pub const @"kinesis-delete-stream" = @import("kinesis/delete_stream.zig");
+pub const @"kinesis-put-records" = @import("kinesis/put_records.zig");
 pub const @"kinesis-put-record" = @import("kinesis/put_record.zig");
 pub const @"kinesis-get-shard-iterator" = @import("kinesis/get_shard_iterator.zig");
 pub const @"kinesis-get-records" = @import("kinesis/get_records.zig");

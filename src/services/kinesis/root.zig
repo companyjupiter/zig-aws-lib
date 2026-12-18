@@ -111,6 +111,39 @@ fn decode(a: A, data: S) !S {
     try decoder.decode(bytes, data);
     return bytes;
 }
+pub const BatchRecord = struct { PartitionKey: S, Data: S };
+pub const RecordResult = struct { SequenceNumber: ?S = null, ShardId: ?S = null, ErrorCode: ?S = null, ErrorMessage: ?S = null };
+pub const WriteBatch = struct { Records: []const RecordResult, FailedRecordCount: ?u32 = null };
+fn validateBatchSize(count: usize) !void {
+    if (count == 0 or count > 500) return error.InvalidBatchSize;
+}
+fn validateResults(batch: WriteBatch, expected: usize) !void {
+    if (batch.Records.len != expected) return error.InvalidRecordResults;
+    var failed: u32 = 0;
+    for (batch.Records) |record| {
+        if (record.ErrorCode != null) {
+            failed += 1;
+        } else if (record.SequenceNumber == null or record.ShardId == null) return error.InvalidRecordResults;
+    }
+    if (batch.FailedRecordCount) |count| if (count != failed) return error.InvalidRecordResults;
+}
+/// Data contains raw bytes. Match response entries by index before retrying failed records.
+pub fn putRecords(c: *Client, a: A, name: S, records: []const BatchRecord) !WriteBatch {
+    try validateBatchSize(records.len);
+    const wire = try a.alloc(BatchRecord, records.len);
+    defer a.free(wire);
+    var total: usize = 0;
+    for (records, wire) |record, *entry| {
+        const chars = try std.unicode.utf8CountCodepoints(record.PartitionKey);
+        if (chars == 0 or chars > 256) return error.InvalidPartitionKey;
+        total += record.PartitionKey.len + record.Data.len;
+        if (total > 10 * 1024 * 1024) return error.BatchTooLarge;
+        entry.* = .{ .PartitionKey = record.PartitionKey, .Data = try encode(a, record.Data) };
+    }
+    const result = try c.json(a, .PutRecords, .{ .StreamName = name, .Records = wire }, WriteBatch);
+    try validateResults(result, records.len);
+    return result;
+}
 pub fn putRecord(c: *Client, a: A, name: S, key: S, data: S) !Written {
     return c.json(a, .PutRecord, .{ .StreamName = name, .PartitionKey = key, .Data = try encode(a, data) }, Written);
 }
@@ -171,4 +204,17 @@ test "Kinesis tag pages require a fresh final key" {
     try validateTags(.{ .Tags = &.{}, .HasMoreTags = false }, null);
     try std.testing.expectError(error.InvalidTagPage, validateTags(page, "team"));
     try std.testing.expectError(error.InvalidTagPage, validateTags(.{ .Tags = &.{}, .HasMoreTags = true }, null));
+}
+
+test "Kinesis batch size is one to 500" {
+    try validateBatchSize(500);
+    try std.testing.expectError(error.InvalidBatchSize, validateBatchSize(501));
+    try std.testing.expectError(error.InvalidBatchSize, validateBatchSize(0));
+}
+test "Kinesis partial results preserve entry count and failure count" {
+    var batch = WriteBatch{ .Records = &.{ .{ .SequenceNumber = "1", .ShardId = "a" }, .{ .ErrorCode = "InternalFailure" } }, .FailedRecordCount = 1 };
+    try validateResults(batch, 2);
+    try std.testing.expectError(error.InvalidRecordResults, validateResults(batch, 1));
+    batch.FailedRecordCount = 0;
+    try std.testing.expectError(error.InvalidRecordResults, validateResults(batch, 2));
 }

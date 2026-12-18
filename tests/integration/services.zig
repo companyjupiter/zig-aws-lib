@@ -1370,6 +1370,18 @@ pub fn main(init: std.process.Init) !void {
             if ((try k.listTagsForStream(&client, a, "zig-demo", null, 50)).Tags.len != 0) return error.StreamTagRemains;
             std.debug.print("PASS Kinesis tags\n", .{});
         }
+        {
+            try @field(catalog, "kinesis-put-records").run(&client, a);
+            const start = try k.getShardIterator(&client, a, "zig-demo", written.ShardId);
+            const all = try k.getRecords(&client, a, start, 10);
+            var matches: usize = 0;
+            for (all.Records) |item| {
+                if (eq(u8, item.PartitionKey, "sensor-a") and eq(u8, item.Data, "{\"tempC\":22}")) matches |= 1;
+                if (eq(u8, item.PartitionKey, "sensor-b") and eq(u8, item.Data, "{\"tempC\":19}")) matches |= 2;
+            }
+            if (matches != 3) return error.MissingSensorReadings;
+            std.debug.print("PASS Kinesis batch readings\n", .{});
+        }
         try k.deleteStream(&client, a, "zig-demo");
         std.debug.print("PASS Kinesis stream round trip\n", .{});
         const logs = aws.cloudwatchlogs;

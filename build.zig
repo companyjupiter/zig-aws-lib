@@ -164,6 +164,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "kinesis-describe-stream",
         "kinesis-describe-stream-page",
         "kinesis-delete-stream",
+        "kinesis-put-records",
         "kinesis-put-record",
         "kinesis-get-shard-iterator",
         "kinesis-get-records",
