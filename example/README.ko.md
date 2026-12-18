@@ -927,6 +927,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### SQS 큐를 대상으로 하는 규칙 검색
+
+src/operation.zig에서 큐 이름을 지정하세요. 큐 ARN으로 모든 버스에서 비활성 규칙까지 검색합니다. sqs:GetQueueUrl, sqs:GetQueueAttributes, events:ListEventBuses, events:ListRuleNamesByTarget 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py eventbridge/list_rule_names_by_target ../eventbridge-demo
+cd ../eventbridge-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1048,6 +1058,8 @@ zig build run
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/put_rule.zig](eventbridge/put_rule.zig) | `zig build example-eventbridge-put-rule` |
 | [eventbridge/describe_rule.zig](eventbridge/describe_rule.zig) | `zig build example-eventbridge-describe-rule` |
+| [eventbridge/list_event_buses.zig](eventbridge/list_event_buses.zig) | `zig build example-eventbridge-list-event-buses` |
+| [eventbridge/list_rule_names_by_target.zig](eventbridge/list_rule_names_by_target.zig) | `zig build example-eventbridge-list-rule-names-by-target` |
 | [eventbridge/list_rules.zig](eventbridge/list_rules.zig) | `zig build example-eventbridge-list-rules` |
 | [eventbridge/list_targets_by_rule.zig](eventbridge/list_targets_by_rule.zig) | `zig build example-eventbridge-list-targets-by-rule` |
 | [eventbridge/delete_rule.zig](eventbridge/delete_rule.zig) | `zig build example-eventbridge-delete-rule` |

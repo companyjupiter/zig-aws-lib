@@ -927,6 +927,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### Find rules targeting an SQS queue
+
+Set the queue name in src/operation.zig. The report resolves the queue ARN and checks every event bus, including disabled rules. Grant sqs:GetQueueUrl, sqs:GetQueueAttributes, events:ListEventBuses and events:ListRuleNamesByTarget.
+
+```sh
+python3 example/new_app.py eventbridge/list_rule_names_by_target ../eventbridge-demo
+cd ../eventbridge-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1048,6 +1058,8 @@ zig build run
 | [cloudwatch/list_metrics.zig](cloudwatch/list_metrics.zig) | `zig build example-cloudwatch-list-metrics` |
 | [eventbridge/put_rule.zig](eventbridge/put_rule.zig) | `zig build example-eventbridge-put-rule` |
 | [eventbridge/describe_rule.zig](eventbridge/describe_rule.zig) | `zig build example-eventbridge-describe-rule` |
+| [eventbridge/list_event_buses.zig](eventbridge/list_event_buses.zig) | `zig build example-eventbridge-list-event-buses` |
+| [eventbridge/list_rule_names_by_target.zig](eventbridge/list_rule_names_by_target.zig) | `zig build example-eventbridge-list-rule-names-by-target` |
 | [eventbridge/list_rules.zig](eventbridge/list_rules.zig) | `zig build example-eventbridge-list-rules` |
 | [eventbridge/list_targets_by_rule.zig](eventbridge/list_targets_by_rule.zig) | `zig build example-eventbridge-list-targets-by-rule` |
 | [eventbridge/delete_rule.zig](eventbridge/delete_rule.zig) | `zig build example-eventbridge-delete-rule` |

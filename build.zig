@@ -136,6 +136,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "cloudwatch-list-metrics",
         "eventbridge-put-rule",
         "eventbridge-describe-rule",
+        "eventbridge-list-event-buses",
+        "eventbridge-list-rule-names-by-target",
         "eventbridge-list-rules",
         "eventbridge-list-targets-by-rule",
         "eventbridge-delete-rule",

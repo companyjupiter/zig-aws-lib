@@ -85,6 +85,7 @@ CASES = [
     ("DynamoDB TTL attribute", "services/dynamodb/root", "length > 255", "length >= 255"),
     ("OpenSearch domain paths", "services/opensearch/root", 'name.len < 3', 'name.len < 2'),
     ("OpenSearch version queries", "services/opensearch/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
+    ("EventBridge reverse lookup", "services/eventbridge/root", '"arn:"', '"arn:awsx:"'),
     ("EventBridge rule names", "services/eventbridge/root", "name.len > 64", "name.len >= 64"),
     ("EventBridge rule and target", "services/eventbridge/root", "size > 100", "size >= 100"),
     ("API Gateway integration paths", "services/apigatewayv2/root", '"/integrations/"', '"/integration/"'),
