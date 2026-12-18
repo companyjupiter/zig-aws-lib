@@ -941,6 +941,23 @@ pub fn main(init: std.process.Init) !void {
             if (changes.Streams.len != 1) return error.ExpectedChangeStream;
             const stream_details = try streams.describeStream(&client, a, .{ .StreamArn = changes.Streams[0].StreamArn });
             if (!eq(u8, stream_details.TableName, "Example") or !eq(u8, stream_details.StreamViewType, "KEYS_ONLY") or stream_details.Shards.len == 0) return error.BadChangeStream;
+            _ = try aws.dynamodb.putItem(&client, a, .{ .TableName = "Example", .Item = .{ .pk = .{ .S = "stream-test" } } });
+            var saw_insert = false;
+            for (stream_details.Shards) |shard| {
+                const iterator = try streams.getShardIterator(&client, a, stream_details.StreamArn, shard.ShardId, .TRIM_HORIZON);
+                const batch = try streams.getRecords(&client, a, iterator, 100);
+                for (batch.Records) |change| {
+                    if (!eq(u8, change.eventName, "INSERT")) continue;
+                    const keys = change.dynamodb.Keys orelse continue;
+                    const pk = keys.object.get("pk") orelse continue;
+                    const value = pk.object.get("S") orelse continue;
+                    if (eq(u8, value.string, "stream-test") and change.dynamodb.SequenceNumber.len != 0) saw_insert = true;
+                }
+            }
+            if (!saw_insert) return error.ExpectedStreamInsert;
+            _ = try aws.dynamodb.deleteItem(&client, a, .{ .TableName = "Example", .Key = .{ .pk = .{ .S = "stream-test" } } });
+            try @field(catalog, "dynamodbstreams-get-records").run(&client, a);
+            std.debug.print("PASS DynamoDB stream records\n", .{});
             try @field(catalog, "dynamodbstreams-describe-stream").run(&client, a);
             std.debug.print("PASS DynamoDB Streams inventory\n", .{});
             try @field(catalog, "dynamodb-create-table").run(&client, a);

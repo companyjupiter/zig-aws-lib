@@ -533,6 +533,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "codeartifact-list-repositories-in-domain",
         "codeartifact-describe-repository",
         "dynamodbstreams-list-streams",
+        "dynamodbstreams-get-shard-iterator",
+        "dynamodbstreams-get-records",
         "dynamodbstreams-describe-stream",
         "sns-create-topic",
         "sns-get-topic-attributes",

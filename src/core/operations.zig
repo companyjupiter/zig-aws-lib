@@ -449,6 +449,8 @@ pub const Operation = enum {
     ListBackups,
     DescribeTable,
     DeleteTable,
+    DynamoGetShardIterator,
+    DynamoGetRecords,
     DynamoListStreams,
     DynamoDescribeStream,
     BatchGetItem,
@@ -1526,6 +1528,8 @@ const services = [_]Service{
         .endpoint = .{ .regional = "streams.dynamodb" },
         .protocol = .{ .json10 = "DynamoDBStreams_20120810" },
         .operations = &.{
+            .{ .id = .DynamoGetShardIterator, .action = "GetShardIterator", .retry = true },
+            .{ .id = .DynamoGetRecords, .action = "GetRecords", .retry = true },
             .{ .id = .DynamoListStreams, .action = "ListStreams", .retry = true },
             .{ .id = .DynamoDescribeStream, .action = "DescribeStream", .retry = true },
         },
