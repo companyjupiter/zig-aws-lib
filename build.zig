@@ -456,6 +456,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "route53-list-hosted-zones",
         "route53-get-hosted-zone",
         "route53-list-resource-record-sets",
+        "cloudfront-list-invalidations",
+        "cloudfront-get-invalidation",
         "cloudfront-list-distributions",
         "cloudfront-get-distribution",
         "cloudfront-list-cache-policies",

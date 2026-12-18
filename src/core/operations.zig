@@ -197,6 +197,8 @@ pub const Operation = enum {
     DeleteStack,
     CreateResolverRule,
     GetResolverRule,
+    ListInvalidations,
+    GetInvalidation,
     ListDistributions,
     GetDistribution,
     ListCachePolicies,
@@ -971,6 +973,8 @@ const services = [_]Service{
         .protocol = .rest,
         .endpoint = .{ .global = .{ .host = "cloudfront.amazonaws.com", .region = "us-east-1" } },
         .operations = &.{
+            .{ .id = .ListInvalidations, .method = .GET, .retry = true },
+            .{ .id = .GetInvalidation, .method = .GET, .retry = true },
             .{ .id = .ListDistributions, .method = .GET, .retry = true },
             .{ .id = .GetDistribution, .method = .GET, .retry = true },
             .{ .id = .ListCachePolicies, .method = .GET, .retry = true },

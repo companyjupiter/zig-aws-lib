@@ -89,6 +89,7 @@ CASES = [
     ("API Gateway IDs", "services/apigatewayv2/root", 'base = "/v2/apis"', 'base = "/apis"'),
     ("API Gateway continuation", "services/apigatewayv2/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
     ("CloudFront signs", "core/operations", '.host = "cloudfront.amazonaws.com", .region = "us-east-1"', '.host = "cloudfront.amazonaws.com", .region = "us-west-2"'),
+    ("CloudFront invalidation", "services/cloudfront/root", "count != items.items.len", "count == items.items.len"),
     ("CloudFront pagination", "services/cloudfront/root", '"&Type={s}"', '"&Kind={s}"'),
     ("CloudFront legacy", "services/cloudfront/root", 'xml.text(a, behavior, "CachePolicyId")', 'xml.text(a, behavior, "TargetOriginId")'),
     ("S3 inventory", "services/s3/inventory", "options.max_buckets > 10000", "options.max_buckets >= 10000"),
