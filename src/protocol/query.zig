@@ -17,7 +17,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         .GetTopicAttributes, .GetSubscriptionAttributes, .Subscribe, .Unsubscribe, .ListSubscriptionsByTopic, .CreateTopic, .ListTopics, .Publish, .DeleteTopic => "2010-03-31",
         .DescribeCacheParameters, .DescribeCacheParameterGroups, .DescribeCacheClusters, .DescribeReplicationGroups, .DescribeCacheSubnetGroups => "2015-02-02",
         .ListStacks, .CloudFormationDescribeStacks, .ListStackResources, .DescribeStackResource, .DescribeStackEvents => "2010-05-15",
-        .DescribeApplications, .DescribeApplicationVersions, .DescribeEnvironments => "2010-12-01",
+        .ListAvailableSolutionStacks, .DescribeApplications, .DescribeApplicationVersions, .DescribeEnvironments => "2010-12-01",
         .CreateTemplate, .GetTemplate, .ListTemplates, .DeleteTemplate, .ListIdentities, .GetIdentityVerificationAttributes, .GetSendQuota => "2010-12-01",
         .RedshiftDescribeClusters, .DescribeClusterParameterGroups, .DescribeClusterSubnetGroups => "2012-12-01",
         .DescribeDBParameters, .DescribeDBParameterGroups, .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSnapshots => "2014-10-31",

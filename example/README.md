@@ -857,6 +857,16 @@ cd ../ses-demo
 zig build run
 ```
 
+### Check deployment package formats
+
+The app matches environment stack names against the regional catalog and prints permitted package types. Grant elasticbeanstalk:ListAvailableSolutionStacks and elasticbeanstalk:DescribeEnvironments.
+
+```sh
+python3 example/new_app.py elasticbeanstalk/list_available_solution_stacks ../elasticbeanstalk-demo
+cd ../elasticbeanstalk-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1285,6 +1295,7 @@ zig build run
 | [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
 | [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
 | [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
+| [elasticbeanstalk/list_available_solution_stacks.zig](elasticbeanstalk/list_available_solution_stacks.zig) | `zig build example-elasticbeanstalk-list-available-solution-stacks` |
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
 | [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |

@@ -446,6 +446,7 @@ pub const Operation = enum {
     ListStackResources,
     DescribeStackResource,
     DescribeStackEvents,
+    ListAvailableSolutionStacks,
     DescribeApplications,
     DescribeApplicationVersions,
     DescribeEnvironments,
@@ -1523,6 +1524,7 @@ const services = [_]Service{
         .name = "elasticbeanstalk",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .ListAvailableSolutionStacks, .retry = true },
             .{ .id = .DescribeApplications, .retry = true },
             .{ .id = .DescribeApplicationVersions, .retry = true },
             .{ .id = .DescribeEnvironments, .retry = true },

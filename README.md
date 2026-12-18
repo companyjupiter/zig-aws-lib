@@ -167,7 +167,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [rds](src/services/rds/root.zig) | Inspect DB parameter groups and user overrides. Paginate DB instances, clusters and instance snapshots |
 | [elasticache](src/services/elasticache/root.zig) | Inspect parameter groups and common settings. List cache clusters, replication groups and subnet groups by page |
 | [cloudformation](src/services/cloudformation/root.zig) | Inspect individual stack resources and status reasons. Inspect stacks, resources and deployment events with pagination |
-| [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | Inspect applications, versions and deployment environments |
+| [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | Match environments with available solution stacks. Inspect applications, versions and deployment environments |
 | [ses](src/services/ses/root.zig) | Check sender verification without sending email. Create, inspect, list and remove templates and read regional sending quotas |
 | [route53](src/services/route53/root.zig) | Read hosted zones, record sets and alias targets using compound cursors |
 | [cloudfront](src/services/cloudfront/root.zig) | Inspect distributions, default cache behaviors and cache policies |
