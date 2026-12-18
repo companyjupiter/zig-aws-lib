@@ -936,6 +936,13 @@ pub fn main(init: std.process.Init) !void {
             std.debug.print("PASS ECR Public repository lifecycle and image inventory\n", .{});
         }
         {
+            const streams = aws.dynamodbstreams;
+            const changes = try streams.listStreams(&client, a, .{ .TableName = "Example" });
+            if (changes.Streams.len != 1) return error.ExpectedChangeStream;
+            const stream_details = try streams.describeStream(&client, a, .{ .StreamArn = changes.Streams[0].StreamArn });
+            if (!eq(u8, stream_details.TableName, "Example") or !eq(u8, stream_details.StreamViewType, "KEYS_ONLY") or stream_details.Shards.len == 0) return error.BadChangeStream;
+            try @field(catalog, "dynamodbstreams-describe-stream").run(&client, a);
+            std.debug.print("PASS DynamoDB Streams inventory\n", .{});
             try @field(catalog, "dynamodb-create-table").run(&client, a);
             const table_info = try aws.dynamodb.describeTable(&client, a, "zig-order-demo");
             if (table_info.KeySchema.len != 2 or !eq(u8, table_info.KeySchema[0].KeyType, "HASH") or !eq(u8, table_info.KeySchema[1].KeyType, "RANGE") or !eq(u8, table_info.KeySchema[1].AttributeName, "sk")) return error.BadTableKeys;

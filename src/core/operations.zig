@@ -449,6 +449,8 @@ pub const Operation = enum {
     ListBackups,
     DescribeTable,
     DeleteTable,
+    DynamoListStreams,
+    DynamoDescribeStream,
     BatchGetItem,
     GetItem,
     PutItem,
@@ -1517,6 +1519,15 @@ const services = [_]Service{
             .{ .id = .HeadObject, .method = .HEAD, .retry = true },
             .{ .id = .PutObject, .method = .PUT },
             .{ .id = .DeleteObject, .method = .DELETE },
+        },
+    },
+    .{
+        .name = "dynamodb",
+        .endpoint = .{ .regional = "streams.dynamodb" },
+        .protocol = .{ .json10 = "DynamoDBStreams_20120810" },
+        .operations = &.{
+            .{ .id = .DynamoListStreams, .action = "ListStreams", .retry = true },
+            .{ .id = .DynamoDescribeStream, .action = "DescribeStream", .retry = true },
         },
     },
     .{
