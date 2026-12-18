@@ -332,6 +332,9 @@ pub const Operation = enum {
     GetRestApis,
     GetRestApi,
     ApiGatewayGetResources,
+    ListDomains,
+    ListRepositoriesInDomain,
+    DescribeRepository,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1264,6 +1267,15 @@ const services = [_]Service{
             .{ .id = .PutDashboard },
             .{ .id = .DeleteDashboards },
             .{ .id = .ListMetrics, .retry = true },
+        },
+    },
+    .{
+        .name = "codeartifact",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .ListDomains, .retry = true },
+            .{ .id = .ListRepositoriesInDomain, .retry = true },
+            .{ .id = .DescribeRepository, .method = .GET, .retry = true },
         },
     },
     .{

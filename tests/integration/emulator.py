@@ -126,6 +126,10 @@ def services(base, port, cli, env):
                                     json.dumps(distribution))["Distribution"]["Id"]
     call("cloudfront", "create-invalidation", "--distribution-id", env["TEST_DISTRIBUTION"],
          "--paths", "/index.html", "/assets/*")
+    call("codeartifact", "create-domain", "--domain", "zig-demo")
+    call("codeartifact", "create-repository", "--domain", "zig-demo", "--repository", "shared")
+    call("codeartifact", "create-repository", "--domain", "zig-demo", "--repository", "packages",
+         "--upstreams", "repositoryName=shared")
     rest = call("apigateway", "create-rest-api", "--name", "zig-rest")
     call("apigateway", "create-resource", "--rest-api-id", rest["id"], "--parent-id",
          rest["rootResourceId"], "--path-part", "orders")

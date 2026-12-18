@@ -957,6 +957,16 @@ cd ../schemas-demo
 zig build run
 ```
 
+### Trace CodeArtifact upstream repositories
+
+The app follows domain ownership and repository names to list upstreams. Grant codeartifact:ListDomains, codeartifact:ListRepositoriesInDomain and codeartifact:DescribeRepository.
+
+```sh
+python3 example/new_app.py codeartifact/describe_repository ../artifact-demo
+cd ../artifact-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1467,6 +1477,9 @@ zig build run
 | [apigateway/get_rest_apis.zig](apigateway/get_rest_apis.zig) | `zig build example-apigateway-get-rest-apis` |
 | [apigateway/get_rest_api.zig](apigateway/get_rest_api.zig) | `zig build example-apigateway-get-rest-api` |
 | [apigateway/get_resources.zig](apigateway/get_resources.zig) | `zig build example-apigateway-get-resources` |
+| [codeartifact/list_domains.zig](codeartifact/list_domains.zig) | `zig build example-codeartifact-list-domains` |
+| [codeartifact/list_repositories_in_domain.zig](codeartifact/list_repositories_in_domain.zig) | `zig build example-codeartifact-list-repositories-in-domain` |
+| [codeartifact/describe_repository.zig](codeartifact/describe_repository.zig) | `zig build example-codeartifact-describe-repository` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

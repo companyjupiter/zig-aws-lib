@@ -1,0 +1,21 @@
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
+    const ca = aws.codeartifact;
+    var token: ?[]const u8 = null;
+    while (true) {
+        const page = try ca.listDomains(client, a, .{ .nextToken = token });
+        for (page.domains) |domain| {
+            var cursor: ?[]const u8 = null;
+            while (true) {
+                const repos = try ca.listRepositoriesInDomain(client, a, domain.name, domain.owner, .{ .nextToken = cursor });
+                for (repos.repositories) |repo| {
+                    std.debug.print("{s}/{s}\n", .{ domain.name, repo.name });
+                }
+                cursor = repos.nextToken orelse break;
+            }
+        }
+        token = page.nextToken orelse break;
+    }
+}

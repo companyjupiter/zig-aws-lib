@@ -70,6 +70,7 @@ pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
 pub const Provider = @import("core/client.zig").Provider;
 pub const iam = @import("services/iam/root.zig");
+pub const codeartifact = @import("services/codeartifact/root.zig");
 pub const apigateway = @import("services/apigateway/root.zig");
 pub const apigatewayv2 = @import("services/apigatewayv2/root.zig");
 pub const opensearch = @import("services/opensearch/root.zig");
@@ -177,6 +178,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = elbv2;
     _ = redshift;
     _ = apigateway;
+    _ = codeartifact;
     _ = sns;
     _ = sqs;
     _ = ssm;

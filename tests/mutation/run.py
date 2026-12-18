@@ -91,6 +91,8 @@ CASES = [
     ("EventBridge rule names", "services/eventbridge/root", "name.len > 64", "name.len >= 64"),
     ("EventBridge rule and target", "services/eventbridge/root", "size > 100", "size >= 100"),
     ("API Gateway integration paths", "services/apigatewayv2/root", '"/integrations/"', '"/integration/"'),
+    ("CodeArtifact page limits", "services/codeartifact/root", "n > 1000", "n >= 1000"),
+    ("CodeArtifact domain owner", "services/codeartifact/root", "domain-owner=", "owner="),
     ("REST API identifiers", "services/apigateway/root", 'base = "/restapis"', 'base = "/apis"'),
     ("REST API pagination", "services/apigateway/root", "options.limit > 500", "options.limit >= 500"),
     ("API Gateway IDs", "services/apigatewayv2/root", 'base = "/v2/apis"', 'base = "/apis"'),
