@@ -1117,6 +1117,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### Find parameter groups for PostgreSQL releases
+
+Grant rds:DescribeDBEngineVersions and rds:DescribeDBParameterGroups. Set engine in src/operation.zig. The report counts existing groups in each release’s family across all pages. A family match does not verify individual settings or an upgrade path.
+
+```sh
+python3 example/new_app.py rds/describe_db_engine_versions ../rds-demo
+cd ../rds-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1549,6 +1559,7 @@ zig build run
 | [rds/describe_db_parameter_groups.zig](rds/describe_db_parameter_groups.zig) | `zig build example-rds-describe-db-parameter-groups` |
 | [rds/describe_db_parameters.zig](rds/describe_db_parameters.zig) | `zig build example-rds-describe-db-parameters` |
 | [rds/describe_db_subnet_groups.zig](rds/describe_db_subnet_groups.zig) | `zig build example-rds-describe-db-subnet-groups` |
+| [rds/describe_db_engine_versions.zig](rds/describe_db_engine_versions.zig) | `zig build example-rds-describe-db-engine-versions` |
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |

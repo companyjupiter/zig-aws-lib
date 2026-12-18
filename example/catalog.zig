@@ -386,6 +386,7 @@ pub const @"ecrpublic-delete-repository" = @import("ecrpublic/delete_repository.
 pub const @"rds-describe-db-parameter-groups" = @import("rds/describe_db_parameter_groups.zig");
 pub const @"rds-describe-db-parameters" = @import("rds/describe_db_parameters.zig");
 pub const @"rds-describe-db-subnet-groups" = @import("rds/describe_db_subnet_groups.zig");
+pub const @"rds-describe-db-engine-versions" = @import("rds/describe_db_engine_versions.zig");
 pub const @"rds-describe-db-instances" = @import("rds/describe_db_instances.zig");
 pub const @"rds-describe-db-clusters" = @import("rds/describe_db_clusters.zig");
 pub const @"rds-describe-db-snapshots" = @import("rds/describe_db_snapshots.zig");

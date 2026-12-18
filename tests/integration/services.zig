@@ -1412,6 +1412,13 @@ pub fn main(init: std.process.Init) !void {
             if (db_groups.items.len != 1) return error.ExpectedDbGroup;
             const overrides = try aws.rds.describeDBParameters(&client, a, .{ .group = db_groups.items[0].name, .source = .user });
             if (overrides.items.len != 1 or !eq(u8, overrides.items[0].name, "log_statement") or !eq(u8, overrides.items[0].value orelse "", "all")) return error.WrongOverride;
+            const releases = try aws.rds.describeDBEngineVersions(&client, a, .{ .engine = "postgres", .max_records = 20 });
+            if (releases.items.len == 0 or !eq(u8, releases.items[0].engine, "postgres") or !std.mem.startsWith(u8, releases.items[0].family, "postgres")) return error.BadEngineFamily;
+            if (releases.marker) |next| {
+                const more = try aws.rds.describeDBEngineVersions(&client, a, .{ .engine = "postgres", .marker = next, .max_records = 20 });
+                if (more.items.len == 0 or eq(u8, more.items[0].version, releases.items[0].version)) return error.BadEnginePage;
+            }
+            try @field(catalog, "rds-describe-db-engine-versions").run(&client, a);
             try @field(catalog, "rds-describe-db-parameter-groups").run(&client, a);
             std.debug.print("PASS RDS user parameter overrides\n", .{});
         }
