@@ -425,6 +425,7 @@ pub const @"efs-describe-mount-targets" = @import("efs/describe_mount_targets.zi
 pub const @"efs-describe-access-points" = @import("efs/describe_access_points.zig");
 pub const @"scheduler-list-schedule-groups" = @import("scheduler/list_schedule_groups.zig");
 pub const @"scheduler-get-schedule-group" = @import("scheduler/get_schedule_group.zig");
+pub const @"scheduler-get-schedule" = @import("scheduler/get_schedule.zig");
 pub const @"scheduler-list-schedules" = @import("scheduler/list_schedules.zig");
 pub const @"schemas-list-registries" = @import("schemas/list_registries.zig");
 pub const @"schemas-describe-registry" = @import("schemas/describe_registry.zig");

@@ -486,6 +486,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "efs-describe-access-points",
         "scheduler-list-schedule-groups",
         "scheduler-get-schedule-group",
+        "scheduler-get-schedule",
         "scheduler-list-schedules",
         "schemas-list-registries",
         "schemas-describe-registry",

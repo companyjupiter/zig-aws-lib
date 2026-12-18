@@ -351,6 +351,7 @@ pub const Operation = enum {
     DescribeMountTargets,
     DescribeAccessPoints,
     ListScheduleGroups,
+    GetSchedule,
     GetScheduleGroup,
     ListSchedules,
     ListRegistries,
@@ -1319,6 +1320,7 @@ const services = [_]Service{
         .protocol = .rest,
         .operations = &.{
             .{ .id = .ListScheduleGroups, .method = .GET, .retry = true },
+            .{ .id = .GetSchedule, .method = .GET, .retry = true },
             .{ .id = .GetScheduleGroup, .method = .GET, .retry = true },
             .{ .id = .ListSchedules, .method = .GET, .retry = true },
         },

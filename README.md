@@ -176,7 +176,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [kinesisvideo](src/services/kinesisvideo/root.zig) | Inspect video stream retention and discover media endpoints |
 | [backup](src/services/backup/root.zig) | Inspect AWS Backup vaults, locks and recovery points |
 | [efs](src/services/efs/root.zig) | Inspect EFS storage usage, mount targets and access points |
-| [scheduler](src/services/scheduler/root.zig) | Inspect EventBridge Scheduler groups and schedules |
+| [scheduler](src/services/scheduler/root.zig) | Read schedule timing and target metadata. Inspect EventBridge Scheduler groups and schedules |
 | [schemas](src/services/schemas/root.zig) | Inspect EventBridge schema registries and schema version counts |
 | [iot](src/services/iot/root.zig) | Inspect IoT Core things and count attached principals |
 | [xray](src/services/xray/root.zig) | Review X-Ray groups, insight notifications and sampling rules |
