@@ -355,6 +355,8 @@ pub const Operation = enum {
     ListLexicons,
     ListDetectors,
     GetDetector,
+    GetMacieSession,
+    GetAutomatedDiscoveryConfiguration,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1366,6 +1368,14 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .ListDetectors, .method = .GET, .retry = true },
             .{ .id = .GetDetector, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "macie2",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .GetMacieSession, .method = .GET, .retry = true },
+            .{ .id = .GetAutomatedDiscoveryConfiguration, .method = .GET, .retry = true },
         },
     },
     .{
