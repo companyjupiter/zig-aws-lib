@@ -20,7 +20,20 @@ const Response = struct {
     }
 };
 
-pub const Metadata = struct { ARN: S, Name: S, RotationEnabled: ?bool = null };
+pub const Tag = struct { Key: S, Value: S };
+fn checkTags(id: S, count: usize) !void {
+    if (id.len == 0 or id.len > 2048) return error.InvalidSecretId;
+    if (count == 0 or count > 50) return error.InvalidTagCount;
+}
+pub fn tagResource(c: *Client, a: std.mem.Allocator, id: S, tags: []const Tag) !void {
+    try checkTags(id, tags.len);
+    return c.json(a, .SecretTagResource, .{ .SecretId = id, .Tags = tags }, void);
+}
+pub fn untagResource(c: *Client, a: std.mem.Allocator, id: S, keys: []const S) !void {
+    try checkTags(id, keys.len);
+    return c.json(a, .SecretUntagResource, .{ .SecretId = id, .TagKeys = keys }, void);
+}
+pub const Metadata = struct { ARN: S, Tags: []const Tag = &.{}, Name: S, RotationEnabled: ?bool = null };
 pub const Options = struct { MaxResults: u32 = 50, NextToken: ?S = null };
 pub const Secrets = struct { SecretList: []const Metadata = &.{}, NextToken: ?S = null };
 pub const Versions = struct { Versions: []const struct { VersionId: S, VersionStages: []const S = &.{} } = &.{}, NextToken: ?S = null };
@@ -74,4 +87,12 @@ test "Secrets Manager cursors must advance" {
     try checkCursor("a", "b");
     try std.testing.expectError(error.InvalidNextToken, checkCursor("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, checkCursor("a", ""));
+}
+
+test "Secret tag requests require an ID and one to fifty entries" {
+    try checkTags("database", 1);
+    try checkTags("database", 50);
+    try std.testing.expectError(error.InvalidSecretId, checkTags("", 1));
+    try std.testing.expectError(error.InvalidTagCount, checkTags("database", 0));
+    try std.testing.expectError(error.InvalidTagCount, checkTags("database", 51));
 }

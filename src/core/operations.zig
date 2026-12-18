@@ -434,6 +434,8 @@ pub const Operation = enum {
     GetParameters,
     GetParametersByPath,
     ListSecrets,
+    SecretTagResource,
+    SecretUntagResource,
     DescribeSecret,
     ListSecretVersionIds,
     GetSecretValue,
@@ -1522,6 +1524,8 @@ const services = [_]Service{
         .protocol = .{ .json11 = "secretsmanager" },
         .operations = &.{
             .{ .id = .ListSecrets, .retry = true },
+            .{ .id = .SecretTagResource, .action = "TagResource" },
+            .{ .id = .SecretUntagResource, .action = "UntagResource" },
             .{ .id = .DescribeSecret, .retry = true },
             .{ .id = .ListSecretVersionIds, .retry = true },
             .{ .id = .GetSecretValue, .retry = true },

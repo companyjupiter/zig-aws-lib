@@ -87,6 +87,7 @@ CASES = [
     ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),
     ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("MSK revision paths", "services/kafka/root", "revision == 0", "revision == 1"),
+    ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
     ("Kinesis Video tag count", "services/kinesisvideo/root", "count > 50", "count >= 50"),
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),

@@ -110,6 +110,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-put-bytes",
         "s3-put-object",
         "secretsmanager-list-secrets",
+        "secretsmanager-tag-resource",
+        "secretsmanager-untag-resource",
         "secretsmanager-describe-secret",
         "secretsmanager-list-secret-version-ids",
         "secretsmanager-get-secret-value",

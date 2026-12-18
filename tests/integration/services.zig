@@ -1294,6 +1294,12 @@ pub fn main(init: std.process.Init) !void {
             const metadata = try secrets.describeSecret(&client, a, "app/database");
             const versions = try secrets.listSecretVersionIds(&client, a, metadata.ARN, .{});
             if (versions.Versions.len != 1 or versions.Versions[0].VersionStages.len != 1 or !eq(u8, versions.Versions[0].VersionStages[0], "AWSCURRENT")) return error.ExpectedCurrentVersion;
+            try @field(catalog, "secretsmanager-tag-resource").run(&client, a);
+            const tagged_secret = try secrets.describeSecret(&client, a, metadata.ARN);
+            if (tagged_secret.Tags.len != 1 or !eq(u8, tagged_secret.Tags[0].Value, "platform")) return error.MissingSecretOwner;
+            try @field(catalog, "secretsmanager-untag-resource").run(&client, a);
+            if ((try secrets.describeSecret(&client, a, metadata.ARN)).Tags.len != 0) return error.SecretOwnerRemains;
+            try @field(catalog, "secretsmanager-describe-secret").run(&client, a);
             try @field(catalog, "secretsmanager-list-secrets").run(&client, a);
             std.debug.print("PASS Secrets Manager rotation and version stages\n", .{});
         }
