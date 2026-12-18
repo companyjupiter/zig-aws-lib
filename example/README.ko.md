@@ -707,6 +707,16 @@ cd ../kms-demo
 zig build run
 ```
 
+### ECR 저장소 소유자 태그 점검
+
+저장소에서 owner 태그가 없거나 비어 있는 ARN을 표시합니다. ecr:DescribeRepositories 및 ecr:ListTagsForResource 권한이 필요합니다. 쓰기 예제는 zig-demo의 owner를 변경하거나 삭제하므로 테스트 리소스에서 실행하세요.
+
+```sh
+python3 example/new_app.py ecr/list_tags_for_resource ../ecr-demo
+cd ../ecr-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -868,6 +878,9 @@ zig build run
 | [stepfunctions/start_execution.zig](stepfunctions/start_execution.zig) | `zig build example-stepfunctions-start-execution` |
 | [stepfunctions/describe_execution.zig](stepfunctions/describe_execution.zig) | `zig build example-stepfunctions-describe-execution` |
 | [ecr/create_repository.zig](ecr/create_repository.zig) | `zig build example-ecr-create-repository` |
+| [ecr/tag_resource.zig](ecr/tag_resource.zig) | `zig build example-ecr-tag-resource` |
+| [ecr/untag_resource.zig](ecr/untag_resource.zig) | `zig build example-ecr-untag-resource` |
+| [ecr/list_tags_for_resource.zig](ecr/list_tags_for_resource.zig) | `zig build example-ecr-list-tags-for-resource` |
 | [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
 | [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
 | [ecr/describe_images.zig](ecr/describe_images.zig) | `zig build example-ecr-describe-images` |

@@ -2,6 +2,25 @@
 const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = @import("std").mem.Allocator;
+pub const Tag = struct { Key: S, Value: S };
+fn validateTagKey(tag_key: S) !void {
+    if (tag_key.len == 0) return error.EmptyTagKey;
+    if (@import("std").ascii.startsWithIgnoreCase(tag_key, "aws:")) return error.ReservedTagKey;
+}
+pub fn tagResource(c: *Client, a: A, arn: S, tags: []const Tag) !void {
+    if (tags.len == 0) return error.EmptyTags;
+    for (tags) |tag| try validateTagKey(tag.Key);
+    return c.json(a, .EcrTagResource, .{ .resourceArn = arn, .tags = tags }, void);
+}
+pub fn untagResource(c: *Client, a: A, arn: S, keys: []const S) !void {
+    if (keys.len == 0) return error.EmptyTags;
+    for (keys) |k| try validateTagKey(k);
+    return c.json(a, .EcrUntagResource, .{ .resourceArn = arn, .tagKeys = keys }, void);
+}
+pub fn listTagsForResource(c: *Client, a: A, arn: S) ![]const Tag {
+    const result = try c.json(a, .EcrListTagsForResource, .{ .resourceArn = arn }, struct { tags: []const Tag = &.{} });
+    return result.tags;
+}
 pub const Repository = struct { repositoryArn: S, repositoryName: S, repositoryUri: S, registryId: S };
 const Response = struct { repository: Repository };
 pub const DescribeOptions = struct { repositoryNames: ?[]const S = null, nextToken: ?S = null, maxResults: ?u32 = null };
@@ -44,4 +63,12 @@ pub fn getRegistryScanningConfiguration(c: *Client, a: A) !Scanning {
 test "ECR private image pages allow one to 1000 entries" {
     try validateOptions(.{ .repositoryName = "demo", .maxResults = 1000 });
     for ([_]u32{ 0, 1001 }) |limit| try @import("std").testing.expectError(error.InvalidPageSize, validateOptions(.{ .repositoryName = "demo", .maxResults = limit }));
+}
+
+test "ECR tag keys reject reserved prefixes" {
+    const testing = @import("std").testing;
+    try validateTagKey("owner");
+    try validateTagKey("aws-demo");
+    try testing.expectError(error.EmptyTagKey, validateTagKey(""));
+    try testing.expectError(error.ReservedTagKey, validateTagKey("AwS:system"));
 }

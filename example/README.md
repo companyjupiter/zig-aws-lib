@@ -707,6 +707,16 @@ cd ../kms-demo
 zig build run
 ```
 
+### Find ECR repositories without owners
+
+The audit prints ARNs missing a nonempty owner tag. Grant ecr:DescribeRepositories and ecr:ListTagsForResource. The separate write examples overwrite or remove owner on zig-demo. Use a disposable resource.
+
+```sh
+python3 example/new_app.py ecr/list_tags_for_resource ../ecr-demo
+cd ../ecr-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -868,6 +878,9 @@ zig build run
 | [stepfunctions/start_execution.zig](stepfunctions/start_execution.zig) | `zig build example-stepfunctions-start-execution` |
 | [stepfunctions/describe_execution.zig](stepfunctions/describe_execution.zig) | `zig build example-stepfunctions-describe-execution` |
 | [ecr/create_repository.zig](ecr/create_repository.zig) | `zig build example-ecr-create-repository` |
+| [ecr/tag_resource.zig](ecr/tag_resource.zig) | `zig build example-ecr-tag-resource` |
+| [ecr/untag_resource.zig](ecr/untag_resource.zig) | `zig build example-ecr-untag-resource` |
+| [ecr/list_tags_for_resource.zig](ecr/list_tags_for_resource.zig) | `zig build example-ecr-list-tags-for-resource` |
 | [ecr/describe_repositories.zig](ecr/describe_repositories.zig) | `zig build example-ecr-describe-repositories` |
 | [ecr/delete_repository.zig](ecr/delete_repository.zig) | `zig build example-ecr-delete-repository` |
 | [ecr/describe_images.zig](ecr/describe_images.zig) | `zig build example-ecr-describe-images` |

@@ -1285,6 +1285,15 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "ecr-get-registry-scanning-configuration").run(&client, a);
             std.debug.print("PASS ECR tag and registry scanning report\n", .{});
         }
+        {
+            try @field(catalog, "ecr-tag-resource").run(&client, a);
+            const tagged = try ecr.listTagsForResource(&client, a, repo.repositoryArn);
+            if (tagged.len != 1 or !eq(u8, tagged[0].Key, "owner") or !eq(u8, tagged[0].Value, "analytics")) return error.WrongOwner;
+            try @field(catalog, "ecr-list-tags-for-resource").run(&client, a);
+            try @field(catalog, "ecr-untag-resource").run(&client, a);
+            if ((try ecr.listTagsForResource(&client, a, repo.repositoryArn)).len != 0) return error.OwnerRemains;
+            std.debug.print("PASS ECR tags\n", .{});
+        }
         const deleted_repo = try ecr.deleteRepository(&client, a, repo.repositoryName);
         if (!eq(u8, repo.repositoryArn, deleted_repo.repositoryArn)) return error.WrongRepository;
         std.debug.print("PASS ECR repository lifecycle and image list\n", .{});
