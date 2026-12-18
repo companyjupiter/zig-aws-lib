@@ -443,6 +443,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sns-unsubscribe",
         "elasticbeanstalk-describe-applications",
         "elasticbeanstalk-describe-application-versions",
+        "elasticbeanstalk-list-available-solution-stacks",
         "elasticbeanstalk-describe-environments",
         "ses-create-template",
         "ses-get-template",

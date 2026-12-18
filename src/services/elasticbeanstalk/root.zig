@@ -5,9 +5,39 @@ const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const SolutionStack = struct { name: S, file_types: []const S };
+fn parseStack(a: A, node: *const q.Element) !SolutionStack {
+    var types: std.ArrayList(S) = .empty;
+    if (try q.optional(node, "PermittedFileTypes")) |list| {
+        for (list.children) |entry| {
+            if (entry != .element or !q.named(list, entry.element, "member")) continue;
+            try types.append(a, try entry.element.text(a));
+        }
+    }
+    return .{ .name = try q.required(a, node, "SolutionStackName"), .file_types = types.items };
+}
+pub fn listAvailableSolutionStacks(c: *api.Client, a: A) ![]const SolutionStack {
+    const doc = try q.send(c, a, .ListAvailableSolutionStacks, &.{});
+    const result = try q.child(doc, "ListAvailableSolutionStacksResult");
+    var stacks: std.ArrayList(SolutionStack) = .empty;
+    if (try q.optional(result, "SolutionStackDetails")) |list| {
+        for (list.children) |entry| {
+            if (entry != .element or !q.named(list, entry.element, "member")) continue;
+            try stacks.append(a, try parseStack(a, entry.element));
+        }
+    }
+    if (stacks.items.len == 0) {
+        const names = try q.child(result, "SolutionStacks");
+        for (names.children) |entry| {
+            if (entry != .element or !q.named(names, entry.element, "member")) continue;
+            try stacks.append(a, .{ .name = try entry.element.text(a), .file_types = &.{} });
+        }
+    }
+    return stacks.items;
+}
 pub const Application = struct { name: S, arn: ?S, description: ?S };
 pub const Version = struct { application: S, label: S, status: ?S };
-pub const Environment = struct { application: S, name: S, id: S, version: ?S, status: S, health: ?S };
+pub const Environment = struct { application: S, name: S, id: S, version: ?S, status: S, health: ?S, solution_stack: ?S = null };
 pub const Options = struct { application: ?S = null, max_records: u16 = 100, next_token: ?S = null };
 pub fn Page(comptime T: type) type {
     return struct { items: []const T, next_token: ?S };
@@ -54,7 +84,7 @@ fn fetch(comptime T: type, c: *api.Client, a: A, comptime op: api.Operation, com
     return .{ .items = items.items, .next_token = next };
 }
 fn parseEnvironment(a: A, node: *const q.Element) !Environment {
-    return .{ .application = try q.required(a, node, "ApplicationName"), .name = try q.required(a, node, "EnvironmentName"), .id = try q.required(a, node, "EnvironmentId"), .version = try q.text(a, node, "VersionLabel"), .status = try q.required(a, node, "Status"), .health = try q.text(a, node, "Health") };
+    return .{ .application = try q.required(a, node, "ApplicationName"), .name = try q.required(a, node, "EnvironmentName"), .id = try q.required(a, node, "EnvironmentId"), .version = try q.text(a, node, "VersionLabel"), .status = try q.required(a, node, "Status"), .health = try q.text(a, node, "Health"), .solution_stack = try q.text(a, node, "SolutionStackName") };
 }
 
 test "Beanstalk page size includes 1 and 1000" {
@@ -71,4 +101,14 @@ test "Beanstalk environment can omit version and health" {
     const env = try parseEnvironment(a, node);
     try std.testing.expect(env.version == null and env.health == null);
     try std.testing.expectEqualStrings("Launching", env.status);
+}
+
+test "Beanstalk solution stack retains package types" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const node = try q.root(a, "<member><SolutionStackName>demo</SolutionStackName><PermittedFileTypes><member>zip</member><member>war</member></PermittedFileTypes></member>", "member");
+    const stack = try parseStack(a, node);
+    try std.testing.expectEqual(2, stack.file_types.len);
+    try std.testing.expectEqualStrings("war", stack.file_types[1]);
 }

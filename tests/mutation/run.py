@@ -108,6 +108,7 @@ CASES = [
     ("CloudWatch action targets", "services/cloudwatch/root", "targets.len > 100", "targets.len >= 100"),
     ("CloudWatch alarm periods", "services/cloudwatch/root", "self.Period != 20", "self.Period != 21"),
     ("CloudWatch alarm requests", "services/cloudwatch/root", "names.len > 100) return error.InvalidAlarmCount", "names.len >= 100) return error.InvalidAlarmCount"),
+    ("Beanstalk solution stack", "services/elasticbeanstalk/root", '"PermittedFileTypes"', '"FileTypes"'),
     ('Beanstalk page', 'services/elasticbeanstalk/root', 'n > 1000', 'n >= 1000'),
     ('Beanstalk environment', 'services/elasticbeanstalk/root', 'q.text(a, node, "VersionLabel")', 'q.text(a, node, "EnvironmentName")'),
     ("SNS subscriptions", "services/sns/root", '!std.mem.startsWith(u8, endpoint, "arn:")', 'std.mem.startsWith(u8, endpoint, "arn:")'),

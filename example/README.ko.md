@@ -857,6 +857,16 @@ cd ../ses-demo
 zig build run
 ```
 
+### 환경별 배포 파일 형식 확인
+
+환경별 솔루션 스택 이름을 리전 목록과 비교해 허용되는 배포 파일 형식을 표시합니다. elasticbeanstalk:ListAvailableSolutionStacks와 elasticbeanstalk:DescribeEnvironments 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py elasticbeanstalk/list_available_solution_stacks ../elasticbeanstalk-demo
+cd ../elasticbeanstalk-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1285,6 +1295,7 @@ zig build run
 | [sns/unsubscribe.zig](sns/unsubscribe.zig) | `zig build example-sns-unsubscribe` |
 | [elasticbeanstalk/describe_applications.zig](elasticbeanstalk/describe_applications.zig) | `zig build example-elasticbeanstalk-describe-applications` |
 | [elasticbeanstalk/describe_application_versions.zig](elasticbeanstalk/describe_application_versions.zig) | `zig build example-elasticbeanstalk-describe-application-versions` |
+| [elasticbeanstalk/list_available_solution_stacks.zig](elasticbeanstalk/list_available_solution_stacks.zig) | `zig build example-elasticbeanstalk-list-available-solution-stacks` |
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
 | [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |

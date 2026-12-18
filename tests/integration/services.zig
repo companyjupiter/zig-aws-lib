@@ -1002,6 +1002,13 @@ pub fn main(init: std.process.Init) !void {
             if (versions.items.len != 1 or !eq(u8, versions.items[0].label, "v1")) return error.BadApplicationVersion;
             const environments = try eb.describeEnvironments(&client, a, .{ .application = applications[0].name });
             if (environments.items.len != 1 or !eq(u8, environments.items[0].name, "zig-test") or !eq(u8, environments.items[0].version orelse "", versions.items[0].label)) return error.BadEnvironment;
+            const platforms = try eb.listAvailableSolutionStacks(&client, a);
+            const current_platform = environments.items[0].solution_stack orelse return error.MissingStackName;
+            for (platforms) |platform| {
+                if (eq(u8, platform.name, current_platform) and platform.file_types.len != 0) break;
+            } else return error.MissingPlatform;
+            try @field(catalog, "elasticbeanstalk-list-available-solution-stacks").run(&client, a);
+            std.debug.print("PASS Beanstalk solution stacks\n", .{});
             try @field(catalog, "elasticbeanstalk-describe-applications").run(&client, a);
             std.debug.print("PASS Elastic Beanstalk application versions and deployments\n", .{});
         }

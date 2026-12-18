@@ -382,6 +382,7 @@ pub const @"sns-list-subscriptions-by-topic" = @import("sns/list_subscriptions_b
 pub const @"sns-unsubscribe" = @import("sns/unsubscribe.zig");
 pub const @"elasticbeanstalk-describe-applications" = @import("elasticbeanstalk/describe_applications.zig");
 pub const @"elasticbeanstalk-describe-application-versions" = @import("elasticbeanstalk/describe_application_versions.zig");
+pub const @"elasticbeanstalk-list-available-solution-stacks" = @import("elasticbeanstalk/list_available_solution_stacks.zig");
 pub const @"elasticbeanstalk-describe-environments" = @import("elasticbeanstalk/describe_environments.zig");
 pub const @"ses-create-template" = @import("ses/create_template.zig");
 pub const @"ses-get-template" = @import("ses/get_template.zig");
