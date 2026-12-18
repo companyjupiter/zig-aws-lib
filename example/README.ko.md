@@ -807,6 +807,16 @@ cd ../elasticache-demo
 zig build run
 ```
 
+### VPC별 보안 그룹 집계
+
+ec2:DescribeVpcs와 ec2:DescribeSecurityGroups 권한이 필요합니다. 각 VPC ID로 필터링하여 보안 그룹 이름과 ID를 표시하고 전체 페이지의 그룹 수를 집계합니다.
+
+```sh
+python3 example/new_app.py ec2/describe_security_groups ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -875,6 +885,7 @@ zig build run
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
 | [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
+| [ec2/describe_security_groups.zig](ec2/describe_security_groups.zig) | `zig build example-ec2-describe-security-groups` |
 | [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |
 | [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |

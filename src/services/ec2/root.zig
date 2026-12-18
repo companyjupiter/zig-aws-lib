@@ -44,6 +44,24 @@ pub fn describeVpcs(c: *Client, a: Allocator, options: Options) !Vpcs {
     }
     return .{ .vpcs = out.items, .next_token = try cursor(a, root, options.next_token) };
 }
+pub const SecurityGroup = struct { id: S, name: S, vpc_id: S };
+pub const SecurityGroups = struct { groups: []const SecurityGroup, next_token: ?S };
+pub fn describeSecurityGroups(c: *Client, a: Allocator, vpc_id: ?S, options: Options) !SecurityGroups {
+    if (options.max_results < 5 or options.max_results > 1000) return error.InvalidPageSize;
+    const root = try q.send(c, a, .DescribeSecurityGroups, &.{ .{ "MaxResults", try std.fmt.allocPrint(a, "{d}", .{options.max_results}) }, .{ "NextToken", options.next_token }, .{ "Filter.1.Name", if (vpc_id != null) "vpc-id" else null }, .{ "Filter.1.Value.1", vpc_id } });
+    return parseSecurityGroups(a, root, options.next_token);
+}
+fn parseSecurityGroups(a: Allocator, root: *const q.Element, previous: ?S) !SecurityGroups {
+    const set = try q.child(root, "securityGroupInfo");
+    var out: std.ArrayList(SecurityGroup) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const item = entry.element;
+        try out.append(a, .{ .id = try q.required(a, item, "groupId"), .name = try q.required(a, item, "groupName"), .vpc_id = try q.required(a, item, "vpcId") });
+    }
+    return .{ .groups = out.items, .next_token = try cursor(a, root, previous) };
+}
+
 pub fn describeSubnets(c: *Client, a: Allocator, vpc_id: ?S, options: Options) !Subnets {
     if (options.max_results < 5 or options.max_results > 1000) return error.InvalidPageSize;
     const root = try q.send(c, a, .DescribeSubnets, &.{ .{ "MaxResults", try std.fmt.allocPrint(a, "{d}", .{options.max_results}) }, .{ "NextToken", options.next_token }, .{ "Filter.1.Name", if (vpc_id != null) "vpc-id" else null }, .{ "Filter.1.Value.1", vpc_id } });
@@ -118,4 +136,15 @@ test "EC2 subnet availability uses the available IP count" {
     const page = try parseSubnets(a, root, null);
     try std.testing.expectEqual(@as(u32, 12), page.subnets[0].available_ipv4);
     try std.testing.expectError(error.InvalidNextToken, parseSubnets(a, root, "x"));
+}
+
+test "EC2 security groups preserve names and VPC IDs" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try q.root(a, "<DescribeSecurityGroupsResponse><securityGroupInfo><item><groupId>sg-1</groupId><groupName>web</groupName><vpcId>vpc-1</vpcId></item></securityGroupInfo></DescribeSecurityGroupsResponse>", "DescribeSecurityGroupsResponse");
+    const page = try parseSecurityGroups(a, root, null);
+    try std.testing.expectEqual(1, page.groups.len);
+    try std.testing.expectEqualStrings("web", page.groups[0].name);
+    try std.testing.expectEqualStrings("vpc-1", page.groups[0].vpc_id);
 }

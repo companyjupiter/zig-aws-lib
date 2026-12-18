@@ -193,7 +193,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [iam](src/services/iam/root.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
 | [dynamodb](src/services/dynamodb/root.zig) | 온디맨드 백업 생성 및 조회. TTL 설정과 백업·시점 복구 상태 조회. 온디맨드 테이블 생성·조회·삭제. `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
 | [sts](src/services/sts/root.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
-| [ec2](src/services/ec2/root.zig) | VPC와 서브넷별 가용 IPv4 수 조회. `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
+| [ec2](src/services/ec2/root.zig) | VPC별 보안 그룹 조회. VPC와 서브넷별 가용 IPv4 수 조회. `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
 | [bedrock](src/services/bedrock/root.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 `invokeModel`의 비스트리밍 JSON 요청과 응답 |
 | [costexplorer](src/services/costexplorer/root.zig) | [GetCostAndUsage](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html)의 기간·지표·필터·그룹·페이지 토큰. 금액과 단위는 원문 문자열로 유지 |
 | [sigv4](src/core/sigv4.zig) | 헤더 서명, URI 인코딩, 시각과 서명 키 계산. [AWS 서명 예제](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-query-string-auth.html)로 대조 |

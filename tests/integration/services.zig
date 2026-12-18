@@ -1232,6 +1232,11 @@ pub fn main(init: std.process.Init) !void {
             const subnets = try aws.ec2.describeSubnets(&client, a, networks.vpcs[0].id, .{});
             if (subnets.subnets.len == 0) return error.ExpectedSubnet;
             for (subnets.subnets) |subnet| if (!eq(u8, subnet.vpc_id, networks.vpcs[0].id)) return error.WrongVpc;
+            const security = try aws.ec2.describeSecurityGroups(&client, a, networks.vpcs[0].id, .{});
+            if (security.groups.len == 0) return error.ExpectedSecurityGroup;
+            for (security.groups) |group| if (!eq(u8, group.vpc_id, networks.vpcs[0].id) or group.id.len == 0 or group.name.len == 0) return error.BadSecurityGroup;
+            try @field(catalog, "ec2-describe-security-groups").run(&client, a);
+            std.debug.print("PASS EC2 security groups\n", .{});
             try @field(catalog, "ec2-describe-vpcs").run(&client, a);
             std.debug.print("PASS EC2 VPC and subnet capacity\n", .{});
         }
