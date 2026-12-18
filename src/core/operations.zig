@@ -344,6 +344,8 @@ pub const Operation = enum {
     DescribeRepository,
     ListKafkaVersions,
     ListConfigurations,
+    ListConfigurationRevisions,
+    DescribeConfigurationRevision,
     DescribeConfiguration,
     GetApis,
     GetApi,
@@ -1310,6 +1312,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .ListKafkaVersions, .method = .GET, .retry = true },
             .{ .id = .ListConfigurations, .method = .GET, .retry = true },
+            .{ .id = .ListConfigurationRevisions, .method = .GET, .retry = true },
+            .{ .id = .DescribeConfigurationRevision, .method = .GET, .retry = true },
             .{ .id = .DescribeConfiguration, .method = .GET, .retry = true },
         },
     },

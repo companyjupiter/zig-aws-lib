@@ -213,7 +213,7 @@ pub const Client = struct {
 };
 
 fn canonicalPath(a: Allocator, comptime op: Operation, path: S) !S {
-    if (comptime op.bedrock() or op == .DescribeConfiguration or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
+    if (comptime op.bedrock() or eq(u8, op.service(), "kafka") or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
     return path;
 }
 

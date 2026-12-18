@@ -38,6 +38,31 @@ pub fn listConfigurations(c: *api.Client, a: A, options: Options) !Configuration
 pub fn describeConfiguration(c: *api.Client, a: A, arn: S) !Configuration {
     return read(c, a, .DescribeConfiguration, Configuration, try configPath(a, arn), "");
 }
+pub const Revisions = struct { revisions: []const Revision = &.{}, nextToken: ?S = null };
+/// serverProperties is Base64 as returned by MSK.
+pub const Detail = struct { arn: S, revision: u64, serverProperties: S, creationTime: ?S = null, description: ?S = null };
+fn revisionsPath(a: A, arn: S) !S {
+    return std.mem.concat(a, u8, &.{ try configPath(a, arn), "/revisions" });
+}
+pub fn listConfigurationRevisions(c: *api.Client, a: A, arn: S, options: Options) !Revisions {
+    return list(c, a, .ListConfigurationRevisions, Revisions, try revisionsPath(a, arn), options);
+}
+fn revisionPath(a: A, arn: S, revision: u64) !S {
+    if (revision == 0) return error.InvalidRevision;
+    return std.fmt.allocPrint(a, "{s}/{d}", .{ try revisionsPath(a, arn), revision });
+}
+pub fn describeConfigurationRevision(c: *api.Client, a: A, arn: S, revision: u64) !Detail {
+    const detail = try read(c, a, .DescribeConfigurationRevision, Detail, try revisionPath(a, arn, revision), "");
+    if (detail.revision != revision or !std.mem.eql(u8, detail.arn, arn)) return error.WrongRevision;
+    return detail;
+}
+test "MSK revision paths require positive numeric suffix" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("/v1/configurations/arn%3Aa%2Fb/revisions/12", try revisionPath(a, "arn:a/b", 12));
+    try std.testing.expectError(error.InvalidRevision, revisionPath(a, "arn:a/b", 0));
+}
 test "MSK configuration ARNs stay within one segment" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
