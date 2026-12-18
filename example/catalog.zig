@@ -22,6 +22,7 @@ pub const @"dynamodb-query" = @import("dynamodb/query.zig");
 pub const @"dynamodb-scan" = @import("dynamodb/scan.zig");
 pub const @"dynamodb-update-item" = @import("dynamodb/update_item.zig");
 pub const @"ec2-describe-vpcs" = @import("ec2/describe_vpcs.zig");
+pub const @"ec2-describe-security-groups" = @import("ec2/describe_security_groups.zig");
 pub const @"ec2-describe-subnets" = @import("ec2/describe_subnets.zig");
 pub const @"ec2-describe-instances" = @import("ec2/describe_instances.zig");
 pub const @"iam-elasti-cache" = @import("iam/elasti_cache.zig");

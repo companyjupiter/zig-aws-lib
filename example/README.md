@@ -807,6 +807,16 @@ cd ../elasticache-demo
 zig build run
 ```
 
+### Count security groups by VPC
+
+Grant ec2:DescribeVpcs and ec2:DescribeSecurityGroups. The app uses each VPC ID as a filter, prints group names and IDs, and counts all pages.
+
+```sh
+python3 example/new_app.py ec2/describe_security_groups ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -875,6 +885,7 @@ zig build run
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
 | [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
+| [ec2/describe_security_groups.zig](ec2/describe_security_groups.zig) | `zig build example-ec2-describe-security-groups` |
 | [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |
 | [ec2/describe_instances.zig](ec2/describe_instances.zig) | `zig build example-ec2-describe-instances` |
 | [iam/elasti_cache.zig](iam/elasti_cache.zig) | `zig build example-iam-elasti-cache` |

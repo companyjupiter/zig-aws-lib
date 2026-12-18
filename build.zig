@@ -83,6 +83,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-scan",
         "dynamodb-update-item",
         "ec2-describe-vpcs",
+        "ec2-describe-security-groups",
         "ec2-describe-subnets",
         "ec2-describe-instances",
         "iam-elasti-cache",
