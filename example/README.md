@@ -747,6 +747,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### Send checkout events to Firehose
+
+Live execution sends two newline-delimited JSON records to the zig-demo test stream with firehose:PutRecordBatch. Match responses by index and retry only transient failures. Acceptance does not confirm delivery to the destination.
+
+```sh
+python3 example/new_app.py firehose/put_record_batch ../firehose-demo
+cd ../firehose-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1000,6 +1010,7 @@ zig build run
 | [firehose/untag_delivery_stream.zig](firehose/untag_delivery_stream.zig) | `zig build example-firehose-untag-delivery-stream` |
 | [firehose/list_tags_for_delivery_stream.zig](firehose/list_tags_for_delivery_stream.zig) | `zig build example-firehose-list-tags-for-delivery-stream` |
 | [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
+| [firehose/put_record_batch.zig](firehose/put_record_batch.zig) | `zig build example-firehose-put-record-batch` |
 | [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
 | [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
 | [cloudmap/create_http_namespace.zig](cloudmap/create_http_namespace.zig) | `zig build example-cloudmap-create-http-namespace` |

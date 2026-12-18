@@ -268,6 +268,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "firehose-untag-delivery-stream",
         "firehose-list-tags-for-delivery-stream",
         "firehose-list-delivery-streams",
+        "firehose-put-record-batch",
         "firehose-put-record",
         "firehose-delete-delivery-stream",
         "cloudmap-create-http-namespace",

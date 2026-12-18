@@ -128,7 +128,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [tagging](src/services/tagging/root.zig) | 태그로 리소스 검색 및 태그 키·값 목록 조회 |
 | [config](src/services/config/root.zig) | 구성 레코더 작동 상태와 S3 전송 채널 조회. AWS Config 관리형 규칙 등록·조회·삭제 |
 | [sagemaker](src/services/sagemaker/root.zig) | SageMaker 모델 생성·상세 조회·목록 조회·삭제 |
-| [firehose](src/services/firehose/root.zig) | 전송 스트림 태그 관리. S3 대상 전송 스트림 관리 및 바이너리 레코드 전송 |
+| [firehose](src/services/firehose/root.zig) | 레코드 일괄 전송과 항목별 결과 확인. 전송 스트림 태그 관리. S3 대상 전송 스트림 관리 및 바이너리 레코드 전송 |
 | [cloudmap](src/services/cloudmap/root.zig) | 네임스페이스와 서비스별 등록 인스턴스 수 조회. HTTP 네임스페이스 관리 및 Cloud Map 비동기 작업 상태 조회 |
 | [codecommit](src/services/codecommit/root.zig) | 브랜치 및 최신 커밋 조회. CodeCommit 저장소 생성·상세 조회·목록 조회·삭제 |
 | [codedeploy](src/services/codedeploy/root.zig) | CodeDeploy 애플리케이션 생성·조회·목록 조회·삭제 |

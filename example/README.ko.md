@@ -747,6 +747,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### 결제 이벤트 일괄 전송
+
+firehose:PutRecordBatch 권한으로 테스트 스트림 zig-demo에 줄바꿈으로 구분된 JSON 두 건을 전송합니다. 응답 인덱스로 입력을 찾아 일시적으로 실패한 항목만 재시도하세요. 수락 후 최종 목적지 도착 여부는 별도로 확인하세요.
+
+```sh
+python3 example/new_app.py firehose/put_record_batch ../firehose-demo
+cd ../firehose-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1000,6 +1010,7 @@ zig build run
 | [firehose/untag_delivery_stream.zig](firehose/untag_delivery_stream.zig) | `zig build example-firehose-untag-delivery-stream` |
 | [firehose/list_tags_for_delivery_stream.zig](firehose/list_tags_for_delivery_stream.zig) | `zig build example-firehose-list-tags-for-delivery-stream` |
 | [firehose/list_delivery_streams.zig](firehose/list_delivery_streams.zig) | `zig build example-firehose-list-delivery-streams` |
+| [firehose/put_record_batch.zig](firehose/put_record_batch.zig) | `zig build example-firehose-put-record-batch` |
 | [firehose/put_record.zig](firehose/put_record.zig) | `zig build example-firehose-put-record` |
 | [firehose/delete_delivery_stream.zig](firehose/delete_delivery_stream.zig) | `zig build example-firehose-delete-delivery-stream` |
 | [cloudmap/create_http_namespace.zig](cloudmap/create_http_namespace.zig) | `zig build example-cloudmap-create-http-namespace` |

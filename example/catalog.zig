@@ -207,6 +207,7 @@ pub const @"firehose-tag-delivery-stream" = @import("firehose/tag_delivery_strea
 pub const @"firehose-untag-delivery-stream" = @import("firehose/untag_delivery_stream.zig");
 pub const @"firehose-list-tags-for-delivery-stream" = @import("firehose/list_tags_for_delivery_stream.zig");
 pub const @"firehose-list-delivery-streams" = @import("firehose/list_delivery_streams.zig");
+pub const @"firehose-put-record-batch" = @import("firehose/put_record_batch.zig");
 pub const @"firehose-put-record" = @import("firehose/put_record.zig");
 pub const @"firehose-delete-delivery-stream" = @import("firehose/delete_delivery_stream.zig");
 pub const @"cloudmap-create-http-namespace" = @import("cloudmap/create_http_namespace.zig");

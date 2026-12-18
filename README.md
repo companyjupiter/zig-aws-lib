@@ -130,7 +130,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [tagging](src/services/tagging/root.zig) | Find resources by tag and list tag keys and values |
 | [config](src/services/config/root.zig) | Inspect recorder status and S3 delivery channels. Put, describe and delete AWS Config managed rules |
 | [sagemaker](src/services/sagemaker/root.zig) | Create, describe, list and delete SageMaker models |
-| [firehose](src/services/firehose/root.zig) | Manage delivery stream tags. Manage S3 delivery streams and send binary records |
+| [firehose](src/services/firehose/root.zig) | Submit batches and inspect per-record results. Manage delivery stream tags. Manage S3 delivery streams and send binary records |
 | [cloudmap](src/services/cloudmap/root.zig) | Count registered instances by service and namespace. Manage HTTP namespaces and inspect asynchronous Cloud Map operations |
 | [codecommit](src/services/codecommit/root.zig) | Inspect branches and their latest commits. Create, inspect, list and delete CodeCommit repositories |
 | [codedeploy](src/services/codedeploy/root.zig) | Create, get, list and delete CodeDeploy applications |
