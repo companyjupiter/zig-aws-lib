@@ -877,6 +877,16 @@ cd ../route53-demo
 zig build run
 ```
 
+### Review recent CloudFront invalidations
+
+The app reads the most recent invalidation for each distribution and prints status and path count. Grant cloudfront:ListDistributions, cloudfront:ListInvalidations and cloudfront:GetInvalidation.
+
+```sh
+python3 example/new_app.py cloudfront/get_invalidation ../cloudfront-demo
+cd ../cloudfront-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1318,6 +1328,8 @@ zig build run
 | [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
 | [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
 | [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
+| [cloudfront/list_invalidations.zig](cloudfront/list_invalidations.zig) | `zig build example-cloudfront-list-invalidations` |
+| [cloudfront/get_invalidation.zig](cloudfront/get_invalidation.zig) | `zig build example-cloudfront-get-invalidation` |
 | [cloudfront/list_distributions.zig](cloudfront/list_distributions.zig) | `zig build example-cloudfront-list-distributions` |
 | [cloudfront/get_distribution.zig](cloudfront/get_distribution.zig) | `zig build example-cloudfront-get-distribution` |
 | [cloudfront/list_cache_policies.zig](cloudfront/list_cache_policies.zig) | `zig build example-cloudfront-list-cache-policies` |

@@ -124,6 +124,8 @@ def services(base, port, cli, env):
     }
     env["TEST_DISTRIBUTION"] = call("cloudfront", "create-distribution", "--distribution-config",
                                     json.dumps(distribution))["Distribution"]["Id"]
+    call("cloudfront", "create-invalidation", "--distribution-id", env["TEST_DISTRIBUTION"],
+         "--paths", "/index.html", "/assets/*")
     api_id = call("apigatewayv2", "create-api", "--name", "zig-demo", "--protocol-type", "HTTP")["ApiId"]
     call("apigatewayv2", "create-route", "--api-id", api_id, "--route-key", "GET /jobs")
     call("apigatewayv2", "create-stage", "--api-id", api_id, "--stage-name", "demo")

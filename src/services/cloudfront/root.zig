@@ -7,6 +7,33 @@ const S = []const u8;
 const A = std.mem.Allocator;
 const eq = std.mem.eql;
 const base = "/2020-05-31/";
+pub const InvalidationSummary = struct { id: S, status: S, created_at: S };
+pub const Invalidation = struct { summary: InvalidationSummary, caller_reference: S, paths: []const S };
+fn summary(a: A, node: *const xml.Element) !InvalidationSummary {
+    return .{ .id = try xml.required(a, node, "Id"), .status = try xml.required(a, node, "Status"), .created_at = try xml.required(a, node, "CreateTime") };
+}
+pub fn listInvalidations(c: *api.Client, a: A, distribution_id: S, options: Options) !Page(InvalidationSummary) {
+    const path = try std.mem.concat(a, u8, &.{ try itemPath(a, "distribution", distribution_id), "/invalidation" });
+    const root = try read(c, a, .ListInvalidations, path, try pageQuery(a, options, null), "InvalidationList");
+    return parsePage(InvalidationSummary, a, root, options.marker);
+}
+fn parseInvalidation(a: A, node: *const xml.Element) !Invalidation {
+    const batch = try xml.child(node, "InvalidationBatch");
+    const paths = try xml.child(batch, "Paths");
+    var items: std.ArrayList(S) = .empty;
+    if (try xml.optional(paths, "Items")) |list| {
+        for (list.children) |entry| {
+            if (entry == .element and xml.named(list, entry.element, "Path")) try items.append(a, try entry.element.text(a));
+        }
+    }
+    const count = try std.fmt.parseInt(usize, try xml.required(a, paths, "Quantity"), 10);
+    if (count != items.items.len) return error.InvalidPathCount;
+    return .{ .summary = try summary(a, node), .caller_reference = try xml.required(a, batch, "CallerReference"), .paths = items.items };
+}
+pub fn getInvalidation(c: *api.Client, a: A, distribution_id: S, id: S) !Invalidation {
+    const path = try std.mem.concat(a, u8, &.{ try itemPath(a, "distribution", distribution_id), "/invalidation/", try checkedId(id) });
+    return parseInvalidation(a, try read(c, a, .GetInvalidation, path, "", "Invalidation"));
+}
 pub const Distribution = struct { id: S, domain: S, status: S, default_cache_policy_id: ?S };
 pub const Policy = struct { id: S, name: S, min_ttl: u64, default_ttl: ?u64, max_ttl: ?u64 };
 pub const PolicyType = enum { managed, custom };
@@ -16,10 +43,13 @@ pub fn Page(comptime T: type) type {
     return struct { items: []const T, next_marker: ?S };
 }
 
-fn itemPath(a: A, comptime collection: S, id: S) !S {
+fn checkedId(id: S) !S {
     if (id.len == 0) return error.InvalidResourceId;
     for (id) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-') return error.InvalidResourceId;
-    return std.mem.concat(a, u8, &.{ base ++ collection ++ "/", id });
+    return id;
+}
+fn itemPath(a: A, comptime collection: S, id: S) !S {
+    return std.mem.concat(a, u8, &.{ base ++ collection ++ "/", try checkedId(id) });
 }
 fn pageQuery(a: A, options: Options, kind: ?PolicyType) !S {
     if (options.max_items == 0) return error.InvalidPageSize;
@@ -50,12 +80,12 @@ fn policy(a: A, node: *const xml.Element) !Policy {
 fn parsePage(comptime T: type, a: A, node: *const xml.Element, marker: ?S) !Page(T) {
     const next = try xml.text(a, node, "NextMarker");
     if (next) |token| if (token.len == 0 or eq(u8, token, marker orelse "")) return error.InvalidNextToken;
-    if (T == Distribution and next == null and eq(u8, try xml.required(a, node, "IsTruncated"), "true")) return error.InvalidNextToken;
+    if (T != Policy and next == null and eq(u8, try xml.required(a, node, "IsTruncated"), "true")) return error.InvalidNextToken;
     var items: std.ArrayList(T) = .empty;
     if (try xml.optional(node, "Items")) |list| {
         for (list.children) |item| {
-            if (item != .element or !xml.named(list, item.element, if (T == Distribution) "DistributionSummary" else "CachePolicySummary")) continue;
-            try items.append(a, if (T == Distribution) try distribution(a, item.element) else try policy(a, try xml.child(item.element, "CachePolicy")));
+            if (item != .element or !xml.named(list, item.element, if (T == Distribution) "DistributionSummary" else if (T == InvalidationSummary) "InvalidationSummary" else "CachePolicySummary")) continue;
+            try items.append(a, if (T == Distribution) try distribution(a, item.element) else if (T == InvalidationSummary) try summary(a, item.element) else try policy(a, try xml.child(item.element, "CachePolicy")));
         }
     }
     return .{ .items = items.items, .next_marker = next };
@@ -91,4 +121,12 @@ test "CloudFront legacy behaviors may lack a cache policy" {
     const item = try distribution(a, node);
     try std.testing.expect(item.default_cache_policy_id == null);
     try std.testing.expectEqualStrings("demo.example", item.domain);
+}
+
+test "CloudFront invalidation rejects missing paths" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try xml.root(a, "<Invalidation><InvalidationBatch><Paths><Quantity>2</Quantity><Items><Path>/a</Path></Items></Paths></InvalidationBatch></Invalidation>", "Invalidation");
+    try std.testing.expectError(error.InvalidPathCount, parseInvalidation(a, root));
 }

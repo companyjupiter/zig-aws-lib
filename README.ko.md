@@ -168,7 +168,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | 환경별 사용 가능한 솔루션 스택 비교. 애플리케이션·버전·배포 환경 조회 |
 | [ses](src/services/ses/root.zig) | 이메일 발송 없이 발신자 인증 상태 확인. 템플릿 생성·조회·목록·삭제와 리전별 전송 한도 조회 |
 | [route53](src/services/route53/root.zig) | 호스팅 영역과 상태 확인 리소스의 태그 조회. 호스팅 영역·레코드·별칭 대상 조회 및 복합 커서 페이지 처리 |
-| [cloudfront](src/services/cloudfront/root.zig) | 배포와 기본 캐시 동작 및 캐시 정책 조회 |
+| [cloudfront](src/services/cloudfront/root.zig) | 캐시 무효화 이력 및 경로 조회. 배포와 기본 캐시 동작 및 캐시 정책 조회 |
 | [apigatewayv2](src/services/apigatewayv2/root.zig) | HTTP·WebSocket API와 라우트·스테이지 조회 |
 | [opensearch](src/services/opensearch/root.zig) | OpenSearch 도메인·데이터 노드·엔진 버전 조회 |
 | [kinesisvideo](src/services/kinesisvideo/root.zig) | 비디오 스트림 보존 기간과 미디어 엔드포인트 조회 |

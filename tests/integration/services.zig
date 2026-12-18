@@ -1081,6 +1081,12 @@ pub fn main(init: std.process.Init) !void {
             const managed = try cloudfront.listCachePolicies(&client, a, .{ .kind = .managed, .max_items = 1 });
             const more_policies = try cloudfront.listCachePolicies(&client, a, .{ .kind = .managed, .max_items = 1, .marker = managed.next_marker orelse return error.MissingPolicyCursor });
             if (managed.items.len != 1 or more_policies.items.len != 1 or eq(u8, managed.items[0].id, more_policies.items[0].id)) return error.BadPolicyPage;
+            const invalidations = try cloudfront.listInvalidations(&client, a, id_cf, .{});
+            if (invalidations.items.len != 1) return error.MissingInvalidation;
+            const change = try cloudfront.getInvalidation(&client, a, id_cf, invalidations.items[0].id);
+            if (change.paths.len != 2 or !eq(u8, change.summary.id, invalidations.items[0].id)) return error.BadInvalidation;
+            try @field(catalog, "cloudfront-get-invalidation").run(&client, a);
+            std.debug.print("PASS CloudFront invalidations\n", .{});
             try @field(catalog, "cloudfront-list-distributions").run(&client, a);
             std.debug.print("PASS CloudFront distributions and managed cache policies\n", .{});
         }
