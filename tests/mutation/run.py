@@ -55,6 +55,7 @@ CASES = [
     ("KMS truncated pages", "services/kms/root", "if (!truncated) return;", "if (truncated) return;"),
     ("Secrets Manager metadata", "services/secretsmanager/root", "options.MaxResults > 100", "options.MaxResults >= 100"),
     ("Secrets Manager cursors", "services/secretsmanager/root", "value.len == 0", "value.len == 1"),
+    ("ECR tag keys", "services/ecr/root", '"aws:"', '"aws-"'),
     ("ECR private image pages", "services/ecr/root", "limit > 1000", "limit >= 1000"),
     ("IoT device paths", "services/iot/root", '"_:-"', '"_:-/"'),
     ("IoT pagination", "services/iot/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),

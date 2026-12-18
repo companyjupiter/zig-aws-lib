@@ -115,7 +115,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [cloudwatchlogs](src/services/cloudwatchlogs/root.zig) | Search events across log streams. Inspect log filters and test sample messages. Set or remove retention policies. List groups and streams with pagination and delete streams. Create and delete groups, create streams, write and read log events |
 | [kinesis](src/services/kinesis/root.zig) | Add, list and remove stream tags. List streams and shards and inspect retention. Create, describe and delete streams, write records and read from shard iterators. Pass the last shard ID to `describeStreamPage` as `ExclusiveStartShardId` while `HasMoreShards` is true. Set `Limit` to 1–10,000 or omit it. |
 | [stepfunctions](src/services/stepfunctions/root.zig) | Read paginated execution history without payloads. List state machines and Standard workflow executions. Create, describe and delete state machines, start and inspect executions |
-| [ecr](src/services/ecr/root.zig) | Report image tags and registry scanning rules. Create, describe and delete empty repositories, list image IDs |
+| [ecr](src/services/ecr/root.zig) | Manage resource tags. Report image tags and registry scanning rules. Create, describe and delete empty repositories, list image IDs |
 | [codebuild](src/services/codebuild/root.zig) | Start builds and report build statuses and missing IDs. Create, list, batch read and delete build projects |
 | [cognito](src/services/cognito/root.zig) | Inspect app client settings without printing secrets. Create, list, describe and delete Cognito user pools |
 | [ecs](src/services/ecs/root.zig) | Inspect service capacity and task counts. Create, list, describe and delete ECS clusters |
