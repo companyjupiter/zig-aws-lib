@@ -4,6 +4,24 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const Revision = struct { VersionId: S, Table: Table };
+pub const Revisions = struct { TableVersions: []const Revision = &.{}, NextToken: ?S = null };
+fn validateVersion(id: S) !void {
+    const chars = try std.unicode.utf8CountCodepoints(id);
+    if (chars == 0 or chars > 255) return error.InvalidVersionId;
+}
+pub fn getTableVersions(c: *Client, a: A, db: S, name: S, options: ListOptions) !Revisions {
+    try options.validate();
+    const page = try c.json(a, .GetTableVersions, .{ .DatabaseName = db, .TableName = name, .NextToken = options.NextToken, .MaxResults = options.MaxResults }, Revisions);
+    try progress(options.NextToken, page.NextToken);
+    return page;
+}
+/// A null version selects the latest table revision.
+pub fn getTableVersion(c: *Client, a: A, db: S, name: S, version: ?S) !Revision {
+    if (version) |id| try validateVersion(id);
+    const reply = try c.json(a, .GetTableVersion, .{ .DatabaseName = db, .TableName = name, .VersionId = version }, struct { TableVersion: Revision });
+    return reply.TableVersion;
+}
 pub const Column = struct { Name: S, Type: ?S = null };
 pub const Table = struct { Name: S, TableType: ?S = null, StorageDescriptor: ?struct { Columns: []const Column = &.{}, Location: ?S = null } = null, PartitionKeys: []const Column = &.{} };
 pub const Tables = struct { TableList: []const Table = &.{}, NextToken: ?S = null };
@@ -78,4 +96,12 @@ test "Glue catalog tokens advance" {
     try progress("a", "b");
     try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
+}
+
+test "Glue version identifiers count Unicode characters" {
+    const id: [256]u8 = @splat('a');
+    try validateVersion(id[0..255]);
+    try validateVersion("버전");
+    try std.testing.expectError(error.InvalidVersionId, validateVersion(&id));
+    try std.testing.expectError(error.InvalidVersionId, validateVersion(""));
 }

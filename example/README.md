@@ -977,6 +977,16 @@ cd ../codebuild-demo
 zig build run
 ```
 
+### Review Glue table schema history
+
+Set db in src/operation.zig. The app prints column and partition key counts for every revision, including older table definitions. Grant glue:GetTables and glue:GetTableVersions.
+
+```sh
+python3 example/new_app.py glue/get_table_versions ../glue-demo
+cd ../glue-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1179,6 +1189,8 @@ zig build run
 | [glue/create_database.zig](glue/create_database.zig) | `zig build example-glue-create-database` |
 | [glue/get_tables.zig](glue/get_tables.zig) | `zig build example-glue-get-tables` |
 | [glue/get_partitions.zig](glue/get_partitions.zig) | `zig build example-glue-get-partitions` |
+| [glue/get_table_versions.zig](glue/get_table_versions.zig) | `zig build example-glue-get-table-versions` |
+| [glue/get_table_version.zig](glue/get_table_version.zig) | `zig build example-glue-get-table-version` |
 | [glue/get_table.zig](glue/get_table.zig) | `zig build example-glue-get-table` |
 | [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
 | [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |

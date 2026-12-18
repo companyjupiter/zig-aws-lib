@@ -251,6 +251,13 @@ pub fn main(init: std.process.Init) !void {
                 const catalog_table = try glue.getTable(&client, a, "zig_catalog", tables.TableList[0].Name);
                 const partitions = try glue.getPartitions(&client, a, "zig_catalog", catalog_table.Name, .{});
                 if (catalog_table.PartitionKeys.len != 1 or partitions.Partitions.len != 1 or partitions.Partitions[0].Values.len != 1 or !eq(u8, partitions.Partitions[0].Values[0], "2026-01-01")) return error.WrongGluePartition;
+                const history = try glue.getTableVersions(&client, a, "zig_catalog", catalog_table.Name, .{});
+                if (history.TableVersions.len == 0) return error.MissingTableHistory;
+                const revision = try glue.getTableVersion(&client, a, "zig_catalog", catalog_table.Name, history.TableVersions[0].VersionId);
+                if (!eq(u8, revision.VersionId, history.TableVersions[0].VersionId) or !eq(u8, revision.Table.Name, catalog_table.Name) or revision.Table.PartitionKeys.len != 1) return error.WrongTableRevision;
+                try @field(catalog, "glue-get-table-versions").run(&client, a);
+                try @field(catalog, "glue-get-table-version").run(&client, a);
+                std.debug.print("PASS Glue table revisions\n", .{});
                 try @field(catalog, "glue-get-tables").run(&client, a);
                 std.debug.print("PASS Glue table and partition report\n", .{});
             }
