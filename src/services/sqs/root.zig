@@ -92,6 +92,34 @@ pub fn getQueueAttributes(client: *Client, a: Allocator, url: S, names: []const 
     return result.Attributes;
 }
 
+pub const BatchEntry = struct {
+    Id: S,
+    MessageBody: S,
+    DelaySeconds: ?u16 = null,
+    MessageGroupId: ?S = null,
+    MessageDeduplicationId: ?S = null,
+};
+pub const BatchSent = struct { Id: S, MessageId: S, MD5OfMessageBody: S, SequenceNumber: ?S = null };
+pub const BatchFailure = struct { Id: S, Code: S, SenderFault: bool, Message: ?S = null };
+pub const BatchResult = struct { Successful: []const BatchSent = &.{}, Failed: []const BatchFailure = &.{} };
+fn validateBatch(url: S, entries: []const BatchEntry) !void {
+    if (entries.len == 0 or entries.len > 10) return error.InvalidBatchSize;
+    var total: usize = 0;
+    for (entries, 0..) |entry, i| {
+        if (entry.Id.len == 0 or entry.Id.len > 80) return error.InvalidBatchId;
+        for (entry.Id) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidBatchId;
+        for (entries[0..i]) |prev| if (std.mem.eql(u8, prev.Id, entry.Id)) return error.DuplicateBatchId;
+        try validateSend(.{ .QueueUrl = url, .MessageBody = entry.MessageBody, .DelaySeconds = entry.DelaySeconds, .MessageGroupId = entry.MessageGroupId, .MessageDeduplicationId = entry.MessageDeduplicationId });
+        total += entry.MessageBody.len;
+        if (total > 1048576) return error.InvalidBatchSize;
+    }
+}
+/// Match responses by Id. A successful HTTP response may contain failed entries.
+pub fn sendMessageBatch(client: *Client, a: Allocator, url: S, entries: []const BatchEntry) !BatchResult {
+    try validateBatch(url, entries);
+    return client.json(a, .SendMessageBatch, .{ .QueueUrl = url, .Entries = entries }, BatchResult);
+}
+
 pub const Send = struct {
     QueueUrl: S,
     MessageBody: S,
@@ -273,4 +301,13 @@ test "SQS tags keep case and reject duplicate keys" {
     defer values.deinit(a);
     try std.testing.expectEqualStrings("demo", values.map.get("team").?);
     try std.testing.expectEqualStrings("", values.map.get("Team").?);
+}
+
+test "SQS batch IDs must be unique and valid" {
+    const first = BatchEntry{ .Id = "a-1", .MessageBody = "hello" };
+    try validateBatch("jobs", &.{ first, .{ .Id = "b_2", .MessageBody = "world" } });
+    try std.testing.expectError(error.DuplicateBatchId, validateBatch("jobs", &.{ first, first }));
+    try std.testing.expectError(error.InvalidBatchId, validateBatch("jobs", &.{.{ .Id = "a.b", .MessageBody = "hello" }}));
+    try std.testing.expectError(error.InvalidBatchSize, validateBatch("jobs", &.{}));
+    try std.testing.expectError(error.MissingMessageGroup, validateBatch("jobs.fifo", &.{first}));
 }

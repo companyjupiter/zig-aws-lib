@@ -727,6 +727,16 @@ cd ../ecs-demo
 zig build run
 ```
 
+### Submit invoice jobs in one request
+
+Use a disposable standard queue named zig-batch with sqs:GetQueueUrl and sqs:SendMessage permissions. Live execution sends two jobs. Match failures by Id and retry only transient failures to avoid resending successful jobs.
+
+```sh
+python3 example/new_app.py sqs/send_message_batch ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1219,6 +1229,7 @@ zig build run
 | [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
+| [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |

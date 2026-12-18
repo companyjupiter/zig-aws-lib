@@ -727,6 +727,16 @@ cd ../ecs-demo
 zig build run
 ```
 
+### 청구서 작업 일괄 전송
+
+테스트용 표준 큐 zig-batch와 sqs:GetQueueUrl, sqs:SendMessage 권한이 필요합니다. 실제 실행 시 두 작업을 전송합니다. 성공한 작업의 중복 전송을 피하려면 Id로 실패 항목을 찾아 일시적 오류만 재시도하세요.
+
+```sh
+python3 example/new_app.py sqs/send_message_batch ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1219,6 +1229,7 @@ zig build run
 | [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
+| [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
