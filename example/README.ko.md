@@ -757,6 +757,16 @@ cd ../firehose-demo
 zig build run
 ```
 
+### 처리된 내보내기 작업 일괄 삭제
+
+다른 소비자가 없는 빈 테스트 큐 zig-batch를 사용하세요. 두 작업을 전송하고 메시지 ID가 일치하는 항목만 수신 핸들로 삭제합니다. 다른 메시지도 일시적으로 숨겨질 수 있습니다. sqs:GetQueueUrl, sqs:SendMessage, sqs:ReceiveMessage, sqs:DeleteMessage 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py sqs/delete_message_batch ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1255,6 +1265,7 @@ zig build run
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
+| [sqs/delete_message_batch.zig](sqs/delete_message_batch.zig) | `zig build example-sqs-delete-message-batch` |
 | [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
 | [ssm/put_parameter.zig](ssm/put_parameter.zig) | `zig build example-ssm-put-parameter` |
 | [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |

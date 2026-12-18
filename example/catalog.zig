@@ -452,6 +452,7 @@ pub const @"sqs-send-message-batch" = @import("sqs/send_message_batch.zig");
 pub const @"sqs-send-message" = @import("sqs/send_message.zig");
 pub const @"sqs-receive-message" = @import("sqs/receive_message.zig");
 pub const @"sqs-change-message-visibility" = @import("sqs/change_message_visibility.zig");
+pub const @"sqs-delete-message-batch" = @import("sqs/delete_message_batch.zig");
 pub const @"sqs-delete-message" = @import("sqs/delete_message.zig");
 pub const @"ssm-put-parameter" = @import("ssm/put_parameter.zig");
 pub const @"ssm-delete-parameter" = @import("ssm/delete_parameter.zig");

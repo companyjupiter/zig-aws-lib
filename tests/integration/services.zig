@@ -133,6 +133,8 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
             seen[job.invoice - 1] = true;
             try aws.sqs.deleteMessage(client, a, url, messages[0].ReceiptHandle);
         }
+        try @field(catalog, "sqs-delete-message-batch").run(client, a);
+        std.debug.print("PASS SQS batch deletion\n", .{});
         try aws.sqs.deleteQueue(client, a, url);
         std.debug.print("PASS SQS batch delivery\n", .{});
     }
