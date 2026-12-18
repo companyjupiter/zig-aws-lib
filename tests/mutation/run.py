@@ -43,6 +43,7 @@ CASES = [
     ("ECS cursors", "services/ecs/root", "token.len == 0", "token.len == 1"),
     ("DynamoDB snapshot names", "services/dynamodb/root", "name.len < 3 or name.len > 255", "name.len < 2 or name.len > 255"),
     ("DynamoDB snapshot pages", "services/dynamodb/root", "limit > 100) return error.InvalidBackupLimit", "limit >= 100) return error.InvalidBackupLimit"),
+    ("Lambda mapping paths", "services/lambda/root", "id.len != 36", "id.len != 35"),
     ("Lambda tag queries", "services/lambda/root", "sig.escape(a, key, false)", "sig.escape(a, key, true)"),
     ("CloudWatch dashboard names", "services/cloudwatch/root", "name.len > 255", "name.len >= 255"),
     ("Resource Groups page size", "services/resourcegroups/root", "options.MaxResults > 50", "options.MaxResults >= 50"),

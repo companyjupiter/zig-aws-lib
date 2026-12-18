@@ -119,6 +119,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "lambda-list-tags",
         "lambda-tag-resource",
         "lambda-untag-resource",
+        "lambda-list-event-source-mappings",
+        "lambda-get-event-source-mapping",
         "lambda-list-functions",
         "lambda-get-function-configuration",
         "cloudwatch-put-metric-data",

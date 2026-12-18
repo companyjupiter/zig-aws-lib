@@ -1553,6 +1553,14 @@ pub fn main(init: std.process.Init) !void {
             if (remaining.map.contains("team") or remaining.map.contains("env")) return error.UnexpectedFunctionTag;
             std.debug.print("PASS Lambda function tags\n", .{});
         }
+        {
+            const mappings = try aws.lambda.listEventSourceMappings(&client, a, cfg.FunctionName, .{});
+            if (mappings.EventSourceMappings.len != 1) return error.ExpectedSourceMapping;
+            const mapping = try aws.lambda.getEventSourceMapping(&client, a, mappings.EventSourceMappings[0].UUID);
+            if (mapping.BatchSize != 5 or !std.mem.endsWith(u8, mapping.EventSourceArn orelse "", ":zig-subscriptions") or !eq(u8, mapping.FunctionArn, cfg.FunctionArn)) return error.BadSourceMapping;
+            try @field(catalog, "lambda-get-event-source-mapping").run(&client, a);
+            std.debug.print("PASS Lambda source mapping\n", .{});
+        }
         const by_arn = try aws.lambda.getFunctionConfiguration(&client, a, cfg.FunctionArn);
         if (!eq(u8, by_arn.FunctionName, "zig-demo")) return error.WrongFunction;
         {

@@ -907,6 +907,16 @@ cd ../rest-demo
 zig build run
 ```
 
+### Lambda 이벤트 소스 점검
+
+lambda:ListEventSourceMappings와 lambda:GetEventSourceMapping 권한이 필요합니다. 함수를 호출하지 않고 매핑 ID로 이벤트 소스와 함수 ARN, 상태, 배치 설정을 조회합니다.
+
+```sh
+python3 example/new_app.py lambda/get_event_source_mapping ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1011,6 +1021,8 @@ zig build run
 | [lambda/list_tags.zig](lambda/list_tags.zig) | `zig build example-lambda-list-tags` |
 | [lambda/tag_resource.zig](lambda/tag_resource.zig) | `zig build example-lambda-tag-resource` |
 | [lambda/untag_resource.zig](lambda/untag_resource.zig) | `zig build example-lambda-untag-resource` |
+| [lambda/list_event_source_mappings.zig](lambda/list_event_source_mappings.zig) | `zig build example-lambda-list-event-source-mappings` |
+| [lambda/get_event_source_mapping.zig](lambda/get_event_source_mapping.zig) | `zig build example-lambda-get-event-source-mapping` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |
