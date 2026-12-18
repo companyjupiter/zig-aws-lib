@@ -4,6 +4,34 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const CreateNamedQueryOptions = struct { Name: S, Database: S, QueryString: S, Description: ?S = null, WorkGroup: ?S = null, ClientRequestToken: ?S = null };
+pub const UpdateNamedQueryOptions = struct { NamedQueryId: S, Name: S, QueryString: S, Description: ?S = null };
+fn checkRequestToken(token: S) !void {
+    if (token.len < 32 or token.len > 128) return error.InvalidRequestToken;
+}
+/// Supply the same token when retrying a logical create across calls.
+pub fn createNamedQuery(c: *Client, a: A, options: CreateNamedQueryOptions) !S {
+    var input = options;
+    var token: [32]u8 = undefined;
+    if (input.ClientRequestToken) |provided| {
+        try checkRequestToken(provided);
+    } else {
+        var bytes: [16]u8 = undefined;
+        c.http.io.random(&bytes);
+        token = std.fmt.bytesToHex(bytes, .lower);
+        input.ClientRequestToken = &token;
+    }
+    const result = try c.json(a, .CreateNamedQuery, input, struct { NamedQueryId: S });
+    if (result.NamedQueryId.len == 0) return error.MissingQueryId;
+    return result.NamedQueryId;
+}
+pub fn updateNamedQuery(c: *Client, a: A, options: UpdateNamedQueryOptions) !void {
+    return c.json(a, .UpdateNamedQuery, options, void);
+}
+pub fn deleteNamedQuery(c: *Client, a: A, id: S) !void {
+    return c.json(a, .DeleteNamedQuery, .{ .NamedQueryId = id }, void);
+}
+
 pub const NamedQuery = struct { Name: S, Database: S, NamedQueryId: S, QueryString: S, WorkGroup: ?S = null, Description: ?S = null };
 pub const QueryIds = struct { NamedQueryIds: []const S = &.{}, NextToken: ?S = null };
 pub const QueryBatch = struct { NamedQueries: []const NamedQuery = &.{}, UnprocessedNamedQueryIds: []const struct { NamedQueryId: S, ErrorCode: ?S = null, ErrorMessage: ?S = null } = &.{} };
@@ -74,4 +102,12 @@ test "Athena list tokens must advance" {
     try progress("a", "b");
     try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
+}
+
+test "Athena saved query tokens accept 32 through 128 bytes" {
+    const token: [129]u8 = @splat('a');
+    try checkRequestToken(token[0..32]);
+    try checkRequestToken(token[0..128]);
+    try std.testing.expectError(error.InvalidRequestToken, checkRequestToken(token[0..31]));
+    try std.testing.expectError(error.InvalidRequestToken, checkRequestToken(&token));
 }

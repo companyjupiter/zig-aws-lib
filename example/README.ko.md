@@ -777,6 +777,16 @@ cd ../codecommit-demo
 zig build run
 ```
 
+### SQL 실행 없이 Athena 저장 쿼리 편집
+
+수정 앱은 primary에 쿼리를 저장한 뒤 내용을 수정하고 SQL을 확인한 후 삭제합니다. athena:CreateNamedQuery, athena:UpdateNamedQuery, athena:GetNamedQuery, athena:DeleteNamedQuery 권한이 필요합니다. 별도 생성 예제는 쿼리를 남기고 ID를 출력합니다.
+
+```sh
+python3 example/new_app.py athena/update_named_query ../athena-demo
+cd ../athena-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -981,6 +991,9 @@ zig build run
 | [athena/get_work_group.zig](athena/get_work_group.zig) | `zig build example-athena-get-work-group` |
 | [athena/list_named_queries.zig](athena/list_named_queries.zig) | `zig build example-athena-list-named-queries` |
 | [athena/batch_get_named_query.zig](athena/batch_get_named_query.zig) | `zig build example-athena-batch-get-named-query` |
+| [athena/create_named_query.zig](athena/create_named_query.zig) | `zig build example-athena-create-named-query` |
+| [athena/update_named_query.zig](athena/update_named_query.zig) | `zig build example-athena-update-named-query` |
+| [athena/delete_named_query.zig](athena/delete_named_query.zig) | `zig build example-athena-delete-named-query` |
 | [athena/get_named_query.zig](athena/get_named_query.zig) | `zig build example-athena-get-named-query` |
 | [athena/list_work_groups.zig](athena/list_work_groups.zig) | `zig build example-athena-list-work-groups` |
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |

@@ -777,6 +777,16 @@ cd ../codecommit-demo
 zig build run
 ```
 
+### Edit an Athena query without running SQL
+
+The update app creates a query in primary, edits it, checks the stored SQL and removes it. Grant athena:CreateNamedQuery, athena:UpdateNamedQuery, athena:GetNamedQuery and athena:DeleteNamedQuery. The separate create example keeps the query and prints its ID.
+
+```sh
+python3 example/new_app.py athena/update_named_query ../athena-demo
+cd ../athena-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -981,6 +991,9 @@ zig build run
 | [athena/get_work_group.zig](athena/get_work_group.zig) | `zig build example-athena-get-work-group` |
 | [athena/list_named_queries.zig](athena/list_named_queries.zig) | `zig build example-athena-list-named-queries` |
 | [athena/batch_get_named_query.zig](athena/batch_get_named_query.zig) | `zig build example-athena-batch-get-named-query` |
+| [athena/create_named_query.zig](athena/create_named_query.zig) | `zig build example-athena-create-named-query` |
+| [athena/update_named_query.zig](athena/update_named_query.zig) | `zig build example-athena-update-named-query` |
+| [athena/delete_named_query.zig](athena/delete_named_query.zig) | `zig build example-athena-delete-named-query` |
 | [athena/get_named_query.zig](athena/get_named_query.zig) | `zig build example-athena-get-named-query` |
 | [athena/list_work_groups.zig](athena/list_work_groups.zig) | `zig build example-athena-list-work-groups` |
 | [athena/delete_work_group.zig](athena/delete_work_group.zig) | `zig build example-athena-delete-work-group` |
