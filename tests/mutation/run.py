@@ -48,6 +48,7 @@ CASES = [
     ("Step Functions history", "services/stepfunctions/root", ".includeExecutionData = false", ".includeExecutionData = true"),
     ("Step Functions page size", "services/stepfunctions/root", "size > 1000", "size >= 1000"),
     ("Step Functions listing", "services/stepfunctions/root", "token.len == 0", "token.len == 1"),
+    ("SQS batch IDs", "services/sqs/root", "return error.DuplicateBatchId", "return error.InvalidBatchId"),
     ("SQS tags keep", "services/sqs/root", "return error.DuplicateTagKey", "return error.EmptyTags"),
     ("SSM batch", "services/ssm/root", "names.len > 10", "names.len >= 10"),
     ("SSM metadata page", "services/ssm/root", "size > 50", "size >= 50"),

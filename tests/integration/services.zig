@@ -121,6 +121,21 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     const envelope = try std.json.parseFromSliceLeaky(struct { MessageId: S, Message: S, TopicArn: S }, a, deliveries[0].Body, .{ .ignore_unknown_fields = true });
     if (!eq(u8, envelope.MessageId, id) or !eq(u8, envelope.Message, "안녕 + & Zig") or !eq(u8, envelope.TopicArn, arn)) return error.WrongNotification;
     try aws.sqs.deleteMessage(client, a, queue_url, deliveries[0].ReceiptHandle);
+    {
+        const url = try aws.sqs.createQueue(client, a, "zig-batch");
+        try @field(catalog, "sqs-send-message-batch").run(client, a);
+        var seen = [_]bool{ false, false };
+        for (0..2) |_| {
+            const messages = try aws.sqs.receiveMessage(client, a, .{ .QueueUrl = url, .WaitTimeSeconds = 5 });
+            if (messages.len != 1) return error.MissingBatchJob;
+            const job = try std.json.parseFromSliceLeaky(struct { invoice: u8 }, a, messages[0].Body, .{});
+            if (job.invoice < 1 or job.invoice > 2 or seen[job.invoice - 1]) return error.BadBatchJob;
+            seen[job.invoice - 1] = true;
+            try aws.sqs.deleteMessage(client, a, url, messages[0].ReceiptHandle);
+        }
+        try aws.sqs.deleteQueue(client, a, url);
+        std.debug.print("PASS SQS batch delivery\n", .{});
+    }
     try aws.sns.unsubscribe(client, a, sub);
     if ((try aws.sns.listSubscriptionsByTopic(client, a, arn, null)).items.len != 0) return error.UnsubscribeFailed;
     std.debug.print("PASS SNS subscription, SQS delivery and unsubscribe\n", .{});
