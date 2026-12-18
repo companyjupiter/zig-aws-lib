@@ -1212,6 +1212,10 @@ pub fn main(init: std.process.Init) !void {
             if (recommendations_page.recommendationSummaries.len == 0 or recommendations_page.recommendationSummaries[0].summaries.len == 0) return error.ExpectedSummaries;
             try @field(catalog, "computeoptimizer-get-enrollment-status").run(&client, a);
             try @field(catalog, "computeoptimizer-get-recommendation-summaries").run(&client, a);
+            const offers_page = try aws.savingsplans.describeSavingsPlansOfferings(&client, a, .{ .maxResults = 5 });
+            if (offers_page.searchResults.len == 0 or offers_page.searchResults[0].offeringId.len == 0 or offers_page.searchResults[0].durationSeconds == 0) return error.MissingSavingsOffer;
+            try @field(catalog, "savingsplans-describe-savings-plans").run(&client, a);
+            try @field(catalog, "savingsplans-describe-savings-plans-offerings").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

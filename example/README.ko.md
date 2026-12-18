@@ -1217,6 +1217,16 @@ cd ../computeoptimizer-demo
 zig build run
 ```
 
+### Savings Plans 상품별 활성 계약 확인
+
+savingsplans:DescribeSavingsPlans와 savingsplans:DescribeSavingsPlansOfferings 권한이 필요합니다. 앱은 상품 ID별 활성 계약 수와 목록에서 찾지 못한 계약 수를 출력합니다. 상용 글로벌 엔드포인트에서 조회만 수행합니다.
+
+```sh
+python3 example/new_app.py savingsplans/describe_savings_plans_offerings ../savingsplans-demo
+cd ../savingsplans-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1781,6 +1791,8 @@ zig build run
 | [resourceexplorer2/get_index.zig](resourceexplorer2/get_index.zig) | `zig build example-resourceexplorer2-get-index` |
 | [computeoptimizer/get_enrollment_status.zig](computeoptimizer/get_enrollment_status.zig) | `zig build example-computeoptimizer-get-enrollment-status` |
 | [computeoptimizer/get_recommendation_summaries.zig](computeoptimizer/get_recommendation_summaries.zig) | `zig build example-computeoptimizer-get-recommendation-summaries` |
+| [savingsplans/describe_savings_plans.zig](savingsplans/describe_savings_plans.zig) | `zig build example-savingsplans-describe-savings-plans` |
+| [savingsplans/describe_savings_plans_offerings.zig](savingsplans/describe_savings_plans_offerings.zig) | `zig build example-savingsplans-describe-savings-plans-offerings` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
