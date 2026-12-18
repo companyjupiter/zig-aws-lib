@@ -98,6 +98,8 @@ pub const Operation = enum {
     DeleteCluster,
     CreateDatabase,
     GetDatabase,
+    GetTableVersions,
+    GetTableVersion,
     GetTables,
     GetTable,
     GetPartitions,
@@ -776,6 +778,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .CreateDatabase },
             .{ .id = .GetDatabase },
+            .{ .id = .GetTableVersions, .retry = true },
+            .{ .id = .GetTableVersion, .retry = true },
             .{ .id = .GetTables, .retry = true },
             .{ .id = .GetTable, .retry = true },
             .{ .id = .GetPartitions, .retry = true },

@@ -977,6 +977,16 @@ cd ../codebuild-demo
 zig build run
 ```
 
+### Glue 테이블 스키마 이력 확인
+
+src/operation.zig에서 db를 지정하세요. 각 테이블의 과거 버전까지 조회해 열과 파티션 키 개수를 표시합니다. glue:GetTables와 glue:GetTableVersions 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py glue/get_table_versions ../glue-demo
+cd ../glue-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1179,6 +1189,8 @@ zig build run
 | [glue/create_database.zig](glue/create_database.zig) | `zig build example-glue-create-database` |
 | [glue/get_tables.zig](glue/get_tables.zig) | `zig build example-glue-get-tables` |
 | [glue/get_partitions.zig](glue/get_partitions.zig) | `zig build example-glue-get-partitions` |
+| [glue/get_table_versions.zig](glue/get_table_versions.zig) | `zig build example-glue-get-table-versions` |
+| [glue/get_table_version.zig](glue/get_table_version.zig) | `zig build example-glue-get-table-version` |
 | [glue/get_table.zig](glue/get_table.zig) | `zig build example-glue-get-table` |
 | [glue/get_database.zig](glue/get_database.zig) | `zig build example-glue-get-database` |
 | [glue/get_databases.zig](glue/get_databases.zig) | `zig build example-glue-get-databases` |

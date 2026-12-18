@@ -217,6 +217,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "glue-create-database",
         "glue-get-tables",
         "glue-get-partitions",
+        "glue-get-table-versions",
+        "glue-get-table-version",
         "glue-get-table",
         "glue-get-database",
         "glue-get-databases",
