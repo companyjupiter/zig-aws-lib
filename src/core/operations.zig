@@ -369,6 +369,7 @@ pub const Operation = enum {
     ListConfigurationProfiles,
     DescribeAutoScalingGroups,
     DescribePolicies,
+    DescribeScheduledActions,
     DescribeScalingActivities,
     DescribeLoadBalancers,
     DescribeListeners,
@@ -1363,6 +1364,7 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .DescribeAutoScalingGroups, .retry = true },
             .{ .id = .DescribePolicies, .retry = true },
+            .{ .id = .DescribeScheduledActions, .retry = true },
             .{ .id = .DescribeScalingActivities, .retry = true },
         },
     },

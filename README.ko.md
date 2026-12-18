@@ -182,7 +182,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [eks](src/services/eks/root.zig) | EKS 클러스터 버전·상태와 관리형 노드 그룹 조회 |
 | [batch](src/services/batch/root.zig) | AWS Batch 대기열·컴퓨팅 환경·작업 정의 조회 |
 | [appconfig](src/services/appconfig/root.zig) | AppConfig 애플리케이션별 환경과 구성 프로필 조회 |
-| [autoscaling](src/services/autoscaling/root.zig) | EC2 Auto Scaling 그룹 용량과 정책·활동 조회 |
+| [autoscaling](src/services/autoscaling/root.zig) | 예약된 용량 변경 조회. EC2 Auto Scaling 그룹 용량과 정책·활동 조회 |
 | [elbv2](src/services/elbv2/root.zig) | 로드 밸런서별 리스너와 대상 그룹 조회 |
 | [redshift](src/services/redshift/root.zig) | 프로비저닝된 클러스터, 파라미터 그룹 계열 및 서브넷 그룹 조회. |
 | [sns](src/services/sns/root.zig) | 구독 확인 상태와 원본 메시지 전달 설정 조회. 구독 생성·토픽별 목록 조회·구독 해제. 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |

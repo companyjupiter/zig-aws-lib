@@ -817,6 +817,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### Auto Scaling 예약 작업 검토
+
+그룹별 현재 희망 용량과 예약된 변경을 비교합니다. 지정된 용량만 출력합니다. autoscaling:DescribeAutoScalingGroups 및 autoscaling:DescribeScheduledActions 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py autoscaling/describe_scheduled_actions ../autoscaling-demo
+cd ../autoscaling-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1298,6 +1308,7 @@ zig build run
 | [appconfig/list_environments.zig](appconfig/list_environments.zig) | `zig build example-appconfig-list-environments` |
 | [appconfig/list_configuration_profiles.zig](appconfig/list_configuration_profiles.zig) | `zig build example-appconfig-list-configuration-profiles` |
 | [autoscaling/describe_auto_scaling_groups.zig](autoscaling/describe_auto_scaling_groups.zig) | `zig build example-autoscaling-describe-auto-scaling-groups` |
+| [autoscaling/describe_scheduled_actions.zig](autoscaling/describe_scheduled_actions.zig) | `zig build example-autoscaling-describe-scheduled-actions` |
 | [autoscaling/describe_policies.zig](autoscaling/describe_policies.zig) | `zig build example-autoscaling-describe-policies` |
 | [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
 | [elbv2/describe_load_balancers.zig](elbv2/describe_load_balancers.zig) | `zig build example-elbv2-describe-load-balancers` |

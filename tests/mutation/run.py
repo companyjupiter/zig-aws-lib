@@ -17,6 +17,7 @@ CASES = [
     ("CloudWatch Logs filter samples", "services/cloudwatchlogs/root", "count > 50", "count >= 50"),
     ("ACM tag lists", "services/acm/root", "tags.len > 50", "tags.len >= 50"),
     ("ELB listeners", "services/elbv2/root", '"Port"', '"MissingPort"'),
+    ("Auto Scaling schedules", "services/autoscaling/root", 'capacity(a, item, "DesiredCapacity")', 'capacity(a, item, "MinSize")'),
     ("Auto Scaling activities", "services/autoscaling/root", '"StatusCode"', '"ActivityId"'),
     ("AppConfig application IDs", "services/appconfig/root", "id.len < 4", "id.len < 3"),
     ("AppConfig uses escaped", "services/appconfig/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),

@@ -184,7 +184,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [eks](src/services/eks/root.zig) | Report EKS versions, status and managed node groups |
 | [batch](src/services/batch/root.zig) | Review AWS Batch queues, compute environments and job definitions |
 | [appconfig](src/services/appconfig/root.zig) | Inspect AppConfig environments and configuration profiles |
-| [autoscaling](src/services/autoscaling/root.zig) | Inspect EC2 Auto Scaling capacity, policies and activities |
+| [autoscaling](src/services/autoscaling/root.zig) | Inspect scheduled capacity changes. Inspect EC2 Auto Scaling capacity, policies and activities |
 | [elbv2](src/services/elbv2/root.zig) | Inspect load balancers, listeners and target groups |
 | [redshift](src/services/redshift/root.zig) | Inspect provisioned clusters, parameter families and subnet groups. |
 | [sns](src/services/sns/root.zig) | Review subscription confirmation and raw delivery settings. Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |

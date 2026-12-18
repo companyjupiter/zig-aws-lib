@@ -1274,6 +1274,10 @@ pub fn main(init: std.process.Init) !void {
             if (groups.items.len != 1 or groups.items[0].desired != 0 or groups.items[0].max_size != 2) return error.WrongScalingGroup;
             const policies = try asg.describePolicies(&client, a, groups.items[0].name, null);
             if (policies.items.len != 1 or !eq(u8, policies.items[0].name, "grow")) return error.WrongScalingPolicy;
+            const scheduled = try asg.describeScheduledActions(&client, a, groups.items[0].name, null);
+            if (scheduled.items.len != 1 or scheduled.items[0].desired != 1 or !eq(u8, scheduled.items[0].recurrence orelse "", "0 9 * * 1-5")) return error.BadScalingSchedule;
+            try @field(catalog, "autoscaling-describe-scheduled-actions").run(&client, a);
+            std.debug.print("PASS Auto Scaling scheduled actions\n", .{});
             try @field(catalog, "autoscaling-describe-auto-scaling-groups").run(&client, a);
             std.debug.print("PASS EC2 Auto Scaling capacity and policies\n", .{});
         }
