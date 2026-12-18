@@ -37,6 +37,27 @@ pub fn putEvents(c: *Client, a: Allocator, entries: []const Entry) !Batch {
     return batch;
 }
 
+pub const BusQuery = struct { NamePrefix: ?S = null, NextToken: ?S = null, Limit: ?u32 = null };
+pub const BusPage = struct { EventBuses: []const Bus = &.{}, NextToken: ?S = null };
+pub const RuleNameQuery = struct { TargetArn: S, EventBusName: ?S = null, NextToken: ?S = null, Limit: ?u32 = null };
+pub const RuleNames = struct { RuleNames: []const S = &.{}, NextToken: ?S = null };
+pub fn listEventBuses(c: *Client, a: Allocator, options: BusQuery) !BusPage {
+    try validateLimit(options.Limit);
+    const page = try c.json(a, .ListEventBuses, options, BusPage);
+    try checkCursor(options.NextToken, page.NextToken);
+    return page;
+}
+fn checkTarget(options: RuleNameQuery) !void {
+    if (!std.mem.startsWith(u8, options.TargetArn, "arn:")) return error.InvalidTargetArn;
+    try validateLimit(options.Limit);
+}
+pub fn listRuleNamesByTarget(c: *Client, a: Allocator, options: RuleNameQuery) !RuleNames {
+    try checkTarget(options);
+    const page = try c.json(a, .ListRuleNamesByTarget, options, RuleNames);
+    try checkCursor(options.NextToken, page.NextToken);
+    return page;
+}
+
 pub const RuleOptions = struct {
     Name: S,
     EventBusName: ?S = null,
@@ -117,4 +138,11 @@ test "EventBridge detects failed and missing event IDs" {
     try std.testing.expect(batch.hasFailures());
     batch.Entries = &.{.{}};
     try std.testing.expect(batch.hasFailures());
+}
+
+test "EventBridge reverse lookup requires an ARN instead of a queue URL" {
+    const arn = "arn:aws:sqs:us-east-1:123456789012:demo";
+    try checkTarget(.{ .TargetArn = arn });
+    try std.testing.expectError(error.InvalidTargetArn, checkTarget(.{ .TargetArn = "https://example.invalid/demo" }));
+    try std.testing.expectError(error.InvalidPageSize, checkTarget(.{ .TargetArn = arn, .Limit = 101 }));
 }

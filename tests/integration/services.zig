@@ -1538,6 +1538,12 @@ pub fn main(init: std.process.Init) !void {
             if (rules.Rules.len != 1 or !eq(u8, rules.Rules[0].Name, rule.Name)) return error.MissingRule;
             const destinations = try events.listTargetsByRule(&client, a, .{ .Rule = "zig-demo-target" });
             if (destinations.Targets.len != 1 or !eq(u8, destinations.Targets[0].Id, "jobs") or !std.mem.endsWith(u8, destinations.Targets[0].Arn, ":zig-subscriptions")) return error.WrongRuleTarget;
+            const buses = try events.listEventBuses(&client, a, .{ .NamePrefix = "zig-demo" });
+            if (buses.EventBuses.len != 1 or !eq(u8, buses.EventBuses[0].Arn, info.Arn)) return error.MissingBus;
+            const reverse = try events.listRuleNamesByTarget(&client, a, .{ .TargetArn = destinations.Targets[0].Arn, .EventBusName = "default" });
+            if (reverse.RuleNames.len != 1 or !eq(u8, reverse.RuleNames[0], "zig-demo-target")) return error.BadReverseLookup;
+            try @field(catalog, "eventbridge-list-rule-names-by-target").run(&client, a);
+            std.debug.print("PASS EventBridge reverse lookup\n", .{});
             try @field(catalog, "eventbridge-list-rules").run(&client, a);
             try events.deleteRule(&client, a, rule.Name, info.Name);
             if ((try events.listRules(&client, a, .{ .EventBusName = info.Name })).Rules.len != 0) return error.RuleStillExists;
