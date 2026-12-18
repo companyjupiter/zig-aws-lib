@@ -186,6 +186,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [appconfig](src/services/appconfig/root.zig) | Inspect AppConfig environments and configuration profiles |
 | [autoscaling](src/services/autoscaling/root.zig) | Inspect EC2 Auto Scaling capacity, policies and activities |
 | [elbv2](src/services/elbv2/root.zig) | Inspect load balancers, listeners and target groups |
+| [redshift](src/services/redshift/root.zig) | Inspect provisioned clusters, parameter families and subnet groups. |
 | [sns](src/services/sns/root.zig) | Review subscription confirmation and raw delivery settings. Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Delete processed messages in batches. Send batches with per-entry failures. Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read up to ten named parameters per request. Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

@@ -451,6 +451,9 @@ pub const Operation = enum {
     GetSendQuota,
     DescribeDBParameterGroups,
     DescribeDBParameters,
+    RedshiftDescribeClusters,
+    DescribeClusterParameterGroups,
+    DescribeClusterSubnetGroups,
     DescribeDBInstances,
     DescribeDBClusters,
     DescribeDBSnapshots,
@@ -1522,6 +1525,15 @@ const services = [_]Service{
             .{ .id = .ListTemplates, .retry = true },
             .{ .id = .DeleteTemplate },
             .{ .id = .GetSendQuota, .retry = true },
+        },
+    },
+    .{
+        .name = "redshift",
+        .protocol = .query,
+        .operations = &.{
+            .{ .id = .RedshiftDescribeClusters, .action = "DescribeClusters", .retry = true },
+            .{ .id = .DescribeClusterParameterGroups, .retry = true },
+            .{ .id = .DescribeClusterSubnetGroups, .retry = true },
         },
     },
     .{

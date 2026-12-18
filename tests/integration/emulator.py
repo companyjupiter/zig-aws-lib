@@ -80,6 +80,8 @@ def services(base, port, cli, env):
 
     # All database resources live inside this disposable emulator.
     credentials = ["--master-username", "zigadmin", "--master-user-password", "EmulatorOnly-12345"]
+    call("redshift", "create-cluster", "--cluster-identifier", "zig-demo", "--node-type", "dc2.large",
+         "--cluster-type", "single-node", "--cluster-subnet-group-name", "default", *credentials)
     call("rds", "create-db-instance", "--db-instance-identifier", "zig-demo", "--db-instance-class",
          "db.t3.micro", "--engine", "postgres", "--allocated-storage", "20", *credentials)
     call("rds", "create-db-cluster", "--db-cluster-identifier", "zig-cluster", "--engine", "aurora-postgresql", *credentials)
