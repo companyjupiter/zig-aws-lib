@@ -391,6 +391,7 @@ pub const @"ses-get-identity-verification-attributes" = @import("ses/get_identit
 pub const @"ses-list-templates" = @import("ses/list_templates.zig");
 pub const @"ses-delete-template" = @import("ses/delete_template.zig");
 pub const @"ses-get-send-quota" = @import("ses/get_send_quota.zig");
+pub const @"route53-list-tags-for-resource" = @import("route53/list_tags_for_resource.zig");
 pub const @"route53-list-hosted-zones" = @import("route53/list_hosted_zones.zig");
 pub const @"route53-get-hosted-zone" = @import("route53/get_hosted_zone.zig");
 pub const @"route53-list-resource-record-sets" = @import("route53/list_resource_record_sets.zig");

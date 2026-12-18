@@ -9,6 +9,31 @@ const eq = std.mem.eql;
 const fmt = std.fmt.allocPrint;
 const base = "/2013-04-01/hostedzone";
 
+pub const Tag = struct { key: S, value: ?S };
+pub const TaggedResource = union(enum) { hostedzone: S, healthcheck: S };
+fn tagPath(a: A, resource: TaggedResource) !S {
+    const id = switch (resource) {
+        .hostedzone => |zone| try zoneId(zone),
+        .healthcheck => |check| blk: {
+            if (check.len == 0 or check.len > 64) return error.InvalidHealthCheckId;
+            for (check) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-') return error.InvalidHealthCheckId;
+            break :blk check;
+        },
+    };
+    return fmt(a, "/2013-04-01/tags/{s}/{s}", .{ @tagName(resource), id });
+}
+pub fn listTagsForResource(c: *api.Client, a: A, resource: TaggedResource) ![]const Tag {
+    const root = try read(c, a, .ListTagsForResource, try tagPath(a, resource), "");
+    const set = try xml.child(root, "ResourceTagSet");
+    const list = try xml.optional(set, "Tags") orelse return &.{};
+    var tags: std.ArrayList(Tag) = .empty;
+    for (list.children) |entry| {
+        if (entry != .element or !xml.named(list, entry.element, "Tag")) continue;
+        try tags.append(a, .{ .key = try xml.required(a, entry.element, "Key"), .value = try xml.text(a, entry.element, "Value") });
+    }
+    return tags.items;
+}
+
 pub const Zone = struct { id: S, name: S, private: ?bool, count: ?u64 };
 pub const Zones = struct { items: []const Zone, next_marker: ?S };
 pub const ZoneOptions = struct { marker: ?S = null, max_items: u16 = 100 };
@@ -105,4 +130,13 @@ test "Route 53 aliases can omit values and TTL" {
     const record = try parseRecord(a, root);
     try std.testing.expectEqualStrings("lb.example.", record.alias_dns_name orelse return error.MissingAlias);
     try std.testing.expect(record.ttl == null and record.values.len == 0);
+}
+
+test "Route 53 tag paths normalize zones and reject path separators" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("/2013-04-01/tags/hostedzone/Z1", try tagPath(a, .{ .hostedzone = "/hostedzone/Z1" }));
+    try std.testing.expectEqualStrings("/2013-04-01/tags/healthcheck/abc-123", try tagPath(a, .{ .healthcheck = "abc-123" }));
+    try std.testing.expectError(error.InvalidHealthCheckId, tagPath(a, .{ .healthcheck = "abc/123" }));
 }

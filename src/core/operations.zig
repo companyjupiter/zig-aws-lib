@@ -201,6 +201,7 @@ pub const Operation = enum {
     GetDistribution,
     ListCachePolicies,
     GetCachePolicy,
+    ListTagsForResource,
     ListHostedZones,
     GetHostedZone,
     ListResourceRecordSets,
@@ -981,6 +982,7 @@ const services = [_]Service{
         .protocol = .rest,
         .endpoint = .{ .global = .{ .host = "route53.amazonaws.com", .region = "us-east-1" } },
         .operations = &.{
+            .{ .id = .ListTagsForResource, .method = .GET, .retry = true },
             .{ .id = .ListHostedZones, .method = .GET, .retry = true },
             .{ .id = .GetHostedZone, .method = .GET, .retry = true },
             .{ .id = .ListResourceRecordSets, .method = .GET, .retry = true },

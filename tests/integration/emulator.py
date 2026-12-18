@@ -214,6 +214,8 @@ def services(base, port, cli, env):
     env["TEST_APP_POOL"] = pool_id
     env["TEST_ZONE_ID"] = call("route53", "create-hosted-zone", "--name", "zig.example.com",
                                "--caller-reference", "zig-route53-demo")["HostedZone"]["Id"]
+    call("route53", "change-tags-for-resource", "--resource-type", "hostedzone", "--resource-id",
+         env["TEST_ZONE_ID"].split("/")[-1], "--add-tags", "Key=owner,Value=network")
     env["TEST_DIRECTORY"] = call("ds", "create-directory", "--name", "zig.example.com", "--size", "Small",
                                  "--password", "Emulator-12345!", "--vpc-settings", json.dumps(network))["DirectoryId"]
     call("s3api", "create-bucket", "--bucket", "examplebucket")

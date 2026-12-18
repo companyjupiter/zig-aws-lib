@@ -452,6 +452,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ses-list-templates",
         "ses-delete-template",
         "ses-get-send-quota",
+        "route53-list-tags-for-resource",
         "route53-list-hosted-zones",
         "route53-get-hosted-zone",
         "route53-list-resource-record-sets",
