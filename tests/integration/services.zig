@@ -1171,6 +1171,12 @@ pub fn main(init: std.process.Init) !void {
             if (korean.Voices.len == 0 or !eq(u8, korean.Voices[0].LanguageCode, "ko-KR") or korean.Voices[0].SupportedEngines.len == 0) return error.BadKoreanVoice;
             try @field(catalog, "polly-describe-voices").run(&client, a);
             try @field(catalog, "polly-list-lexicons").run(&client, a);
+            const detectors = try aws.guardduty.listDetectors(&client, a, .{});
+            if (detectors.detectorIds.len != 1) return error.ExpectedDetector;
+            const detector_info = try aws.guardduty.getDetector(&client, a, detectors.detectorIds[0]);
+            if (!eq(u8, detector_info.status, "ENABLED")) return error.ExpectedEnabledDetector;
+            try @field(catalog, "guardduty-list-detectors").run(&client, a);
+            try @field(catalog, "guardduty-get-detector").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

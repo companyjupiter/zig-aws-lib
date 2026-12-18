@@ -1157,6 +1157,16 @@ cd ../polly-demo
 zig build run
 ```
 
+### 선택한 리전의 GuardDuty 상태 확인
+
+guardduty:ListDetectors와 guardduty:GetDetector 권한을 부여하고 AWS_REGION을 지정하세요. 조회한 각 탐지기의 상태와 결과 게시 주기를 출력하며 탐지기가 없는 경우와 비활성 상태를 구분합니다.
+
+```sh
+python3 example/new_app.py guardduty/get_detector ../guard-demo
+cd ../guard-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1707,6 +1717,8 @@ zig build run
 | [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
 | [polly/describe_voices.zig](polly/describe_voices.zig) | `zig build example-polly-describe-voices` |
 | [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
+| [guardduty/list_detectors.zig](guardduty/list_detectors.zig) | `zig build example-guardduty-list-detectors` |
+| [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
