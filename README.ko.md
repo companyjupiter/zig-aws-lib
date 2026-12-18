@@ -118,7 +118,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [cognito](src/services/cognito/root.zig) | 비밀 값 노출 없이 앱 클라이언트 설정 조회. Cognito 사용자 풀 생성·목록 조회·상세 조회·삭제 |
 | [ecs](src/services/ecs/root.zig) | 리소스 태그 관리. 서비스별 태스크 실행 현황 조회. ECS 클러스터 생성·목록 조회·일괄 조회·삭제 |
 | [glue](src/services/glue/root.zig) | 테이블 스키마와 파티션 수 조회. Glue 데이터 카탈로그 데이터베이스 생성·조회·목록 조회·삭제 |
-| [athena](src/services/athena/root.zig) | 워크그룹별 저장된 쿼리 조회. Athena 워크그룹 생성·조회·목록 조회·삭제 |
+| [athena](src/services/athena/root.zig) | 저장 쿼리 생성·수정·삭제. 워크그룹별 저장된 쿼리 조회. Athena 워크그룹 생성·조회·목록 조회·삭제 |
 | [acm](src/services/acm/root.zig) | 인증서 태그 조회·추가·삭제. ACM 인증서 요청·상세 조회·목록 조회·삭제 |
 | [rekognition](src/services/rekognition/root.zig) | Rekognition 컬렉션 생성·상세 조회·목록 조회·삭제 |
 | [transcribe](src/services/transcribe/root.zig) | 사용자 지정 어휘 생성·조회·목록 조회·삭제 |

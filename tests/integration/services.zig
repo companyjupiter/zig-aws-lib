@@ -270,6 +270,9 @@ pub fn main(init: std.process.Init) !void {
                 try @field(catalog, "athena-list-named-queries").run(&client, a);
                 std.debug.print("PASS Athena saved query inventory\n", .{});
             }
+            try @field(catalog, "athena-update-named-query").run(&client, a);
+            if ((try athena.listNamedQueries(&client, a, "primary", null)).NamedQueryIds.len != 1) return error.QueryCleanupFailed;
+            std.debug.print("PASS Athena saved query edits\n", .{});
             try athena.deleteWorkGroup(&client, a, "zig_demo");
             std.debug.print("PASS Athena workgroup lifecycle\n", .{});
         }
