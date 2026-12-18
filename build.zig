@@ -427,6 +427,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "rds-describe-db-instances",
         "rds-describe-db-clusters",
         "rds-describe-db-snapshots",
+        "elasticache-describe-cache-parameter-groups",
+        "elasticache-describe-cache-parameters",
         "elasticache-describe-cache-clusters",
         "elasticache-describe-replication-groups",
         "elasticache-describe-cache-subnet-groups",

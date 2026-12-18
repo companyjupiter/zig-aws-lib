@@ -797,6 +797,16 @@ cd ../redshift-demo
 zig build run
 ```
 
+### ElastiCache 수정 가능 설정 집계
+
+노드 유형별 설정을 제외하고 그룹별로 수정 가능한 공통 파라미터 수를 표시합니다. elasticache:DescribeCacheParameterGroups 및 elasticache:DescribeCacheParameters 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py elasticache/describe_cache_parameters ../elasticache-demo
+cd ../elasticache-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1209,6 +1219,8 @@ zig build run
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |
+| [elasticache/describe_cache_parameter_groups.zig](elasticache/describe_cache_parameter_groups.zig) | `zig build example-elasticache-describe-cache-parameter-groups` |
+| [elasticache/describe_cache_parameters.zig](elasticache/describe_cache_parameters.zig) | `zig build example-elasticache-describe-cache-parameters` |
 | [elasticache/describe_cache_clusters.zig](elasticache/describe_cache_clusters.zig) | `zig build example-elasticache-describe-cache-clusters` |
 | [elasticache/describe_replication_groups.zig](elasticache/describe_replication_groups.zig) | `zig build example-elasticache-describe-replication-groups` |
 | [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |

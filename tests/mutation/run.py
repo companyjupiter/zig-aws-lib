@@ -109,6 +109,7 @@ CASES = [
     ("SNS subscriptions", "services/sns/root", '!std.mem.startsWith(u8, endpoint, "arn:")', 'std.mem.startsWith(u8, endpoint, "arn:")'),
     ("CloudFormation and AppStream", "core/operations", '.CloudFormationDescribeStacks, .action = "DescribeStacks"', '.CloudFormationDescribeStacks, .action = "ListStacks"'),
     ('CloudFormation pending', 'services/cloudformation/root', 'q.text(a, node, "PhysicalResourceId")', 'q.text(a, node, "LogicalResourceId")'),
+    ("ElastiCache parameter metadata", "services/elasticache/root", '"IsModifiable"', '"IsMutable"'),
     ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),
     ('ElastiCache standalone', 'services/elasticache/root', 'q.text(a, node, "ReplicationGroupId")', 'q.text(a, node, "CacheClusterId")'),
     ("Redshift page sizes", "services/redshift/root", "n < 20", "n <= 20"),
