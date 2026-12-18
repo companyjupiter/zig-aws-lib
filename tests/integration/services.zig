@@ -959,6 +959,15 @@ pub fn main(init: std.process.Init) !void {
             if (clusters.items.len != 1 or !eq(u8, clusters.items[0].replication_group_id orelse "", groups.items[0].id)) return error.WrongCacheGroup;
             const subnets = try cache.describeCacheSubnetGroups(&client, a, .{ .name = "zig-subnets" });
             if (subnets.items.len != 1 or !eq(u8, subnets.items[0].name, "zig-subnets") or subnets.items[0].vpc_id == null) return error.MissingCacheSubnetGroup;
+            const configs = try cache.describeCacheParameterGroups(&client, a, .{ .name = "zig-params" });
+            if (configs.items.len != 1 or !eq(u8, configs.items[0].family, "redis7")) return error.MissingCacheConfig;
+            const params = try cache.describeCacheParameters(&client, a, .{ .group = configs.items[0].name, .max_records = 20 });
+            // The first page has 18 common and two node-specific parameters.
+            if (params.items.len != 18 or params.marker == null) return error.ExpectedCacheParameters;
+            const more = try cache.describeCacheParameters(&client, a, .{ .group = configs.items[0].name, .max_records = 20, .marker = params.marker });
+            if (more.items.len == 0 or eq(u8, more.items[0].name, params.items[0].name)) return error.RepeatedCacheParameters;
+            try @field(catalog, "elasticache-describe-cache-parameters").run(&client, a);
+            std.debug.print("PASS ElastiCache parameter groups\n", .{});
             try @field(catalog, "elasticache-describe-cache-clusters").run(&client, a);
             std.debug.print("PASS ElastiCache clusters, replication groups and subnet groups\n", .{});
         }

@@ -25,6 +25,21 @@ pub fn describeCacheSubnetGroups(c: *api.Client, a: A, options: SubnetOptions) !
     return fetch(SubnetGroup, c, a, .DescribeCacheSubnetGroups, "CacheSubnetGroup", .{ "CacheSubnetGroupName", options.name }, options.max_records, options.marker);
 }
 
+pub const ParameterGroup = struct { name: S, family: S };
+pub const Parameter = struct { name: S, value: ?S, source: ?S, modifiable: bool };
+pub const GroupOptions = struct { name: ?S = null, marker: ?S = null, max_records: u16 = 100 };
+pub const ParameterOptions = struct { group: S, marker: ?S = null, max_records: u16 = 100 };
+pub fn describeCacheParameterGroups(c: *api.Client, a: A, options: GroupOptions) !Page(ParameterGroup) {
+    return fetch(ParameterGroup, c, a, .DescribeCacheParameterGroups, "CacheParameterGroup", .{ "CacheParameterGroupName", options.name }, options.max_records, options.marker);
+}
+/// Returns the Parameters collection, excluding node-type-specific settings.
+pub fn describeCacheParameters(c: *api.Client, a: A, options: ParameterOptions) !Page(Parameter) {
+    if (options.group.len == 0) return error.EmptyParameterGroup;
+    return fetch(Parameter, c, a, .DescribeCacheParameters, "Parameter", .{ "CacheParameterGroupName", options.group }, options.max_records, options.marker);
+}
+fn parseParameter(a: A, node: *const q.Element) !Parameter {
+    return .{ .name = try q.required(a, node, "ParameterName"), .value = try q.text(a, node, "ParameterValue"), .source = try q.text(a, node, "Source"), .modifiable = std.mem.eql(u8, try q.text(a, node, "IsModifiable") orelse "false", "true") };
+}
 fn checkSize(n: u16) !void {
     if (n < 20 or n > 100) return error.InvalidPageSize;
 }
@@ -39,7 +54,11 @@ fn fetch(comptime T: type, c: *api.Client, a: A, comptime op: api.Operation, com
     for (container.children) |entry| {
         if (entry != .element or !q.named(container, entry.element, tag)) continue;
         const node = entry.element;
-        if (T == Cluster) {
+        if (T == ParameterGroup) {
+            try items.append(a, .{ .name = try q.required(a, node, "CacheParameterGroupName"), .family = try q.required(a, node, "CacheParameterGroupFamily") });
+        } else if (T == Parameter) {
+            try items.append(a, try parseParameter(a, node));
+        } else if (T == Cluster) {
             try items.append(a, try parseCluster(a, node));
         } else if (T == ReplicationGroup) {
             try items.append(a, .{ .id = try q.required(a, node, "ReplicationGroupId"), .status = try q.required(a, node, "Status"), .description = try q.text(a, node, "Description") });
@@ -67,4 +86,14 @@ test "ElastiCache standalone clusters have no replication group" {
     const cluster = try parseCluster(a, node);
     try std.testing.expect(cluster.replication_group_id == null);
     try std.testing.expectEqualStrings("demo", cluster.id);
+}
+
+test "ElastiCache parameter metadata preserves modifiability" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const node = try q.root(a, "<Parameter><ParameterName>timeout</ParameterName><IsModifiable>true</IsModifiable></Parameter>", "Parameter");
+    const item = try parseParameter(a, node);
+    try std.testing.expect(item.modifiable);
+    try std.testing.expect(item.value == null);
 }

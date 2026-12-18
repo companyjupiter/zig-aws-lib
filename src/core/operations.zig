@@ -434,6 +434,8 @@ pub const Operation = enum {
     Scan,
     AssumeRole,
     GetCallerIdentity,
+    DescribeCacheParameters,
+    DescribeCacheParameterGroups,
     DescribeCacheClusters,
     DescribeReplicationGroups,
     DescribeCacheSubnetGroups,
@@ -1491,6 +1493,8 @@ const services = [_]Service{
         .name = "elasticache",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .DescribeCacheParameters, .retry = true },
+            .{ .id = .DescribeCacheParameterGroups, .retry = true },
             .{ .id = .DescribeCacheClusters, .retry = true },
             .{ .id = .DescribeReplicationGroups, .retry = true },
             .{ .id = .DescribeCacheSubnetGroups, .retry = true },

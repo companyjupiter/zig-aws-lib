@@ -99,6 +99,8 @@ def services(base, port, cli, env):
     env["FSX_SUBNET"] = first["SubnetId"]
     second = next(s for s in subnets if s["VpcId"] == first["VpcId"] and s["AvailabilityZone"] != first["AvailabilityZone"])
     network = {"VpcId": first["VpcId"], "SubnetIds": [first["SubnetId"], second["SubnetId"]]}
+    call("elasticache", "create-cache-parameter-group", "--cache-parameter-group-name", "zig-params",
+         "--cache-parameter-group-family", "redis7", "--description", "Demo")
     call("elasticache", "create-cache-subnet-group", "--cache-subnet-group-name", "zig-subnets",
          "--cache-subnet-group-description", "Demo subnets", "--subnet-ids", *network["SubnetIds"])
     call("elasticache", "create-replication-group", "--replication-group-id", "zig-demo",
