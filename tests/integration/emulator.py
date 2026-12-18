@@ -342,9 +342,9 @@ def services(base, port, cli, env):
     subprocess.run(command, cwd=base, env=env, check=True, timeout=300)
     path = base / "src/services/ssm/root.zig"
     code = path.read_text()
-    if code.count(".Name = name,") != 1:
+    if code.count(".Name = name, .WithDecryption = decrypt") != 1:
         sys.exit("Stale SSM mutation")
-    path.write_text(code.replace(".Name = name,", '.Name = "/app/missing",'))
+    path.write_text(code.replace(".Name = name, .WithDecryption = decrypt", '.Name = "/app/missing", .WithDecryption = decrypt'))
     result = subprocess.run(command, cwd=base, env={**env, "TEST_MUTANT": "ssm"},
                             capture_output=True, text=True, timeout=150)
     if result.returncode == 0 or "FAIL ssm-get-parameter Aws ParameterNotFound" not in result.stderr:

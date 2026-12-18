@@ -512,6 +512,7 @@ pub const @"ssm-delete-parameter" = @import("ssm/delete_parameter.zig");
 pub const @"ssm-describe-parameters" = @import("ssm/describe_parameters.zig");
 pub const @"ssm-list-parameter-tags" = @import("ssm/list_parameter_tags.zig");
 pub const @"ssm-get-parameters" = @import("ssm/get_parameters.zig");
+pub const @"ssm-get-parameter-history" = @import("ssm/get_parameter_history.zig");
 pub const @"ssm-get-parameter" = @import("ssm/get_parameter.zig");
 pub const @"ssm-get-parameters-by-path" = @import("ssm/get_parameters_by_path.zig");
 pub const @"sts-assume-role" = @import("sts/assume_role.zig");

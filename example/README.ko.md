@@ -1047,6 +1047,16 @@ cd ../kinesisvideo-demo
 zig build run
 ```
 
+### 기능 플래그 변경 이력 확인
+
+src/operation.zig의 name에 기존 파라미터 이름을 지정하세요. ssm:GetParameterHistory 권한으로 현재 값과 이전 값까지 조회할 수 있으므로 해당 파라미터에만 허용하세요. 앱은 복호화를 요청하지 않고 모든 페이지의 메타데이터만 출력합니다.
+
+```sh
+python3 example/new_app.py ssm/get_parameter_history ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1605,6 +1615,7 @@ zig build run
 | [ssm/describe_parameters.zig](ssm/describe_parameters.zig) | `zig build example-ssm-describe-parameters` |
 | [ssm/list_parameter_tags.zig](ssm/list_parameter_tags.zig) | `zig build example-ssm-list-parameter-tags` |
 | [ssm/get_parameters.zig](ssm/get_parameters.zig) | `zig build example-ssm-get-parameters` |
+| [ssm/get_parameter_history.zig](ssm/get_parameter_history.zig) | `zig build example-ssm-get-parameter-history` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

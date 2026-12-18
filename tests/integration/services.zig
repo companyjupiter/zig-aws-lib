@@ -895,6 +895,9 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "ssm-put-parameter").run(&client, a);
             const version = try ssm.putParameter(&client, a, .{ .Name = flag, .Value = "off", .Type = .String, .Overwrite = true });
             if (version != 2 or !eq(u8, try ssm.getParameter(&client, a, flag, false), "off")) return error.BadParameterUpdate;
+            const history = try ssm.getParameterHistory(&client, a, flag, .{});
+            if (history.Parameters.len != 2 or history.Parameters[0].Version + history.Parameters[1].Version != 3) return error.InvalidFlagHistory;
+            try @field(catalog, "ssm-get-parameter-history").run(&client, a);
             const endpoint = "/zig-demo/endpoint";
             const batch = try ssm.getParameters(&client, a, &.{ endpoint, flag }, false);
             if (batch.Parameters.len != 1 or !eq(u8, batch.Parameters[0].Name, flag) or !eq(u8, batch.Parameters[0].Value, "off") or batch.InvalidParameters.len != 1 or !eq(u8, batch.InvalidParameters[0], endpoint)) return error.BadParameterBatch;
