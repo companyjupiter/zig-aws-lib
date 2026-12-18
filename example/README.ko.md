@@ -1187,6 +1187,16 @@ cd ../hub-demo
 zig build run
 ```
 
+### IAM Access Analyzer 상태 확인
+
+access-analyzer:ListAnalyzers와 access-analyzer:GetAnalyzer 권한을 부여하고 AWS_REGION을 지정하세요. 각 분석기를 이름으로 조회하고 ARN이 일치하면 유형과 상태를 출력합니다. ACTIVE는 분석기가 활성 상태라는 뜻이며 발견 항목 수는 별도로 확인해야 합니다.
+
+```sh
+python3 example/new_app.py accessanalyzer/get_analyzer ../analyzer-demo
+cd ../analyzer-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1744,6 +1754,8 @@ zig build run
 | [securityhub/describe_hub.zig](securityhub/describe_hub.zig) | `zig build example-securityhub-describe-hub` |
 | [securityhub/describe_standards.zig](securityhub/describe_standards.zig) | `zig build example-securityhub-describe-standards` |
 | [securityhub/get_enabled_standards.zig](securityhub/get_enabled_standards.zig) | `zig build example-securityhub-get-enabled-standards` |
+| [accessanalyzer/list_analyzers.zig](accessanalyzer/list_analyzers.zig) | `zig build example-accessanalyzer-list-analyzers` |
+| [accessanalyzer/get_analyzer.zig](accessanalyzer/get_analyzer.zig) | `zig build example-accessanalyzer-get-analyzer` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

@@ -360,6 +360,8 @@ pub const Operation = enum {
     DescribeHub,
     GetEnabledStandards,
     DescribeStandards,
+    ListAnalyzers,
+    GetAnalyzer,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1388,6 +1390,14 @@ const services = [_]Service{
             .{ .id = .DescribeHub, .method = .GET, .retry = true },
             .{ .id = .GetEnabledStandards, .method = .POST, .retry = true },
             .{ .id = .DescribeStandards, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "access-analyzer",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListAnalyzers, .method = .GET, .retry = true },
+            .{ .id = .GetAnalyzer, .method = .GET, .retry = true },
         },
     },
     .{

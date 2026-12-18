@@ -572,6 +572,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "securityhub-describe-hub",
         "securityhub-describe-standards",
         "securityhub-get-enabled-standards",
+        "accessanalyzer-list-analyzers",
+        "accessanalyzer-get-analyzer",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",

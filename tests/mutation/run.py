@@ -99,6 +99,7 @@ CASES = [
     ("Macie discovery", "services/macie2/root", "and std.mem.eql", "or std.mem.eql"),
     ("Security Hub page sizes", "services/securityhub/root", "size > 100", "size >= 100"),
     ("Security Hub rejects", "services/securityhub/root", "pos.len == 0", "pos.len == 2"),
+    ("Access Analyzer names", "services/accessanalyzer/root", "name.len > 255", "name.len >= 255"),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),

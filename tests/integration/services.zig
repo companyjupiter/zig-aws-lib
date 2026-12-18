@@ -1193,6 +1193,12 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "securityhub-describe-hub").run(&client, a);
             try @field(catalog, "securityhub-describe-standards").run(&client, a);
             try @field(catalog, "securityhub-get-enabled-standards").run(&client, a);
+            const analyzers_page = try aws.accessanalyzer.listAnalyzers(&client, a, null);
+            if (analyzers_page.analyzers.len != 1) return error.ExpectedAnalyzer;
+            const analyzer_info = try aws.accessanalyzer.getAnalyzer(&client, a, analyzers_page.analyzers[0].name);
+            if (!eq(u8, analyzer_info.status, "ACTIVE") or !eq(u8, analyzer_info.type, "ACCOUNT")) return error.BadAnalyzer;
+            try @field(catalog, "accessanalyzer-list-analyzers").run(&client, a);
+            try @field(catalog, "accessanalyzer-get-analyzer").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
