@@ -313,6 +313,8 @@ pub const Operation = enum {
     GetRegionOptStatus,
     GetEnrollmentStatus,
     GetRecommendationSummaries,
+    DescribeSavingsPlans,
+    DescribeSavingsPlansOfferings,
     CreateBudget,
     DescribeBudget,
     DescribeBudgets,
@@ -1312,6 +1314,15 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .GetEnrollmentStatus, .retry = true },
             .{ .id = .GetRecommendationSummaries, .retry = true },
+        },
+    },
+    .{
+        .name = "savingsplans",
+        .protocol = .rest_json,
+        .endpoint = .{ .global = .{ .host = "savingsplans.amazonaws.com", .region = "us-east-1" } },
+        .operations = &.{
+            .{ .id = .DescribeSavingsPlans, .retry = true },
+            .{ .id = .DescribeSavingsPlansOfferings, .retry = true },
         },
     },
     .{

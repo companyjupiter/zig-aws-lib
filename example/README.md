@@ -1217,6 +1217,16 @@ cd ../computeoptimizer-demo
 zig build run
 ```
 
+### Match active Savings Plans to offerings
+
+Grant savingsplans:DescribeSavingsPlans and savingsplans:DescribeSavingsPlansOfferings. The app matches active contracts by offering ID and counts unmatched plans separately. It uses the commercial global endpoint and makes no purchases.
+
+```sh
+python3 example/new_app.py savingsplans/describe_savings_plans_offerings ../savingsplans-demo
+cd ../savingsplans-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1781,6 +1791,8 @@ zig build run
 | [resourceexplorer2/get_index.zig](resourceexplorer2/get_index.zig) | `zig build example-resourceexplorer2-get-index` |
 | [computeoptimizer/get_enrollment_status.zig](computeoptimizer/get_enrollment_status.zig) | `zig build example-computeoptimizer-get-enrollment-status` |
 | [computeoptimizer/get_recommendation_summaries.zig](computeoptimizer/get_recommendation_summaries.zig) | `zig build example-computeoptimizer-get-recommendation-summaries` |
+| [savingsplans/describe_savings_plans.zig](savingsplans/describe_savings_plans.zig) | `zig build example-savingsplans-describe-savings-plans` |
+| [savingsplans/describe_savings_plans_offerings.zig](savingsplans/describe_savings_plans_offerings.zig) | `zig build example-savingsplans-describe-savings-plans-offerings` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

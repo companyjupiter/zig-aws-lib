@@ -55,6 +55,7 @@ pub const globalaccelerator = @import("services/globalaccelerator/root.zig");
 pub const organizations = @import("services/organizations/root.zig");
 pub const account = @import("services/account/root.zig");
 pub const computeoptimizer = @import("services/computeoptimizer/root.zig");
+pub const savingsplans = @import("services/savingsplans/root.zig");
 pub const budgets = @import("services/budgets/root.zig");
 pub const codeconnections = @import("services/codeconnections/root.zig");
 pub const directoryservice = @import("services/directoryservice/root.zig");
@@ -201,6 +202,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = accessanalyzer;
     _ = resourceexplorer2;
     _ = computeoptimizer;
+    _ = savingsplans;
     _ = sns;
     _ = sqs;
     _ = ssm;
