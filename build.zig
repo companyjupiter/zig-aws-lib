@@ -501,6 +501,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "autoscaling-describe-scaling-activities",
         "elbv2-describe-load-balancers",
         "elbv2-describe-listeners",
+        "elbv2-describe-target-health",
         "elbv2-describe-target-groups",
         "redshift-describe-clusters",
         "redshift-describe-cluster-parameter-groups",

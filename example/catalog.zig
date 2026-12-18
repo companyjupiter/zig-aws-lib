@@ -440,6 +440,7 @@ pub const @"autoscaling-describe-policies" = @import("autoscaling/describe_polic
 pub const @"autoscaling-describe-scaling-activities" = @import("autoscaling/describe_scaling_activities.zig");
 pub const @"elbv2-describe-load-balancers" = @import("elbv2/describe_load_balancers.zig");
 pub const @"elbv2-describe-listeners" = @import("elbv2/describe_listeners.zig");
+pub const @"elbv2-describe-target-health" = @import("elbv2/describe_target_health.zig");
 pub const @"elbv2-describe-target-groups" = @import("elbv2/describe_target_groups.zig");
 pub const @"redshift-describe-clusters" = @import("redshift/describe_clusters.zig");
 pub const @"redshift-describe-cluster-parameter-groups" = @import("redshift/describe_cluster_parameter_groups.zig");
