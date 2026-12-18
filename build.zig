@@ -496,6 +496,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "appconfig-list-environments",
         "appconfig-list-configuration-profiles",
         "autoscaling-describe-auto-scaling-groups",
+        "autoscaling-describe-scheduled-actions",
         "autoscaling-describe-policies",
         "autoscaling-describe-scaling-activities",
         "elbv2-describe-load-balancers",

@@ -817,6 +817,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### Review Auto Scaling schedules
+
+Compare current desired capacity with scheduled changes for each group. Only configured limits are printed. Grant autoscaling:DescribeAutoScalingGroups and autoscaling:DescribeScheduledActions.
+
+```sh
+python3 example/new_app.py autoscaling/describe_scheduled_actions ../autoscaling-demo
+cd ../autoscaling-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1298,6 +1308,7 @@ zig build run
 | [appconfig/list_environments.zig](appconfig/list_environments.zig) | `zig build example-appconfig-list-environments` |
 | [appconfig/list_configuration_profiles.zig](appconfig/list_configuration_profiles.zig) | `zig build example-appconfig-list-configuration-profiles` |
 | [autoscaling/describe_auto_scaling_groups.zig](autoscaling/describe_auto_scaling_groups.zig) | `zig build example-autoscaling-describe-auto-scaling-groups` |
+| [autoscaling/describe_scheduled_actions.zig](autoscaling/describe_scheduled_actions.zig) | `zig build example-autoscaling-describe-scheduled-actions` |
 | [autoscaling/describe_policies.zig](autoscaling/describe_policies.zig) | `zig build example-autoscaling-describe-policies` |
 | [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
 | [elbv2/describe_load_balancers.zig](elbv2/describe_load_balancers.zig) | `zig build example-elbv2-describe-load-balancers` |

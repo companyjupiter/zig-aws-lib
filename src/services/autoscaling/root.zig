@@ -7,6 +7,24 @@ pub fn Page(comptime T: type) type {
     return struct { items: []const T, next_token: ?S };
 }
 
+pub const ScheduledAction = struct {
+    group: S,
+    name: S,
+    start_time: ?S,
+    end_time: ?S,
+    recurrence: ?S,
+    time_zone: ?S,
+    min_size: ?u32,
+    max_size: ?u32,
+    desired: ?u32,
+};
+pub fn describeScheduledActions(c: *api.Client, a: A, name: ?S, token: ?S) !Page(ScheduledAction) {
+    return fetch(ScheduledAction, c, a, .DescribeScheduledActions, "ScheduledUpdateGroupActions", name, token);
+}
+fn capacity(a: A, item: *const q.Element, field: S) !?u32 {
+    const value = try q.text(a, item, field) orelse return null;
+    return try std.fmt.parseInt(u32, value, 10);
+}
 pub const Group = struct { name: S, min_size: u32, max_size: u32, desired: u32 };
 pub const Policy = struct { name: S, kind: ?S };
 pub const Activity = struct { id: S, status: S };
@@ -31,7 +49,19 @@ fn parse(comptime T: type, a: A, result: *const q.Element, comptime container: S
     for (set.children) |entry| {
         if (entry != .element or !q.named(set, entry.element, "member")) continue;
         const item = entry.element;
-        if (T == Group) {
+        if (T == ScheduledAction) {
+            try out.append(a, .{
+                .group = try q.required(a, item, "AutoScalingGroupName"),
+                .name = try q.required(a, item, "ScheduledActionName"),
+                .start_time = try q.text(a, item, "StartTime"),
+                .end_time = try q.text(a, item, "EndTime"),
+                .recurrence = try q.text(a, item, "Recurrence"),
+                .time_zone = try q.text(a, item, "TimeZone"),
+                .min_size = try capacity(a, item, "MinSize"),
+                .max_size = try capacity(a, item, "MaxSize"),
+                .desired = try capacity(a, item, "DesiredCapacity"),
+            });
+        } else if (T == Group) {
             try out.append(a, .{ .name = try q.required(a, item, "AutoScalingGroupName"), .min_size = try std.fmt.parseInt(u32, try q.required(a, item, "MinSize"), 10), .max_size = try std.fmt.parseInt(u32, try q.required(a, item, "MaxSize"), 10), .desired = try std.fmt.parseInt(u32, try q.required(a, item, "DesiredCapacity"), 10) });
         } else if (T == Policy) {
             try out.append(a, .{ .name = try q.required(a, item, "PolicyName"), .kind = try q.text(a, item, "PolicyType") });
@@ -49,4 +79,15 @@ test "Auto Scaling activities preserve status and reject repeated cursors" {
     const page = try parse(Activity, a, root, "Activities", null);
     try std.testing.expectEqualStrings("Successful", page.items[0].status);
     try std.testing.expectError(error.InvalidNextToken, parse(Activity, a, root, "Activities", "x"));
+}
+
+test "Auto Scaling schedules distinguish zero from an omitted capacity" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try q.root(a, "<r><ScheduledUpdateGroupActions><member><AutoScalingGroupName>demo</AutoScalingGroupName><ScheduledActionName>stop</ScheduledActionName><DesiredCapacity>0</DesiredCapacity></member></ScheduledUpdateGroupActions></r>", "r");
+    const page = try parse(ScheduledAction, a, root, "ScheduledUpdateGroupActions", null);
+    try std.testing.expectEqual(1, page.items.len);
+    try std.testing.expect(page.items[0].desired == 0);
+    try std.testing.expect(page.items[0].min_size == null);
 }

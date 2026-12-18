@@ -435,6 +435,7 @@ pub const @"appconfig-list-applications" = @import("appconfig/list_applications.
 pub const @"appconfig-list-environments" = @import("appconfig/list_environments.zig");
 pub const @"appconfig-list-configuration-profiles" = @import("appconfig/list_configuration_profiles.zig");
 pub const @"autoscaling-describe-auto-scaling-groups" = @import("autoscaling/describe_auto_scaling_groups.zig");
+pub const @"autoscaling-describe-scheduled-actions" = @import("autoscaling/describe_scheduled_actions.zig");
 pub const @"autoscaling-describe-policies" = @import("autoscaling/describe_policies.zig");
 pub const @"autoscaling-describe-scaling-activities" = @import("autoscaling/describe_scaling_activities.zig");
 pub const @"elbv2-describe-load-balancers" = @import("elbv2/describe_load_balancers.zig");
