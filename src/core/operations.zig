@@ -308,6 +308,9 @@ pub const Operation = enum {
     ListAccelerators,
     DeleteAccelerator,
     DescribeOrganization,
+    GetAccountInformation,
+    ListRegions,
+    GetRegionOptStatus,
     CreateBudget,
     DescribeBudget,
     DescribeBudgets,
@@ -1276,6 +1279,16 @@ const services = [_]Service{
         .protocol = .{ .json11 = "AWSOrganizationsV20161128" },
         .endpoint = .{ .global = .{ .host = "organizations.us-east-1.amazonaws.com", .region = "us-east-1" } },
         .operations = &.{.{ .id = .DescribeOrganization, .retry = true }},
+    },
+    .{
+        .name = "account",
+        .protocol = .rest_json,
+        .endpoint = .{ .global = .{ .host = "account.us-east-1.amazonaws.com", .region = "us-east-1" } },
+        .operations = &.{
+            .{ .id = .GetAccountInformation, .retry = true },
+            .{ .id = .ListRegions, .retry = true },
+            .{ .id = .GetRegionOptStatus, .retry = true },
+        },
     },
     .{
         .name = "budgets",

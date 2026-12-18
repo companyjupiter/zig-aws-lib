@@ -1137,6 +1137,16 @@ cd ../org-demo
 zig build run
 ```
 
+### 현재 계정의 활성 리전 확인
+
+상용 AWS 계정에서 account:GetAccountInformation과 account:ListRegions 권한을 부여하세요. 계정 상태와 전체 페이지의 활성 리전 수를 출력하며 변경 진행 중인 리전은 집계에서 제외합니다. 단일 리전 예제에는 account:GetRegionOptStatus 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py account/list_regions ../account-demo
+cd ../account-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1682,6 +1692,9 @@ zig build run
 | [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
 | [organizations/describe_organization.zig](organizations/describe_organization.zig) | `zig build example-organizations-describe-organization` |
+| [account/get_account_information.zig](account/get_account_information.zig) | `zig build example-account-get-account-information` |
+| [account/get_region_opt_status.zig](account/get_region_opt_status.zig) | `zig build example-account-get-region-opt-status` |
+| [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
