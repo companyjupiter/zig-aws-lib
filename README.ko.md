@@ -166,7 +166,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [elasticache](src/services/elasticache/root.zig) | 파라미터 그룹 및 공통 설정 조회. 캐시 클러스터·복제 그룹·서브넷 그룹 페이지 조회 |
 | [cloudformation](src/services/cloudformation/root.zig) | 스택 리소스별 상세 상태 및 사유 확인. 스택·리소스·배포 이벤트 페이지 조회 |
 | [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | 애플리케이션·버전·배포 환경 조회 |
-| [ses](src/services/ses/root.zig) | 템플릿 생성·조회·목록·삭제와 리전별 전송 한도 조회 |
+| [ses](src/services/ses/root.zig) | 이메일 발송 없이 발신자 인증 상태 확인. 템플릿 생성·조회·목록·삭제와 리전별 전송 한도 조회 |
 | [route53](src/services/route53/root.zig) | 호스팅 영역·레코드·별칭 대상 조회 및 복합 커서 페이지 처리 |
 | [cloudfront](src/services/cloudfront/root.zig) | 배포와 기본 캐시 동작 및 캐시 정책 조회 |
 | [apigatewayv2](src/services/apigatewayv2/root.zig) | HTTP·WebSocket API와 라우트·스테이지 조회 |

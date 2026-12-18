@@ -4,6 +4,42 @@ const api = @import("../../core/client.zig");
 const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const Identities = struct { items: []const S, next_token: ?S };
+pub const Verification = struct { identity: S, status: S };
+pub fn listIdentities(c: *api.Client, a: A, options: Options) !Identities {
+    if (options.max_items == 0 or options.max_items > 1000) return error.InvalidPageSize;
+    const doc = try q.send(c, a, .ListIdentities, &.{ .{ "MaxItems", try std.fmt.allocPrint(a, "{d}", .{options.max_items}) }, .{ "NextToken", options.next_token } });
+    const result = try q.child(doc, "ListIdentitiesResult");
+    const next = try q.text(a, result, "NextToken");
+    if (next) |token| if (token.len == 0 or std.mem.eql(u8, token, options.next_token orelse "")) return error.InvalidNextToken;
+    const list = try q.child(result, "Identities");
+    var items: std.ArrayList(S) = .empty;
+    for (list.children) |entry| {
+        if (entry != .element or !q.named(list, entry.element, "member")) continue;
+        try items.append(a, try entry.element.text(a));
+    }
+    return .{ .items = items.items, .next_token = next };
+}
+fn checkIdentityCount(count: usize) !void {
+    if (count == 0 or count > 100) return error.InvalidIdentityCount;
+}
+/// Results are keyed by identity. Verification tokens are intentionally omitted.
+pub fn getIdentityVerificationAttributes(c: *api.Client, a: A, identities: []const S) ![]const Verification {
+    try checkIdentityCount(identities.len);
+    var fields: [100]q.Field = undefined;
+    for (identities, 1..) |identity, i| {
+        fields[i - 1] = .{ try std.fmt.allocPrint(a, "Identities.member.{d}", .{i}), identity };
+    }
+    const doc = try q.send(c, a, .GetIdentityVerificationAttributes, fields[0..identities.len]);
+    const result = try q.child(doc, "GetIdentityVerificationAttributesResult");
+    const map = try q.child(result, "VerificationAttributes");
+    var items: std.ArrayList(Verification) = .empty;
+    for (map.children) |entry| {
+        if (entry != .element or !q.named(map, entry.element, "entry")) continue;
+        try items.append(a, .{ .identity = try q.required(a, entry.element, "key"), .status = try q.required(a, try q.child(entry.element, "value"), "VerificationStatus") });
+    }
+    return items.items;
+}
 pub const Template = struct { name: S, subject: ?S = null, text: ?S = null, html: ?S = null };
 pub const Metadata = struct { name: S, created_at: ?S };
 pub const Options = struct { next_token: ?S = null, max_items: u16 = 10 };
@@ -67,4 +103,10 @@ test "SES template pages accept 1 through 100" {
     try checkSize(100);
     try std.testing.expectError(error.InvalidPageSize, checkSize(0));
     try std.testing.expectError(error.InvalidPageSize, checkSize(101));
+}
+
+test "SES verification accepts up to 100 identities" {
+    try checkIdentityCount(100);
+    try std.testing.expectError(error.InvalidIdentityCount, checkIdentityCount(101));
+    try std.testing.expectError(error.InvalidIdentityCount, checkIdentityCount(0));
 }

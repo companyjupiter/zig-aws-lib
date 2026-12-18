@@ -102,6 +102,7 @@ CASES = [
     ("Lambda aliases", "services/lambda/root", "alias.len > 128", "alias.len >= 128"),
     ("Lambda alias pagination", "services/lambda/root", "FunctionVersion={s}&{s}", "Version={s}&{s}"),
     ("SES uses", "core/operations", '.regional = "email"', '.regional = "ses"'),
+    ("SES verification", "services/ses/root", "count > 100", "count >= 100"),
     ('SES template bodies', 'services/ses/root', 'input.text == null and input.html == null', 'input.text == null or input.html == null'),
     ('SES template pages', 'services/ses/root', 'size > 100', 'size >= 100'),
     ("CloudWatch action targets", "services/cloudwatch/root", "targets.len > 100", "targets.len >= 100"),

@@ -847,6 +847,16 @@ cd ../cloudformation-demo
 zig build run
 ```
 
+### Audit SES identities
+
+Grant ses:ListIdentities and ses:GetIdentityVerificationAttributes. The app reports counts per region without printing addresses or verification tokens.
+
+```sh
+python3 example/new_app.py ses/get_identity_verification_attributes ../ses-demo
+cd ../ses-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1278,6 +1288,8 @@ zig build run
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
 | [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |
+| [ses/list_identities.zig](ses/list_identities.zig) | `zig build example-ses-list-identities` |
+| [ses/get_identity_verification_attributes.zig](ses/get_identity_verification_attributes.zig) | `zig build example-ses-get-identity-verification-attributes` |
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
