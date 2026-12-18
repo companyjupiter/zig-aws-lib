@@ -1200,6 +1200,12 @@ pub fn main(init: std.process.Init) !void {
             const registry = try schemas.describeRegistry(&client, a, "zig-demo");
             const definitions = try schemas.listSchemas(&client, a, registry.RegistryName, null);
             if (definitions.Schemas.len != 1 or !eq(u8, definitions.Schemas[0].SchemaName, "Order") or definitions.Schemas[0].VersionCount != 1) return error.WrongSchema;
+            const revisions = try schemas.listSchemaVersions(&client, a, registry.RegistryName, "Order", null);
+            if (revisions.SchemaVersions.len != 1) return error.MissingRevision;
+            const definition = try schemas.describeSchema(&client, a, registry.RegistryName, "Order", revisions.SchemaVersions[0].SchemaVersion);
+            if (!eq(u8, definition.Type, "JSONSchemaDraft4") or !eq(u8, definition.SchemaVersion, "1") or definition.Content.len == 0) return error.BadDefinition;
+            try @field(catalog, "schemas-describe-schema").run(&client, a);
+            std.debug.print("PASS EventBridge version details\n", .{});
             try @field(catalog, "schemas-list-registries").run(&client, a);
             std.debug.print("PASS EventBridge registry and schema versions\n", .{});
         }

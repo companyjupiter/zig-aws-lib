@@ -175,7 +175,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [backup](src/services/backup/root.zig) | AWS Backup 저장소와 잠금 상태·복구 지점 조회 |
 | [efs](src/services/efs/root.zig) | EFS 사용량과 마운트 대상·액세스 포인트 조회 |
 | [scheduler](src/services/scheduler/root.zig) | 일정별 실행 시간과 대상 조회. EventBridge Scheduler 그룹과 일정 상태 조회 |
-| [schemas](src/services/schemas/root.zig) | EventBridge 스키마 레지스트리와 버전 수 조회 |
+| [schemas](src/services/schemas/root.zig) | 스키마 버전 및 정의 조회. EventBridge 스키마 레지스트리와 버전 수 조회 |
 | [iot](src/services/iot/root.zig) | IoT Core 등록 기기와 연결된 인증 주체 수 조회 |
 | [xray](src/services/xray/root.zig) | X-Ray 그룹별 인사이트 알림과 샘플링 규칙 조회 |
 | [resourcegroups](src/services/resourcegroups/root.zig) | 그룹별 리소스 유형과 수량 조회 |

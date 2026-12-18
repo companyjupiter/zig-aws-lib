@@ -68,6 +68,7 @@ CASES = [
     ("ECR private image pages", "services/ecr/root", "limit > 1000", "limit >= 1000"),
     ("IoT device paths", "services/iot/root", '"_:-"', '"_:-/"'),
     ("IoT pagination", "services/iot/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
+    ("EventBridge version paths", "services/schemas/root", "sig.escape(a, name, false)", "sig.escape(a, name, true)"),
     ("EventBridge registry paths", "services/schemas/root", '"_.-"', '"_.-/"'),
     ("EventBridge schema pagination", "services/schemas/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("Scheduler detail", "services/scheduler/root", '"groupName={s}"', '"ScheduleGroup={s}"'),

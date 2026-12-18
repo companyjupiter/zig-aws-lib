@@ -5,6 +5,21 @@ const sig = @import("../../core/sigv4.zig");
 const json = @import("../../protocol/json.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const SchemaVersion = struct { SchemaVersion: S, Type: S, SchemaArn: ?S = null, SchemaName: ?S = null };
+pub const Versions = struct { SchemaVersions: []const SchemaVersion = &.{}, NextToken: ?S = null };
+pub const Definition = struct { SchemaName: S, SchemaVersion: S, Type: S, Content: S, Description: ?S = null, VersionCreatedDate: ?S = null, SchemaArn: ?S = null };
+fn schemaPath(a: A, registry: S, name: S, suffix: S) !S {
+    if (name.len == 0 or std.mem.eql(u8, name, ".") or std.mem.eql(u8, name, "..")) return error.InvalidSchemaName;
+    return std.mem.concat(a, u8, &.{ try registryPath(a, registry, "/schemas/name/"), try sig.escape(a, name, false), suffix });
+}
+pub fn listSchemaVersions(c: *api.Client, a: A, registry: S, name: S, token: ?S) !Versions {
+    return list(c, a, .ListSchemaVersions, Versions, try schemaPath(a, registry, name, "/versions"), token);
+}
+/// A null version requests the latest definition.
+pub fn describeSchema(c: *api.Client, a: A, registry: S, name: S, version: ?S) !Definition {
+    const query = if (version) |v| try std.fmt.allocPrint(a, "schemaVersion={s}", .{try sig.escape(a, v, false)}) else "";
+    return read(c, a, .DescribeSchema, Definition, try schemaPath(a, registry, name, ""), query);
+}
 pub const Registry = struct { RegistryName: S, RegistryArn: S, Description: ?S = null };
 pub const Registries = struct { Registries: []const Registry = &.{}, NextToken: ?S = null };
 pub const Schemas = struct { Schemas: []const struct { SchemaName: S, SchemaArn: ?S = null, VersionCount: ?u64 = null } = &.{}, NextToken: ?S = null };
@@ -46,4 +61,12 @@ test "EventBridge schema pagination escapes tokens" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     try std.testing.expectEqualStrings("nextToken=a%2Fb", try pageQuery(arena.allocator(), "a/b"));
+}
+
+test "EventBridge version paths encode schema names" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("/v1/registries/name/demo/schemas/name/a%2Fb/versions", try schemaPath(a, "demo", "a/b", "/versions"));
+    try std.testing.expectError(error.InvalidSchemaName, schemaPath(a, "demo", "..", ""));
 }

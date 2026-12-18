@@ -490,6 +490,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "scheduler-list-schedules",
         "schemas-list-registries",
         "schemas-describe-registry",
+        "schemas-list-schema-versions",
+        "schemas-describe-schema",
         "schemas-list-schemas",
         "iot-list-things",
         "iot-describe-thing",

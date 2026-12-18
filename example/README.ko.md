@@ -947,6 +947,16 @@ cd ../scheduler-demo
 zig build run
 ```
 
+### EventBridge 스키마 버전 확인
+
+src/operation.zig에서 registry를 지정하세요. 버전별 정의를 조회하고 본문을 제외한 형식과 바이트 수를 표시합니다. schemas:ListSchemas, schemas:ListSchemaVersions, schemas:DescribeSchema 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py schemas/describe_schema ../schemas-demo
+cd ../schemas-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1422,6 +1432,8 @@ zig build run
 | [scheduler/list_schedules.zig](scheduler/list_schedules.zig) | `zig build example-scheduler-list-schedules` |
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |
+| [schemas/list_schema_versions.zig](schemas/list_schema_versions.zig) | `zig build example-schemas-list-schema-versions` |
+| [schemas/describe_schema.zig](schemas/describe_schema.zig) | `zig build example-schemas-describe-schema` |
 | [schemas/list_schemas.zig](schemas/list_schemas.zig) | `zig build example-schemas-list-schemas` |
 | [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
 | [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |
