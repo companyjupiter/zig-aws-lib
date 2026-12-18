@@ -1389,6 +1389,21 @@ pub fn main(init: std.process.Init) !void {
             if (zones.len == 0 or !eq(u8, zones[0].region, client.region) or zones[0].id.len == 0) return error.InvalidZones;
             try @field(catalog, "ec2-describe-regions").run(&client, a);
             try @field(catalog, "ec2-describe-availability-zones").run(&client, a);
+            const gateways = try aws.ec2.describeInternetGateways(&client, a, .{});
+            const routing = try aws.ec2.describeRouteTables(&client, a, .{});
+            var matched_default = false;
+            for (routing.tables) |table| for (table.routes) |route| {
+                if (!eq(u8, route.ipv4 orelse "", "0.0.0.0/0")) continue;
+                for (gateways.gateways) |gw| {
+                    if (!eq(u8, gw.id, route.gateway_id orelse "")) continue;
+                    for (gw.attachments) |link| {
+                        if (eq(u8, link.vpc_id, table.vpc_id)) matched_default = true;
+                    }
+                }
+            };
+            if (!matched_default) return error.MissingDefaultGateway;
+            try @field(catalog, "ec2-describe-internet-gateways").run(&client, a);
+            try @field(catalog, "ec2-describe-route-tables").run(&client, a);
             try @field(catalog, "ec2-describe-vpcs").run(&client, a);
             std.debug.print("PASS EC2 VPC and subnet capacity\n", .{});
         }
