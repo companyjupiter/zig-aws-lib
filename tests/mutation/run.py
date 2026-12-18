@@ -111,6 +111,8 @@ CASES = [
     ('CloudFormation pending', 'services/cloudformation/root', 'q.text(a, node, "PhysicalResourceId")', 'q.text(a, node, "LogicalResourceId")'),
     ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),
     ('ElastiCache standalone', 'services/elasticache/root', 'q.text(a, node, "ReplicationGroupId")', 'q.text(a, node, "CacheClusterId")'),
+    ("Redshift page sizes", "services/redshift/root", "n < 20", "n <= 20"),
+    ("Redshift markers", "services/redshift/root", "token.len == 0", "token.len == 1"),
     ("RDS page limits", "services/rds/root", "n < 20", "n <= 20"),
     ("RDS pagination", "services/rds/root", 'previous orelse ""', 'previous orelse token'),
 

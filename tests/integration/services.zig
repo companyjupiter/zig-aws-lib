@@ -930,6 +930,15 @@ pub fn main(init: std.process.Init) !void {
             std.debug.print("PASS DynamoDB on-demand orders table lifecycle\n", .{});
         }
         {
+            const rs = aws.redshift;
+            const warehouses = try rs.describeClusters(&client, a, .{ .name = "zig-demo" });
+            if (warehouses.items.len != 1 or !eq(u8, warehouses.items[0].node_type, "dc2.large")) return error.BadWarehouse;
+            const networks = try rs.describeClusterSubnetGroups(&client, a, .{ .name = warehouses.items[0].subnet_group orelse return error.NoSubnetGroup });
+            if (networks.items.len != 1 or networks.items[0].vpc_id == null) return error.MissingWarehouseVpc;
+            const families = try rs.describeClusterParameterGroups(&client, a, .{});
+            if (families.items.len == 0) return error.MissingParameterFamily;
+            try @field(catalog, "redshift-describe-clusters").run(&client, a);
+            std.debug.print("PASS Redshift inventory\n", .{});
             const rds = aws.rds;
             const dbs = try rds.describeDBInstances(&client, a, .{ .instance_id = "zig-demo" });
             if (dbs.items.len != 1 or !eq(u8, dbs.items[0].id, "zig-demo") or !eq(u8, dbs.items[0].engine, "postgres")) return error.BadDatabase;
