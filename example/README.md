@@ -1157,6 +1157,16 @@ cd ../polly-demo
 zig build run
 ```
 
+### Check GuardDuty in the selected region
+
+Grant guardduty:ListDetectors and guardduty:GetDetector. Set AWS_REGION to the region to check. The app looks up each detector and reports status and publishing frequency. An empty list is reported separately from a disabled detector.
+
+```sh
+python3 example/new_app.py guardduty/get_detector ../guard-demo
+cd ../guard-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1707,6 +1717,8 @@ zig build run
 | [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
 | [polly/describe_voices.zig](polly/describe_voices.zig) | `zig build example-polly-describe-voices` |
 | [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
+| [guardduty/list_detectors.zig](guardduty/list_detectors.zig) | `zig build example-guardduty-list-detectors` |
+| [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

@@ -565,6 +565,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "account-list-regions",
         "polly-describe-voices",
         "polly-list-lexicons",
+        "guardduty-list-detectors",
+        "guardduty-get-detector",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",

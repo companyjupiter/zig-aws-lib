@@ -353,6 +353,8 @@ pub const Operation = enum {
     DescribeConfiguration,
     DescribeVoices,
     ListLexicons,
+    ListDetectors,
+    GetDetector,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1356,6 +1358,14 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .DescribeVoices, .method = .GET, .retry = true },
             .{ .id = .ListLexicons, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "guardduty",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListDetectors, .method = .GET, .retry = true },
+            .{ .id = .GetDetector, .method = .GET, .retry = true },
         },
     },
     .{

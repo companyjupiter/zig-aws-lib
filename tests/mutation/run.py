@@ -94,6 +94,8 @@ CASES = [
     ("Organizations compares", "services/organizations/root", "self.MasterAccountId, account", "account, self.Id"),
     ("Account region pages", "services/account/root", "size > 50", "size >= 50"),
     ("Polly signs", "services/polly/root", '"&NextToken="', '"NextToken="'),
+    ("GuardDuty caps", "services/guardduty/root", "options.maxResults > 50", "options.maxResults >= 50"),
+    ("GuardDuty detector IDs", "services/guardduty/root", "id.len == 0", "id.len == 301"),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
