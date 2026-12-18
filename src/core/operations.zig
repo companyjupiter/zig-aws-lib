@@ -357,6 +357,9 @@ pub const Operation = enum {
     GetDetector,
     GetMacieSession,
     GetAutomatedDiscoveryConfiguration,
+    DescribeHub,
+    GetEnabledStandards,
+    DescribeStandards,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1376,6 +1379,15 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .GetMacieSession, .method = .GET, .retry = true },
             .{ .id = .GetAutomatedDiscoveryConfiguration, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "securityhub",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .DescribeHub, .method = .GET, .retry = true },
+            .{ .id = .GetEnabledStandards, .method = .POST, .retry = true },
+            .{ .id = .DescribeStandards, .method = .GET, .retry = true },
         },
     },
     .{

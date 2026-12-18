@@ -78,6 +78,7 @@ pub const kafka = @import("services/kafka/root.zig");
 pub const polly = @import("services/polly/root.zig");
 pub const guardduty = @import("services/guardduty/root.zig");
 pub const macie2 = @import("services/macie2/root.zig");
+pub const securityhub = @import("services/securityhub/root.zig");
 pub const apigateway = @import("services/apigateway/root.zig");
 pub const apigatewayv2 = @import("services/apigatewayv2/root.zig");
 pub const opensearch = @import("services/opensearch/root.zig");
@@ -193,6 +194,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = polly;
     _ = guardduty;
     _ = macie2;
+    _ = securityhub;
     _ = sns;
     _ = sqs;
     _ = ssm;

@@ -131,6 +131,7 @@ def services(base, port, cli, env):
     call("codeartifact", "create-repository", "--domain", "zig-demo", "--repository", "packages",
          "--upstreams", "repositoryName=shared")
     call("macie2", "enable-macie")
+    call("securityhub", "enable-security-hub")
     call("guardduty", "create-detector", "--enable")
     call("kafka", "create-configuration", "--name", "zig-demo", "--kafka-versions", "3.6.0",
          "--server-properties", "YXV0by5jcmVhdGUudG9waWNzLmVuYWJsZT1mYWxzZQ==")
