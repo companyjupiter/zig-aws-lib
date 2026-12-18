@@ -29,6 +29,11 @@ pub const SubnetGroup = struct { name: S, vpc_id: S, status: S, subnet_ids: []co
 pub fn describeDBSubnetGroups(c: *api.Client, a: A, options: GroupOptions) !Page(SubnetGroup) {
     return fetch(SubnetGroup, c, a, .DescribeDBSubnetGroups, "DBSubnetGroup", options.name, options.max_records, options.marker);
 }
+pub const EngineVersion = struct { engine: S, version: S, family: S, status: ?S };
+pub const EngineOptions = struct { engine: ?S = null, marker: ?S = null, max_records: u16 = 100 };
+pub fn describeDBEngineVersions(c: *api.Client, a: A, options: EngineOptions) !Page(EngineVersion) {
+    return fetch(EngineVersion, c, a, .DescribeDBEngineVersions, "DBEngineVersion", options.engine, options.max_records, options.marker);
+}
 pub const ParameterGroup = struct { name: S, family: S };
 pub const Parameter = struct { name: S, value: ?S, source: ?S, apply_type: ?S };
 pub const GroupOptions = struct { name: ?S = null, marker: ?S = null, max_records: u16 = 100 };
@@ -54,7 +59,7 @@ fn checkSize(n: u16) !void {
 fn fetch(comptime T: type, c: *api.Client, a: A, comptime op: api.Operation, comptime tag: S, id: ?S, size: u16, marker: ?S) !Page(T) {
     try checkSize(size);
     const root = try q.send(c, a, op, &.{
-        .{ if (T == SubnetGroup) "DBSubnetGroupName" else if (T == ParameterGroup) "DBParameterGroupName" else if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
+        .{ if (T == EngineVersion) "Engine" else if (T == SubnetGroup) "DBSubnetGroupName" else if (T == ParameterGroup) "DBParameterGroupName" else if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
         .{ "MaxRecords", try std.fmt.allocPrint(a, "{d}", .{size}) },
         .{ "Marker", marker },
     });
@@ -68,7 +73,9 @@ fn parse(comptime T: type, a: A, result: *const q.Element, comptime tag: S, prev
     for (container.children) |entry| {
         if (entry != .element or !q.named(container, entry.element, tag)) continue;
         const node = entry.element;
-        if (T == SubnetGroup) {
+        if (T == EngineVersion) {
+            try items.append(a, .{ .engine = try q.required(a, node, "Engine"), .version = try q.required(a, node, "EngineVersion"), .family = try q.required(a, node, "DBParameterGroupFamily"), .status = try q.text(a, node, "Status") });
+        } else if (T == SubnetGroup) {
             var ids: std.ArrayList(S) = .empty;
             if (try q.optional(node, "Subnets")) |members| {
                 for (members.children) |member| {
@@ -132,4 +139,15 @@ test "RDS subnet groups preserve member identifiers" {
     const page = try parse(SubnetGroup, a, result, "DBSubnetGroup", null);
     try std.testing.expectEqualStrings("subnet-a", page.items[0].subnet_ids[0]);
     try std.testing.expectEqualStrings("vpc-a", page.items[0].vpc_id);
+}
+
+test "RDS engine versions distinguish minor releases from family" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const result = try q.root(a, "<r><DBEngineVersions><DBEngineVersion><Engine>postgres</Engine><EngineVersion>16.5</EngineVersion><DBParameterGroupFamily>postgres16</DBParameterGroupFamily></DBEngineVersion></DBEngineVersions></r>", "r");
+    const page = try parse(EngineVersion, a, result, "DBEngineVersion", null);
+    try std.testing.expectEqualStrings("16.5", page.items[0].version);
+    try std.testing.expectEqualStrings("postgres16", page.items[0].family);
+    try std.testing.expect(page.items[0].status == null);
 }

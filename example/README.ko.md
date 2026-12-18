@@ -1117,6 +1117,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### PostgreSQL 버전별 파라미터 그룹 찾기
+
+rds:DescribeDBEngineVersions와 rds:DescribeDBParameterGroups 권한이 필요합니다. src/operation.zig에서 engine을 지정하면 모든 페이지에서 버전별 패밀리와 일치하는 기존 그룹 수를 집계합니다. 개별 설정이나 업그레이드 가능 여부는 별도 확인이 필요합니다.
+
+```sh
+python3 example/new_app.py rds/describe_db_engine_versions ../rds-demo
+cd ../rds-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1549,6 +1559,7 @@ zig build run
 | [rds/describe_db_parameter_groups.zig](rds/describe_db_parameter_groups.zig) | `zig build example-rds-describe-db-parameter-groups` |
 | [rds/describe_db_parameters.zig](rds/describe_db_parameters.zig) | `zig build example-rds-describe-db-parameters` |
 | [rds/describe_db_subnet_groups.zig](rds/describe_db_subnet_groups.zig) | `zig build example-rds-describe-db-subnet-groups` |
+| [rds/describe_db_engine_versions.zig](rds/describe_db_engine_versions.zig) | `zig build example-rds-describe-db-engine-versions` |
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |
