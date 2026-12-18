@@ -111,6 +111,7 @@ CASES = [
     ('Beanstalk environment', 'services/elasticbeanstalk/root', 'q.text(a, node, "VersionLabel")', 'q.text(a, node, "EnvironmentName")'),
     ("SNS subscriptions", "services/sns/root", '!std.mem.startsWith(u8, endpoint, "arn:")', 'std.mem.startsWith(u8, endpoint, "arn:")'),
     ("CloudFormation and AppStream", "core/operations", '.CloudFormationDescribeStacks, .action = "DescribeStacks"', '.CloudFormationDescribeStacks, .action = "ListStacks"'),
+    ("CloudFormation resource detail", "services/cloudformation/root", '"ResourceStatusReason"', '"ResourceStatus"'),
     ('CloudFormation pending', 'services/cloudformation/root', 'q.text(a, node, "PhysicalResourceId")', 'q.text(a, node, "LogicalResourceId")'),
     ("ElastiCache parameter metadata", "services/elasticache/root", '"IsModifiable"', '"IsMutable"'),
     ('ElastiCache page', 'services/elasticache/root', 'n > 100', 'n >= 100'),

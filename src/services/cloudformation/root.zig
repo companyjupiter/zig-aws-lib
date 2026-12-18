@@ -4,6 +4,17 @@ const api = @import("../../core/client.zig");
 const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const ResourceDetail = struct { resource: Resource, last_updated: S, reason: ?S };
+fn parseDetail(a: A, node: *const q.Element) !ResourceDetail {
+    return .{ .resource = try parseResource(a, node), .last_updated = try q.required(a, node, "LastUpdatedTimestamp"), .reason = try q.text(a, node, "ResourceStatusReason") };
+}
+pub fn describeStackResource(c: *api.Client, a: A, stack: S, logical_id: S) !ResourceDetail {
+    if (stack.len == 0) return error.EmptyStackName;
+    if (logical_id.len == 0) return error.EmptyLogicalId;
+    const doc = try q.send(c, a, .DescribeStackResource, &.{ .{ "StackName", stack }, .{ "LogicalResourceId", logical_id } });
+    const result = try q.child(doc, "DescribeStackResourceResult");
+    return parseDetail(a, try q.child(result, "StackResourceDetail"));
+}
 pub const Stack = struct { name: S, id: ?S, status: S, created_at: S };
 pub const Resource = struct { logical_id: S, physical_id: ?S, resource_type: S, status: S };
 pub const Event = struct { id: S, stack_id: S, logical_id: ?S, status: ?S, timestamp: S };
@@ -57,4 +68,14 @@ test "CloudFormation pending resources need no physical ID" {
     const item = try parseResource(a, node);
     try std.testing.expect(item.physical_id == null);
     try std.testing.expectEqualStrings("Jobs", item.logical_id);
+}
+
+test "CloudFormation resource detail preserves status reasons" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const root = try q.root(a, "<r><LogicalResourceId>Jobs</LogicalResourceId><ResourceType>AWS::SQS::Queue</ResourceType><LastUpdatedTimestamp>2026-12-01T00:00:00Z</LastUpdatedTimestamp><ResourceStatus>CREATE_FAILED</ResourceStatus><ResourceStatusReason>Quota exceeded</ResourceStatusReason></r>", "r");
+    const detail = try parseDetail(a, root);
+    try std.testing.expectEqualStrings("Quota exceeded", detail.reason.?);
+    try std.testing.expect(detail.resource.physical_id == null);
 }

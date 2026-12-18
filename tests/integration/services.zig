@@ -987,6 +987,10 @@ pub fn main(init: std.process.Init) !void {
             if (stack_resources.items.len != 1 or !eq(u8, stack_resources.items[0].logical_id, "Jobs") or !eq(u8, stack_resources.items[0].resource_type, "AWS::SQS::Queue")) return error.WrongStackResource;
             const stack_events = try cf.describeStackEvents(&client, a, stack_id, null);
             if (stack_events.items.len == 0 or !eq(u8, stack_events.items[0].stack_id, stack_id)) return error.WrongStackEvent;
+            const job_detail = try cf.describeStackResource(&client, a, stack_id, stack_resources.items[0].logical_id);
+            if (!eq(u8, job_detail.resource.logical_id, "Jobs") or !eq(u8, job_detail.resource.status, "CREATE_COMPLETE") or job_detail.last_updated.len == 0) return error.BadResourceDetail;
+            try @field(catalog, "cloudformation-describe-stack-resource").run(&client, a);
+            std.debug.print("PASS CloudFormation resource detail\n", .{});
             try @field(catalog, "cloudformation-describe-stacks").run(&client, a);
             std.debug.print("PASS CloudFormation stacks, resources and events\n", .{});
         }
