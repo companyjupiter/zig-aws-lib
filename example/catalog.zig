@@ -130,6 +130,7 @@ pub const @"ecr-describe-images" = @import("ecr/describe_images.zig");
 pub const @"ecr-get-registry-scanning-configuration" = @import("ecr/get_registry_scanning_configuration.zig");
 pub const @"ecr-list-images" = @import("ecr/list_images.zig");
 pub const @"codebuild-create-project" = @import("codebuild/create_project.zig");
+pub const @"codebuild-list-builds" = @import("codebuild/list_builds.zig");
 pub const @"codebuild-list-builds-for-project" = @import("codebuild/list_builds_for_project.zig");
 pub const @"codebuild-batch-get-builds" = @import("codebuild/batch_get_builds.zig");
 pub const @"codebuild-start-build" = @import("codebuild/start_build.zig");

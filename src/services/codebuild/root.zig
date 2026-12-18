@@ -22,6 +22,12 @@ pub fn startBuild(c: *Client, a: A, project: S) !Build {
     if (project.len == 0) return error.InvalidProject;
     return (try c.json(a, .StartBuild, .{ .projectName = project }, struct { build: Build })).build;
 }
+pub const BuildOptions = struct { sortOrder: enum { ASCENDING, DESCENDING } = .DESCENDING, nextToken: ?S = null };
+pub fn listBuilds(c: *Client, a: A, options: BuildOptions) !BuildIds {
+    const page = try c.json(a, .ListBuilds, options, BuildIds);
+    try checkCursor(options.nextToken, page.nextToken);
+    return page;
+}
 pub fn listBuildsForProject(c: *Client, a: A, project: S, next: ?S) !BuildIds {
     if (project.len == 0) return error.InvalidProject;
     const page = try c.json(a, .ListBuildsForProject, .{ .projectName = project, .nextToken = next }, BuildIds);
@@ -64,4 +70,12 @@ test "CodeBuild listing cursors advance" {
     try checkCursor("a", "b");
     try std.testing.expectError(error.InvalidNextToken, checkCursor("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, checkCursor("a", ""));
+}
+
+test "CodeBuild account listing serializes descending order without a null token" {
+    const json = @import("../../protocol/json.zig");
+    const a = std.testing.allocator;
+    const body = try json.encode(a, BuildOptions{});
+    defer a.free(body);
+    try std.testing.expectEqualStrings("{\"sortOrder\":\"DESCENDING\"}", body);
 }

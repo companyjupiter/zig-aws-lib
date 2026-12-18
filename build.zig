@@ -191,6 +191,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ecr-get-registry-scanning-configuration",
         "ecr-list-images",
         "codebuild-create-project",
+        "codebuild-list-builds",
         "codebuild-list-builds-for-project",
         "codebuild-batch-get-builds",
         "codebuild-start-build",

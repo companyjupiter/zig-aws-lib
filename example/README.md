@@ -967,6 +967,16 @@ cd ../artifact-demo
 zig build run
 ```
 
+### Count build results by project
+
+Grant codebuild:ListBuilds and codebuild:BatchGetBuilds. The report follows every page and groups build statuses by project, counting missing IDs separately.
+
+```sh
+python3 example/new_app.py codebuild/list_builds ../codebuild-demo
+cd ../codebuild-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1143,6 +1153,7 @@ zig build run
 | [ecr/get_registry_scanning_configuration.zig](ecr/get_registry_scanning_configuration.zig) | `zig build example-ecr-get-registry-scanning-configuration` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
+| [codebuild/list_builds.zig](codebuild/list_builds.zig) | `zig build example-codebuild-list-builds` |
 | [codebuild/list_builds_for_project.zig](codebuild/list_builds_for_project.zig) | `zig build example-codebuild-list-builds-for-project` |
 | [codebuild/batch_get_builds.zig](codebuild/batch_get_builds.zig) | `zig build example-codebuild-batch-get-builds` |
 | [codebuild/start_build.zig](codebuild/start_build.zig) | `zig build example-codebuild-start-build` |

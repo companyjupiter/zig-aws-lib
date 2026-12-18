@@ -1404,6 +1404,10 @@ pub fn main(init: std.process.Init) !void {
             if (build_ids.ids.len != 1 or !eq(u8, build_ids.ids[0], started_build.id)) return error.WrongBuildId;
             const batch = try cb.batchGetBuilds(&client, a, &.{ started_build.id, "zig-demo:12345678-1234-1234-1234-123456789012" });
             if (batch.builds.len != 1 or batch.buildsNotFound.len != 1 or !eq(u8, batch.builds[0].id, started_build.id)) return error.WrongBuildBatch;
+            const regional = try cb.listBuilds(&client, a, .{});
+            if (regional.ids.len != 1 or !eq(u8, regional.ids[0], started_build.id)) return error.BadRegionalBuilds;
+            try @field(catalog, "codebuild-list-builds").run(&client, a);
+            std.debug.print("PASS CodeBuild regional builds\n", .{});
             try @field(catalog, "codebuild-list-builds-for-project").run(&client, a);
             std.debug.print("PASS CodeBuild results and missing ID\n", .{});
         }

@@ -50,6 +50,7 @@ CASES = [
     ("Resource Groups pagination", "services/resourcegroups/root", "token.len == 0", "token.len == 1"),
     ("X-Ray group names", "services/xray/root", "count > 32", "count >= 32"),
     ("X-Ray cursors", "services/xray/root", "token.len == 0", "token.len == 1"),
+    ("CodeBuild account listing", "services/codebuild/root", "= .DESCENDING", "= .ASCENDING"),
     ("CodeBuild listing", "services/codebuild/root", "token.len == 0", "token.len == 1"),
     ("Step Functions history", "services/stepfunctions/root", ".includeExecutionData = false", ".includeExecutionData = true"),
     ("Step Functions page size", "services/stepfunctions/root", "size > 1000", "size >= 1000"),
