@@ -446,6 +446,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "elasticbeanstalk-describe-environments",
         "ses-create-template",
         "ses-get-template",
+        "ses-list-identities",
+        "ses-get-identity-verification-attributes",
         "ses-list-templates",
         "ses-delete-template",
         "ses-get-send-quota",

@@ -847,6 +847,16 @@ cd ../cloudformation-demo
 zig build run
 ```
 
+### SES 발신자 인증 점검
+
+ses:ListIdentities와 ses:GetIdentityVerificationAttributes 권한이 필요합니다. 이메일 주소와 인증 토큰은 출력하지 않고 설정한 리전의 인증 현황을 집계합니다.
+
+```sh
+python3 example/new_app.py ses/get_identity_verification_attributes ../ses-demo
+cd ../ses-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1278,6 +1288,8 @@ zig build run
 | [elasticbeanstalk/describe_environments.zig](elasticbeanstalk/describe_environments.zig) | `zig build example-elasticbeanstalk-describe-environments` |
 | [ses/create_template.zig](ses/create_template.zig) | `zig build example-ses-create-template` |
 | [ses/get_template.zig](ses/get_template.zig) | `zig build example-ses-get-template` |
+| [ses/list_identities.zig](ses/list_identities.zig) | `zig build example-ses-list-identities` |
+| [ses/get_identity_verification_attributes.zig](ses/get_identity_verification_attributes.zig) | `zig build example-ses-get-identity-verification-attributes` |
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |

@@ -1008,6 +1008,12 @@ pub fn main(init: std.process.Init) !void {
         {
             const ses = aws.ses;
             try @field(catalog, "ses-create-template").run(&client, a);
+            const senders = try ses.listIdentities(&client, a, .{});
+            if (senders.items.len != 1 or !eq(u8, senders.items[0], "demo@example.com")) return error.BadSender;
+            const states = try ses.getIdentityVerificationAttributes(&client, a, senders.items);
+            if (states.len != 1 or !eq(u8, states[0].identity, senders.items[0]) or !(eq(u8, states[0].status, "Pending") or eq(u8, states[0].status, "Success"))) return error.BadSenderStatus;
+            try @field(catalog, "ses-get-identity-verification-attributes").run(&client, a);
+            std.debug.print("PASS SES verification status\n", .{});
             const templates = try ses.listTemplates(&client, a, .{ .max_items = 20 });
             if (templates.items.len != 1 or !eq(u8, templates.items[0].name, "zig-demo-welcome")) return error.MissingEmailTemplate;
             const quota = try ses.getSendQuota(&client, a);
