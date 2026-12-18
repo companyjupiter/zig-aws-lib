@@ -947,6 +947,16 @@ cd ../scheduler-demo
 zig build run
 ```
 
+### Review EventBridge schema revisions
+
+Set registry in src/operation.zig. The app requests each version and prints its format and byte length without printing schema content. Grant schemas:ListSchemas, schemas:ListSchemaVersions and schemas:DescribeSchema.
+
+```sh
+python3 example/new_app.py schemas/describe_schema ../schemas-demo
+cd ../schemas-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1422,6 +1432,8 @@ zig build run
 | [scheduler/list_schedules.zig](scheduler/list_schedules.zig) | `zig build example-scheduler-list-schedules` |
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |
+| [schemas/list_schema_versions.zig](schemas/list_schema_versions.zig) | `zig build example-schemas-list-schema-versions` |
+| [schemas/describe_schema.zig](schemas/describe_schema.zig) | `zig build example-schemas-describe-schema` |
 | [schemas/list_schemas.zig](schemas/list_schemas.zig) | `zig build example-schemas-list-schemas` |
 | [iot/list_things.zig](iot/list_things.zig) | `zig build example-iot-list-things` |
 | [iot/describe_thing.zig](iot/describe_thing.zig) | `zig build example-iot-describe-thing` |

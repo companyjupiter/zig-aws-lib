@@ -356,6 +356,8 @@ pub const Operation = enum {
     ListSchedules,
     ListRegistries,
     DescribeRegistry,
+    ListSchemaVersions,
+    DescribeSchema,
     ListSchemas,
     ListThings,
     DescribeThing,
@@ -1331,6 +1333,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .ListRegistries, .method = .GET, .retry = true },
             .{ .id = .DescribeRegistry, .method = .GET, .retry = true },
+            .{ .id = .ListSchemaVersions, .method = .GET, .retry = true },
+            .{ .id = .DescribeSchema, .method = .GET, .retry = true },
             .{ .id = .ListSchemas, .method = .GET, .retry = true },
         },
     },
