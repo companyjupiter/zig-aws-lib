@@ -1067,6 +1067,16 @@ cd ../kafka-demo
 zig build run
 ```
 
+### Find secrets without owners
+
+Grant secretsmanager:DescribeSecret on app/database. The app checks owner and rotation without reading secret values. Use tag_resource and untag_resource only on a disposable secret with TagResource or UntagResource permission. Tags can affect access. Checks and writes are separate requests.
+
+```sh
+python3 example/new_app.py secretsmanager/describe_secret ../secretsmanager-demo
+cd ../secretsmanager-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1162,6 +1172,8 @@ zig build run
 | [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/list_secrets.zig](secretsmanager/list_secrets.zig) | `zig build example-secretsmanager-list-secrets` |
+| [secretsmanager/tag_resource.zig](secretsmanager/tag_resource.zig) | `zig build example-secretsmanager-tag-resource` |
+| [secretsmanager/untag_resource.zig](secretsmanager/untag_resource.zig) | `zig build example-secretsmanager-untag-resource` |
 | [secretsmanager/describe_secret.zig](secretsmanager/describe_secret.zig) | `zig build example-secretsmanager-describe-secret` |
 | [secretsmanager/list_secret_version_ids.zig](secretsmanager/list_secret_version_ids.zig) | `zig build example-secretsmanager-list-secret-version-ids` |
 | [secretsmanager/get_secret_value.zig](secretsmanager/get_secret_value.zig) | `zig build example-secretsmanager-get-secret-value` |
