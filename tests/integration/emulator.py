@@ -315,6 +315,11 @@ def services(base, port, cli, env):
          "--service-role", env["TEST_ROLE"])
     call("batch", "create-job-queue", "--job-queue-name", "zig-queue", "--priority", "1",
          "--compute-environment-order", "order=1,computeEnvironment=zig-env")
+    call("iam", "put-role-policy", "--role-name", "Reader", "--policy-name", "DemoQueue",
+         "--policy-document", json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Allow",
+         "Resource": queue_arn, "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]}]}))
+    call("lambda", "create-event-source-mapping", "--function-name", "zig-demo", "--event-source-arn",
+         queue_arn, "--batch-size", "5", "--no-enabled")
     version = call("lambda", "publish-version", "--function-name", "zig-demo")["Version"]
     call("lambda", "create-alias", "--function-name", "zig-demo", "--name", "live", "--function-version", version)
     (base / "options.zig").write_text(f"pub const loopback = true; pub const tls = true; pub const port: u16 = {port};")

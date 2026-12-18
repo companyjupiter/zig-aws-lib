@@ -907,6 +907,16 @@ cd ../rest-demo
 zig build run
 ```
 
+### Review Lambda event sources
+
+Grant lambda:ListEventSourceMappings and lambda:GetEventSourceMapping. The report resolves mapping IDs to source and function ARNs, status and batch settings without invoking functions.
+
+```sh
+python3 example/new_app.py lambda/get_event_source_mapping ../lambda-demo
+cd ../lambda-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1011,6 +1021,8 @@ zig build run
 | [lambda/list_tags.zig](lambda/list_tags.zig) | `zig build example-lambda-list-tags` |
 | [lambda/tag_resource.zig](lambda/tag_resource.zig) | `zig build example-lambda-tag-resource` |
 | [lambda/untag_resource.zig](lambda/untag_resource.zig) | `zig build example-lambda-untag-resource` |
+| [lambda/list_event_source_mappings.zig](lambda/list_event_source_mappings.zig) | `zig build example-lambda-list-event-source-mappings` |
+| [lambda/get_event_source_mapping.zig](lambda/get_event_source_mapping.zig) | `zig build example-lambda-get-event-source-mapping` |
 | [lambda/list_functions.zig](lambda/list_functions.zig) | `zig build example-lambda-list-functions` |
 | [lambda/get_function_configuration.zig](lambda/get_function_configuration.zig) | `zig build example-lambda-get-function-configuration` |
 | [cloudwatch/put_metric_data.zig](cloudwatch/put_metric_data.zig) | `zig build example-cloudwatch-put-metric-data` |

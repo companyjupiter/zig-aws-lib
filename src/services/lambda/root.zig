@@ -6,6 +6,24 @@ const json = @import("../../protocol/json.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
+const mappings_path = "/2015-03-31/event-source-mappings";
+pub const Mapping = struct { UUID: S, FunctionArn: S, EventSourceArn: ?S = null, State: S, BatchSize: ?u32 = null, MaximumBatchingWindowInSeconds: ?u32 = null, LastProcessingResult: ?S = null };
+pub const Mappings = struct { EventSourceMappings: []const Mapping = &.{}, NextMarker: ?S = null };
+fn mappingPath(a: Allocator, id: S) !S {
+    if (id.len != 36) return error.InvalidMappingId;
+    for (id) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-') return error.InvalidMappingId;
+    return std.mem.concat(a, u8, &.{ mappings_path ++ "/", id });
+}
+pub fn listEventSourceMappings(c: *api.Client, a: Allocator, function: ?S, options: Options) !Mappings {
+    const page = try pageQuery(a, options);
+    const query = if (function) |name| try std.fmt.allocPrint(a, "FunctionName={s}&{s}", .{ try sig.escape(a, name, false), page }) else page;
+    const result = try read(c, a, .ListEventSourceMappings, mappings_path, query, Mappings);
+    try checkMarker(options.Marker, result.NextMarker);
+    return result;
+}
+pub fn getEventSourceMapping(c: *api.Client, a: Allocator, id: S) !Mapping {
+    return read(c, a, .GetEventSourceMapping, try mappingPath(a, id), "", Mapping);
+}
 pub const Configuration = struct {
     FunctionName: S,
     FunctionArn: S,
@@ -153,4 +171,14 @@ test "Lambda tag queries sort encoded keys" {
     const a = arena.allocator();
     try std.testing.expectEqualStrings("tagKeys=a%2Fb&tagKeys=z%20x", try tagQuery(a, &.{ "z x", "a/b" }));
     try std.testing.expectError(error.EmptyTags, tagQuery(a, &.{}));
+}
+
+test "Lambda mapping paths reject invalid identifiers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const id = "12345678-1234-1234-1234-123456789abc";
+    try std.testing.expectEqualStrings("/2015-03-31/event-source-mappings/" ++ id, try mappingPath(a, id));
+    try std.testing.expectError(error.InvalidMappingId, mappingPath(a, "12345678/1234-1234-1234-123456789abc"));
+    try std.testing.expectError(error.InvalidMappingId, mappingPath(a, "short"));
 }
