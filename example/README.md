@@ -1147,6 +1147,16 @@ cd ../account-demo
 zig build run
 ```
 
+### Find Korean Polly voices and lexicons
+
+Grant polly:DescribeVoices and polly:ListLexicons. Edit language in src/operation.zig to list voice IDs, engines and lexicons for another language. The app makes no synthesis requests.
+
+```sh
+python3 example/new_app.py polly/describe_voices ../polly-demo
+cd ../polly-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1695,6 +1705,8 @@ zig build run
 | [account/get_account_information.zig](account/get_account_information.zig) | `zig build example-account-get-account-information` |
 | [account/get_region_opt_status.zig](account/get_region_opt_status.zig) | `zig build example-account-get-region-opt-status` |
 | [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
+| [polly/describe_voices.zig](polly/describe_voices.zig) | `zig build example-polly-describe-voices` |
+| [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

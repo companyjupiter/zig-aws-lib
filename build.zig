@@ -563,6 +563,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "account-get-account-information",
         "account-get-region-opt-status",
         "account-list-regions",
+        "polly-describe-voices",
+        "polly-list-lexicons",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",

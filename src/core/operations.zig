@@ -351,6 +351,8 @@ pub const Operation = enum {
     ListConfigurationRevisions,
     DescribeConfigurationRevision,
     DescribeConfiguration,
+    DescribeVoices,
+    ListLexicons,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1346,6 +1348,14 @@ const services = [_]Service{
             .{ .id = .ListConfigurationRevisions, .method = .GET, .retry = true },
             .{ .id = .DescribeConfigurationRevision, .method = .GET, .retry = true },
             .{ .id = .DescribeConfiguration, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "polly",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .DescribeVoices, .method = .GET, .retry = true },
+            .{ .id = .ListLexicons, .method = .GET, .retry = true },
         },
     },
     .{

@@ -1167,6 +1167,10 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "account-get-account-information").run(&client, a);
             try @field(catalog, "account-get-region-opt-status").run(&client, a);
             try @field(catalog, "account-list-regions").run(&client, a);
+            const korean = try aws.polly.describeVoices(&client, a, "ko-KR", null);
+            if (korean.Voices.len == 0 or !eq(u8, korean.Voices[0].LanguageCode, "ko-KR") or korean.Voices[0].SupportedEngines.len == 0) return error.BadKoreanVoice;
+            try @field(catalog, "polly-describe-voices").run(&client, a);
+            try @field(catalog, "polly-list-lexicons").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

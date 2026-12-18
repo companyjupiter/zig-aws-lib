@@ -1147,6 +1147,16 @@ cd ../account-demo
 zig build run
 ```
 
+### Polly 한국어 음성과 발음 사전 찾기
+
+polly:DescribeVoices와 polly:ListLexicons 권한이 필요합니다. src/operation.zig의 language를 바꾸면 다른 언어의 음성 ID와 지원 엔진, 발음 사전도 확인할 수 있습니다. 음성 합성 요청은 보내지 않습니다.
+
+```sh
+python3 example/new_app.py polly/describe_voices ../polly-demo
+cd ../polly-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1695,6 +1705,8 @@ zig build run
 | [account/get_account_information.zig](account/get_account_information.zig) | `zig build example-account-get-account-information` |
 | [account/get_region_opt_status.zig](account/get_region_opt_status.zig) | `zig build example-account-get-region-opt-status` |
 | [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
+| [polly/describe_voices.zig](polly/describe_voices.zig) | `zig build example-polly-describe-voices` |
+| [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
