@@ -126,6 +126,9 @@ def services(base, port, cli, env):
                                     json.dumps(distribution))["Distribution"]["Id"]
     call("cloudfront", "create-invalidation", "--distribution-id", env["TEST_DISTRIBUTION"],
          "--paths", "/index.html", "/assets/*")
+    rest = call("apigateway", "create-rest-api", "--name", "zig-rest")
+    call("apigateway", "create-resource", "--rest-api-id", rest["id"], "--parent-id",
+         rest["rootResourceId"], "--path-part", "orders")
     api_id = call("apigatewayv2", "create-api", "--name", "zig-demo", "--protocol-type", "HTTP")["ApiId"]
     integration_id = call("apigatewayv2", "create-integration", "--api-id", api_id, "--integration-type",
                           "HTTP_PROXY", "--integration-method", "GET", "--integration-uri",

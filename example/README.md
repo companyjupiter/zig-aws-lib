@@ -897,6 +897,16 @@ cd ../apigatewayv2-demo
 zig build run
 ```
 
+### Inventory REST API paths
+
+Grant apigateway:GET for REST APIs and resources. The app pages through API IDs and lists their resource paths without invoking endpoints.
+
+```sh
+python3 example/new_app.py apigateway/get_resources ../rest-demo
+cd ../rest-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1397,6 +1407,9 @@ zig build run
 | [redshift/describe_clusters.zig](redshift/describe_clusters.zig) | `zig build example-redshift-describe-clusters` |
 | [redshift/describe_cluster_parameter_groups.zig](redshift/describe_cluster_parameter_groups.zig) | `zig build example-redshift-describe-cluster-parameter-groups` |
 | [redshift/describe_cluster_subnet_groups.zig](redshift/describe_cluster_subnet_groups.zig) | `zig build example-redshift-describe-cluster-subnet-groups` |
+| [apigateway/get_rest_apis.zig](apigateway/get_rest_apis.zig) | `zig build example-apigateway-get-rest-apis` |
+| [apigateway/get_rest_api.zig](apigateway/get_rest_api.zig) | `zig build example-apigateway-get-rest-api` |
+| [apigateway/get_resources.zig](apigateway/get_resources.zig) | `zig build example-apigateway-get-resources` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
