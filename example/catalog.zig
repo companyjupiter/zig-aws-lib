@@ -219,6 +219,7 @@ pub const @"cloudmap-get-service" = @import("cloudmap/get_service.zig");
 pub const @"cloudmap-list-namespaces" = @import("cloudmap/list_namespaces.zig");
 pub const @"cloudmap-delete-namespace" = @import("cloudmap/delete_namespace.zig");
 pub const @"codecommit-create-repository" = @import("codecommit/create_repository.zig");
+pub const @"codecommit-batch-get-repositories" = @import("codecommit/batch_get_repositories.zig");
 pub const @"codecommit-get-repository" = @import("codecommit/get_repository.zig");
 pub const @"codecommit-list-branches" = @import("codecommit/list_branches.zig");
 pub const @"codecommit-get-branch" = @import("codecommit/get_branch.zig");

@@ -767,6 +767,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### CodeCommit 기본 브랜치 점검
+
+codecommit:ListRepositories와 codecommit:BatchGetRepositories 권한이 필요합니다. 저장소를 25개씩 조회해 기본 브랜치와 누락된 이름, 개별 오류를 표시합니다. 조회 실패 시 IncompleteInventory로 종료합니다.
+
+```sh
+python3 example/new_app.py codecommit/batch_get_repositories ../codecommit-demo
+cd ../codecommit-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1032,6 +1042,7 @@ zig build run
 | [cloudmap/list_namespaces.zig](cloudmap/list_namespaces.zig) | `zig build example-cloudmap-list-namespaces` |
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |
+| [codecommit/batch_get_repositories.zig](codecommit/batch_get_repositories.zig) | `zig build example-codecommit-batch-get-repositories` |
 | [codecommit/get_repository.zig](codecommit/get_repository.zig) | `zig build example-codecommit-get-repository` |
 | [codecommit/list_branches.zig](codecommit/list_branches.zig) | `zig build example-codecommit-list-branches` |
 | [codecommit/get_branch.zig](codecommit/get_branch.zig) | `zig build example-codecommit-get-branch` |

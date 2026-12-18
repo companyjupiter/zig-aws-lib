@@ -767,6 +767,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### Audit default branches in CodeCommit
+
+Grant codecommit:ListRepositories and codecommit:BatchGetRepositories. The app groups names in batches of 25, reports missing repositories and lookup errors, and exits with IncompleteInventory if any lookup failed.
+
+```sh
+python3 example/new_app.py codecommit/batch_get_repositories ../codecommit-demo
+cd ../codecommit-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1032,6 +1042,7 @@ zig build run
 | [cloudmap/list_namespaces.zig](cloudmap/list_namespaces.zig) | `zig build example-cloudmap-list-namespaces` |
 | [cloudmap/delete_namespace.zig](cloudmap/delete_namespace.zig) | `zig build example-cloudmap-delete-namespace` |
 | [codecommit/create_repository.zig](codecommit/create_repository.zig) | `zig build example-codecommit-create-repository` |
+| [codecommit/batch_get_repositories.zig](codecommit/batch_get_repositories.zig) | `zig build example-codecommit-batch-get-repositories` |
 | [codecommit/get_repository.zig](codecommit/get_repository.zig) | `zig build example-codecommit-get-repository` |
 | [codecommit/list_branches.zig](codecommit/list_branches.zig) | `zig build example-codecommit-list-branches` |
 | [codecommit/get_branch.zig](codecommit/get_branch.zig) | `zig build example-codecommit-get-branch` |

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
     ("Cognito app client cursors", "services/cognito/root", "token.len == 0", "token.len == 1"),
+    ("CodeCommit metadata batches", "services/codecommit/root", "names.len > 25", "names.len >= 25"),
     ("CodeCommit listing", "services/codecommit/root", "token.len == 0", "token.len == 1"),
     ("Cloud Map service cursors", "services/cloudmap/root", "token.len == 0", "token.len == 1"),
     ("CloudWatch Logs event search", "services/cloudwatchlogs/root", "n == 0 or n > 10000", "n == 0 or n >= 10000"),
