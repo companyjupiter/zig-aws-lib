@@ -164,7 +164,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [ecrpublic](src/services/ecrpublic/root.zig) | 공개 리포지토리 생성·조회, 이미지 목록 조회 및 빈 리포지토리 삭제 |
 | [rds](src/services/rds/root.zig) | DB 파라미터 그룹과 사용자 설정 조회. DB 인스턴스·클러스터·인스턴스 스냅샷 페이지 조회 |
 | [elasticache](src/services/elasticache/root.zig) | 파라미터 그룹 및 공통 설정 조회. 캐시 클러스터·복제 그룹·서브넷 그룹 페이지 조회 |
-| [cloudformation](src/services/cloudformation/root.zig) | 스택·리소스·배포 이벤트 페이지 조회 |
+| [cloudformation](src/services/cloudformation/root.zig) | 스택 리소스별 상세 상태 및 사유 확인. 스택·리소스·배포 이벤트 페이지 조회 |
 | [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | 애플리케이션·버전·배포 환경 조회 |
 | [ses](src/services/ses/root.zig) | 템플릿 생성·조회·목록·삭제와 리전별 전송 한도 조회 |
 | [route53](src/services/route53/root.zig) | 호스팅 영역·레코드·별칭 대상 조회 및 복합 커서 페이지 처리 |

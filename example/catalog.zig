@@ -374,6 +374,7 @@ pub const @"elasticache-describe-replication-groups" = @import("elasticache/desc
 pub const @"elasticache-describe-cache-subnet-groups" = @import("elasticache/describe_cache_subnet_groups.zig");
 pub const @"cloudformation-list-stacks" = @import("cloudformation/list_stacks.zig");
 pub const @"cloudformation-describe-stacks" = @import("cloudformation/describe_stacks.zig");
+pub const @"cloudformation-describe-stack-resource" = @import("cloudformation/describe_stack_resource.zig");
 pub const @"cloudformation-list-stack-resources" = @import("cloudformation/list_stack_resources.zig");
 pub const @"cloudformation-describe-stack-events" = @import("cloudformation/describe_stack_events.zig");
 pub const @"sns-subscribe" = @import("sns/subscribe.zig");

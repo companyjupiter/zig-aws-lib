@@ -435,6 +435,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "elasticache-describe-cache-subnet-groups",
         "cloudformation-list-stacks",
         "cloudformation-describe-stacks",
+        "cloudformation-describe-stack-resource",
         "cloudformation-list-stack-resources",
         "cloudformation-describe-stack-events",
         "sns-subscribe",

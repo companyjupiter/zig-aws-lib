@@ -837,6 +837,16 @@ cd ../elbv2-demo
 zig build run
 ```
 
+### 스택 논리 ID로 배포 리소스 확인
+
+src/operation.zig의 stack에 스택 이름 또는 ID를 지정하세요. 물리 ID, 갱신 시각과 상태 사유를 표시합니다. cloudformation:ListStackResources 및 cloudformation:DescribeStackResource 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py cloudformation/describe_stack_resource ../cloudformation-demo
+cd ../cloudformation-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1257,6 +1267,7 @@ zig build run
 | [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |
 | [cloudformation/list_stacks.zig](cloudformation/list_stacks.zig) | `zig build example-cloudformation-list-stacks` |
 | [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
+| [cloudformation/describe_stack_resource.zig](cloudformation/describe_stack_resource.zig) | `zig build example-cloudformation-describe-stack-resource` |
 | [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
 | [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
 | [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |

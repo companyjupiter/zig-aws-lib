@@ -837,6 +837,16 @@ cd ../elbv2-demo
 zig build run
 ```
 
+### Trace logical IDs to deployed resources
+
+Set stack in src/operation.zig to a stack name or ID. The report shows physical IDs, update times and status reasons. Grant cloudformation:ListStackResources and cloudformation:DescribeStackResource.
+
+```sh
+python3 example/new_app.py cloudformation/describe_stack_resource ../cloudformation-demo
+cd ../cloudformation-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1257,6 +1267,7 @@ zig build run
 | [elasticache/describe_cache_subnet_groups.zig](elasticache/describe_cache_subnet_groups.zig) | `zig build example-elasticache-describe-cache-subnet-groups` |
 | [cloudformation/list_stacks.zig](cloudformation/list_stacks.zig) | `zig build example-cloudformation-list-stacks` |
 | [cloudformation/describe_stacks.zig](cloudformation/describe_stacks.zig) | `zig build example-cloudformation-describe-stacks` |
+| [cloudformation/describe_stack_resource.zig](cloudformation/describe_stack_resource.zig) | `zig build example-cloudformation-describe-stack-resource` |
 | [cloudformation/list_stack_resources.zig](cloudformation/list_stack_resources.zig) | `zig build example-cloudformation-list-stack-resources` |
 | [cloudformation/describe_stack_events.zig](cloudformation/describe_stack_events.zig) | `zig build example-cloudformation-describe-stack-events` |
 | [sns/subscribe.zig](sns/subscribe.zig) | `zig build example-sns-subscribe` |
