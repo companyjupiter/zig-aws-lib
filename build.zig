@@ -577,6 +577,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "resourceexplorer2-list-indexes",
         "resourceexplorer2-list-views",
         "resourceexplorer2-get-index",
+        "computeoptimizer-get-enrollment-status",
+        "computeoptimizer-get-recommendation-summaries",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",

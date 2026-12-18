@@ -1207,6 +1207,16 @@ cd ../explorer-demo
 zig build run
 ```
 
+### Review Compute Optimizer findings
+
+Grant compute-optimizer:GetEnrollmentStatus and compute-optimizer:GetRecommendationSummaries. For active enrollment the report prints account IDs and finding counts by resource type across all pages. The app never changes enrollment.
+
+```sh
+python3 example/new_app.py computeoptimizer/get_recommendation_summaries ../computeoptimizer-demo
+cd ../computeoptimizer-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1769,6 +1779,8 @@ zig build run
 | [resourceexplorer2/list_indexes.zig](resourceexplorer2/list_indexes.zig) | `zig build example-resourceexplorer2-list-indexes` |
 | [resourceexplorer2/list_views.zig](resourceexplorer2/list_views.zig) | `zig build example-resourceexplorer2-list-views` |
 | [resourceexplorer2/get_index.zig](resourceexplorer2/get_index.zig) | `zig build example-resourceexplorer2-get-index` |
+| [computeoptimizer/get_enrollment_status.zig](computeoptimizer/get_enrollment_status.zig) | `zig build example-computeoptimizer-get-enrollment-status` |
+| [computeoptimizer/get_recommendation_summaries.zig](computeoptimizer/get_recommendation_summaries.zig) | `zig build example-computeoptimizer-get-recommendation-summaries` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

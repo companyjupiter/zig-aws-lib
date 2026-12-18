@@ -1206,6 +1206,12 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "resourceexplorer2-list-indexes").run(&client, a);
             try @field(catalog, "resourceexplorer2-get-index").run(&client, a);
             try @field(catalog, "resourceexplorer2-list-views").run(&client, a);
+            const enrollment_info = try aws.computeoptimizer.getEnrollmentStatus(&client, a);
+            if (!eq(u8, enrollment_info.status, "Active")) return error.ExpectedEnrollment;
+            const recommendations_page = try aws.computeoptimizer.getRecommendationSummaries(&client, a, .{});
+            if (recommendations_page.recommendationSummaries.len == 0 or recommendations_page.recommendationSummaries[0].summaries.len == 0) return error.ExpectedSummaries;
+            try @field(catalog, "computeoptimizer-get-enrollment-status").run(&client, a);
+            try @field(catalog, "computeoptimizer-get-recommendation-summaries").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

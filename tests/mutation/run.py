@@ -102,6 +102,7 @@ CASES = [
     ("Access Analyzer names", "services/accessanalyzer/root", "name.len > 255", "name.len >= 255"),
     ("Resource Explorer page limits", "services/resourceexplorer2/root", "size > max", "size >= max"),
     ("Resource Explorer rejects", "services/resourceexplorer2/root", "pos.len == 0", "pos.len == 2"),
+    ("Compute Optimizer accepts", "services/computeoptimizer/root", "size > 1000", "size >= 1000"),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),

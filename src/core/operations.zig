@@ -311,6 +311,8 @@ pub const Operation = enum {
     GetAccountInformation,
     ListRegions,
     GetRegionOptStatus,
+    GetEnrollmentStatus,
+    GetRecommendationSummaries,
     CreateBudget,
     DescribeBudget,
     DescribeBudgets,
@@ -1302,6 +1304,14 @@ const services = [_]Service{
             .{ .id = .GetAccountInformation, .retry = true },
             .{ .id = .ListRegions, .retry = true },
             .{ .id = .GetRegionOptStatus, .retry = true },
+        },
+    },
+    .{
+        .name = "compute-optimizer",
+        .protocol = .{ .json10 = "ComputeOptimizerService" },
+        .operations = &.{
+            .{ .id = .GetEnrollmentStatus, .retry = true },
+            .{ .id = .GetRecommendationSummaries, .retry = true },
         },
     },
     .{
