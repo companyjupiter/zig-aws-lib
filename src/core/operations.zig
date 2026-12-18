@@ -511,6 +511,8 @@ pub const Operation = enum {
     DescribeDBClusters,
     DescribeDBSnapshots,
     DescribeSecurityGroups,
+    DescribeRegions,
+    DescribeAvailabilityZones,
     DescribeVpcs,
     DescribeSubnets,
     DescribeInstances,
@@ -1678,6 +1680,8 @@ const services = [_]Service{
         .protocol = .query,
         .operations = &.{
             .{ .id = .DescribeSecurityGroups, .retry = true },
+            .{ .id = .DescribeRegions, .retry = true },
+            .{ .id = .DescribeAvailabilityZones, .retry = true },
             .{ .id = .DescribeVpcs, .retry = true },
             .{ .id = .DescribeSubnets, .retry = true },
             .{ .id = .DescribeInstances, .retry = true },

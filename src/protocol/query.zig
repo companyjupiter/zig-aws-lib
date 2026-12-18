@@ -21,7 +21,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         .CreateTemplate, .GetTemplate, .ListTemplates, .DeleteTemplate, .ListIdentities, .GetIdentityVerificationAttributes, .GetSendQuota => "2010-12-01",
         .RedshiftDescribeClusters, .DescribeClusterParameterGroups, .DescribeClusterSubnetGroups => "2012-12-01",
         .DescribeDBParameters, .DescribeDBParameterGroups, .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSnapshots => "2014-10-31",
-        .DescribeSecurityGroups, .DescribeVpcs, .DescribeSubnets, .DescribeInstances => "2016-11-15",
+        .DescribeSecurityGroups, .DescribeRegions, .DescribeAvailabilityZones, .DescribeVpcs, .DescribeSubnets, .DescribeInstances => "2016-11-15",
         .AssumeRole, .GetCallerIdentity => "2011-06-15",
         else => @compileError("Not an AWS Query operation"),
     };
