@@ -362,6 +362,9 @@ pub const Operation = enum {
     DescribeStandards,
     ListAnalyzers,
     GetAnalyzer,
+    ListIndexes,
+    ListViews,
+    GetIndex,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1398,6 +1401,15 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .ListAnalyzers, .method = .GET, .retry = true },
             .{ .id = .GetAnalyzer, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "resource-explorer-2",
+        .protocol = .rest_json,
+        .operations = &.{
+            .{ .id = .ListIndexes, .method = .POST, .retry = true },
+            .{ .id = .ListViews, .method = .POST, .retry = true },
+            .{ .id = .GetIndex, .method = .POST, .retry = true },
         },
     },
     .{

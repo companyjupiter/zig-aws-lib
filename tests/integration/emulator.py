@@ -133,6 +133,7 @@ def services(base, port, cli, env):
     call("macie2", "enable-macie")
     call("securityhub", "enable-security-hub")
     call("accessanalyzer", "create-analyzer", "--analyzer-name", "zig-demo", "--type", "ACCOUNT")
+    call("resource-explorer-2", "create-index")
     call("guardduty", "create-detector", "--enable")
     call("kafka", "create-configuration", "--name", "zig-demo", "--kafka-versions", "3.6.0",
          "--server-properties", "YXV0by5jcmVhdGUudG9waWNzLmVuYWJsZT1mYWxzZQ==")

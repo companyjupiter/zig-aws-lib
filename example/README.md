@@ -1197,6 +1197,16 @@ cd ../analyzer-demo
 zig build run
 ```
 
+### Check a regional Resource Explorer index
+
+Grant resource-explorer-2:ListIndexes, resource-explorer-2:GetIndex and resource-explorer-2:ListViews. The app finds AWS_REGION in the index list, checks the ARN and lists view ARNs only for an active index.
+
+```sh
+python3 example/new_app.py resourceexplorer2/get_index ../explorer-demo
+cd ../explorer-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1756,6 +1766,9 @@ zig build run
 | [securityhub/get_enabled_standards.zig](securityhub/get_enabled_standards.zig) | `zig build example-securityhub-get-enabled-standards` |
 | [accessanalyzer/list_analyzers.zig](accessanalyzer/list_analyzers.zig) | `zig build example-accessanalyzer-list-analyzers` |
 | [accessanalyzer/get_analyzer.zig](accessanalyzer/get_analyzer.zig) | `zig build example-accessanalyzer-get-analyzer` |
+| [resourceexplorer2/list_indexes.zig](resourceexplorer2/list_indexes.zig) | `zig build example-resourceexplorer2-list-indexes` |
+| [resourceexplorer2/list_views.zig](resourceexplorer2/list_views.zig) | `zig build example-resourceexplorer2-list-views` |
+| [resourceexplorer2/get_index.zig](resourceexplorer2/get_index.zig) | `zig build example-resourceexplorer2-get-index` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

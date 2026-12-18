@@ -1199,6 +1199,13 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, analyzer_info.status, "ACTIVE") or !eq(u8, analyzer_info.type, "ACCOUNT")) return error.BadAnalyzer;
             try @field(catalog, "accessanalyzer-list-analyzers").run(&client, a);
             try @field(catalog, "accessanalyzer-get-analyzer").run(&client, a);
+            const explorer_page = try aws.resourceexplorer2.listIndexes(&client, a, .{});
+            const explorer_info = try aws.resourceexplorer2.getIndex(&client, a);
+            if (explorer_page.Indexes.len != 1 or !eq(u8, explorer_page.Indexes[0].Arn, explorer_info.Arn) or !eq(u8, explorer_info.State, "ACTIVE")) return error.BadExplorerIndex;
+            if ((try aws.resourceexplorer2.listViews(&client, a, .{})).Views.len == 0) return error.ExpectedExplorerView;
+            try @field(catalog, "resourceexplorer2-list-indexes").run(&client, a);
+            try @field(catalog, "resourceexplorer2-get-index").run(&client, a);
+            try @field(catalog, "resourceexplorer2-list-views").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
