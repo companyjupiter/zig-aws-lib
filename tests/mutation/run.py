@@ -42,6 +42,8 @@ CASES = [
     ("ECS tag keys", "services/ecs/root", '"aws:"', '"aws-"'),
     ("ECS service batches", "services/ecs/root", "names.len > 10", "names.len >= 10"),
     ("ECS cursors", "services/ecs/root", "token.len == 0", "token.len == 1"),
+    ("DynamoDB Streams checkpoints", "services/dynamodbstreams/root", "seq.len == 0", "seq.len == 1"),
+    ("DynamoDB Streams record limit", "services/dynamodbstreams/root", "n > 1000", "n >= 1000"),
     ("DynamoDB Streams cursors", "services/dynamodbstreams/root", "value.len == 0", "value.len == 1"),
     ("DynamoDB Streams uses", "core/operations", '"streams.dynamodb"', '"dynamodb.streams"'),
     ("DynamoDB batch reads", "services/dynamodb/root", "UnprocessedKeys.map.count() != 0", "UnprocessedKeys.map.count() == 0"),

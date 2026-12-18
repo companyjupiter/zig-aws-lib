@@ -1007,6 +1007,16 @@ cd ../streams-demo
 zig build run
 ```
 
+### Sample DynamoDB changes
+
+Set the table name in src/operation.zig. Read up to three pages per shard and print counts without item data. Save the sequence number per stream and shard after processing, then resume with AFTER_SEQUENCE_NUMBER. Grant dynamodb:ListStreams, dynamodb:DescribeStream, dynamodb:GetShardIterator and dynamodb:GetRecords.
+
+```sh
+python3 example/new_app.py dynamodbstreams/get_records ../dynamodbstreams-demo
+cd ../dynamodbstreams-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1525,6 +1535,8 @@ zig build run
 | [codeartifact/list_repositories_in_domain.zig](codeartifact/list_repositories_in_domain.zig) | `zig build example-codeartifact-list-repositories-in-domain` |
 | [codeartifact/describe_repository.zig](codeartifact/describe_repository.zig) | `zig build example-codeartifact-describe-repository` |
 | [dynamodbstreams/list_streams.zig](dynamodbstreams/list_streams.zig) | `zig build example-dynamodbstreams-list-streams` |
+| [dynamodbstreams/get_shard_iterator.zig](dynamodbstreams/get_shard_iterator.zig) | `zig build example-dynamodbstreams-get-shard-iterator` |
+| [dynamodbstreams/get_records.zig](dynamodbstreams/get_records.zig) | `zig build example-dynamodbstreams-get-records` |
 | [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |

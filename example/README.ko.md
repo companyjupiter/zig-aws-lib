@@ -1007,6 +1007,16 @@ cd ../streams-demo
 zig build run
 ```
 
+### DynamoDB 변경 이벤트 집계
+
+src/operation.zig에서 테이블 이름을 지정하세요. 샤드당 최대 세 페이지를 읽고 항목 내용 없이 건수를 표시합니다. 처리 후 스트림과 샤드별 시퀀스 번호를 저장하고 AFTER_SEQUENCE_NUMBER로 재개하세요. dynamodb:ListStreams, dynamodb:DescribeStream, dynamodb:GetShardIterator, dynamodb:GetRecords 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py dynamodbstreams/get_records ../dynamodbstreams-demo
+cd ../dynamodbstreams-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1525,6 +1535,8 @@ zig build run
 | [codeartifact/list_repositories_in_domain.zig](codeartifact/list_repositories_in_domain.zig) | `zig build example-codeartifact-list-repositories-in-domain` |
 | [codeartifact/describe_repository.zig](codeartifact/describe_repository.zig) | `zig build example-codeartifact-describe-repository` |
 | [dynamodbstreams/list_streams.zig](dynamodbstreams/list_streams.zig) | `zig build example-dynamodbstreams-list-streams` |
+| [dynamodbstreams/get_shard_iterator.zig](dynamodbstreams/get_shard_iterator.zig) | `zig build example-dynamodbstreams-get-shard-iterator` |
+| [dynamodbstreams/get_records.zig](dynamodbstreams/get_records.zig) | `zig build example-dynamodbstreams-get-records` |
 | [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
