@@ -179,7 +179,10 @@ def services(base, port, cli, env):
          "--adjustment-type", "ChangeInCapacity", "--scaling-adjustment", "1")
     lb_arn = call("elbv2", "create-load-balancer", "--name", "zig-demo", "--subnets", *network["SubnetIds"])["LoadBalancers"][0]["LoadBalancerArn"]
     target_arn = call("elbv2", "create-target-group", "--name", "zig-demo", "--protocol", "HTTP",
-                      "--port", "8080", "--vpc-id", network["VpcId"])["TargetGroups"][0]["TargetGroupArn"]
+                      "--target-type", "ip", "--port", "8080", "--vpc-id", network["VpcId"])["TargetGroups"][0]["TargetGroupArn"]
+    import ipaddress
+    address = ipaddress.ip_network(first["CidrBlock"])[10]
+    call("elbv2", "register-targets", "--target-group-arn", target_arn, "--targets", f"Id={address},Port=8080")
     call("elbv2", "create-listener", "--load-balancer-arn", lb_arn, "--protocol", "HTTP", "--port", "80",
          "--default-actions", f"Type=forward,TargetGroupArn={target_arn}")
     call("logs", "create-log-group", "--log-group-name", "filter-report")

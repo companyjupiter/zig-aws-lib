@@ -1288,6 +1288,10 @@ pub fn main(init: std.process.Init) !void {
             const listeners = try elb.describeListeners(&client, a, balancers.items[0].arn, null);
             const targets = try elb.describeTargetGroups(&client, a, balancers.items[0].arn, null);
             if (listeners.items.len != 1 or listeners.items[0].port != 80 or targets.items.len != 1 or !eq(u8, targets.items[0].name, "zig-demo")) return error.WrongBalancer;
+            const health = try elb.describeTargetHealth(&client, a, targets.items[0].arn);
+            if (health.len != 1 or health[0].port != 8080 or health[0].state.len == 0 or health[0].id.len == 0) return error.BadTargetHealth;
+            try @field(catalog, "elbv2-describe-target-health").run(&client, a);
+            std.debug.print("PASS ELB target health\n", .{});
             try @field(catalog, "elbv2-describe-load-balancers").run(&client, a);
             std.debug.print("PASS ELB listener and target group\n", .{});
         }

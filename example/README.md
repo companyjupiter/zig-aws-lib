@@ -827,6 +827,16 @@ cd ../autoscaling-demo
 zig build run
 ```
 
+### Review target health by group
+
+Grant elasticloadbalancing:DescribeTargetGroups and elasticloadbalancing:DescribeTargetHealth. The app counts healthy targets and prints the state and reason for other targets.
+
+```sh
+python3 example/new_app.py elbv2/describe_target_health ../elbv2-demo
+cd ../elbv2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1313,6 +1323,7 @@ zig build run
 | [autoscaling/describe_scaling_activities.zig](autoscaling/describe_scaling_activities.zig) | `zig build example-autoscaling-describe-scaling-activities` |
 | [elbv2/describe_load_balancers.zig](elbv2/describe_load_balancers.zig) | `zig build example-elbv2-describe-load-balancers` |
 | [elbv2/describe_listeners.zig](elbv2/describe_listeners.zig) | `zig build example-elbv2-describe-listeners` |
+| [elbv2/describe_target_health.zig](elbv2/describe_target_health.zig) | `zig build example-elbv2-describe-target-health` |
 | [elbv2/describe_target_groups.zig](elbv2/describe_target_groups.zig) | `zig build example-elbv2-describe-target-groups` |
 | [redshift/describe_clusters.zig](redshift/describe_clusters.zig) | `zig build example-redshift-describe-clusters` |
 | [redshift/describe_cluster_parameter_groups.zig](redshift/describe_cluster_parameter_groups.zig) | `zig build example-redshift-describe-cluster-parameter-groups` |

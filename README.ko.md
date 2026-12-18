@@ -183,7 +183,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [batch](src/services/batch/root.zig) | AWS Batch 대기열·컴퓨팅 환경·작업 정의 조회 |
 | [appconfig](src/services/appconfig/root.zig) | AppConfig 애플리케이션별 환경과 구성 프로필 조회 |
 | [autoscaling](src/services/autoscaling/root.zig) | 예약된 용량 변경 조회. EC2 Auto Scaling 그룹 용량과 정책·활동 조회 |
-| [elbv2](src/services/elbv2/root.zig) | 로드 밸런서별 리스너와 대상 그룹 조회 |
+| [elbv2](src/services/elbv2/root.zig) | 대상 상태와 실패 사유 확인. 로드 밸런서별 리스너와 대상 그룹 조회 |
 | [redshift](src/services/redshift/root.zig) | 프로비저닝된 클러스터, 파라미터 그룹 계열 및 서브넷 그룹 조회. |
 | [sns](src/services/sns/root.zig) | 구독 확인 상태와 원본 메시지 전달 설정 조회. 구독 생성·토픽별 목록 조회·구독 해제. 표준 주제 생성·목록 조회·발행·삭제. 발행은 자동 재시도하지 않습니다. |
 | [sqs](src/services/sqs/root.zig) | 처리한 메시지 일괄 삭제. 메시지 일괄 전송 및 항목별 실패 처리. 대기열 태그 관리와 담당 팀 확인. 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
