@@ -1037,6 +1037,16 @@ cd ../msk-demo
 zig build run
 ```
 
+### 소유자 없는 비디오 스트림 보존 기간 점검
+
+kinesisvideo:ListStreams와 kinesisvideo:ListTagsForStream 권한이 필요합니다. owner 태그가 없거나 비어 있는 스트림의 보존 시간을 표시합니다. 쓰기 예제는 zig-demo의 owner를 덮어쓰거나 삭제하므로 테스트 스트림을 사용하세요.
+
+```sh
+python3 example/new_app.py kinesisvideo/list_tags_for_stream ../kinesisvideo-demo
+cd ../kinesisvideo-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1505,6 +1515,9 @@ zig build run
 | [opensearch/list_domain_names.zig](opensearch/list_domain_names.zig) | `zig build example-opensearch-list-domain-names` |
 | [opensearch/describe_domain.zig](opensearch/describe_domain.zig) | `zig build example-opensearch-describe-domain` |
 | [opensearch/list_versions.zig](opensearch/list_versions.zig) | `zig build example-opensearch-list-versions` |
+| [kinesisvideo/tag_stream.zig](kinesisvideo/tag_stream.zig) | `zig build example-kinesisvideo-tag-stream` |
+| [kinesisvideo/untag_stream.zig](kinesisvideo/untag_stream.zig) | `zig build example-kinesisvideo-untag-stream` |
+| [kinesisvideo/list_tags_for_stream.zig](kinesisvideo/list_tags_for_stream.zig) | `zig build example-kinesisvideo-list-tags-for-stream` |
 | [kinesisvideo/list_streams.zig](kinesisvideo/list_streams.zig) | `zig build example-kinesisvideo-list-streams` |
 | [kinesisvideo/describe_stream.zig](kinesisvideo/describe_stream.zig) | `zig build example-kinesisvideo-describe-stream` |
 | [kinesisvideo/get_data_endpoint.zig](kinesisvideo/get_data_endpoint.zig) | `zig build example-kinesisvideo-get-data-endpoint` |

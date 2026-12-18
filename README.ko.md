@@ -171,7 +171,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [cloudfront](src/services/cloudfront/root.zig) | 캐시 무효화 이력 및 경로 조회. 배포와 기본 캐시 동작 및 캐시 정책 조회 |
 | [apigatewayv2](src/services/apigatewayv2/root.zig) | 라우트별 통합 설정 조회. HTTP·WebSocket API와 라우트·스테이지 조회 |
 | [opensearch](src/services/opensearch/root.zig) | OpenSearch 도메인·데이터 노드·엔진 버전 조회 |
-| [kinesisvideo](src/services/kinesisvideo/root.zig) | 비디오 스트림 보존 기간과 미디어 엔드포인트 조회 |
+| [kinesisvideo](src/services/kinesisvideo/root.zig) | 비디오 스트림 태그 관리. 비디오 스트림 보존 기간과 미디어 엔드포인트 조회 |
 | [backup](src/services/backup/root.zig) | AWS Backup 저장소와 잠금 상태·복구 지점 조회 |
 | [efs](src/services/efs/root.zig) | EFS 사용량과 마운트 대상·액세스 포인트 조회 |
 | [scheduler](src/services/scheduler/root.zig) | 일정별 실행 시간과 대상 조회. EventBridge Scheduler 그룹과 일정 상태 조회 |

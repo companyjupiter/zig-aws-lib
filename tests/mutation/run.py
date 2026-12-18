@@ -86,6 +86,7 @@ CASES = [
     ("EFS pagination", "services/efs/root", "value.len == 0", "value.len == 1"),
     ("Backup vault paths", "services/backup/root", "name.len < 2", "name.len < 1"),
     ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
+    ("Kinesis Video tag count", "services/kinesisvideo/root", "count > 50", "count >= 50"),
     ("Kinesis Video names", "services/kinesisvideo/root", '"_.-"', '"_.-/"'),
     ("Kinesis batch size", "services/kinesis/root", "count > 500", "count >= 500"),
     ("Kinesis partial results", "services/kinesis/root", "count != failed", "count == failed"),
