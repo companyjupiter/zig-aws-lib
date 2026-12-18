@@ -1156,6 +1156,9 @@ pub fn main(init: std.process.Init) !void {
             if (package_repo.upstreams.len != 1 or !eq(u8, package_repo.upstreams[0].repositoryName, "shared")) return error.BadUpstream;
             try @field(catalog, "codeartifact-describe-repository").run(&client, a);
             std.debug.print("PASS CodeArtifact upstreams\n", .{});
+            const organization = try aws.organizations.describeOrganization(&client, a);
+            if (!std.mem.startsWith(u8, organization.Id, "o-") or organization.MasterAccountId.len != 12 or !std.mem.endsWith(u8, organization.Arn, organization.Id)) return error.BadOrganization;
+            try @field(catalog, "organizations-describe-organization").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

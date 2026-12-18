@@ -1127,6 +1127,16 @@ cd ../rds-demo
 zig build run
 ```
 
+### 조직 관리 계정 여부 확인
+
+상용 AWS 파티션의 조직 소속 계정에 organizations:DescribeOrganization 권한이 필요합니다. 앱은 STS 호출자와 관리 계정을 비교하고 계정 번호와 이메일은 출력하지 않습니다. 결과는 관리자 권한 보유 여부를 의미하지 않습니다.
+
+```sh
+python3 example/new_app.py organizations/describe_organization ../org-demo
+cd ../org-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1671,6 +1681,7 @@ zig build run
 | [kafka/list_configuration_revisions.zig](kafka/list_configuration_revisions.zig) | `zig build example-kafka-list-configuration-revisions` |
 | [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
+| [organizations/describe_organization.zig](organizations/describe_organization.zig) | `zig build example-organizations-describe-organization` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

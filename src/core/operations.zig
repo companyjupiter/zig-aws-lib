@@ -307,6 +307,7 @@ pub const Operation = enum {
     DescribeAccelerator,
     ListAccelerators,
     DeleteAccelerator,
+    DescribeOrganization,
     CreateBudget,
     DescribeBudget,
     DescribeBudgets,
@@ -1269,6 +1270,12 @@ const services = [_]Service{
             .{ .id = .ListAccelerators },
             .{ .id = .DeleteAccelerator },
         },
+    },
+    .{
+        .name = "organizations",
+        .protocol = .{ .json11 = "AWSOrganizationsV20161128" },
+        .endpoint = .{ .global = .{ .host = "organizations.us-east-1.amazonaws.com", .region = "us-east-1" } },
+        .operations = &.{.{ .id = .DescribeOrganization, .retry = true }},
     },
     .{
         .name = "budgets",

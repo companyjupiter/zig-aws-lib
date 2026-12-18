@@ -91,6 +91,7 @@ CASES = [
     ("RDS subnet groups", "services/rds/root", '"SubnetIdentifier"', '"SubnetId"'),
     ("EC2 route table", "services/ec2/root", '"destinationIpv6CidrBlock"', '"destinationCidrBlock"'),
     ("RDS engine versions", "services/rds/root", 'node, "EngineVersion"', 'node, "Engine"'),
+    ("Organizations compares", "services/organizations/root", "self.MasterAccountId, account", "account, self.Id"),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
