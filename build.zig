@@ -280,6 +280,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "cloudmap-list-namespaces",
         "cloudmap-delete-namespace",
         "codecommit-create-repository",
+        "codecommit-batch-get-repositories",
         "codecommit-get-repository",
         "codecommit-list-branches",
         "codecommit-get-branch",

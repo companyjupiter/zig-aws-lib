@@ -26,6 +26,22 @@ pub fn getCommit(c: *Client, a: A, repo: S, id: S) !Commit {
     if (id.len == 0) return error.InvalidCommit;
     return (try c.json(a, .GetCommit, .{ .repositoryName = repo, .commitId = id }, struct { commit: Commit })).commit;
 }
+pub const RepositoryError = struct { repositoryId: ?S = null, repositoryName: ?S = null, errorCode: ?S = null, errorMessage: ?S = null };
+pub const RepositoryBatch = struct {
+    repositories: []const Repository = &.{},
+    repositoriesNotFound: []const S = &.{},
+    errors: []const RepositoryError = &.{},
+};
+fn checkRepositoryBatch(names: []const S) !void {
+    if (names.len == 0 or names.len > 25) return error.InvalidBatchSize;
+    for (names) |name| try validateName(name);
+}
+/// Check repositoriesNotFound and errors even when the request succeeded.
+pub fn batchGetRepositories(c: *Client, a: A, names: []const S) !RepositoryBatch {
+    try checkRepositoryBatch(names);
+    return c.json(a, .BatchGetRepositories, .{ .repositoryNames = names }, RepositoryBatch);
+}
+
 pub const CreateOptions = struct { repositoryName: S, repositoryDescription: ?S = null, kmsKeyId: ?S = null };
 pub const Repository = struct { repositoryId: S, repositoryName: S, repositoryDescription: ?S = null, defaultBranch: ?S = null, cloneUrlHttp: ?S = null, cloneUrlSsh: ?S = null, Arn: ?S = null };
 const Response = struct { repositoryMetadata: Repository };
@@ -70,4 +86,13 @@ test "CodeCommit listing cursors advance" {
     try progress("a", "b");
     try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
+}
+
+test "CodeCommit metadata batches accept one to 25 names" {
+    var names: [26]S = undefined;
+    @memset(&names, "demo");
+    try checkRepositoryBatch(names[0..25]);
+    try std.testing.expectError(error.InvalidBatchSize, checkRepositoryBatch(&names));
+    try std.testing.expectError(error.InvalidBatchSize, checkRepositoryBatch(&.{}));
+    try std.testing.expectError(error.InvalidRepositoryName, checkRepositoryBatch(&.{ "ok", "bad/path" }));
 }

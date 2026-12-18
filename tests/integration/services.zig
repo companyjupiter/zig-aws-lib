@@ -478,6 +478,10 @@ pub fn main(init: std.process.Init) !void {
             const branch = try cc.getBranch(&client, a, "zig-source", branches.branches[0]);
             const commit = try cc.getCommit(&client, a, "zig-source", branch.commitId);
             if (!eq(u8, branch.branchName, "main") or !eq(u8, commit.commitId, branch.commitId) or commit.treeId.len == 0) return error.WrongCommit;
+            const batch = try cc.batchGetRepositories(&client, a, &.{ "zig-demo", "zig-missing" });
+            if (batch.repositories.len != 1 or !eq(u8, batch.repositories[0].repositoryId, created.repositoryId) or batch.repositoriesNotFound.len != 1 or !eq(u8, batch.repositoriesNotFound[0], "zig-missing")) return error.BadRepositoryBatch;
+            try @field(catalog, "codecommit-batch-get-repositories").run(&client, a);
+            std.debug.print("PASS CodeCommit metadata batch\n", .{});
             try @field(catalog, "codecommit-list-branches").run(&client, a);
             std.debug.print("PASS CodeCommit branch and commit inventory\n", .{});
             const deleted = try cc.deleteRepository(&client, a, "zig-demo") orelse return error.MissingCodeCommitRepository;
