@@ -56,6 +56,54 @@ fn parseZones(a: Allocator, root: *const q.Element) ![]const Zone {
     }
     return rows.items;
 }
+pub const Route = struct { ipv4: ?S, ipv6: ?S, gateway_id: ?S, state: S };
+pub const RouteTable = struct { id: S, vpc_id: S, routes: []const Route };
+pub const Attachment = struct { vpc_id: S, state: S };
+pub const Gateway = struct { id: S, attachments: []const Attachment };
+pub const RouteTables = struct { tables: []const RouteTable, next_token: ?S };
+pub const Gateways = struct { gateways: []const Gateway, next_token: ?S };
+fn fetchNetwork(c: *Client, a: Allocator, comptime op: @import("../../core/client.zig").Operation, options: Options) !*const q.Element {
+    if (options.max_results < 5 or options.max_results > 1000) return error.InvalidPageSize;
+    return q.send(c, a, op, &.{ .{ "MaxResults", try std.fmt.allocPrint(a, "{d}", .{options.max_results}) }, .{ "NextToken", options.next_token } });
+}
+pub fn describeRouteTables(c: *Client, a: Allocator, options: Options) !RouteTables {
+    const root = try fetchNetwork(c, a, .DescribeRouteTables, options);
+    const set = try q.child(root, "routeTableSet");
+    var tables: std.ArrayList(RouteTable) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        try tables.append(a, try parseTable(a, entry.element));
+    }
+    return .{ .tables = tables.items, .next_token = try cursor(a, root, options.next_token) };
+}
+fn parseTable(a: Allocator, item: *const q.Element) !RouteTable {
+    const set = try q.child(item, "routeSet");
+    var routes: std.ArrayList(Route) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const r = entry.element;
+        try routes.append(a, .{ .ipv4 = try q.text(a, r, "destinationCidrBlock"), .ipv6 = try q.text(a, r, "destinationIpv6CidrBlock"), .gateway_id = try q.text(a, r, "gatewayId"), .state = try q.required(a, r, "state") });
+    }
+    return .{ .id = try q.required(a, item, "routeTableId"), .vpc_id = try q.required(a, item, "vpcId"), .routes = routes.items };
+}
+pub fn describeInternetGateways(c: *Client, a: Allocator, options: Options) !Gateways {
+    const root = try fetchNetwork(c, a, .DescribeInternetGateways, options);
+    const set = try q.child(root, "internetGatewaySet");
+    var gateways: std.ArrayList(Gateway) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const item = entry.element;
+        var attachments: std.ArrayList(Attachment) = .empty;
+        if (try q.optional(item, "attachmentSet")) |members| {
+            for (members.children) |member| {
+                if (member != .element or !q.named(members, member.element, "item")) continue;
+                try attachments.append(a, .{ .vpc_id = try q.required(a, member.element, "vpcId"), .state = try q.required(a, member.element, "state") });
+            }
+        }
+        try gateways.append(a, .{ .id = try q.required(a, item, "internetGatewayId"), .attachments = attachments.items });
+    }
+    return .{ .gateways = gateways.items, .next_token = try cursor(a, root, options.next_token) };
+}
 pub const Vpc = struct { id: S, cidr: S };
 pub const Subnet = struct { id: S, vpc_id: S, zone: S, available_ipv4: u32 };
 pub const Vpcs = struct { vpcs: []const Vpc, next_token: ?S };
@@ -186,4 +234,15 @@ test "EC2 geography distinguishes endpoint and physical zone ID" {
     const zones = try parseZones(a, try q.root(a, "<r><availabilityZoneInfo><item><regionName>r1</regionName><zoneId>r1-az2</zoneId><zoneName>r1a</zoneName><zoneState>available</zoneState></item></availabilityZoneInfo></r>", "r"));
     try std.testing.expectEqualStrings("r1-az2", zones[0].id);
     try std.testing.expectEqualStrings("available", zones[0].state);
+}
+
+test "EC2 route table keeps IPv6 and missing gateway distinct" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const table = try parseTable(a, try q.root(a, "<item><routeTableId>t</routeTableId><vpcId>v</vpcId><routeSet><item><destinationIpv6CidrBlock>::/0</destinationIpv6CidrBlock><state>blackhole</state></item></routeSet></item>", "item"));
+    const route = table.routes[0];
+    try std.testing.expectEqualStrings("::/0", route.ipv6 orelse return error.MissingIpv6);
+    try std.testing.expect(route.ipv4 == null and route.gateway_id == null);
+    try std.testing.expectEqualStrings("blackhole", route.state);
 }

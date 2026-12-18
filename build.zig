@@ -85,6 +85,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-update-item",
         "ec2-describe-regions",
         "ec2-describe-availability-zones",
+        "ec2-describe-internet-gateways",
+        "ec2-describe-route-tables",
         "ec2-describe-vpcs",
         "ec2-describe-security-groups",
         "ec2-describe-subnets",

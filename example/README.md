@@ -1107,6 +1107,16 @@ cd ../rds-demo
 zig build run
 ```
 
+### Match default routes to internet gateways
+
+Grant ec2:DescribeRouteTables and ec2:DescribeInternetGateways. The report matches IPv4 and IPv6 default routes to attached gateways by ID and VPC. NAT routes can also be valid. This check alone cannot establish public reachability.
+
+```sh
+python3 example/new_app.py ec2/describe_route_tables ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1177,6 +1187,8 @@ zig build run
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
 | [ec2/describe_regions.zig](ec2/describe_regions.zig) | `zig build example-ec2-describe-regions` |
 | [ec2/describe_availability_zones.zig](ec2/describe_availability_zones.zig) | `zig build example-ec2-describe-availability-zones` |
+| [ec2/describe_internet_gateways.zig](ec2/describe_internet_gateways.zig) | `zig build example-ec2-describe-internet-gateways` |
+| [ec2/describe_route_tables.zig](ec2/describe_route_tables.zig) | `zig build example-ec2-describe-route-tables` |
 | [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
 | [ec2/describe_security_groups.zig](ec2/describe_security_groups.zig) | `zig build example-ec2-describe-security-groups` |
 | [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |
