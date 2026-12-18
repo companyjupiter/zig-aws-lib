@@ -717,6 +717,16 @@ cd ../ecr-demo
 zig build run
 ```
 
+### Find ECS clusters without owners
+
+The audit prints ARNs missing a nonempty owner tag. Grant ecs:ListClusters and ecs:ListTagsForResource. The separate write examples overwrite or remove owner on zig-demo. Use a disposable resource.
+
+```sh
+python3 example/new_app.py ecs/list_tags_for_resource ../ecs-demo
+cd ../ecs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -903,6 +913,9 @@ zig build run
 | [ecs/list_services.zig](ecs/list_services.zig) | `zig build example-ecs-list-services` |
 | [ecs/describe_services.zig](ecs/describe_services.zig) | `zig build example-ecs-describe-services` |
 | [ecs/list_tasks.zig](ecs/list_tasks.zig) | `zig build example-ecs-list-tasks` |
+| [ecs/tag_resource.zig](ecs/tag_resource.zig) | `zig build example-ecs-tag-resource` |
+| [ecs/untag_resource.zig](ecs/untag_resource.zig) | `zig build example-ecs-untag-resource` |
+| [ecs/list_tags_for_resource.zig](ecs/list_tags_for_resource.zig) | `zig build example-ecs-list-tags-for-resource` |
 | [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |

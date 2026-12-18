@@ -197,6 +197,15 @@ pub fn main(init: std.process.Init) !void {
                 try @field(catalog, "ecs-list-services").run(&client, a);
                 std.debug.print("PASS ECS service and task inventory\n", .{});
             }
+            {
+                try @field(catalog, "ecs-tag-resource").run(&client, a);
+                const tagged = try ecs.listTagsForResource(&client, a, cluster.clusterArn);
+                if (tagged.len != 1 or !eq(u8, tagged[0].key, "owner") or !eq(u8, tagged[0].value, "analytics")) return error.WrongOwner;
+                try @field(catalog, "ecs-list-tags-for-resource").run(&client, a);
+                try @field(catalog, "ecs-untag-resource").run(&client, a);
+                if ((try ecs.listTagsForResource(&client, a, cluster.clusterArn)).len != 0) return error.OwnerRemains;
+                std.debug.print("PASS ECS tags\n", .{});
+            }
             const removed = try ecs.deleteCluster(&client, a, cluster.clusterArn);
             if (!eq(u8, removed.clusterArn, cluster.clusterArn)) return error.WrongCluster;
             std.debug.print("PASS ECS cluster lifecycle\n", .{});

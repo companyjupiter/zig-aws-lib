@@ -717,6 +717,16 @@ cd ../ecr-demo
 zig build run
 ```
 
+### ECS 클러스터 소유자 태그 점검
+
+클러스터에서 owner 태그가 없거나 비어 있는 ARN을 표시합니다. ecs:ListClusters 및 ecs:ListTagsForResource 권한이 필요합니다. 쓰기 예제는 zig-demo의 owner를 변경하거나 삭제하므로 테스트 리소스에서 실행하세요.
+
+```sh
+python3 example/new_app.py ecs/list_tags_for_resource ../ecs-demo
+cd ../ecs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -903,6 +913,9 @@ zig build run
 | [ecs/list_services.zig](ecs/list_services.zig) | `zig build example-ecs-list-services` |
 | [ecs/describe_services.zig](ecs/describe_services.zig) | `zig build example-ecs-describe-services` |
 | [ecs/list_tasks.zig](ecs/list_tasks.zig) | `zig build example-ecs-list-tasks` |
+| [ecs/tag_resource.zig](ecs/tag_resource.zig) | `zig build example-ecs-tag-resource` |
+| [ecs/untag_resource.zig](ecs/untag_resource.zig) | `zig build example-ecs-untag-resource` |
+| [ecs/list_tags_for_resource.zig](ecs/list_tags_for_resource.zig) | `zig build example-ecs-list-tags-for-resource` |
 | [ecs/list_clusters.zig](ecs/list_clusters.zig) | `zig build example-ecs-list-clusters` |
 | [ecs/describe_clusters.zig](ecs/describe_clusters.zig) | `zig build example-ecs-describe-clusters` |
 | [ecs/delete_cluster.zig](ecs/delete_cluster.zig) | `zig build example-ecs-delete-cluster` |

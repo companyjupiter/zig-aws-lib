@@ -4,6 +4,25 @@ const Client = @import("../../core/client.zig").Client;
 const S = []const u8;
 const A = std.mem.Allocator;
 
+pub const Tag = struct { key: S, value: S };
+fn validateTagKey(tag_key: S) !void {
+    if (tag_key.len == 0) return error.EmptyTagKey;
+    if (@import("std").ascii.startsWithIgnoreCase(tag_key, "aws:")) return error.ReservedTagKey;
+}
+pub fn tagResource(c: *Client, a: A, arn: S, tags: []const Tag) !void {
+    if (tags.len == 0) return error.EmptyTags;
+    for (tags) |tag| try validateTagKey(tag.key);
+    return c.json(a, .EcsTagResource, .{ .resourceArn = arn, .tags = tags }, void);
+}
+pub fn untagResource(c: *Client, a: A, arn: S, keys: []const S) !void {
+    if (keys.len == 0) return error.EmptyTags;
+    for (keys) |k| try validateTagKey(k);
+    return c.json(a, .EcsUntagResource, .{ .resourceArn = arn, .tagKeys = keys }, void);
+}
+pub fn listTagsForResource(c: *Client, a: A, arn: S) ![]const Tag {
+    const result = try c.json(a, .EcsListTagsForResource, .{ .resourceArn = arn }, struct { tags: []const Tag = &.{} });
+    return result.tags;
+}
 pub const Cluster = struct { clusterName: S, clusterArn: S, status: ?S = null, runningTasksCount: ?u32 = null, pendingTasksCount: ?u32 = null, activeServicesCount: ?u32 = null };
 const Response = struct { cluster: Cluster };
 pub const ListOptions = struct { maxResults: ?u32 = null, nextToken: ?S = null };
@@ -75,4 +94,12 @@ test "ECS cursors must advance" {
     try progress("a", "b");
     try std.testing.expectError(error.InvalidNextToken, progress("a", "a"));
     try std.testing.expectError(error.InvalidNextToken, progress("a", ""));
+}
+
+test "ECS tag keys reject reserved prefixes" {
+    const testing = @import("std").testing;
+    try validateTagKey("owner");
+    try validateTagKey("aws-demo");
+    try testing.expectError(error.EmptyTagKey, validateTagKey(""));
+    try testing.expectError(error.ReservedTagKey, validateTagKey("AwS:system"));
 }
