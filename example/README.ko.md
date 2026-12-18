@@ -1027,6 +1027,16 @@ cd ../kinesis-demo
 zig build run
 ```
 
+### Amazon MSK 구성 확인
+
+구성 ARN으로 최신 리비전과 연결된 Kafka 버전을 조회합니다. kafka:ListConfigurations와 kafka:DescribeConfiguration 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py kafka/describe_configuration ../msk-demo
+cd ../msk-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1552,6 +1562,9 @@ zig build run
 | [dynamodbstreams/get_shard_iterator.zig](dynamodbstreams/get_shard_iterator.zig) | `zig build example-dynamodbstreams-get-shard-iterator` |
 | [dynamodbstreams/get_records.zig](dynamodbstreams/get_records.zig) | `zig build example-dynamodbstreams-get-records` |
 | [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
+| [kafka/list_kafka_versions.zig](kafka/list_kafka_versions.zig) | `zig build example-kafka-list-kafka-versions` |
+| [kafka/list_configurations.zig](kafka/list_configurations.zig) | `zig build example-kafka-list-configurations` |
+| [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

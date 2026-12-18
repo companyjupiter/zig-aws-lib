@@ -105,7 +105,7 @@ pub const Client = struct {
         if (content_type) |value| try headers.append(a, .{ .name = "content-type", .value = value });
         if (comptime op.target()) |target| try headers.append(a, .{ .name = "x-amz-target", .value = target });
         try headers.appendSlice(a, input.extra);
-        // Bedrock signs the already escaped URI. S3 signs its exact wire path.
+        // MSK configuration ARNs, Lambda and Bedrock require a second escape for signing.
         const canonical = try canonicalPath(a, op, input.path);
         const auth = try sig.authorization(a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
         var extra: std.ArrayList(Header) = .empty;
@@ -213,7 +213,7 @@ pub const Client = struct {
 };
 
 fn canonicalPath(a: Allocator, comptime op: Operation, path: S) !S {
-    if (comptime op.bedrock() or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
+    if (comptime op.bedrock() or op == .DescribeConfiguration or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
     return path;
 }
 
@@ -400,4 +400,10 @@ test "Budgets endpoint signs in Virginia" {
         try std.testing.expectEqualStrings("budgets.amazonaws.com", host_name);
         try std.testing.expectEqualStrings("us-east-1", op.region("ap-northeast-2"));
     }
+}
+
+test "MSK signs the encoded configuration ARN" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    try std.testing.expectEqualStrings("/v1/configurations/arn%253Aaws%252Fdemo", try canonicalPath(arena.allocator(), .DescribeConfiguration, "/v1/configurations/arn%3Aaws%2Fdemo"));
 }
