@@ -1047,6 +1047,16 @@ cd ../kinesisvideo-demo
 zig build run
 ```
 
+### Audit a feature flag
+
+Set name in src/operation.zig to an existing parameter. Grant ssm:GetParameterHistory only on that parameter. This permission exposes historical and current values. The report requests no decryption and prints only metadata across all pages.
+
+```sh
+python3 example/new_app.py ssm/get_parameter_history ../ssm-demo
+cd ../ssm-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1605,6 +1615,7 @@ zig build run
 | [ssm/describe_parameters.zig](ssm/describe_parameters.zig) | `zig build example-ssm-describe-parameters` |
 | [ssm/list_parameter_tags.zig](ssm/list_parameter_tags.zig) | `zig build example-ssm-list-parameter-tags` |
 | [ssm/get_parameters.zig](ssm/get_parameters.zig) | `zig build example-ssm-get-parameters` |
+| [ssm/get_parameter_history.zig](ssm/get_parameter_history.zig) | `zig build example-ssm-get-parameter-history` |
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |

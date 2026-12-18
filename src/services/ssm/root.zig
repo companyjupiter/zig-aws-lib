@@ -4,6 +4,21 @@ const api = @import("../../core/client.zig");
 const S = []const u8;
 pub const Parameter = struct { Name: S, Value: S, Type: S };
 
+pub const Revision = struct { Name: S, Version: i64, LastModifiedDate: f64, Labels: []const S = &.{} };
+pub const History = struct { Parameters: []const Revision = &.{}, NextToken: ?S = null };
+fn verifyRevision(name: S, row: Revision) !void {
+    try verifyName(name, row.Name);
+    if (row.Version < 1) return error.InvalidVersion;
+}
+/// Omits values from the result. SSM still sends values on the wire.
+pub fn getParameterHistory(c: *api.Client, a: std.mem.Allocator, name: S, options: InventoryOptions) !History {
+    try validateWriteName(name);
+    try checkInventorySize(options.MaxResults);
+    const page = try c.json(a, .SsmGetParameterHistory, .{ .Name = name, .WithDecryption = false, .MaxResults = options.MaxResults, .NextToken = options.NextToken }, History);
+    for (page.Parameters) |row| try verifyRevision(name, row);
+    if (page.NextToken) |next| if (next.len == 0 or std.mem.eql(u8, next, options.NextToken orelse "")) return error.InvalidNextToken;
+    return page;
+}
 pub const Metadata = struct { Name: S, Type: S, Version: ?i64 = null, Tier: ?S = null };
 pub const InventoryOptions = struct { NextToken: ?S = null, MaxResults: u32 = 50 };
 pub const Inventory = struct { Parameters: []const Metadata = &.{}, NextToken: ?S = null };
@@ -123,4 +138,12 @@ test "SSM batch supports one to ten names" {
     try std.testing.expectError(error.InvalidParameterCount, checkBatch(&names));
     try std.testing.expectError(error.InvalidParameterCount, checkBatch(&.{}));
     try std.testing.expectError(error.InvalidParameterName, checkBatch(&.{ "ok", "" }));
+}
+
+test "SSM history binds positive versions to requested name" {
+    var row = Revision{ .Name = "/flag", .Version = 1, .LastModifiedDate = 12.5 };
+    try verifyRevision("/flag", row);
+    try std.testing.expectError(error.InvalidParameter, verifyRevision("/other", row));
+    row.Version = 0;
+    try std.testing.expectError(error.InvalidVersion, verifyRevision("/flag", row));
 }
