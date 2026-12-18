@@ -513,6 +513,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-send-message",
         "sqs-receive-message",
         "sqs-change-message-visibility",
+        "sqs-delete-message-batch",
         "sqs-delete-message",
         "ssm-put-parameter",
         "ssm-delete-parameter",

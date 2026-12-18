@@ -757,6 +757,16 @@ cd ../firehose-demo
 zig build run
 ```
 
+### Acknowledge processed export jobs
+
+Use an empty zig-batch test queue without other consumers. The app sends two jobs and deletes only matching message IDs using their receipt handles. Other messages may become temporarily invisible. Grant sqs:GetQueueUrl, sqs:SendMessage, sqs:ReceiveMessage and sqs:DeleteMessage.
+
+```sh
+python3 example/new_app.py sqs/delete_message_batch ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1255,6 +1265,7 @@ zig build run
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
+| [sqs/delete_message_batch.zig](sqs/delete_message_batch.zig) | `zig build example-sqs-delete-message-batch` |
 | [sqs/delete_message.zig](sqs/delete_message.zig) | `zig build example-sqs-delete-message` |
 | [ssm/put_parameter.zig](ssm/put_parameter.zig) | `zig build example-ssm-put-parameter` |
 | [ssm/delete_parameter.zig](ssm/delete_parameter.zig) | `zig build example-ssm-delete-parameter` |

@@ -102,13 +102,18 @@ pub const BatchEntry = struct {
 pub const BatchSent = struct { Id: S, MessageId: S, MD5OfMessageBody: S, SequenceNumber: ?S = null };
 pub const BatchFailure = struct { Id: S, Code: S, SenderFault: bool, Message: ?S = null };
 pub const BatchResult = struct { Successful: []const BatchSent = &.{}, Failed: []const BatchFailure = &.{} };
-fn validateBatch(url: S, entries: []const BatchEntry) !void {
+fn validateBatchIds(entries: anytype) !void {
     if (entries.len == 0 or entries.len > 10) return error.InvalidBatchSize;
-    var total: usize = 0;
     for (entries, 0..) |entry, i| {
         if (entry.Id.len == 0 or entry.Id.len > 80) return error.InvalidBatchId;
         for (entry.Id) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '-' and ch != '_') return error.InvalidBatchId;
         for (entries[0..i]) |prev| if (std.mem.eql(u8, prev.Id, entry.Id)) return error.DuplicateBatchId;
+    }
+}
+fn validateBatch(url: S, entries: []const BatchEntry) !void {
+    try validateBatchIds(entries);
+    var total: usize = 0;
+    for (entries) |entry| {
         try validateSend(.{ .QueueUrl = url, .MessageBody = entry.MessageBody, .DelaySeconds = entry.DelaySeconds, .MessageGroupId = entry.MessageGroupId, .MessageDeduplicationId = entry.MessageDeduplicationId });
         total += entry.MessageBody.len;
         if (total > 1048576) return error.InvalidBatchSize;
@@ -203,6 +208,18 @@ pub fn receiveMessage(client: *Client, a: Allocator, input: Receive) ![]const Me
 fn checkReceipt(url: S, receipt: S) !void {
     if (url.len == 0) return error.InvalidQueueUrl;
     if (receipt.len == 0) return error.InvalidReceiptHandle;
+}
+
+pub const DeleteEntry = struct { Id: S, ReceiptHandle: S };
+pub const DeleteResult = struct { Successful: []const struct { Id: S } = &.{}, Failed: []const BatchFailure = &.{} };
+fn validateDeletes(url: S, entries: []const DeleteEntry) !void {
+    try validateBatchIds(entries);
+    for (entries) |entry| try checkReceipt(url, entry.ReceiptHandle);
+}
+/// Use fresh receipt handles and inspect Failed even on HTTP success.
+pub fn deleteMessageBatch(client: *Client, a: Allocator, url: S, entries: []const DeleteEntry) !DeleteResult {
+    try validateDeletes(url, entries);
+    return client.json(a, .DeleteMessageBatch, .{ .QueueUrl = url, .Entries = entries }, DeleteResult);
 }
 
 /// Use the receipt handle from the latest successful receive, not the message ID.
@@ -310,4 +327,12 @@ test "SQS batch IDs must be unique and valid" {
     try std.testing.expectError(error.InvalidBatchId, validateBatch("jobs", &.{.{ .Id = "a.b", .MessageBody = "hello" }}));
     try std.testing.expectError(error.InvalidBatchSize, validateBatch("jobs", &.{}));
     try std.testing.expectError(error.MissingMessageGroup, validateBatch("jobs.fifo", &.{first}));
+}
+
+test "SQS batch deletion validates every receipt" {
+    const ok = DeleteEntry{ .Id = "a", .ReceiptHandle = "first" };
+    try validateDeletes("jobs", &.{ok});
+    try std.testing.expectError(error.InvalidReceiptHandle, validateDeletes("jobs", &.{ ok, .{ .Id = "b", .ReceiptHandle = "" } }));
+    try std.testing.expectError(error.DuplicateBatchId, validateDeletes("jobs", &.{ ok, ok }));
+    try std.testing.expectError(error.InvalidQueueUrl, validateDeletes("", &.{ok}));
 }
