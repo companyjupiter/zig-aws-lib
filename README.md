@@ -173,7 +173,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [cloudfront](src/services/cloudfront/root.zig) | Inspect invalidation history and paths. Inspect distributions, default cache behaviors and cache policies |
 | [apigatewayv2](src/services/apigatewayv2/root.zig) | Inspect integration settings by route. Inspect HTTP and WebSocket APIs, routes and stages |
 | [opensearch](src/services/opensearch/root.zig) | Inspect OpenSearch domains, data nodes and engine versions |
-| [kinesisvideo](src/services/kinesisvideo/root.zig) | Inspect video stream retention and discover media endpoints |
+| [kinesisvideo](src/services/kinesisvideo/root.zig) | Manage video stream tags. Inspect video stream retention and discover media endpoints |
 | [backup](src/services/backup/root.zig) | Inspect AWS Backup vaults, locks and recovery points |
 | [efs](src/services/efs/root.zig) | Inspect EFS storage usage, mount targets and access points |
 | [scheduler](src/services/scheduler/root.zig) | Read schedule timing and target metadata. Inspect EventBridge Scheduler groups and schedules |

@@ -1213,6 +1213,13 @@ pub fn main(init: std.process.Init) !void {
             if (camera.DataRetentionInHours != 24 or !eq(u8, camera.StreamName, "zig-demo")) return error.WrongCamera;
             const media_url = try video.getDataEndpoint(&client, a, camera.StreamName, .GET_MEDIA);
             if (media_url.len == 0) return error.MissingMediaEndpoint;
+            try @field(catalog, "kinesisvideo-tag-stream").run(&client, a);
+            const camera_tags = try video.listTagsForStream(&client, a, camera.StreamName, null);
+            if (!eq(u8, camera_tags.Tags.map.get("owner") orelse "", "media")) return error.BadCameraOwner;
+            try @field(catalog, "kinesisvideo-untag-stream").run(&client, a);
+            if ((try video.listTagsForStream(&client, a, camera.StreamName, null)).Tags.map.contains("owner")) return error.CameraOwnerRemains;
+            try @field(catalog, "kinesisvideo-list-tags-for-stream").run(&client, a);
+            std.debug.print("PASS Kinesis Video tags\n", .{});
             try @field(catalog, "kinesisvideo-list-streams").run(&client, a);
             std.debug.print("PASS Kinesis Video retention and endpoint\n", .{});
         }

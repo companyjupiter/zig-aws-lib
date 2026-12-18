@@ -1037,6 +1037,16 @@ cd ../msk-demo
 zig build run
 ```
 
+### Review retention on video streams without owners
+
+Grant kinesisvideo:ListStreams and kinesisvideo:ListTagsForStream. The report shows retention for streams without a nonempty owner tag. The write examples replace or delete owner on zig-demo. Use a disposable stream.
+
+```sh
+python3 example/new_app.py kinesisvideo/list_tags_for_stream ../kinesisvideo-demo
+cd ../kinesisvideo-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1505,6 +1515,9 @@ zig build run
 | [opensearch/list_domain_names.zig](opensearch/list_domain_names.zig) | `zig build example-opensearch-list-domain-names` |
 | [opensearch/describe_domain.zig](opensearch/describe_domain.zig) | `zig build example-opensearch-describe-domain` |
 | [opensearch/list_versions.zig](opensearch/list_versions.zig) | `zig build example-opensearch-list-versions` |
+| [kinesisvideo/tag_stream.zig](kinesisvideo/tag_stream.zig) | `zig build example-kinesisvideo-tag-stream` |
+| [kinesisvideo/untag_stream.zig](kinesisvideo/untag_stream.zig) | `zig build example-kinesisvideo-untag-stream` |
+| [kinesisvideo/list_tags_for_stream.zig](kinesisvideo/list_tags_for_stream.zig) | `zig build example-kinesisvideo-list-tags-for-stream` |
 | [kinesisvideo/list_streams.zig](kinesisvideo/list_streams.zig) | `zig build example-kinesisvideo-list-streams` |
 | [kinesisvideo/describe_stream.zig](kinesisvideo/describe_stream.zig) | `zig build example-kinesisvideo-describe-stream` |
 | [kinesisvideo/get_data_endpoint.zig](kinesisvideo/get_data_endpoint.zig) | `zig build example-kinesisvideo-get-data-endpoint` |
