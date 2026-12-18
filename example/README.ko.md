@@ -957,6 +957,16 @@ cd ../schemas-demo
 zig build run
 ```
 
+### CodeArtifact 업스트림 저장소 확인
+
+도메인 소유자와 저장소 이름을 이용해 업스트림을 조회합니다. codeartifact:ListDomains, codeartifact:ListRepositoriesInDomain, codeartifact:DescribeRepository 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py codeartifact/describe_repository ../artifact-demo
+cd ../artifact-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1467,6 +1477,9 @@ zig build run
 | [apigateway/get_rest_apis.zig](apigateway/get_rest_apis.zig) | `zig build example-apigateway-get-rest-apis` |
 | [apigateway/get_rest_api.zig](apigateway/get_rest_api.zig) | `zig build example-apigateway-get-rest-api` |
 | [apigateway/get_resources.zig](apigateway/get_resources.zig) | `zig build example-apigateway-get-resources` |
+| [codeartifact/list_domains.zig](codeartifact/list_domains.zig) | `zig build example-codeartifact-list-domains` |
+| [codeartifact/list_repositories_in_domain.zig](codeartifact/list_repositories_in_domain.zig) | `zig build example-codeartifact-list-repositories-in-domain` |
+| [codeartifact/describe_repository.zig](codeartifact/describe_repository.zig) | `zig build example-codeartifact-describe-repository` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

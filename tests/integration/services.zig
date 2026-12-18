@@ -1098,6 +1098,16 @@ pub fn main(init: std.process.Init) !void {
             std.debug.print("PASS CloudFront distributions and managed cache policies\n", .{});
         }
         {
+            const ca = aws.codeartifact;
+            const artifact_domains = try ca.listDomains(&client, a, .{});
+            if (artifact_domains.domains.len != 1) return error.ExpectedArtifactDomain;
+            const space = artifact_domains.domains[0];
+            const packages = try ca.listRepositoriesInDomain(&client, a, space.name, space.owner, .{});
+            if (packages.repositories.len != 2) return error.ExpectedPackageRepositories;
+            const package_repo = try ca.describeRepository(&client, a, space.name, space.owner, "packages");
+            if (package_repo.upstreams.len != 1 or !eq(u8, package_repo.upstreams[0].repositoryName, "shared")) return error.BadUpstream;
+            try @field(catalog, "codeartifact-describe-repository").run(&client, a);
+            std.debug.print("PASS CodeArtifact upstreams\n", .{});
             const rest = aws.apigateway;
             const inventory = try rest.getRestApis(&client, a, .{});
             if (inventory.items.len != 1) return error.ExpectedRestApi;
