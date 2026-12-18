@@ -1040,6 +1040,10 @@ pub fn main(init: std.process.Init) !void {
             const ns_page = try dns.listResourceRecordSets(&client, a, zone.id, .{ .max_items = 1 });
             const soa_page = try dns.listResourceRecordSets(&client, a, zone.id, .{ .max_items = 1, .cursor = ns_page.next orelse return error.MissingRecordCursor });
             if (ns_page.items.len != 1 or soa_page.items.len != 1 or eq(u8, ns_page.items[0].record_type, soa_page.items[0].record_type) or soa_page.next != null or ns_page.items[0].values.len == 0) return error.WrongRecordSet;
+            const zone_tags = try dns.listTagsForResource(&client, a, .{ .hostedzone = zone.id });
+            if (zone_tags.len != 1 or !eq(u8, zone_tags[0].key, "owner") or !eq(u8, zone_tags[0].value orelse "", "network")) return error.BadZoneTags;
+            try @field(catalog, "route53-list-tags-for-resource").run(&client, a);
+            std.debug.print("PASS Route 53 zone tags\n", .{});
             try @field(catalog, "route53-list-hosted-zones").run(&client, a);
             std.debug.print("PASS Route 53 hosted zones and compound record cursor\n", .{});
         }

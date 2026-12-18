@@ -867,6 +867,16 @@ cd ../elasticbeanstalk-demo
 zig build run
 ```
 
+### 호스팅 영역 소유자 점검
+
+route53:ListHostedZones와 route53:ListTagsForResource 권한이 필요합니다. 태그 값은 출력하지 않고 owner 태그가 없거나 비어 있는 영역을 표시합니다.
+
+```sh
+python3 example/new_app.py route53/list_tags_for_resource ../route53-demo
+cd ../route53-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1304,6 +1314,7 @@ zig build run
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
+| [route53/list_tags_for_resource.zig](route53/list_tags_for_resource.zig) | `zig build example-route53-list-tags-for-resource` |
 | [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
 | [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
 | [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |

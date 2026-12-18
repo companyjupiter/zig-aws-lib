@@ -867,6 +867,16 @@ cd ../elasticbeanstalk-demo
 zig build run
 ```
 
+### Check hosted zone ownership
+
+Grant route53:ListHostedZones and route53:ListTagsForResource. The report lists zones with a missing or empty owner tag without printing tag values.
+
+```sh
+python3 example/new_app.py route53/list_tags_for_resource ../route53-demo
+cd ../route53-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1304,6 +1314,7 @@ zig build run
 | [ses/list_templates.zig](ses/list_templates.zig) | `zig build example-ses-list-templates` |
 | [ses/delete_template.zig](ses/delete_template.zig) | `zig build example-ses-delete-template` |
 | [ses/get_send_quota.zig](ses/get_send_quota.zig) | `zig build example-ses-get-send-quota` |
+| [route53/list_tags_for_resource.zig](route53/list_tags_for_resource.zig) | `zig build example-route53-list-tags-for-resource` |
 | [route53/list_hosted_zones.zig](route53/list_hosted_zones.zig) | `zig build example-route53-list-hosted-zones` |
 | [route53/get_hosted_zone.zig](route53/get_hosted_zone.zig) | `zig build example-route53-get-hosted-zone` |
 | [route53/list_resource_record_sets.zig](route53/list_resource_record_sets.zig) | `zig build example-route53-list-resource-record-sets` |
