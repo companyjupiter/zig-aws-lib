@@ -105,6 +105,13 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     }
     const id = try aws.sns.publish(client, a, arn, "안녕 + & Zig");
     if (id.len == 0) return error.MissingMessageId;
+    {
+        const dlq = try aws.sqs.getQueueUrl(client, a, "zig-dlq");
+        const sources = try aws.sqs.listDeadLetterSourceQueues(client, a, .{ .QueueUrl = dlq });
+        if (sources.QueueUrls.len != 1 or !std.mem.endsWith(u8, sources.QueueUrls[0], "/zig-source")) return error.BadQueueSources;
+        try @field(catalog, "sqs-list-dead-letter-source-queues").run(client, a);
+        std.debug.print("PASS SQS dead-letter sources\n", .{});
+    }
     const queue_url = try aws.sqs.getQueueUrl(client, a, "zig-subscriptions");
     {
         try aws.sqs.tagQueue(client, a, queue_url, &.{.{ .key = "team", .value = "demo" }});

@@ -917,6 +917,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### 데드 레터 큐로 연결된 원본 큐 확인
+
+src/operation.zig의 zig-dlq를 데드 레터 큐 이름으로 바꾸세요. sqs:GetQueueUrl 및 sqs:ListDeadLetterSourceQueues 권한이 필요합니다. 메시지 수신 없이 모든 페이지의 원본 큐를 조회합니다.
+
+```sh
+python3 example/new_app.py sqs/list_dead_letter_source_queues ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1435,6 +1445,7 @@ zig build run
 | [sqs/list_queue_tags.zig](sqs/list_queue_tags.zig) | `zig build example-sqs-list-queue-tags` |
 | [sqs/tag_queue.zig](sqs/tag_queue.zig) | `zig build example-sqs-tag-queue` |
 | [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
+| [sqs/list_dead_letter_source_queues.zig](sqs/list_dead_letter_source_queues.zig) | `zig build example-sqs-list-dead-letter-source-queues` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |

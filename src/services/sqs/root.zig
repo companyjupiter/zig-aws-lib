@@ -74,8 +74,11 @@ pub const ListOptions = struct {
 };
 pub const Page = struct { QueueUrls: []const S = &.{}, NextToken: ?S = null };
 
+fn checkQueueLimit(limit: u16) !void {
+    if (limit == 0 or limit > 1000) return error.InvalidPageSize;
+}
 pub fn listQueues(client: *Client, a: Allocator, options: ListOptions) !Page {
-    if (options.MaxResults == 0 or options.MaxResults > 1000) return error.InvalidPageSize;
+    try checkQueueLimit(options.MaxResults);
     const page = try client.json(a, .ListQueues, options, Page);
     if (page.NextToken) |next| {
         if (next.len == 0 or std.mem.eql(u8, next, options.NextToken orelse "")) return error.InvalidNextToken;
@@ -83,6 +86,18 @@ pub fn listQueues(client: *Client, a: Allocator, options: ListOptions) !Page {
     return page;
 }
 
+pub const SourceOptions = struct { QueueUrl: S, NextToken: ?S = null, MaxResults: u16 = 1000 };
+const SourcePage = struct { queueUrls: []const S, NextToken: ?S = null };
+fn normalizeSources(page: SourcePage, previous: ?S) !Page {
+    if (page.NextToken) |next| if (next.len == 0 or std.mem.eql(u8, next, previous orelse "")) return error.InvalidNextToken;
+    return .{ .QueueUrls = page.queueUrls, .NextToken = page.NextToken };
+}
+/// Pass the dead-letter queue URL to discover queues that route failed messages to it.
+pub fn listDeadLetterSourceQueues(client: *Client, a: Allocator, options: SourceOptions) !Page {
+    if (options.QueueUrl.len == 0) return error.InvalidQueueUrl;
+    try checkQueueLimit(options.MaxResults);
+    return normalizeSources(try client.json(a, .ListDeadLetterSourceQueues, options, SourcePage), options.NextToken);
+}
 pub const Attributes = std.json.ArrayHashMap(S);
 
 pub fn getQueueAttributes(client: *Client, a: Allocator, url: S, names: []const S) !Attributes {
@@ -335,4 +350,13 @@ test "SQS batch deletion validates every receipt" {
     try std.testing.expectError(error.InvalidReceiptHandle, validateDeletes("jobs", &.{ ok, .{ .Id = "b", .ReceiptHandle = "" } }));
     try std.testing.expectError(error.DuplicateBatchId, validateDeletes("jobs", &.{ ok, ok }));
     try std.testing.expectError(error.InvalidQueueUrl, validateDeletes("", &.{ok}));
+}
+
+test "SQS dead-letter source pages preserve queue URLs and advance" {
+    const page = SourcePage{ .queueUrls = &.{"source"}, .NextToken = "more" };
+    const result = try normalizeSources(page, null);
+    try std.testing.expectEqual(1, result.QueueUrls.len);
+    try std.testing.expectEqualStrings("source", result.QueueUrls[0]);
+    try std.testing.expectEqualStrings("more", result.NextToken.?);
+    try std.testing.expectError(error.InvalidNextToken, normalizeSources(page, "more"));
 }

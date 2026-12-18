@@ -533,6 +533,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-list-queue-tags",
         "sqs-tag-queue",
         "sqs-untag-queue",
+        "sqs-list-dead-letter-source-queues",
         "sqs-list-queues",
         "sqs-get-queue-attributes",
         "sqs-send-message-batch",
