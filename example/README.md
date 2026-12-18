@@ -917,6 +917,16 @@ cd ../lambda-demo
 zig build run
 ```
 
+### Trace queues feeding a dead-letter queue
+
+Replace zig-dlq in src/operation.zig with the dead-letter queue name. Grant sqs:GetQueueUrl and sqs:ListDeadLetterSourceQueues. The report follows all pages without receiving messages.
+
+```sh
+python3 example/new_app.py sqs/list_dead_letter_source_queues ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1435,6 +1445,7 @@ zig build run
 | [sqs/list_queue_tags.zig](sqs/list_queue_tags.zig) | `zig build example-sqs-list-queue-tags` |
 | [sqs/tag_queue.zig](sqs/tag_queue.zig) | `zig build example-sqs-tag-queue` |
 | [sqs/untag_queue.zig](sqs/untag_queue.zig) | `zig build example-sqs-untag-queue` |
+| [sqs/list_dead_letter_source_queues.zig](sqs/list_dead_letter_source_queues.zig) | `zig build example-sqs-list-dead-letter-source-queues` |
 | [sqs/list_queues.zig](sqs/list_queues.zig) | `zig build example-sqs-list-queues` |
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |

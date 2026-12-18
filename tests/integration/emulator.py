@@ -259,6 +259,10 @@ def services(base, port, cli, env):
          "Condition": {"StringEquals": {"s3:x-amz-acl": "bucket-owner-full-control"}}}]}
     call("s3api", "put-bucket-policy", "--bucket", "zig-demo-trails", "--policy", json.dumps(trail_policy))
     call("cloudtrail", "create-trail", "--name", "zig-demo", "--s3-bucket-name", "zig-demo-trails")
+    dlq = call("sqs", "create-queue", "--queue-name", "zig-dlq")["QueueUrl"]
+    dlq_arn = call("sqs", "get-queue-attributes", "--queue-url", dlq, "--attribute-names", "QueueArn")["Attributes"]["QueueArn"]
+    redrive = json.dumps({"deadLetterTargetArn": dlq_arn, "maxReceiveCount": 3})
+    call("sqs", "create-queue", "--queue-name", "zig-source", "--attributes", json.dumps({"RedrivePolicy": redrive}))
     queue = call("sqs", "create-queue", "--queue-name", "zig-subscriptions")["QueueUrl"]
     queue_arn = call("sqs", "get-queue-attributes", "--queue-url", queue, "--attribute-names", "QueueArn")["Attributes"]["QueueArn"]
     call("events", "put-rule", "--name", "zig-demo-target", "--event-pattern", json.dumps({"source": ["zig.demo"]}),
