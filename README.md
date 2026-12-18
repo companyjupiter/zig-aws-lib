@@ -190,6 +190,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [apigateway](src/services/apigateway/root.zig) | Inspect API Gateway REST APIs and resource paths. |
 | [codeartifact](src/services/codeartifact/root.zig) | Inspect package domains, repositories and upstreams. |
 | [dynamodbstreams](src/services/dynamodbstreams/root.zig) | Read shard events from a checkpoint. List table change streams and inspect shard metadata. |
+| [kafka](src/services/kafka/root.zig) | Inspect Amazon MSK Kafka versions and broker configurations. |
 | [sns](src/services/sns/root.zig) | Review subscription confirmation and raw delivery settings. Subscribe endpoints, list topic subscriptions and unsubscribe. Create, list and delete standard topics. Publish text without automatic retries. |
 | [sqs](src/services/sqs/root.zig) | Discover dead-letter queue sources. Delete processed messages in batches. Send batches with per-entry failures. Manage queue tags and report team ownership. Create and delete standard queues and FIFO queues ending in .fifo. Look up queue URLs, read attributes and paginate queues. Send and receive messages. Receive does not retry automatically. Change visibility or delete with the latest receipt handle. |
 | [ssm](src/services/ssm/root.zig) | Read up to ten named parameters per request. Audit parameter metadata and tags without reading values. Create, update and delete String, StringList and SecureString parameters. Read one parameter or recursively fetch a path, with optional decryption. |

@@ -1144,6 +1144,15 @@ pub fn main(init: std.process.Init) !void {
             if (package_repo.upstreams.len != 1 or !eq(u8, package_repo.upstreams[0].repositoryName, "shared")) return error.BadUpstream;
             try @field(catalog, "codeartifact-describe-repository").run(&client, a);
             std.debug.print("PASS CodeArtifact upstreams\n", .{});
+            const msk = aws.kafka;
+            const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
+            if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
+            const broker_configs = try msk.listConfigurations(&client, a, .{});
+            if (broker_configs.configurations.len != 1) return error.ExpectedKafkaConfiguration;
+            const broker_config = try msk.describeConfiguration(&client, a, broker_configs.configurations[0].arn);
+            if (broker_config.latestRevision.revision != 1 or broker_config.kafkaVersions.len != 1 or !eq(u8, broker_config.kafkaVersions[0], "3.6.0")) return error.BadKafkaConfiguration;
+            try @field(catalog, "kafka-describe-configuration").run(&client, a);
+            std.debug.print("PASS MSK configuration inventory\n", .{});
             const rest = aws.apigateway;
             const inventory = try rest.getRestApis(&client, a, .{});
             if (inventory.items.len != 1) return error.ExpectedRestApi;

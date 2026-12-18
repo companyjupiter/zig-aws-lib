@@ -342,6 +342,9 @@ pub const Operation = enum {
     ListDomains,
     ListRepositoriesInDomain,
     DescribeRepository,
+    ListKafkaVersions,
+    ListConfigurations,
+    DescribeConfiguration,
     GetApis,
     GetApi,
     GetIntegrations,
@@ -1295,6 +1298,15 @@ const services = [_]Service{
             .{ .id = .ListDomains, .retry = true },
             .{ .id = .ListRepositoriesInDomain, .retry = true },
             .{ .id = .DescribeRepository, .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "kafka",
+        .protocol = .rest,
+        .operations = &.{
+            .{ .id = .ListKafkaVersions, .method = .GET, .retry = true },
+            .{ .id = .ListConfigurations, .method = .GET, .retry = true },
+            .{ .id = .DescribeConfiguration, .method = .GET, .retry = true },
         },
     },
     .{

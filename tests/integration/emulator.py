@@ -130,6 +130,8 @@ def services(base, port, cli, env):
     call("codeartifact", "create-repository", "--domain", "zig-demo", "--repository", "shared")
     call("codeartifact", "create-repository", "--domain", "zig-demo", "--repository", "packages",
          "--upstreams", "repositoryName=shared")
+    call("kafka", "create-configuration", "--name", "zig-demo", "--kafka-versions", "3.6.0",
+         "--server-properties", "YXV0by5jcmVhdGUudG9waWNzLmVuYWJsZT1mYWxzZQ==")
     rest = call("apigateway", "create-rest-api", "--name", "zig-rest")
     call("apigateway", "create-resource", "--rest-api-id", rest["id"], "--parent-id",
          rest["rootResourceId"], "--path-part", "orders")
