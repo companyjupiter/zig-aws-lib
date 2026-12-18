@@ -67,6 +67,12 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
         if (aliases.Aliases.len != 1 or !eq(u8, aliases.Aliases[0].AliasName, "alias/zig-demo")) return error.WrongAlias;
         const rotation = try aws.kms.getKeyRotationStatus(client, a, info.KeyId);
         if (rotation.KeyRotationEnabled) return error.UnexpectedKeyRotation;
+        try @field(catalog, "kms-tag-resource").run(client, a);
+        const key_tags = try aws.kms.listResourceTags(client, a, info.KeyId, .{});
+        if (key_tags.Tags.len != 1 or !eq(u8, key_tags.Tags[0].TagKey, "demo-owner") or !eq(u8, key_tags.Tags[0].TagValue, "platform")) return error.MissingKeyOwner;
+        try @field(catalog, "kms-list-resource-tags").run(client, a);
+        try @field(catalog, "kms-untag-resource").run(client, a);
+        if ((try aws.kms.listResourceTags(client, a, info.KeyId, .{})).Tags.len != 0) return error.KeyOwnerRemains;
         try @field(catalog, "kms-get-key-rotation-status").run(client, a);
         std.debug.print("PASS KMS rotation status\n", .{});
         try @field(catalog, "kms-list-keys").run(client, a);

@@ -1077,6 +1077,16 @@ cd ../secretsmanager-demo
 zig build run
 ```
 
+### 키 소유자와 자동 교체 확인
+
+alias/zig-demo에 고객 관리형 대칭 암호화 테스트 키를 연결하세요. 조회 앱에는 kms:DescribeKey, kms:ListResourceTags, kms:GetKeyRotationStatus 권한이 필요합니다. 쓰기 예제는 kms:TagResource 또는 kms:UntagResource로 demo-owner를 덮어쓰거나 삭제합니다. 태그 변경은 접근 권한에 영향을 줄 수 있습니다.
+
+```sh
+python3 example/new_app.py kms/list_resource_tags ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1153,6 +1163,9 @@ zig build run
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
 | [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/tag_resource.zig](kms/tag_resource.zig) | `zig build example-kms-tag-resource` |
+| [kms/untag_resource.zig](kms/untag_resource.zig) | `zig build example-kms-untag-resource` |
+| [kms/list_resource_tags.zig](kms/list_resource_tags.zig) | `zig build example-kms-list-resource-tags` |
 | [kms/get_key_rotation_status.zig](kms/get_key_rotation_status.zig) | `zig build example-kms-get-key-rotation-status` |
 | [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
 | [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |
