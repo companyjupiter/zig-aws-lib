@@ -127,7 +127,11 @@ def services(base, port, cli, env):
     call("cloudfront", "create-invalidation", "--distribution-id", env["TEST_DISTRIBUTION"],
          "--paths", "/index.html", "/assets/*")
     api_id = call("apigatewayv2", "create-api", "--name", "zig-demo", "--protocol-type", "HTTP")["ApiId"]
-    call("apigatewayv2", "create-route", "--api-id", api_id, "--route-key", "GET /jobs")
+    integration_id = call("apigatewayv2", "create-integration", "--api-id", api_id, "--integration-type",
+                          "HTTP_PROXY", "--integration-method", "GET", "--integration-uri",
+                          "https://example.invalid/jobs", "--payload-format-version", "1.0")["IntegrationId"]
+    call("apigatewayv2", "create-route", "--api-id", api_id, "--route-key", "GET /jobs",
+         "--target", f"integrations/{integration_id}")
     call("apigatewayv2", "create-stage", "--api-id", api_id, "--stage-name", "demo")
     call("opensearch", "create-domain", "--domain-name", "zig-demo", "--engine-version", "OpenSearch_2.11", "--cluster-config", "InstanceType=t3.small.search,InstanceCount=1", "--ebs-options", "EBSEnabled=true,VolumeSize=10,VolumeType=gp3")
     call("kinesisvideo", "create-stream", "--stream-name", "zig-demo", "--data-retention-in-hours", "24")

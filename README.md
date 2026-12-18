@@ -171,7 +171,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [ses](src/services/ses/root.zig) | Check sender verification without sending email. Create, inspect, list and remove templates and read regional sending quotas |
 | [route53](src/services/route53/root.zig) | Read hosted zone and health check tags. Read hosted zones, record sets and alias targets using compound cursors |
 | [cloudfront](src/services/cloudfront/root.zig) | Inspect invalidation history and paths. Inspect distributions, default cache behaviors and cache policies |
-| [apigatewayv2](src/services/apigatewayv2/root.zig) | Inspect HTTP and WebSocket APIs, routes and stages |
+| [apigatewayv2](src/services/apigatewayv2/root.zig) | Inspect integration settings by route. Inspect HTTP and WebSocket APIs, routes and stages |
 | [opensearch](src/services/opensearch/root.zig) | Inspect OpenSearch domains, data nodes and engine versions |
 | [kinesisvideo](src/services/kinesisvideo/root.zig) | Inspect video stream retention and discover media endpoints |
 | [backup](src/services/backup/root.zig) | Inspect AWS Backup vaults, locks and recovery points |
