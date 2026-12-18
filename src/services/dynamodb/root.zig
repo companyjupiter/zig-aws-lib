@@ -103,6 +103,20 @@ pub fn listTables(c: *api.Client, a: Allocator, options: Options) !Tables {
     return page;
 }
 
+pub const BatchGet = struct {
+    Responses: std.json.ArrayHashMap([]const std.json.Value) = .{},
+    UnprocessedKeys: std.json.ArrayHashMap(std.json.Value) = .{},
+    ConsumedCapacity: []const std.json.Value = &.{},
+
+    pub fn needsRetry(self: *const BatchGet) bool {
+        return self.UnprocessedKeys.map.count() != 0;
+    }
+};
+/// Returned items are unordered. Retry only UnprocessedKeys as RequestItems after backoff.
+pub fn batchGetItem(c: *api.Client, a: Allocator, request: anytype) !BatchGet {
+    return c.json(a, .BatchGetItem, request, BatchGet);
+}
+
 pub fn getItem(c: *api.Client, a: Allocator, request: anytype) !Get {
     return c.json(a, .GetItem, request, Get);
 }
@@ -168,4 +182,17 @@ test "DynamoDB snapshot pages allow up to 100" {
     try validateBackupLimit(100);
     try std.testing.expectError(error.InvalidBackupLimit, validateBackupLimit(101));
     try std.testing.expectError(error.InvalidBackupLimit, validateBackupLimit(0));
+}
+
+test "DynamoDB batch reads distinguish absent items from pending keys" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const json = @import("../../protocol/json.zig");
+    const partial = try json.decode(BatchGet, a, "{\"Responses\":{\"Orders\":[]},\"UnprocessedKeys\":{\"Other\":{\"Keys\":[{\"pk\":{\"S\":\"x\"}}]}}}");
+    try std.testing.expect(partial.needsRetry());
+    try std.testing.expect(partial.UnprocessedKeys.map.contains("Other"));
+    const complete = try json.decode(BatchGet, a, "{\"Responses\":{\"Orders\":[]},\"UnprocessedKeys\":{}}");
+    try std.testing.expect(!complete.needsRetry());
+    try std.testing.expectEqual(0, complete.Responses.map.get("Orders").?.len);
 }
