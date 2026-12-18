@@ -25,6 +25,10 @@ pub fn describeDBSnapshots(c: *api.Client, a: A, options: SnapshotOptions) !Page
     return fetch(Snapshot, c, a, .DescribeDBSnapshots, "DBSnapshot", options.instance_id, options.max_records, options.marker);
 }
 
+pub const SubnetGroup = struct { name: S, vpc_id: S, status: S, subnet_ids: []const S };
+pub fn describeDBSubnetGroups(c: *api.Client, a: A, options: GroupOptions) !Page(SubnetGroup) {
+    return fetch(SubnetGroup, c, a, .DescribeDBSubnetGroups, "DBSubnetGroup", options.name, options.max_records, options.marker);
+}
 pub const ParameterGroup = struct { name: S, family: S };
 pub const Parameter = struct { name: S, value: ?S, source: ?S, apply_type: ?S };
 pub const GroupOptions = struct { name: ?S = null, marker: ?S = null, max_records: u16 = 100 };
@@ -50,7 +54,7 @@ fn checkSize(n: u16) !void {
 fn fetch(comptime T: type, c: *api.Client, a: A, comptime op: api.Operation, comptime tag: S, id: ?S, size: u16, marker: ?S) !Page(T) {
     try checkSize(size);
     const root = try q.send(c, a, op, &.{
-        .{ if (T == ParameterGroup) "DBParameterGroupName" else if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
+        .{ if (T == SubnetGroup) "DBSubnetGroupName" else if (T == ParameterGroup) "DBParameterGroupName" else if (T == Cluster) "DBClusterIdentifier" else "DBInstanceIdentifier", id },
         .{ "MaxRecords", try std.fmt.allocPrint(a, "{d}", .{size}) },
         .{ "Marker", marker },
     });
@@ -64,7 +68,16 @@ fn parse(comptime T: type, a: A, result: *const q.Element, comptime tag: S, prev
     for (container.children) |entry| {
         if (entry != .element or !q.named(container, entry.element, tag)) continue;
         const node = entry.element;
-        if (T == ParameterGroup) {
+        if (T == SubnetGroup) {
+            var ids: std.ArrayList(S) = .empty;
+            if (try q.optional(node, "Subnets")) |members| {
+                for (members.children) |member| {
+                    if (member != .element or !q.named(members, member.element, "Subnet")) continue;
+                    try ids.append(a, try q.required(a, member.element, "SubnetIdentifier"));
+                }
+            }
+            try items.append(a, .{ .name = try q.required(a, node, "DBSubnetGroupName"), .vpc_id = try q.required(a, node, "VpcId"), .status = try q.required(a, node, "SubnetGroupStatus"), .subnet_ids = ids.items });
+        } else if (T == ParameterGroup) {
             try items.append(a, .{ .name = try q.required(a, node, "DBParameterGroupName"), .family = try q.required(a, node, "DBParameterGroupFamily") });
         } else if (T == Parameter) {
             try items.append(a, .{ .name = try q.required(a, node, "ParameterName"), .value = try q.text(a, node, "ParameterValue"), .source = try q.text(a, node, "Source"), .apply_type = try q.text(a, node, "ApplyType") });
@@ -109,4 +122,14 @@ test "RDS parameter metadata permits missing values" {
     const page = try parse(Parameter, a, root, "Parameter", null);
     try std.testing.expectEqualStrings("dynamic", page.items[0].apply_type orelse return error.MissingApplyType);
     try std.testing.expect(page.items[0].value == null);
+}
+
+test "RDS subnet groups preserve member identifiers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const result = try q.root(a, "<r><DBSubnetGroups><DBSubnetGroup><DBSubnetGroupName>demo</DBSubnetGroupName><VpcId>vpc-a</VpcId><SubnetGroupStatus>Complete</SubnetGroupStatus><Subnets><Subnet><SubnetIdentifier>subnet-a</SubnetIdentifier></Subnet></Subnets></DBSubnetGroup></DBSubnetGroups></r>", "r");
+    const page = try parse(SubnetGroup, a, result, "DBSubnetGroup", null);
+    try std.testing.expectEqualStrings("subnet-a", page.items[0].subnet_ids[0]);
+    try std.testing.expectEqualStrings("vpc-a", page.items[0].vpc_id);
 }

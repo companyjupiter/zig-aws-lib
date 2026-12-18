@@ -88,6 +88,7 @@ CASES = [
     ("Backup page queries", "services/backup/root", "sig.escape(a, next, false)", "sig.escape(a, next, true)"),
     ("MSK revision paths", "services/kafka/root", "revision == 0", "revision == 1"),
     ("KMS tag keys", "services/kms/root", 'startsWithIgnoreCase(key, "aws:")', 'startsWithIgnoreCase(key, "sys:")'),
+    ("RDS subnet groups", "services/rds/root", '"SubnetIdentifier"', '"SubnetId"'),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
