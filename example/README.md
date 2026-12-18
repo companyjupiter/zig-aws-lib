@@ -737,6 +737,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### Stream sensor readings in batches
+
+Live execution writes two readings to the zig-demo test stream with kinesis:PutRecords. Pass raw bytes. Match results by index and retry only transient failures.
+
+```sh
+python3 example/new_app.py kinesis/put_records ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -886,6 +896,7 @@ zig build run
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
 | [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |
 | [kinesis/delete_stream.zig](kinesis/delete_stream.zig) | `zig build example-kinesis-delete-stream` |
+| [kinesis/put_records.zig](kinesis/put_records.zig) | `zig build example-kinesis-put-records` |
 | [kinesis/put_record.zig](kinesis/put_record.zig) | `zig build example-kinesis-put-record` |
 | [kinesis/get_shard_iterator.zig](kinesis/get_shard_iterator.zig) | `zig build example-kinesis-get-shard-iterator` |
 | [kinesis/get_records.zig](kinesis/get_records.zig) | `zig build example-kinesis-get-records` |

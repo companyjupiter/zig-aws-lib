@@ -737,6 +737,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### 센서 측정값 일괄 전송
+
+실행 시 kinesis:PutRecords 권한으로 테스트 스트림 zig-demo에 측정값 두 개를 씁니다. 원본 바이트를 전달하고 응답 순서로 입력과 연결해 일시적으로 실패한 항목만 재시도하세요.
+
+```sh
+python3 example/new_app.py kinesis/put_records ../kinesis-demo
+cd ../kinesis-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -886,6 +896,7 @@ zig build run
 | [kinesis/describe_stream.zig](kinesis/describe_stream.zig) | `zig build example-kinesis-describe-stream` |
 | [kinesis/describe_stream_page.zig](kinesis/describe_stream_page.zig) | `zig build example-kinesis-describe-stream-page` |
 | [kinesis/delete_stream.zig](kinesis/delete_stream.zig) | `zig build example-kinesis-delete-stream` |
+| [kinesis/put_records.zig](kinesis/put_records.zig) | `zig build example-kinesis-put-records` |
 | [kinesis/put_record.zig](kinesis/put_record.zig) | `zig build example-kinesis-put-record` |
 | [kinesis/get_shard_iterator.zig](kinesis/get_shard_iterator.zig) | `zig build example-kinesis-get-shard-iterator` |
 | [kinesis/get_records.zig](kinesis/get_records.zig) | `zig build example-kinesis-get-records` |
