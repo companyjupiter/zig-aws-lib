@@ -498,6 +498,7 @@ pub const @"kafka-list-configurations" = @import("kafka/list_configurations.zig"
 pub const @"kafka-list-configuration-revisions" = @import("kafka/list_configuration_revisions.zig");
 pub const @"kafka-describe-configuration-revision" = @import("kafka/describe_configuration_revision.zig");
 pub const @"kafka-describe-configuration" = @import("kafka/describe_configuration.zig");
+pub const @"organizations-describe-organization" = @import("organizations/describe_organization.zig");
 pub const @"sns-create-topic" = @import("sns/create_topic.zig");
 pub const @"sns-get-topic-attributes" = @import("sns/get_topic_attributes.zig");
 pub const @"sns-get-subscription-attributes" = @import("sns/get_subscription_attributes.zig");

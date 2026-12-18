@@ -1127,6 +1127,16 @@ cd ../rds-demo
 zig build run
 ```
 
+### Check the caller’s organization role
+
+Grant organizations:DescribeOrganization. The app compares the STS caller account with the organization’s management account without printing account IDs or email addresses. Use commercial AWS credentials for an organization member or management account. This comparison does not establish administrator permissions.
+
+```sh
+python3 example/new_app.py organizations/describe_organization ../org-demo
+cd ../org-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1671,6 +1681,7 @@ zig build run
 | [kafka/list_configuration_revisions.zig](kafka/list_configuration_revisions.zig) | `zig build example-kafka-list-configuration-revisions` |
 | [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
+| [organizations/describe_organization.zig](organizations/describe_organization.zig) | `zig build example-organizations-describe-organization` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

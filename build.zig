@@ -559,6 +559,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "kafka-list-configuration-revisions",
         "kafka-describe-configuration-revision",
         "kafka-describe-configuration",
+        "organizations-describe-organization",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",
