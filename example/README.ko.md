@@ -1057,6 +1057,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### 브로커 설정 크기 확인
+
+kafka:ListConfigurations와 kafka:DescribeConfigurationRevision 권한으로 각 최신 버전의 설정 내용을 출력하지 않고 디코딩 후 크기를 표시합니다. 전체 이력은 kafka:ListConfigurationRevisions 권한을 추가하고 list_configuration_revisions를 실행하세요.
+
+```sh
+python3 example/new_app.py kafka/describe_configuration_revision ../kafka-demo
+cd ../kafka-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1587,6 +1597,8 @@ zig build run
 | [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
 | [kafka/list_kafka_versions.zig](kafka/list_kafka_versions.zig) | `zig build example-kafka-list-kafka-versions` |
 | [kafka/list_configurations.zig](kafka/list_configurations.zig) | `zig build example-kafka-list-configurations` |
+| [kafka/list_configuration_revisions.zig](kafka/list_configuration_revisions.zig) | `zig build example-kafka-list-configuration-revisions` |
+| [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |

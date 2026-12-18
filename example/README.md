@@ -1057,6 +1057,16 @@ cd ../ssm-demo
 zig build run
 ```
 
+### Inspect broker configuration sizes
+
+Grant kafka:ListConfigurations and kafka:DescribeConfigurationRevision. The app uses each latest revision to report decoded size without logging server properties. For full history run list_configuration_revisions with kafka:ListConfigurationRevisions as well.
+
+```sh
+python3 example/new_app.py kafka/describe_configuration_revision ../kafka-demo
+cd ../kafka-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1587,6 +1597,8 @@ zig build run
 | [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
 | [kafka/list_kafka_versions.zig](kafka/list_kafka_versions.zig) | `zig build example-kafka-list-kafka-versions` |
 | [kafka/list_configurations.zig](kafka/list_configurations.zig) | `zig build example-kafka-list-configurations` |
+| [kafka/list_configuration_revisions.zig](kafka/list_configuration_revisions.zig) | `zig build example-kafka-list-configuration-revisions` |
+| [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |

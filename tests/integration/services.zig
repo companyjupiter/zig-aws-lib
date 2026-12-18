@@ -1154,6 +1154,12 @@ pub fn main(init: std.process.Init) !void {
             if (broker_configs.configurations.len != 1) return error.ExpectedKafkaConfiguration;
             const broker_config = try msk.describeConfiguration(&client, a, broker_configs.configurations[0].arn);
             if (broker_config.latestRevision.revision != 1 or broker_config.kafkaVersions.len != 1 or !eq(u8, broker_config.kafkaVersions[0], "3.6.0")) return error.BadKafkaConfiguration;
+            const revisions = try msk.listConfigurationRevisions(&client, a, broker_config.arn, .{});
+            if (revisions.revisions.len != 1 or revisions.revisions[0].revision != 1) return error.ExpectedBrokerRevision;
+            const props = try msk.describeConfigurationRevision(&client, a, broker_config.arn, revisions.revisions[0].revision);
+            if (!eq(u8, props.serverProperties, "YXV0by5jcmVhdGUudG9waWNzLmVuYWJsZT1mYWxzZQ==")) return error.WrongBrokerProperties;
+            try @field(catalog, "kafka-list-configuration-revisions").run(&client, a);
+            try @field(catalog, "kafka-describe-configuration-revision").run(&client, a);
             try @field(catalog, "kafka-describe-configuration").run(&client, a);
             std.debug.print("PASS MSK configuration inventory\n", .{});
             const rest = aws.apigateway;

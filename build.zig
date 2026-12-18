@@ -545,6 +545,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodbstreams-describe-stream",
         "kafka-list-kafka-versions",
         "kafka-list-configurations",
+        "kafka-list-configuration-revisions",
+        "kafka-describe-configuration-revision",
         "kafka-describe-configuration",
         "sns-create-topic",
         "sns-get-topic-attributes",
