@@ -1087,6 +1087,16 @@ cd ../kms-demo
 zig build run
 ```
 
+### 설정한 리전의 가용 영역 상태 확인
+
+ec2:DescribeRegions와 ec2:DescribeAvailabilityZones 권한이 필요합니다. 활성 리전 목록에서 AWS_REGION을 찾고 가용 영역 이름과 ID, 상태를 출력합니다. 계정 간 비교에는 ID를 사용하세요.
+
+```sh
+python3 example/new_app.py ec2/describe_availability_zones ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1155,6 +1165,8 @@ zig build run
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_regions.zig](ec2/describe_regions.zig) | `zig build example-ec2-describe-regions` |
+| [ec2/describe_availability_zones.zig](ec2/describe_availability_zones.zig) | `zig build example-ec2-describe-availability-zones` |
 | [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
 | [ec2/describe_security_groups.zig](ec2/describe_security_groups.zig) | `zig build example-ec2-describe-security-groups` |
 | [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |

@@ -1087,6 +1087,16 @@ cd ../kms-demo
 zig build run
 ```
 
+### Check zone availability in the configured region
+
+Grant ec2:DescribeRegions and ec2:DescribeAvailabilityZones. The report matches AWS_REGION to the enabled region list and prints zone names, IDs and states. Compare IDs across accounts.
+
+```sh
+python3 example/new_app.py ec2/describe_availability_zones ../ec2-demo
+cd ../ec2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1155,6 +1165,8 @@ zig build run
 | [dynamodb/query.zig](dynamodb/query.zig) | `zig build example-dynamodb-query` |
 | [dynamodb/scan.zig](dynamodb/scan.zig) | `zig build example-dynamodb-scan` |
 | [dynamodb/update_item.zig](dynamodb/update_item.zig) | `zig build example-dynamodb-update-item` |
+| [ec2/describe_regions.zig](ec2/describe_regions.zig) | `zig build example-ec2-describe-regions` |
+| [ec2/describe_availability_zones.zig](ec2/describe_availability_zones.zig) | `zig build example-ec2-describe-availability-zones` |
 | [ec2/describe_vpcs.zig](ec2/describe_vpcs.zig) | `zig build example-ec2-describe-vpcs` |
 | [ec2/describe_security_groups.zig](ec2/describe_security_groups.zig) | `zig build example-ec2-describe-security-groups` |
 | [ec2/describe_subnets.zig](ec2/describe_subnets.zig) | `zig build example-ec2-describe-subnets` |

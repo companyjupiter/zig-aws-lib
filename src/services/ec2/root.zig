@@ -28,6 +28,34 @@ pub fn describeInstances(c: *Client, a: Allocator, options: Options) !Page {
     return page;
 }
 
+pub const Region = struct { name: S, endpoint: S, opt_in_status: ?S };
+pub const Zone = struct { name: S, id: S, region: S, state: S };
+pub fn describeRegions(c: *Client, a: Allocator) ![]const Region {
+    return parseRegions(a, try q.send(c, a, .DescribeRegions, &.{}));
+}
+fn parseRegions(a: Allocator, root: *const q.Element) ![]const Region {
+    const set = try q.child(root, "regionInfo");
+    var rows: std.ArrayList(Region) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const item = entry.element;
+        try rows.append(a, .{ .name = try q.required(a, item, "regionName"), .endpoint = try q.required(a, item, "regionEndpoint"), .opt_in_status = try q.text(a, item, "optInStatus") });
+    }
+    return rows.items;
+}
+pub fn describeAvailabilityZones(c: *Client, a: Allocator) ![]const Zone {
+    return parseZones(a, try q.send(c, a, .DescribeAvailabilityZones, &.{}));
+}
+fn parseZones(a: Allocator, root: *const q.Element) ![]const Zone {
+    const set = try q.child(root, "availabilityZoneInfo");
+    var rows: std.ArrayList(Zone) = .empty;
+    for (set.children) |entry| {
+        if (entry != .element or !q.named(set, entry.element, "item")) continue;
+        const item = entry.element;
+        try rows.append(a, .{ .name = try q.required(a, item, "zoneName"), .id = try q.required(a, item, "zoneId"), .region = try q.required(a, item, "regionName"), .state = try q.required(a, item, "zoneState") });
+    }
+    return rows.items;
+}
 pub const Vpc = struct { id: S, cidr: S };
 pub const Subnet = struct { id: S, vpc_id: S, zone: S, available_ipv4: u32 };
 pub const Vpcs = struct { vpcs: []const Vpc, next_token: ?S };
@@ -147,4 +175,15 @@ test "EC2 security groups preserve names and VPC IDs" {
     try std.testing.expectEqual(1, page.groups.len);
     try std.testing.expectEqualStrings("web", page.groups[0].name);
     try std.testing.expectEqualStrings("vpc-1", page.groups[0].vpc_id);
+}
+
+test "EC2 geography distinguishes endpoint and physical zone ID" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const regions = try parseRegions(a, try q.root(a, "<r><regionInfo><item><regionName>r1</regionName><regionEndpoint>ec2.r1</regionEndpoint></item></regionInfo></r>", "r"));
+    try std.testing.expectEqualStrings("ec2.r1", regions[0].endpoint);
+    const zones = try parseZones(a, try q.root(a, "<r><availabilityZoneInfo><item><regionName>r1</regionName><zoneId>r1-az2</zoneId><zoneName>r1a</zoneName><zoneState>available</zoneState></item></availabilityZoneInfo></r>", "r"));
+    try std.testing.expectEqualStrings("r1-az2", zones[0].id);
+    try std.testing.expectEqualStrings("available", zones[0].state);
 }

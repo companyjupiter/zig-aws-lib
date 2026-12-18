@@ -1382,6 +1382,10 @@ pub fn main(init: std.process.Init) !void {
             for (security.groups) |group| if (!eq(u8, group.vpc_id, networks.vpcs[0].id) or group.id.len == 0 or group.name.len == 0) return error.BadSecurityGroup;
             try @field(catalog, "ec2-describe-security-groups").run(&client, a);
             std.debug.print("PASS EC2 security groups\n", .{});
+            const zones = try aws.ec2.describeAvailabilityZones(&client, a);
+            if (zones.len == 0 or !eq(u8, zones[0].region, client.region) or zones[0].id.len == 0) return error.InvalidZones;
+            try @field(catalog, "ec2-describe-regions").run(&client, a);
+            try @field(catalog, "ec2-describe-availability-zones").run(&client, a);
             try @field(catalog, "ec2-describe-vpcs").run(&client, a);
             std.debug.print("PASS EC2 VPC and subnet capacity\n", .{});
         }
