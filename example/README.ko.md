@@ -967,6 +967,16 @@ cd ../artifact-demo
 zig build run
 ```
 
+### 프로젝트별 빌드 결과 집계
+
+codebuild:ListBuilds와 codebuild:BatchGetBuilds 권한이 필요합니다. 전체 페이지에서 프로젝트 및 상태별 빌드 건수를 집계하고 누락 ID 수를 따로 표시합니다.
+
+```sh
+python3 example/new_app.py codebuild/list_builds ../codebuild-demo
+cd ../codebuild-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1143,6 +1153,7 @@ zig build run
 | [ecr/get_registry_scanning_configuration.zig](ecr/get_registry_scanning_configuration.zig) | `zig build example-ecr-get-registry-scanning-configuration` |
 | [ecr/list_images.zig](ecr/list_images.zig) | `zig build example-ecr-list-images` |
 | [codebuild/create_project.zig](codebuild/create_project.zig) | `zig build example-codebuild-create-project` |
+| [codebuild/list_builds.zig](codebuild/list_builds.zig) | `zig build example-codebuild-list-builds` |
 | [codebuild/list_builds_for_project.zig](codebuild/list_builds_for_project.zig) | `zig build example-codebuild-list-builds-for-project` |
 | [codebuild/batch_get_builds.zig](codebuild/batch_get_builds.zig) | `zig build example-codebuild-batch-get-builds` |
 | [codebuild/start_build.zig](codebuild/start_build.zig) | `zig build example-codebuild-start-build` |
