@@ -1077,6 +1077,16 @@ cd ../secretsmanager-demo
 zig build run
 ```
 
+### Check key ownership and rotation
+
+Point alias/zig-demo at a disposable customer-managed symmetric encryption key. Grant kms:DescribeKey, kms:ListResourceTags and kms:GetKeyRotationStatus for the report. The write examples overwrite or delete demo-owner using kms:TagResource or kms:UntagResource. Tags may change access.
+
+```sh
+python3 example/new_app.py kms/list_resource_tags ../kms-demo
+cd ../kms-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1153,6 +1163,9 @@ zig build run
 | [iam/elasti_cache_serverless.zig](iam/elasti_cache_serverless.zig) | `zig build example-iam-elasti-cache-serverless` |
 | [iam/rds.zig](iam/rds.zig) | `zig build example-iam-rds` |
 | [kms/list_keys.zig](kms/list_keys.zig) | `zig build example-kms-list-keys` |
+| [kms/tag_resource.zig](kms/tag_resource.zig) | `zig build example-kms-tag-resource` |
+| [kms/untag_resource.zig](kms/untag_resource.zig) | `zig build example-kms-untag-resource` |
+| [kms/list_resource_tags.zig](kms/list_resource_tags.zig) | `zig build example-kms-list-resource-tags` |
 | [kms/get_key_rotation_status.zig](kms/get_key_rotation_status.zig) | `zig build example-kms-get-key-rotation-status` |
 | [kms/describe_key.zig](kms/describe_key.zig) | `zig build example-kms-describe-key` |
 | [kms/list_aliases.zig](kms/list_aliases.zig) | `zig build example-kms-list-aliases` |

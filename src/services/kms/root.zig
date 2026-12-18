@@ -22,6 +22,30 @@ pub fn listKeys(c: *Client, a: std.mem.Allocator, options: Options) !Keys {
     try checkMarker(page.Truncated, options.Marker, page.NextMarker);
     return page;
 }
+pub const Tag = struct { TagKey: S, TagValue: S };
+pub const TagPage = struct { Tags: []const Tag = &.{}, Truncated: bool, NextMarker: ?S = null };
+fn validateTagKey(key: S) !void {
+    if (key.len == 0 or std.ascii.startsWithIgnoreCase(key, "aws:")) return error.InvalidTagKey;
+}
+pub fn tagResource(c: *Client, a: std.mem.Allocator, id: S, tags: []const Tag) !void {
+    try validateRotationKey(id);
+    if (tags.len == 0 or tags.len > 50) return error.InvalidTagCount;
+    for (tags) |tag| try validateTagKey(tag.TagKey);
+    return c.json(a, .KmsTagResource, .{ .KeyId = id, .Tags = tags }, void);
+}
+pub fn untagResource(c: *Client, a: std.mem.Allocator, id: S, keys: []const S) !void {
+    try validateRotationKey(id);
+    if (keys.len == 0 or keys.len > 50) return error.InvalidTagCount;
+    for (keys) |key| try validateTagKey(key);
+    return c.json(a, .KmsUntagResource, .{ .KeyId = id, .TagKeys = keys }, void);
+}
+pub fn listResourceTags(c: *Client, a: std.mem.Allocator, id: S, options: Options) !TagPage {
+    try validateRotationKey(id);
+    try validateLimit(options.Limit);
+    const page = try c.json(a, .KmsListResourceTags, .{ .KeyId = id, .Limit = options.Limit, .Marker = options.Marker }, TagPage);
+    try checkMarker(page.Truncated, options.Marker, page.NextMarker);
+    return page;
+}
 pub const RotationStatus = struct {
     KeyRotationEnabled: bool,
     KeyId: ?S = null,
@@ -184,4 +208,11 @@ test "KMS rotation accepts key identifiers but rejects aliases" {
     try std.testing.expectError(error.InvalidKeyId, validateRotationKey(""));
     try std.testing.expectError(error.InvalidKeyId, validateRotationKey("alias/demo"));
     try std.testing.expectError(error.InvalidKeyId, validateRotationKey("arn:aws:kms:us-east-1:123456789012:alias/demo"));
+}
+
+test "KMS tag keys reject reserved prefixes regardless of case" {
+    try validateTagKey("owner");
+    try validateTagKey("team:aws:demo");
+    try std.testing.expectError(error.InvalidTagKey, validateTagKey(""));
+    try std.testing.expectError(error.InvalidTagKey, validateTagKey("AwS:owner"));
 }

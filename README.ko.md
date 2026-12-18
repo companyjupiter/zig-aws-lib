@@ -193,7 +193,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [sqs](src/services/sqs/root.zig) | 데드 레터 큐의 원본 큐 조회. 처리한 메시지 일괄 삭제. 메시지 일괄 전송 및 항목별 실패 처리. 대기열 태그 관리와 담당 팀 확인. 표준 큐와 .fifo로 끝나는 FIFO 큐 생성·삭제. 큐 URL·속성 조회와 큐 목록 페이지 처리. 메시지 전송·수신을 지원하며 수신은 자동 재시도하지 않습니다. 최신 수신 핸들로 가시성 제한 시간을 바꾸거나 메시지를 삭제합니다. |
 | [ssm](src/services/ssm/root.zig) | 파라미터 변경 이력 조회. 파라미터 최대 10개 일괄 조회. 파라미터 값을 읽지 않고 메타데이터와 태그 조회. String, StringList, SecureString 설정 생성·수정·삭제. Parameter Store의 단일 값과 재귀 경로 조회, 복호화 선택 |
 | [secretsmanager](src/services/secretsmanager/root.zig) | 시크릿 소유자 태그 조회 및 관리. 값을 읽지 않고 자동 교체와 버전 단계 조회. 현재 버전의 문자열 또는 바이너리 비밀값 조회 |
-| [kms](src/services/kms/root.zig) | 자동 키 교체 상태 조회. 키 상태·용도·별칭 조회. 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
+| [kms](src/services/kms/root.zig) | 키 태그 조회 및 관리. 자동 키 교체 상태 조회. 키 상태·용도·별칭 조회. 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
 | [iam](src/services/iam/root.zig) | RDS와 ElastiCache(프로비저닝·서버리스)의 15분 접속 토큰. 호출자가 제공한 버퍼에 기록 |
 | [dynamodb](src/services/dynamodb/root.zig) | 테이블별 미처리 키를 구분하는 일괄 조회. 온디맨드 백업 생성 및 조회. TTL 설정과 백업·시점 복구 상태 조회. 온디맨드 테이블 생성·조회·삭제. `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
 | [sts](src/services/sts/root.zig) | 리전별 `getCallerIdentity`와 `assumeRole`. 임시 자격 증명은 호출자에게 반환하며 기존 클라이언트의 인증 상태를 바꾸지 않음 |
