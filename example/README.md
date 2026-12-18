@@ -987,6 +987,16 @@ cd ../glue-demo
 zig build run
 ```
 
+### Read order lines and retry pending keys
+
+Use the zig-order-demo table from create_table or edit the table and keys in src/operation.zig. Grant dynamodb:BatchGetItem. The app retries pending keys after 100, 200 and 400 ms before reporting missing lines.
+
+```sh
+python3 example/new_app.py dynamodb/batch_get_item ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1045,6 +1055,7 @@ zig build run
 | [dynamodb/list_backups.zig](dynamodb/list_backups.zig) | `zig build example-dynamodb-list-backups` |
 | [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
 | [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
+| [dynamodb/batch_get_item.zig](dynamodb/batch_get_item.zig) | `zig build example-dynamodb-batch-get-item` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |

@@ -987,6 +987,16 @@ cd ../glue-demo
 zig build run
 ```
 
+### 주문 항목 일괄 조회 및 미처리 키 재시도
+
+create_table 예제의 zig-order-demo 테이블을 사용하거나 src/operation.zig의 테이블과 키를 바꾸세요. dynamodb:BatchGetItem 권한이 필요합니다. 미처리 키만 100, 200, 400ms 간격으로 재시도하고 처리가 끝나면 누락 건수를 표시합니다.
+
+```sh
+python3 example/new_app.py dynamodb/batch_get_item ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1045,6 +1055,7 @@ zig build run
 | [dynamodb/list_backups.zig](dynamodb/list_backups.zig) | `zig build example-dynamodb-list-backups` |
 | [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
 | [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
+| [dynamodb/batch_get_item.zig](dynamodb/batch_get_item.zig) | `zig build example-dynamodb-batch-get-item` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |

@@ -42,6 +42,7 @@ CASES = [
     ("ECS tag keys", "services/ecs/root", '"aws:"', '"aws-"'),
     ("ECS service batches", "services/ecs/root", "names.len > 10", "names.len >= 10"),
     ("ECS cursors", "services/ecs/root", "token.len == 0", "token.len == 1"),
+    ("DynamoDB batch reads", "services/dynamodb/root", "UnprocessedKeys.map.count() != 0", "UnprocessedKeys.map.count() == 0"),
     ("DynamoDB snapshot names", "services/dynamodb/root", "name.len < 3 or name.len > 255", "name.len < 2 or name.len > 255"),
     ("DynamoDB snapshot pages", "services/dynamodb/root", "limit > 100) return error.InvalidBackupLimit", "limit >= 100) return error.InvalidBackupLimit"),
     ("Lambda mapping paths", "services/lambda/root", "id.len != 36", "id.len != 35"),

@@ -939,6 +939,11 @@ pub fn main(init: std.process.Init) !void {
             try @field(catalog, "dynamodb-create-table").run(&client, a);
             const table_info = try aws.dynamodb.describeTable(&client, a, "zig-order-demo");
             if (table_info.KeySchema.len != 2 or !eq(u8, table_info.KeySchema[0].KeyType, "HASH") or !eq(u8, table_info.KeySchema[1].KeyType, "RANGE") or !eq(u8, table_info.KeySchema[1].AttributeName, "sk")) return error.BadTableKeys;
+            const order_batch = try aws.dynamodb.batchGetItem(&client, a, .{ .RequestItems = .{ .@"zig-order-demo" = .{ .Keys = .{ .{ .pk = .{ .S = "order-42" }, .sk = .{ .N = "1" } }, .{ .pk = .{ .S = "order-42" }, .sk = .{ .N = "2" } } }, .ConsistentRead = true } } });
+            const lines = order_batch.Responses.map.get("zig-order-demo") orelse return error.NoOrderBatch;
+            if (order_batch.needsRetry() or lines.len != 1) return error.BadOrderBatch;
+            try @field(catalog, "dynamodb-batch-get-item").run(&client, a);
+            std.debug.print("PASS DynamoDB batch reads\n", .{});
             const removed_table = try aws.dynamodb.deleteTable(&client, a, table_info.TableName);
             if (!eq(u8, removed_table.TableName, table_info.TableName)) return error.WrongTableDeleted;
             std.debug.print("PASS DynamoDB on-demand orders table lifecycle\n", .{});

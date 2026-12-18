@@ -73,6 +73,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-list-backups",
         "dynamodb-create-backup",
         "dynamodb-describe-backup",
+        "dynamodb-batch-get-item",
         "dynamodb-get-item",
         "dynamodb-create-table",
         "dynamodb-describe-table",
