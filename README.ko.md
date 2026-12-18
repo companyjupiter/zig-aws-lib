@@ -111,7 +111,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [cloudwatch](src/services/cloudwatch/root.zig) | 경보 작업 활성화 및 비활성화. 대시보드 관리 및 위젯 수 집계. 고정 임계값 지표 경보 생성·수정·조회·삭제. 사용자 지정 지표 값을 전송하고 NextToken으로 지표 목록을 탐색합니다. |
 | [eventbridge](src/services/eventbridge/root.zig) | 이벤트 버스별 대상 규칙 역조회. 규칙 관리 및 대상 메타데이터 조회. 사용자 지정 이벤트 버스 생성·조회·삭제, 이벤트 발행 및 항목별 실패 확인 |
 | [cloudwatchlogs](src/services/cloudwatchlogs/root.zig) | 여러 스트림의 이벤트 검색. 로그 필터 조회 및 예시 메시지 매칭 검사. 로그 보존 정책 설정·해제. 로그 그룹과 스트림 목록 페이지 조회 및 스트림 삭제. 로그 그룹 생성·삭제, 스트림 생성, 로그 전송·조회 |
-| [kinesis](src/services/kinesis/root.zig) | 원본 바이트 레코드 일괄 전송. 스트림 태그 추가·조회·삭제. 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
+| [kinesis](src/services/kinesis/root.zig) | 향상된 팬아웃 소비자 관리. 원본 바이트 레코드 일괄 전송. 스트림 태그 추가·조회·삭제. 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
 | [stepfunctions](src/services/stepfunctions/root.zig) | 입출력 데이터 없이 실행 기록 페이지 조회. 상태 머신과 Standard 워크플로 실행 목록 조회. 상태 머신 생성·조회·삭제 및 실행 시작·조회 |
 | [ecr](src/services/ecr/root.zig) | 리소스 태그 관리. 이미지 태그 및 레지스트리 검사 규칙 조회. 저장소 생성·조회, 빈 저장소 삭제 및 이미지 ID 목록 조회 |
 | [codebuild](src/services/codebuild/root.zig) | 리전 전체 빌드 이력 조회. 빌드 시작 및 결과·누락 ID 조회. 빌드 프로젝트 생성·목록 조회·일괄 조회·삭제 |
