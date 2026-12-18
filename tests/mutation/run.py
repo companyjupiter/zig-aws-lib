@@ -93,6 +93,7 @@ CASES = [
     ("RDS engine versions", "services/rds/root", 'node, "EngineVersion"', 'node, "Engine"'),
     ("Organizations compares", "services/organizations/root", "self.MasterAccountId, account", "account, self.Id"),
     ("Account region pages", "services/account/root", "size > 50", "size >= 50"),
+    ("Polly signs", "services/polly/root", '"&NextToken="', '"NextToken="'),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
