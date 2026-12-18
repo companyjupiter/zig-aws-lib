@@ -1167,6 +1167,16 @@ cd ../guard-demo
 zig build run
 ```
 
+### 자동 민감 데이터 검색 설정 확인
+
+Macie를 사용하는 리전을 선택하고 macie2:GetMacieSession과 macie2:GetAutomatedDiscoveryConfiguration 권한을 부여하세요. 세션과 자동 검색 설정을 조직 구성원 정책과 구분해 출력합니다. 개별 버킷의 검사 여부는 별도로 확인하세요.
+
+```sh
+python3 example/new_app.py macie2/get_automated_discovery_configuration ../macie-demo
+cd ../macie-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1719,6 +1729,8 @@ zig build run
 | [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
 | [guardduty/list_detectors.zig](guardduty/list_detectors.zig) | `zig build example-guardduty-list-detectors` |
 | [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
+| [macie2/get_macie_session.zig](macie2/get_macie_session.zig) | `zig build example-macie2-get-macie-session` |
+| [macie2/get_automated_discovery_configuration.zig](macie2/get_automated_discovery_configuration.zig) | `zig build example-macie2-get-automated-discovery-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

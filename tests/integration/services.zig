@@ -1177,6 +1177,11 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, detector_info.status, "ENABLED")) return error.ExpectedEnabledDetector;
             try @field(catalog, "guardduty-list-detectors").run(&client, a);
             try @field(catalog, "guardduty-get-detector").run(&client, a);
+            const macie_session = try aws.macie2.getMacieSession(&client, a);
+            const macie_discovery = try aws.macie2.getAutomatedDiscoveryConfiguration(&client, a);
+            if (!eq(u8, macie_session.status, "ENABLED") or !eq(u8, macie_discovery.status, "DISABLED") or macie_discovery.enabledFor(macie_session)) return error.BadMacieStatus;
+            try @field(catalog, "macie2-get-macie-session").run(&client, a);
+            try @field(catalog, "macie2-get-automated-discovery-configuration").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

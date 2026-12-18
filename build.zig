@@ -567,6 +567,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "polly-list-lexicons",
         "guardduty-list-detectors",
         "guardduty-get-detector",
+        "macie2-get-macie-session",
+        "macie2-get-automated-discovery-configuration",
         "sns-create-topic",
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",

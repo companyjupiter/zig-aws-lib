@@ -1167,6 +1167,16 @@ cd ../guard-demo
 zig build run
 ```
 
+### Check automated sensitive data discovery
+
+Choose a region with Macie enabled. Grant macie2:GetMacieSession and macie2:GetAutomatedDiscoveryConfiguration. The app reports session and discovery settings separately from the organization member policy. It cannot establish coverage for individual buckets.
+
+```sh
+python3 example/new_app.py macie2/get_automated_discovery_configuration ../macie-demo
+cd ../macie-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1719,6 +1729,8 @@ zig build run
 | [polly/list_lexicons.zig](polly/list_lexicons.zig) | `zig build example-polly-list-lexicons` |
 | [guardduty/list_detectors.zig](guardduty/list_detectors.zig) | `zig build example-guardduty-list-detectors` |
 | [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
+| [macie2/get_macie_session.zig](macie2/get_macie_session.zig) | `zig build example-macie2-get-macie-session` |
+| [macie2/get_automated_discovery_configuration.zig](macie2/get_automated_discovery_configuration.zig) | `zig build example-macie2-get-automated-discovery-configuration` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
