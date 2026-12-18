@@ -6,6 +6,26 @@ const json = @import("../../protocol/json.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
 const base = "/v2/apis";
+pub const Integration = struct {
+    integrationId: S,
+    integrationType: S,
+    integrationMethod: ?S = null,
+    integrationUri: ?S = null,
+    connectionType: ?S = null,
+    payloadFormatVersion: ?S = null,
+    timeoutInMillis: ?u32 = null,
+};
+fn integrationPath(a: A, id: S, integration_id: S) !S {
+    if (integration_id.len == 0) return error.InvalidIntegrationId;
+    for (integration_id) |ch| if (!std.ascii.isAlphanumeric(ch)) return error.InvalidIntegrationId;
+    return std.mem.concat(a, u8, &.{ try resourcePath(a, id, "/integrations/"), integration_id });
+}
+pub fn getIntegrations(c: *api.Client, a: A, id: S, options: Options) !Page(Integration) {
+    return list(c, a, .GetIntegrations, Integration, try resourcePath(a, id, "/integrations"), options);
+}
+pub fn getIntegration(c: *api.Client, a: A, id: S, integration_id: S) !Integration {
+    return read(c, a, .GetIntegration, Integration, try integrationPath(a, id, integration_id), "");
+}
 pub const Api = struct { apiId: S, name: S, protocolType: S, apiEndpoint: ?S = null, version: ?S = null };
 pub const Route = struct { routeKey: S, routeId: ?S = null, target: ?S = null, authorizationType: ?S = null };
 pub const Stage = struct { stageName: S, deploymentId: ?S = null, autoDeploy: ?bool = null };
@@ -59,4 +79,13 @@ test "API Gateway continuation tokens are encoded exactly once" {
     const a = arena.allocator();
     try std.testing.expectError(error.InvalidPageSize, pageQuery(a, .{ .maxResults = 0 }));
     try std.testing.expectEqualStrings("maxResults=5&nextToken=a%2B%2F%3D", try pageQuery(a, .{ .maxResults = 5, .nextToken = "a+/=" }));
+}
+
+test "API Gateway integration paths validate both IDs" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("/v2/apis/a1/integrations/b2", try integrationPath(a, "a1", "b2"));
+    try std.testing.expectError(error.InvalidIntegrationId, integrationPath(a, "a1", "../b2"));
+    try std.testing.expectError(error.InvalidApiId, integrationPath(a, "a/b", "b2"));
 }

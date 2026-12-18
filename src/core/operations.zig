@@ -329,6 +329,8 @@ pub const Operation = enum {
     GetAlias,
     GetApis,
     GetApi,
+    GetIntegrations,
+    GetIntegration,
     GetRoutes,
     GetStages,
     ListDomainNames,
@@ -1257,6 +1259,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .GetApis, .method = .GET, .retry = true },
             .{ .id = .GetApi, .method = .GET, .retry = true },
+            .{ .id = .GetIntegrations, .method = .GET, .retry = true },
+            .{ .id = .GetIntegration, .method = .GET, .retry = true },
             .{ .id = .GetRoutes, .method = .GET, .retry = true },
             .{ .id = .GetStages, .method = .GET, .retry = true },
         },

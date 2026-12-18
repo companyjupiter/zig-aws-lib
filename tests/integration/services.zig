@@ -1100,6 +1100,13 @@ pub fn main(init: std.process.Init) !void {
             const stages = try gw.getStages(&client, a, detail.apiId, .{});
             if (routes.items.len != 1 or !eq(u8, routes.items[0].routeKey, "GET /jobs")) return error.WrongRoute;
             if (stages.items.len != 1 or !eq(u8, stages.items[0].stageName, "demo")) return error.WrongStage;
+            const integrations = try gw.getIntegrations(&client, a, detail.apiId, .{});
+            if (integrations.items.len != 1) return error.ExpectedIntegration;
+            const backend = try gw.getIntegration(&client, a, detail.apiId, integrations.items[0].integrationId);
+            const target_path = try std.fmt.allocPrint(a, "integrations/{s}", .{backend.integrationId});
+            if (!eq(u8, routes.items[0].target orelse "", target_path) or !eq(u8, backend.integrationType, "HTTP_PROXY") or !eq(u8, backend.integrationMethod orelse "", "GET")) return error.BadIntegration;
+            try @field(catalog, "apigatewayv2-get-integration").run(&client, a);
+            std.debug.print("PASS API Gateway route integrations\n", .{});
             try @field(catalog, "apigatewayv2-get-apis").run(&client, a);
             std.debug.print("PASS API Gateway v2 API, routes and stages\n", .{});
         }

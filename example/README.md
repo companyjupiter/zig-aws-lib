@@ -887,6 +887,16 @@ cd ../cloudfront-demo
 zig build run
 ```
 
+### Trace API Gateway routes to integrations
+
+Grant apigateway:GET on the relevant APIs, routes and integrations. The report resolves each route target and prints the integration type and method without calling the backend or printing its URI.
+
+```sh
+python3 example/new_app.py apigatewayv2/get_integration ../apigatewayv2-demo
+cd ../apigatewayv2-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1336,6 +1346,8 @@ zig build run
 | [cloudfront/get_cache_policy.zig](cloudfront/get_cache_policy.zig) | `zig build example-cloudfront-get-cache-policy` |
 | [apigatewayv2/get_apis.zig](apigatewayv2/get_apis.zig) | `zig build example-apigatewayv2-get-apis` |
 | [apigatewayv2/get_api.zig](apigatewayv2/get_api.zig) | `zig build example-apigatewayv2-get-api` |
+| [apigatewayv2/get_integrations.zig](apigatewayv2/get_integrations.zig) | `zig build example-apigatewayv2-get-integrations` |
+| [apigatewayv2/get_integration.zig](apigatewayv2/get_integration.zig) | `zig build example-apigatewayv2-get-integration` |
 | [apigatewayv2/get_routes.zig](apigatewayv2/get_routes.zig) | `zig build example-apigatewayv2-get-routes` |
 | [apigatewayv2/get_stages.zig](apigatewayv2/get_stages.zig) | `zig build example-apigatewayv2-get-stages` |
 | [opensearch/list_domain_names.zig](opensearch/list_domain_names.zig) | `zig build example-opensearch-list-domain-names` |

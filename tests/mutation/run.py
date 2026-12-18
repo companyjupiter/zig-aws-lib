@@ -86,6 +86,7 @@ CASES = [
     ("OpenSearch version queries", "services/opensearch/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
     ("EventBridge rule names", "services/eventbridge/root", "name.len > 64", "name.len >= 64"),
     ("EventBridge rule and target", "services/eventbridge/root", "size > 100", "size >= 100"),
+    ("API Gateway integration paths", "services/apigatewayv2/root", '"/integrations/"', '"/integration/"'),
     ("API Gateway IDs", "services/apigatewayv2/root", 'base = "/v2/apis"', 'base = "/apis"'),
     ("API Gateway continuation", "services/apigatewayv2/root", 'sig.escape(a, next, false)', 'sig.escape(a, next, true)'),
     ("CloudFront signs", "core/operations", '.host = "cloudfront.amazonaws.com", .region = "us-east-1"', '.host = "cloudfront.amazonaws.com", .region = "us-west-2"'),

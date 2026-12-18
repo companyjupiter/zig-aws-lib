@@ -464,6 +464,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "cloudfront-get-cache-policy",
         "apigatewayv2-get-apis",
         "apigatewayv2-get-api",
+        "apigatewayv2-get-integrations",
+        "apigatewayv2-get-integration",
         "apigatewayv2-get-routes",
         "apigatewayv2-get-stages",
         "opensearch-list-domain-names",
