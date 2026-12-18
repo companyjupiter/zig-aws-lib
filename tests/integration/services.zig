@@ -423,6 +423,8 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, stream.DeliveryStreamARN, arn) or !eq(u8, stream.DeliveryStreamStatus, "ACTIVE")) return error.WrongDeliveryStream;
             const listing = try fh.listDeliveryStreams(&client, a, .{});
             if (listing.DeliveryStreamNames.len != 1 or !eq(u8, listing.DeliveryStreamNames[0], "zig-demo")) return error.MissingStream;
+            try @field(catalog, "firehose-put-record-batch").run(&client, a);
+            std.debug.print("PASS Firehose batch acceptance\n", .{});
             const result = try fh.putRecord(&client, a, "zig-demo", "hello\n");
             if (result.RecordId.len == 0) return error.MissingRecordId;
             {

@@ -33,6 +33,37 @@ pub const Stream = struct { DeliveryStreamName: S, DeliveryStreamARN: S, Deliver
 pub const ListOptions = struct { Limit: ?u32 = null, ExclusiveStartDeliveryStreamName: ?S = null, DeliveryStreamType: ?S = null };
 pub const Page = struct { DeliveryStreamNames: []const S, HasMoreDeliveryStreams: bool };
 pub const Written = struct { RecordId: S, Encrypted: ?bool = null };
+pub const BatchEntry = struct { RecordId: ?S = null, ErrorCode: ?S = null, ErrorMessage: ?S = null };
+pub const BatchResult = struct { FailedPutCount: u32, RequestResponses: []const BatchEntry, Encrypted: ?bool = null };
+fn validateBatch(records: []const S) !void {
+    if (records.len == 0 or records.len > 500) return error.InvalidBatchSize;
+    var total: usize = 0;
+    for (records) |data| {
+        if (data.len > 4194304 - total) return error.BatchTooLarge;
+        total += data.len;
+    }
+}
+fn validateResults(result: BatchResult, expected: usize) !void {
+    if (result.RequestResponses.len != expected) return error.InvalidBatchResponse;
+    var failures: u32 = 0;
+    for (result.RequestResponses) |entry| {
+        if (entry.ErrorCode != null) {
+            failures += 1;
+        } else if (entry.RecordId == null or entry.RecordId.?.len == 0) return error.InvalidBatchResponse;
+    }
+    if (failures != result.FailedPutCount) return error.InvalidBatchResponse;
+}
+/// Pass raw bytes, including any record delimiters. Responses correspond to inputs by index.
+pub fn putRecordBatch(c: *Client, a: A, name: S, records: []const S) !BatchResult {
+    try validateBatch(records);
+    const wire = try a.alloc(struct { Data: S }, records.len);
+    defer a.free(wire);
+    for (records, wire) |data, *record| record.* = .{ .Data = try encode(a, data) };
+    const result = try c.json(a, .FirehosePutRecordBatch, .{ .DeliveryStreamName = name, .Records = wire }, BatchResult);
+    try validateResults(result, records.len);
+    return result;
+}
+
 fn encode(a: A, data: S) !S {
     if (data.len > 1024000) return error.RecordTooLarge;
     const encoder = std.base64.standard.Encoder;
@@ -77,4 +108,22 @@ test "Firehose tag pages require a fresh final key" {
     try validateTags(.{ .Tags = &.{}, .HasMoreTags = false }, null);
     try std.testing.expectError(error.InvalidTagPage, validateTags(page, "team"));
     try std.testing.expectError(error.InvalidTagPage, validateTags(.{ .Tags = &.{}, .HasMoreTags = true }, null));
+}
+
+test "Firehose batch accepts up to 500 records" {
+    var items: [501]S = undefined;
+    @memset(&items, "event");
+    try validateBatch(items[0..500]);
+    try std.testing.expectError(error.InvalidBatchSize, validateBatch(&items));
+    try std.testing.expectError(error.InvalidBatchSize, validateBatch(&.{}));
+    const block = try std.testing.allocator.alloc(u8, 900000);
+    defer std.testing.allocator.free(block);
+    try std.testing.expectError(error.BatchTooLarge, validateBatch(&.{ block, block, block, block, block }));
+}
+test "Firehose partial batch checks response counts" {
+    var result = BatchResult{ .FailedPutCount = 1, .RequestResponses = &.{ .{ .RecordId = "ok" }, .{ .ErrorCode = "ServiceUnavailableException" } } };
+    try validateResults(result, 2);
+    try std.testing.expectError(error.InvalidBatchResponse, validateResults(result, 1));
+    result.FailedPutCount = 0;
+    try std.testing.expectError(error.InvalidBatchResponse, validateResults(result, 2));
 }
