@@ -1137,6 +1137,16 @@ cd ../org-demo
 zig build run
 ```
 
+### Review enabled regions for the current account
+
+Grant account:GetAccountInformation and account:ListRegions. The app prints account state and counts enabled regions across all pages, excluding pending changes. Use account:GetRegionOptStatus for the separate single-region example. Commercial partition only.
+
+```sh
+python3 example/new_app.py account/list_regions ../account-demo
+cd ../account-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1682,6 +1692,9 @@ zig build run
 | [kafka/describe_configuration_revision.zig](kafka/describe_configuration_revision.zig) | `zig build example-kafka-describe-configuration-revision` |
 | [kafka/describe_configuration.zig](kafka/describe_configuration.zig) | `zig build example-kafka-describe-configuration` |
 | [organizations/describe_organization.zig](organizations/describe_organization.zig) | `zig build example-organizations-describe-organization` |
+| [account/get_account_information.zig](account/get_account_information.zig) | `zig build example-account-get-account-information` |
+| [account/get_region_opt_status.zig](account/get_region_opt_status.zig) | `zig build example-account-get-region-opt-status` |
+| [account/list_regions.zig](account/list_regions.zig) | `zig build example-account-list-regions` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

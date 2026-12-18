@@ -1159,6 +1159,14 @@ pub fn main(init: std.process.Init) !void {
             const organization = try aws.organizations.describeOrganization(&client, a);
             if (!std.mem.startsWith(u8, organization.Id, "o-") or organization.MasterAccountId.len != 12 or !std.mem.endsWith(u8, organization.Arn, organization.Id)) return error.BadOrganization;
             try @field(catalog, "organizations-describe-organization").run(&client, a);
+            const first_regions = try aws.account.listRegions(&client, a, .{ .MaxResults = 2 });
+            const more_regions = try aws.account.listRegions(&client, a, .{ .MaxResults = 2, .NextToken = first_regions.NextToken orelse return error.MissingRegionToken });
+            if (first_regions.Regions.len != 2 or more_regions.Regions.len == 0 or eq(u8, more_regions.Regions[0].RegionName, first_regions.Regions[0].RegionName)) return error.InvalidRegionPage;
+            const opt = try aws.account.getRegionOptStatus(&client, a, first_regions.Regions[0].RegionName);
+            if (!eq(u8, opt.RegionOptStatus, first_regions.Regions[0].RegionOptStatus)) return error.WrongOptStatus;
+            try @field(catalog, "account-get-account-information").run(&client, a);
+            try @field(catalog, "account-get-region-opt-status").run(&client, a);
+            try @field(catalog, "account-list-regions").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

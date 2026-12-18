@@ -53,6 +53,7 @@ pub const fsx = @import("services/fsx/root.zig");
 pub const directconnect = @import("services/directconnect/root.zig");
 pub const globalaccelerator = @import("services/globalaccelerator/root.zig");
 pub const organizations = @import("services/organizations/root.zig");
+pub const account = @import("services/account/root.zig");
 pub const budgets = @import("services/budgets/root.zig");
 pub const codeconnections = @import("services/codeconnections/root.zig");
 pub const directoryservice = @import("services/directoryservice/root.zig");
@@ -185,6 +186,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = dynamodbstreams;
     _ = kafka;
     _ = organizations;
+    _ = account;
     _ = sns;
     _ = sqs;
     _ = ssm;
