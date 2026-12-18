@@ -1187,6 +1187,16 @@ cd ../hub-demo
 zig build run
 ```
 
+### Check IAM Access Analyzer status
+
+Grant access-analyzer:ListAnalyzers and access-analyzer:GetAnalyzer. Set AWS_REGION to the region to check. The app looks up each analyzer by name and verifies its ARN before reporting type and status. ACTIVE describes the analyzer and does not imply zero findings.
+
+```sh
+python3 example/new_app.py accessanalyzer/get_analyzer ../analyzer-demo
+cd ../analyzer-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1744,6 +1754,8 @@ zig build run
 | [securityhub/describe_hub.zig](securityhub/describe_hub.zig) | `zig build example-securityhub-describe-hub` |
 | [securityhub/describe_standards.zig](securityhub/describe_standards.zig) | `zig build example-securityhub-describe-standards` |
 | [securityhub/get_enabled_standards.zig](securityhub/get_enabled_standards.zig) | `zig build example-securityhub-get-enabled-standards` |
+| [accessanalyzer/list_analyzers.zig](accessanalyzer/list_analyzers.zig) | `zig build example-accessanalyzer-list-analyzers` |
+| [accessanalyzer/get_analyzer.zig](accessanalyzer/get_analyzer.zig) | `zig build example-accessanalyzer-get-analyzer` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |
