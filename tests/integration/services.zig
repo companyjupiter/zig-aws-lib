@@ -1000,6 +1000,9 @@ pub fn main(init: std.process.Init) !void {
             for (snapshots.items) |snap| {
                 if (eq(u8, snap.id, "zig-snapshot") and eq(u8, snap.instance_id, dbs.items[0].id)) break;
             } else return error.BadSnapshot;
+            const db_network = try aws.rds.describeDBSubnetGroups(&client, a, .{ .name = "default" });
+            if (db_network.items.len != 1 or !eq(u8, db_network.items[0].name, "default") or db_network.items[0].vpc_id.len == 0) return error.BadDbNetwork;
+            try @field(catalog, "rds-describe-db-subnet-groups").run(&client, a);
             try @field(catalog, "rds-describe-db-instances").run(&client, a);
             std.debug.print("PASS RDS instances, clusters and snapshots\n", .{});
         }

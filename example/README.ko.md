@@ -1097,6 +1097,16 @@ cd ../ec2-demo
 zig build run
 ```
 
+### 데이터베이스 네트워크 여유 확인
+
+rds:DescribeDBSubnetGroups와 ec2:DescribeSubnets 권한을 부여하세요. 그룹별 VPC의 서브넷과 가용 영역, 남은 IPv4 주소 수를 출력합니다. listed member=true인 행만 RDS에서 반환한 그룹 구성원 ID와 일치합니다.
+
+```sh
+python3 example/new_app.py rds/describe_db_subnet_groups ../rds-demo
+cd ../rds-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1526,6 +1536,7 @@ zig build run
 | [ecrpublic/delete_repository.zig](ecrpublic/delete_repository.zig) | `zig build example-ecrpublic-delete-repository` |
 | [rds/describe_db_parameter_groups.zig](rds/describe_db_parameter_groups.zig) | `zig build example-rds-describe-db-parameter-groups` |
 | [rds/describe_db_parameters.zig](rds/describe_db_parameters.zig) | `zig build example-rds-describe-db-parameters` |
+| [rds/describe_db_subnet_groups.zig](rds/describe_db_subnet_groups.zig) | `zig build example-rds-describe-db-subnet-groups` |
 | [rds/describe_db_instances.zig](rds/describe_db_instances.zig) | `zig build example-rds-describe-db-instances` |
 | [rds/describe_db_clusters.zig](rds/describe_db_clusters.zig) | `zig build example-rds-describe-db-clusters` |
 | [rds/describe_db_snapshots.zig](rds/describe_db_snapshots.zig) | `zig build example-rds-describe-db-snapshots` |

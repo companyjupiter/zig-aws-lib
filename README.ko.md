@@ -162,7 +162,7 @@ FIFO 큐에 보낼 때는 `MessageGroupId`와 필요에 따라 `MessageDeduplica
 | [directoryservice](src/services/directoryservice/root.zig) | 디렉터리 목록과 계정 한도 및 로그 구독 조회 |
 | [autoscalingplans](src/services/autoscalingplans/root.zig) | 사전 정의 지표로 목표 추적 플랜 생성, 플랜·리소스 조회 및 버전 삭제 |
 | [ecrpublic](src/services/ecrpublic/root.zig) | 공개 리포지토리 생성·조회, 이미지 목록 조회 및 빈 리포지토리 삭제 |
-| [rds](src/services/rds/root.zig) | DB 파라미터 그룹과 사용자 설정 조회. DB 인스턴스·클러스터·인스턴스 스냅샷 페이지 조회 |
+| [rds](src/services/rds/root.zig) | DB 서브넷 그룹 구성 조회. DB 파라미터 그룹과 사용자 설정 조회. DB 인스턴스·클러스터·인스턴스 스냅샷 페이지 조회 |
 | [elasticache](src/services/elasticache/root.zig) | 파라미터 그룹 및 공통 설정 조회. 캐시 클러스터·복제 그룹·서브넷 그룹 페이지 조회 |
 | [cloudformation](src/services/cloudformation/root.zig) | 스택 리소스별 상세 상태 및 사유 확인. 스택·리소스·배포 이벤트 페이지 조회 |
 | [elasticbeanstalk](src/services/elasticbeanstalk/root.zig) | 환경별 사용 가능한 솔루션 스택 비교. 애플리케이션·버전·배포 환경 조회 |
