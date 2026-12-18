@@ -937,6 +937,16 @@ cd ../eventbridge-demo
 zig build run
 ```
 
+### 그룹별 일정과 전송 대상 확인
+
+scheduler:ListScheduleGroups, scheduler:ListSchedules, scheduler:GetSchedule 권한이 필요합니다. 대상에 전달되는 데이터는 출력하지 않고 실행 일정, 상태와 대상 ARN만 표시합니다.
+
+```sh
+python3 example/new_app.py scheduler/get_schedule ../scheduler-demo
+cd ../scheduler-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1408,6 +1418,7 @@ zig build run
 | [efs/describe_access_points.zig](efs/describe_access_points.zig) | `zig build example-efs-describe-access-points` |
 | [scheduler/list_schedule_groups.zig](scheduler/list_schedule_groups.zig) | `zig build example-scheduler-list-schedule-groups` |
 | [scheduler/get_schedule_group.zig](scheduler/get_schedule_group.zig) | `zig build example-scheduler-get-schedule-group` |
+| [scheduler/get_schedule.zig](scheduler/get_schedule.zig) | `zig build example-scheduler-get-schedule` |
 | [scheduler/list_schedules.zig](scheduler/list_schedules.zig) | `zig build example-scheduler-list-schedules` |
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |

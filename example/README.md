@@ -937,6 +937,16 @@ cd ../eventbridge-demo
 zig build run
 ```
 
+### Check schedules and delivery targets
+
+Grant scheduler:ListScheduleGroups, scheduler:ListSchedules and scheduler:GetSchedule. The report shows timing, state and target ARN without printing the target payload.
+
+```sh
+python3 example/new_app.py scheduler/get_schedule ../scheduler-demo
+cd ../scheduler-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1408,6 +1418,7 @@ zig build run
 | [efs/describe_access_points.zig](efs/describe_access_points.zig) | `zig build example-efs-describe-access-points` |
 | [scheduler/list_schedule_groups.zig](scheduler/list_schedule_groups.zig) | `zig build example-scheduler-list-schedule-groups` |
 | [scheduler/get_schedule_group.zig](scheduler/get_schedule_group.zig) | `zig build example-scheduler-get-schedule-group` |
+| [scheduler/get_schedule.zig](scheduler/get_schedule.zig) | `zig build example-scheduler-get-schedule` |
 | [scheduler/list_schedules.zig](scheduler/list_schedules.zig) | `zig build example-scheduler-list-schedules` |
 | [schemas/list_registries.zig](schemas/list_registries.zig) | `zig build example-schemas-list-registries` |
 | [schemas/describe_registry.zig](schemas/describe_registry.zig) | `zig build example-schemas-describe-registry` |

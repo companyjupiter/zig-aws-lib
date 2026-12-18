@@ -5,6 +5,25 @@ const sig = @import("../../core/sigv4.zig");
 const json = @import("../../protocol/json.zig");
 const S = []const u8;
 const A = std.mem.Allocator;
+pub const Schedule = struct {
+    Arn: S,
+    Name: S,
+    GroupName: S,
+    State: S,
+    ScheduleExpression: S,
+    ScheduleExpressionTimezone: ?S = null,
+    Target: struct { Arn: S, RoleArn: S },
+    FlexibleTimeWindow: struct { Mode: S, MaximumWindowInMinutes: ?u32 = null },
+};
+fn scheduleQuery(a: A, group: S) !S {
+    try validate(group);
+    return std.fmt.allocPrint(a, "groupName={s}", .{group});
+}
+/// Reads schedule metadata without returning the target input payload.
+pub fn getSchedule(c: *api.Client, a: A, group: S, name: S) !Schedule {
+    validate(name) catch return error.InvalidScheduleName;
+    return read(c, a, .GetSchedule, Schedule, try std.mem.concat(a, u8, &.{ "/schedules/", name }), try scheduleQuery(a, group));
+}
 pub const Group = struct { Name: S, Arn: S, State: S };
 pub const Groups = struct { ScheduleGroups: []const Group, NextToken: ?S = null };
 pub const Schedules = struct { Schedules: []const struct { Name: S, Arn: S, State: S, GroupName: S }, NextToken: ?S = null };
@@ -47,4 +66,12 @@ test "Scheduler tokens sort before the group filter" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     try std.testing.expectEqualStrings("NextToken=a%2Fb&ScheduleGroup=demo", try pageQuery(arena.allocator(), "demo", "a/b"));
+}
+
+test "Scheduler detail uses the case sensitive groupName parameter" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("groupName=ops-prod", try scheduleQuery(a, "ops-prod"));
+    try std.testing.expectError(error.InvalidGroup, scheduleQuery(a, "ops&x=1"));
 }
