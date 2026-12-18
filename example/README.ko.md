@@ -1177,6 +1177,16 @@ cd ../macie-demo
 zig build run
 ```
 
+### Security Hub 표준 구독 확인
+
+Security Hub CSPM이 활성화된 리전에서 securityhub:DescribeStandards와 securityhub:GetEnabledStandards 권한을 부여하세요. 앱은 전체 페이지에서 ARN으로 표준 이름을 찾아 구독 상태와 함께 출력합니다. READY는 구독 준비 상태를 뜻하며 개별 통제 항목의 준수 여부는 별도 확인이 필요합니다.
+
+```sh
+python3 example/new_app.py securityhub/get_enabled_standards ../hub-demo
+cd ../hub-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1731,6 +1741,9 @@ zig build run
 | [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
 | [macie2/get_macie_session.zig](macie2/get_macie_session.zig) | `zig build example-macie2-get-macie-session` |
 | [macie2/get_automated_discovery_configuration.zig](macie2/get_automated_discovery_configuration.zig) | `zig build example-macie2-get-automated-discovery-configuration` |
+| [securityhub/describe_hub.zig](securityhub/describe_hub.zig) | `zig build example-securityhub-describe-hub` |
+| [securityhub/describe_standards.zig](securityhub/describe_standards.zig) | `zig build example-securityhub-describe-standards` |
+| [securityhub/get_enabled_standards.zig](securityhub/get_enabled_standards.zig) | `zig build example-securityhub-get-enabled-standards` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

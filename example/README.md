@@ -1177,6 +1177,16 @@ cd ../macie-demo
 zig build run
 ```
 
+### Review Security Hub subscriptions
+
+Choose a region with Security Hub CSPM enabled. Grant securityhub:DescribeStandards and securityhub:GetEnabledStandards. The report looks up standard names by ARN across all pages. READY means the subscription is ready and says nothing about individual control findings.
+
+```sh
+python3 example/new_app.py securityhub/get_enabled_standards ../hub-demo
+cd ../hub-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1731,6 +1741,9 @@ zig build run
 | [guardduty/get_detector.zig](guardduty/get_detector.zig) | `zig build example-guardduty-get-detector` |
 | [macie2/get_macie_session.zig](macie2/get_macie_session.zig) | `zig build example-macie2-get-macie-session` |
 | [macie2/get_automated_discovery_configuration.zig](macie2/get_automated_discovery_configuration.zig) | `zig build example-macie2-get-automated-discovery-configuration` |
+| [securityhub/describe_hub.zig](securityhub/describe_hub.zig) | `zig build example-securityhub-describe-hub` |
+| [securityhub/describe_standards.zig](securityhub/describe_standards.zig) | `zig build example-securityhub-describe-standards` |
+| [securityhub/get_enabled_standards.zig](securityhub/get_enabled_standards.zig) | `zig build example-securityhub-get-enabled-standards` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

@@ -1182,6 +1182,17 @@ pub fn main(init: std.process.Init) !void {
             if (!eq(u8, macie_session.status, "ENABLED") or !eq(u8, macie_discovery.status, "DISABLED") or macie_discovery.enabledFor(macie_session)) return error.BadMacieStatus;
             try @field(catalog, "macie2-get-macie-session").run(&client, a);
             try @field(catalog, "macie2-get-automated-discovery-configuration").run(&client, a);
+            const subscriptions_page = try aws.securityhub.getEnabledStandards(&client, a, .{});
+            if (subscriptions_page.StandardsSubscriptions.len == 0) return error.NoStandards;
+            const standards_page = try aws.securityhub.describeStandards(&client, a, .{});
+            var known_standard = false;
+            for (standards_page.Standards) |standard| {
+                if (eq(u8, standard.StandardsArn, subscriptions_page.StandardsSubscriptions[0].StandardsArn)) known_standard = true;
+            }
+            if (!known_standard) return error.UnknownStandard;
+            try @field(catalog, "securityhub-describe-hub").run(&client, a);
+            try @field(catalog, "securityhub-describe-standards").run(&client, a);
+            try @field(catalog, "securityhub-get-enabled-standards").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
