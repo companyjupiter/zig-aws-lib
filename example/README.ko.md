@@ -997,6 +997,16 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### DynamoDB 스트림별 샤드 집계
+
+스트림과 샤드를 끝까지 조회해 레코드를 읽지 않고 테이블, 상태, 뷰 유형, 샤드 수를 표시합니다. dynamodb:ListStreams와 dynamodb:DescribeStream 권한이 필요합니다.
+
+```sh
+python3 example/new_app.py dynamodbstreams/describe_stream ../streams-demo
+cd ../streams-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1514,6 +1524,8 @@ zig build run
 | [codeartifact/list_domains.zig](codeartifact/list_domains.zig) | `zig build example-codeartifact-list-domains` |
 | [codeartifact/list_repositories_in_domain.zig](codeartifact/list_repositories_in_domain.zig) | `zig build example-codeartifact-list-repositories-in-domain` |
 | [codeartifact/describe_repository.zig](codeartifact/describe_repository.zig) | `zig build example-codeartifact-describe-repository` |
+| [dynamodbstreams/list_streams.zig](dynamodbstreams/list_streams.zig) | `zig build example-dynamodbstreams-list-streams` |
+| [dynamodbstreams/describe_stream.zig](dynamodbstreams/describe_stream.zig) | `zig build example-dynamodbstreams-describe-stream` |
 | [sns/create_topic.zig](sns/create_topic.zig) | `zig build example-sns-create-topic` |
 | [sns/get_topic_attributes.zig](sns/get_topic_attributes.zig) | `zig build example-sns-get-topic-attributes` |
 | [sns/get_subscription_attributes.zig](sns/get_subscription_attributes.zig) | `zig build example-sns-get-subscription-attributes` |

@@ -57,6 +57,7 @@ pub const codeconnections = @import("services/codeconnections/root.zig");
 pub const directoryservice = @import("services/directoryservice/root.zig");
 pub const autoscalingplans = @import("services/autoscalingplans/root.zig");
 pub const costexplorer = @import("services/costexplorer/root.zig");
+pub const dynamodbstreams = @import("services/dynamodbstreams/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const elasticache = @import("services/elasticache/root.zig");
 pub const cloudformation = @import("services/cloudformation/root.zig");
@@ -179,6 +180,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = redshift;
     _ = apigateway;
     _ = codeartifact;
+    _ = dynamodbstreams;
     _ = sns;
     _ = sqs;
     _ = ssm;
