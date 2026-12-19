@@ -37,6 +37,8 @@ zig build run
 
 ContainerProvider.init(gpa, env) accepts ECS relative paths or EKS full URIs over HTTP on 169.254.170.2, 169.254.170.23 and [fd00:ec2::23]. Token files (16 KiB) reload on refresh. No redirects, 2 s HTTP deadline, 64 KiB response. Keep env alive and use keys before refresh or deinit. Offline demo. `zig build example-credentials-container`
 
+Opt in to EC2 with ImdsProvider.init(gpa, env). IMDSv2 only, 2 s per request, one retry on 401. Keep env alive and consume keys before refresh or deinit. The demo sets AWS_EC2_METADATA_DISABLED=true. `zig build example-credentials-imds`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](../CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.
@@ -1361,6 +1363,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |
 | [credentials/role.zig](credentials/role.zig) | `zig build example-credentials-role` |
 | [credentials/container.zig](credentials/container.zig) | `zig build example-credentials-container` |
+| [credentials/imds.zig](credentials/imds.zig) | `zig build example-credentials-imds` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |

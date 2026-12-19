@@ -73,6 +73,7 @@ pub const ec2 = @import("services/ec2/root.zig");
 pub const sts = @import("services/sts/root.zig");
 pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
+pub const ImdsProvider = @import("core/imds.zig");
 pub const ContainerProvider = @import("core/container.zig");
 pub const CredentialCache = @import("core/cache.zig");
 pub const RoleProvider = @import("core/profile.zig").RoleProvider;
@@ -209,6 +210,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = computeoptimizer;
     _ = savingsplans;
     _ = CredentialCache;
+    _ = ImdsProvider;
     _ = ContainerProvider;
     _ = SharedProfile;
     _ = sns;
