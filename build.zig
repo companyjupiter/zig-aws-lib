@@ -77,6 +77,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "credentials-shared-profile",
         "credentials-cache",
         "credentials-role",
+        "credentials-container",
         "credentials-provider",
         "dynamodb-delete-item",
         "dynamodb-update-time-to-live",

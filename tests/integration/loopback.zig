@@ -78,4 +78,23 @@ pub fn main(init: std.process.Init) !void {
     role.options.credentials_path = "base";
     const final = try provider.resolve(provider.context, init.io, 0);
     if (!std.mem.eql(u8, final.access_key, "KEY5") or !std.mem.eql(u8, client.credentials.?.access_key, "EXAMPLE")) return error.BadRoleChain;
+
+    try env.put("AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE", "container-token");
+    var container = aws.ContainerProvider.init(init.gpa, &env);
+    defer container.deinit();
+    const container_source = container.provider();
+    for ([_][]const u8{ "first", "second", "broken", "large", "redirect" }, 0..) |name, i| {
+        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = "container-token", .data = name });
+        if (i == 0) {
+            try env.put("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", "/first");
+        } else {
+            _ = env.swapRemove("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI");
+            try env.put("AWS_CONTAINER_CREDENTIALS_FULL_URI", try std.mem.concat(a, u8, &.{ "http://169.254.170.23/", name }));
+        }
+        const keys = container_source.resolve(container_source.context, init.io, 0) catch |err| {
+            if ((i == 2 and err == error.UnexpectedEndOfInput) or (i == 3 and err == error.StreamTooLong) or (i == 4 and err == error.TooManyHttpRedirects)) continue;
+            return err;
+        };
+        if (i >= 2 or !std.mem.eql(u8, keys.access_key, name)) return error.BadContainer;
+    }
 }

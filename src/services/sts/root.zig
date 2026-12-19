@@ -63,7 +63,7 @@ fn number(s: S) !u16 {
 }
 
 // STS timestamps are UTC. Truncate fractional seconds toward an earlier expiry.
-fn expiration(s: S) !i64 {
+pub fn expiration(s: S) !i64 {
     if (s.len < 20 or s[4] != '-' or s[7] != '-' or s[10] != 'T' or s[13] != ':' or s[16] != ':' or s[s.len - 1] != 'Z') return error.InvalidExpiration;
     if (s.len > 20) {
         if (s[19] != '.' or s.len < 22) return error.InvalidExpiration;

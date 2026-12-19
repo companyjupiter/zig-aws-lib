@@ -35,6 +35,8 @@ cd ../role-demo
 zig build run
 ```
 
+ContainerProvider.init(gpa, env)는 ECS 상대 경로와 EKS 전체 URI를 지원합니다. HTTP 주소는 169.254.170.2, 169.254.170.23, [fd00:ec2::23]만 허용합니다. 갱신마다 토큰 파일(16 KiB)을 다시 읽습니다. 리디렉션은 금지하며 HTTP 제한은 2초, 응답은 64 KiB입니다. 환경 맵을 유지하고 갱신 또는 deinit 전에 키를 사용하세요. 오프라인 예제입니다. `zig build example-credentials-container`
+
 ## 버전 고정 및 설치 검증
 
 Zig 0.17.1에서 [호환성 및 변경 이력](../CHANGELOG.md)을 확인하세요. Git 체크아웃 루트에서 아래 명령을 실행하면 HEAD 커밋만 패키징합니다. 미커밋 변경은 제외합니다. 로컬 서버에서 임시 앱으로 설치해 잘못된 해시의 거부와 정상 빌드를 확인합니다. 배포하지 않습니다.
@@ -1358,6 +1360,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |
 | [credentials/role.zig](credentials/role.zig) | `zig build example-credentials-role` |
+| [credentials/container.zig](credentials/container.zig) | `zig build example-credentials-container` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
