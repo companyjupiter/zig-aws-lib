@@ -16,6 +16,24 @@ zig build run
 
 기본 실행은 사용법만 출력합니다. 실제 호출 전 [설정과 주의 사항](example/README.ko.md)을 확인하세요.
 
+## 환경 변수로 첫 호출하기
+
+생성 앱과 [SQS CLI](example/application/src/main.zig)는 같은 초기화 함수를 사용합니다. 아래 코드는 AWS STS를 실제로 호출하고 계정 ID를 출력합니다.
+
+```zig
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn main(init: std.process.Init) !void {
+    var client = try aws.Client.initFromEnv(init);
+    defer client.deinit();
+    const identity = try aws.sts.getCallerIdentity(&client, init.arena.allocator());
+    std.debug.print("Account {s}\n", .{identity.account});
+}
+```
+
+AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없으면 MissingRegion, 키가 누락되면 MissingCredentials가 발생합니다. AWS_ACCESS_KEY_ID와 AWS_SECRET_ACCESS_KEY를 설정하고 임시 자격 증명에는 AWS_SESSION_TOKEN도 지정하세요. 클라이언트가 환경 변수 메모리를 참조하므로 해제 전까지 변경하지 마세요. 프로필 조회와 자동 갱신은 지원하지 않습니다.
+
 ## 1분 안에 실행하기
 
 Zig 0.17.1과 저장소 읽기 권한이 있으면 다음 명령으로 [독립 예제](example/README.ko.md)를 실행할 수 있습니다.
