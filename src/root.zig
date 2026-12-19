@@ -73,6 +73,7 @@ pub const ec2 = @import("services/ec2/root.zig");
 pub const sts = @import("services/sts/root.zig");
 pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
+pub const CredentialChain = @import("core/credentials.zig").Chain;
 pub const Provider = @import("core/client.zig").Provider;
 pub const iam = @import("services/iam/root.zig");
 pub const codeartifact = @import("services/codeartifact/root.zig");

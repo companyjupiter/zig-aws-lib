@@ -43,6 +43,19 @@ pub const Client = struct {
     last_error: S = "",
     test_port: if (fixture) u16 else void = if (fixture) 0 else {},
 
+    /// Explicit settings override the supplied environment. Provider lookup is lazy.
+    /// Keep borrowed strings, environment and chain alive and unchanged until deinit.
+    pub fn initConfigured(gpa: Allocator, io: Io, options: @import("credentials.zig").Config) !Client {
+        var client = try Client.init(gpa, io, try options.regionName());
+        errdefer client.deinit();
+        client.credentials = try options.staticKeys();
+        if (client.credentials == null) {
+            const chain = options.chain orelse return error.MissingCredentials;
+            client.provider = chain.provider();
+        }
+        return client;
+    }
+
     /// Borrows region and credentials from the process environment until deinit.
     /// No network, profile lookup or automatic credential refresh.
     pub fn initFromEnv(process: std.process.Init) !Client {
@@ -449,4 +462,18 @@ test "Environment client checks configuration before requests" {
     defer client.deinit();
     try std.testing.expectEqualStrings("ap-northeast-2", client.region);
     try std.testing.expectEqualStrings("temporary", (try client.resolve(0)).session_token);
+}
+
+test "Configured client stops before transport on provider failure" {
+    const a = std.testing.allocator;
+    var chain = @import("credentials.zig").Chain{ .providers = &.{} };
+    var client = try Client.initConfigured(a, std.testing.io, .{ .region = "us-east-1", .chain = &chain });
+    defer client.deinit();
+    var arena = std.heap.ArenaAllocator.init(a);
+    defer arena.deinit();
+    try std.testing.expectError(error.MissingCredentials, client.request(arena.allocator(), .ListQueues, .{ .host = "sqs.us-east-1.amazonaws.com" }));
+    try std.testing.expectError(error.MissingCredentials, Client.initConfigured(a, std.testing.io, .{ .region = "us-east-1" }));
+    var configured = try Client.initConfigured(a, std.testing.io, .{ .region = "us-east-1", .chain = &chain, .credentials = .{ .access_key = "demo", .secret = "fixture" } });
+    defer configured.deinit();
+    try std.testing.expect(configured.provider == null);
 }
