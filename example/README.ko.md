@@ -21,6 +21,20 @@ zig build examples  # 전체 실행
 
 저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](../tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 타임아웃은 테스트용 복사본에서만 1초로 단축합니다.
 
+## 버전 고정 및 설치 검증
+
+Zig 0.17.1에서 [호환성 및 변경 이력](../CHANGELOG.md)을 확인하세요. Git 체크아웃 루트에서 아래 명령을 실행하면 HEAD 커밋만 패키징합니다. 미커밋 변경은 제외합니다. 로컬 서버에서 임시 앱으로 설치해 잘못된 해시의 거부와 정상 빌드를 확인합니다. 배포하지 않습니다.
+
+```sh
+zig build release-check
+```
+
+출력된 zig-out/커밋/ 경로의 파일과 패키지 해시를 보관하세요. 아래 명령에서 전체 커밋 ID를 지정해 프로젝트에 설치하고 build.zig.zon의 URL과 해시를 함께 커밋하세요. 비공개 저장소 접근 권한이 필요합니다. 로컬 파일로 설치했다면 다른 컴퓨터에서도 같은 파일로 zig fetch를 다시 실행해야 합니다.
+
+```sh
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#COMMIT"
+```
+
 ## 실제 앱에서 호출하기
 
 저장소 루트에서 아래 명령으로 [SQS 앱](application/src/main.zig)을 빌드합니다. [조회 로직](application/src/operation.zig)은 큐 이름으로 URL을 찾고 가시성 제한 시간을 초 단위 정수로 반환합니다. 기존 큐와 `sqs:GetQueueUrl`, `sqs:GetQueueAttributes` 권한이 필요합니다.

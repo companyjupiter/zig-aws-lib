@@ -26,6 +26,10 @@ pub fn build(b: *std.Build) void {
     mutations.addArg(b.graph.zig_exe);
     b.step("mutation", "Check one targeted mutation per Zig test").dependOn(&mutations.step);
     b.step("unit", "Run only Zig unit tests").dependOn(&tests.step);
+    const release_check = b.addSystemCommand(&.{"python3"});
+    release_check.addFileArg(b.path("tests/integration/release.py"));
+    release_check.addArg(b.graph.zig_exe);
+    b.step("release-check", "Build and verify a committed archive in a clean app").dependOn(&release_check.step);
     const integration = b.addSystemCommand(&.{"python3"});
     integration.addFileArg(b.path("tests/integration/package.py"));
     integration.addArg(b.graph.zig_exe);
