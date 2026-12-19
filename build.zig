@@ -630,6 +630,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ssm-get-parameter",
         "ssm-get-parameters-by-path",
         "sts-assume-role",
+        "sts-error-details",
         "sts-get-caller-identity",
     };
     for (operations) |name| {

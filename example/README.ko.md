@@ -1917,6 +1917,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [ssm/get_parameter.zig](ssm/get_parameter.zig) | `zig build example-ssm-get-parameter` |
 | [ssm/get_parameters_by_path.zig](ssm/get_parameters_by_path.zig) | `zig build example-ssm-get-parameters-by-path` |
 | [sts/assume_role.zig](sts/assume_role.zig) | `zig build example-sts-assume-role` |
+| [sts/error_details.zig](sts/error_details.zig) | `zig build example-sts-error-details` |
 | [sts/get_caller_identity.zig](sts/get_caller_identity.zig) | `zig build example-sts-get-caller-identity` |
 
 ## 실제 프로젝트에서 사용하기

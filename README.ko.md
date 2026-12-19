@@ -333,3 +333,11 @@ AWS Emulator 1.0.1295에서 Cost Explorer의 GetCostAndUsage와 Translate의 Lis
 구현 계획은 작업별 GitHub 이슈로 먼저 등록하고 해당 번호를 커밋에 남깁니다. 구현이 바뀔 때마다 README.md와 README.ko.md를 함께 갱신합니다. 공개 API를 추가하면 [example/](example/)에 작업별 예제를 만들고 [목록](example/catalog.zig)과 [빌드 명령](build.zig)에 등록한 뒤 두 언어의 예제 문서를 갱신합니다.
 
 테스트를 추가할 때 [검사 목록](tests/mutation/run.py)의 `CASES`에 고유한 테스트 이름 접두사, 구현 모듈, 교체할 코드, 대체 코드를 추가하세요. 원본이 통과하고 지정한 테스트가 변이를 검출해야 합니다. 등록 누락, 교체 위치 불일치, 빌드 오류, 비정상 종료는 검사를 통과하지 못합니다. 검출률의 분모는 명시적으로 선택한 변이 수입니다.
+
+AWS 요청 실패 시 `error.Aws`와 함께 `client.last_aws_error`에서 HTTP 상태,
+정규화된 오류 코드, 요청 ID, 시도 횟수 및 재시도 가능 여부를 확인할 수 있습니다.
+이 정보는 클라이언트가 소유하며 다음 요청 또는 `deinit` 전까지 유효합니다.
+기존 `last_error`는 알 수 없는 코드에 상태별 기본값을 사용하고,
+`last_aws_error.code`는 AWS가 보낸 정규화된 코드를 보존합니다.
+
+예제: [구조화된 AWS 오류](example/sts/error_details.zig), `zig build example-sts-error-details`. resilience 검사는 로컬 HTTP 대체 검증이며 공식 AWS Emulator가 아닙니다.

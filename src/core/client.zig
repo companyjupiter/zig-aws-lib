@@ -32,6 +32,17 @@ pub const Reply = struct {
     error_type: ?S = null,
     checksum: ?S = null,
     checksum_type: ?S = null,
+    request_id: ?S = null,
+    extended_request_id: ?S = null,
+};
+
+pub const AwsError = struct {
+    status: u16,
+    code: S,
+    request_id: ?S,
+    extended_request_id: ?S,
+    attempts: usize,
+    retryable: bool,
 };
 
 pub const Client = struct {
@@ -41,6 +52,9 @@ pub const Client = struct {
     provider: ?Provider = null,
     credentials: ?sig.Credentials = null,
     last_error: S = "",
+    /// Error details remain valid until the next request or deinit.
+    last_aws_error: ?AwsError = null,
+    error_arena: ?std.heap.ArenaAllocator = null,
     test_port: if (fixture) u16 else void = if (fixture) 0 else {},
 
     /// Explicit settings override the supplied environment. Provider lookup is lazy.
@@ -86,6 +100,7 @@ pub const Client = struct {
     }
 
     pub fn deinit(c: *Client) void {
+        if (c.error_arena) |*arena| arena.deinit();
         c.http.deinit();
         c.* = undefined;
     }
@@ -114,6 +129,9 @@ pub const Client = struct {
     }
 
     pub fn request(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
+        if (c.error_arena) |*arena| arena.deinit();
+        c.error_arena = null;
+        c.last_aws_error = null;
         c.last_error = "RequestFailed";
         const service = comptime op.service();
         const content_type = comptime op.contentType();
@@ -129,8 +147,11 @@ pub const Client = struct {
                 .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
                 .redirect_behavior = .not_allowed,
             }, input, 30);
-            if (reply.status == 200) return reply;
-            c.last_error = try errorCode(a, reply);
+            if (reply.status == 200) {
+                c.last_error = "";
+                return reply;
+            }
+            try c.recordError(reply, 1);
             return error.Aws;
         }
         const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
@@ -171,10 +192,16 @@ pub const Client = struct {
         // No automatic replay of a write whose response may have been lost.
         const attempts = comptime op.attempts();
         for (0..attempts) |attempt| {
+            c.last_aws_error = null;
+            c.last_error = "RequestFailed";
             const reply = try c.bounded(a, op.method(), try std.Uri.parse(url), options, input, if (s3 or op.bedrock()) 130 else 30);
             const expected: u16 = if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
-            if (reply.status == expected) return reply;
-            c.last_error = try errorCode(a, reply);
+            if (reply.status == expected) {
+                c.last_aws_error = null;
+                c.last_error = "";
+                return reply;
+            }
+            try c.recordError(reply, attempt + 1);
             if (c.credentials == null and (eq(u8, c.last_error, "ExpiredToken") or eq(u8, c.last_error, "ExpiredTokenException"))) {
                 if (c.provider) |p| if (p.invalidate) |invalidate| invalidate(p.context);
                 break;
@@ -183,6 +210,32 @@ pub const Client = struct {
             try c.http.io.sleep(.fromMilliseconds(@intCast(200 * (attempt + 1))), .awake);
         }
         return error.Aws;
+    }
+
+    fn recordError(c: *Client, reply: Reply, attempts: usize) !void {
+        c.last_aws_error = null;
+        c.last_error = "RequestFailed";
+        if (c.error_arena) |*arena| arena.deinit();
+        c.error_arena = std.heap.ArenaAllocator.init(c.http.allocator);
+        const a = c.error_arena.?.allocator();
+        var scratch = std.heap.ArenaAllocator.init(c.http.allocator);
+        defer scratch.deinit();
+        const fields = try errorFields(scratch.allocator(), reply);
+        const code = legacyCode(reply.status, fields.code);
+        const raw = fields.code orelse code;
+        var colon = std.mem.splitScalar(u8, raw, ':');
+        var hash = std.mem.splitBackwardsScalar(u8, colon.first(), '#');
+        const normalized = hash.first();
+        const detail: AwsError = .{
+            .status = reply.status,
+            .code = try a.dupe(u8, normalized),
+            .request_id = if (reply.request_id orelse fields.request_id) |id| try a.dupe(u8, id) else null,
+            .extended_request_id = if (reply.extended_request_id orelse fields.extended_request_id) |id| try a.dupe(u8, id) else null,
+            .attempts = attempts,
+            .retryable = reply.status == 429 or reply.status >= 500 or eq(u8, code, "ThrottlingException"),
+        };
+        c.last_error = code;
+        c.last_aws_error = detail;
     }
 
     fn bounded(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, seconds: i64) !Reply {
@@ -230,13 +283,14 @@ pub const Client = struct {
         if (method.requestHasBody()) try req.connection.?.flush();
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };
-        if (reply.status >= 400) {
+        if (reply.status >= 300) {
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amzn-errortype")) {
                     reply.error_type = try a.dupe(u8, h.value);
-                    break;
                 }
+                if (std.ascii.eqlIgnoreCase(h.name, "x-amzn-requestid") or std.ascii.eqlIgnoreCase(h.name, "x-amz-request-id")) reply.request_id = try a.dupe(u8, h.value);
+                if (std.ascii.eqlIgnoreCase(h.name, "x-amz-id-2")) reply.extended_request_id = try a.dupe(u8, h.value);
             }
         }
         if (method == .HEAD) {
@@ -263,9 +317,47 @@ fn canonicalPath(a: Allocator, comptime op: Operation, path: S) !S {
     return path;
 }
 
+fn findXml(element: *const @import("../protocol/xml.zig").Element, tag: S, a: Allocator) !?S {
+    if (eq(u8, element.local, tag)) return try element.text(a);
+    for (element.children) |node| switch (node) {
+        .element => |child| if (try findXml(child, tag, a)) |value| return value,
+        else => {},
+    };
+    return null;
+}
+
+const ErrorFields = struct { code: ?S = null, request_id: ?S = null, extended_request_id: ?S = null };
+
+fn errorFields(a: Allocator, reply: Reply) !ErrorFields {
+    var result: ErrorFields = .{ .code = reply.error_type };
+    if (std.mem.startsWith(u8, std.mem.trimStart(u8, reply.body, " \t\r\n"), "<")) {
+        const doc = @import("../protocol/xml.zig").parse(a, reply.body) catch |err| switch (err) {
+            error.OutOfMemory => return error.OutOfMemory,
+            else => return result,
+        };
+        if (result.code == null) result.code = try findXml(doc.root, "Code", a);
+        result.request_id = try findXml(doc.root, "RequestId", a) orelse try findXml(doc.root, "RequestID", a);
+        result.extended_request_id = try findXml(doc.root, "HostId", a);
+    } else {
+        const Fields = struct { __type: ?S = null, code: ?S = null, Code: ?S = null, RequestId: ?S = null, RequestID: ?S = null };
+        const e = json_protocol.decode(Fields, a, reply.body) catch |err| switch (err) {
+            error.OutOfMemory => return error.OutOfMemory,
+            else => return result,
+        };
+        if (result.code == null) result.code = e.__type orelse e.code orelse e.Code;
+        result.request_id = e.RequestId orelse e.RequestID;
+    }
+    return result;
+}
+
 fn errorCode(a: Allocator, reply: Reply) !S {
-    // last_error also serves as a map key after the per-request arena is gone.
-    const fallback: S = switch (reply.status) {
+    var arena = std.heap.ArenaAllocator.init(a);
+    defer arena.deinit();
+    return legacyCode(reply.status, (try errorFields(arena.allocator(), reply)).code);
+}
+
+fn legacyCode(status: u16, raw: ?S) S {
+    const fallback: S = switch (status) {
         403 => "Forbidden",
         404 => "NotFound",
         412 => "PreconditionFailed",
@@ -273,15 +365,7 @@ fn errorCode(a: Allocator, reply: Reply) !S {
         500...599 => "ServiceFailure",
         else => "RequestRejected",
     };
-    const code = blk: {
-        if (reply.error_type) |kind| break :blk kind;
-        if (std.mem.indexOf(u8, reply.body, "<Code>")) |i| {
-            const tail = reply.body[i + 6 ..];
-            break :blk tail[0 .. std.mem.indexOf(u8, tail, "</Code>") orelse return fallback];
-        }
-        const e = json_protocol.decode(struct { __type: S }, a, reply.body) catch return fallback;
-        break :blk e.__type;
-    };
+    const code = raw orelse return fallback;
     // Only known codes may reach the process logs. Never echo messages or request data.
     const Known = enum {
         NoSuchTagSet,
@@ -491,4 +575,36 @@ test "Configured client stops before transport on provider failure" {
     var configured = try Client.initConfigured(a, std.testing.io, .{ .region = "us-east-1", .chain = &chain, .credentials = .{ .access_key = "demo", .secret = "fixture" } });
     defer configured.deinit();
     try std.testing.expect(configured.provider == null);
+}
+
+test "AWS error details own request identifiers and record retryability" {
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    var id = [_]u8{ 'a', 'b', 'c' };
+    try client.recordError(.{ .status = 503, .body = "<Code>SlowDown</Code>", .request_id = &id, .extended_request_id = "extended" }, 2);
+    id[0] = 'z';
+    const detail = client.last_aws_error.?;
+    try std.testing.expectEqualStrings("SlowDown", detail.code);
+    try std.testing.expectEqualStrings("abc", detail.request_id.?);
+    try std.testing.expectEqualStrings("extended", detail.extended_request_id.?);
+    try std.testing.expectEqual(@as(usize, 2), detail.attempts);
+    try std.testing.expect(detail.retryable);
+    try client.recordError(.{ .status = 400, .error_type = "unknown" }, 1);
+    try std.testing.expectEqualStrings("unknown", client.last_aws_error.?.code);
+    try std.testing.expectEqualStrings("RequestRejected", client.last_error);
+    try client.recordError(.{ .status = 400, .body = "<e:Error xmlns:e=\"urn:test\"><e:Code>New&amp;Error</e:Code><e:RequestId>xml-id</e:RequestId><e:HostId>host-id</e:HostId></e:Error>" }, 1);
+    try std.testing.expectEqualStrings("New&Error", client.last_aws_error.?.code);
+    try std.testing.expectEqualStrings("xml-id", client.last_aws_error.?.request_id.?);
+    try std.testing.expectEqualStrings("host-id", client.last_aws_error.?.extended_request_id.?);
+    try client.recordError(.{ .status = 400, .body = "{\"__type\":\"ns#Custom\",\"RequestId\":\"json-id\"}" }, 1);
+    try std.testing.expectEqualStrings("Custom", client.last_aws_error.?.code);
+    try std.testing.expectEqualStrings("json-id", client.last_aws_error.?.request_id.?);
+    try std.testing.expect(!client.last_aws_error.?.retryable);
+}
+
+test "JSON error code fields preserve known legacy values" {
+    const a = std.testing.allocator;
+    try std.testing.expectError(error.OutOfMemory, errorCode(std.testing.failing_allocator, .{ .status = 400, .body = "{\"code\":\"AccessDenied\"}" }));
+    try std.testing.expectEqualStrings("ThrottlingException", try errorCode(a, .{ .status = 400, .body = "{\"code\":\"ThrottlingException\"}" }));
+    try std.testing.expectEqualStrings("AccessDenied", try errorCode(a, .{ .status = 400, .body = "{\"Code\":\"AccessDenied\"}" }));
 }

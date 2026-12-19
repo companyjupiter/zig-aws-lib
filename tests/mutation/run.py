@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("JSON error code fields", "core/client", "e.__type orelse e.code orelse e.Code", "e.__type"),
+    ("AWS error details own", "core/client", ".attempts = attempts,", ".attempts = attempts + 1,"),
     ("SSO cache accepts", "core/sso", 'value, "UTC"', 'value, "GMT"'),
     ("IMDS role path", "core/imds", "name.len > 64", "name.len > 65"),
     ("Container endpoints", "core/container", 'path, "//"', 'path, "///"'),
