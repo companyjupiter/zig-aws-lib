@@ -1229,6 +1229,26 @@ pub fn main(init: std.process.Init) !void {
                 const test_bucket = try aws.s3.Bucket.init(&client, a, paths[0]);
                 if ((try test_bucket.listObjectsV2(a, "zig-roundtrip/")).len != 0) return error.TemporaryObjectRemains;
             }
+            {
+                const sqs_worker = @field(catalog, "sqs-worker");
+                const work_url = try aws.sqs.createQueue(&client, a, "zig-worker");
+                const sent_job = try aws.sqs.sendMessage(&client, a, .{ .QueueUrl = work_url, .MessageBody = "ping" });
+                const reject = struct {
+                    fn once(_: std.mem.Allocator, _: aws.sqs.Message) !void {
+                        return error.RetryJob;
+                    }
+                }.once;
+                const outcome = try aws.sqs.processOne(&client, init.gpa, .{ .QueueUrl = work_url, .VisibilityTimeout = 0, .WaitTimeSeconds = 5 }, reject);
+                if (outcome != .retry) return error.ExpectedRetry;
+                const redelivery = try aws.sqs.receiveMessage(&client, a, .{ .QueueUrl = work_url, .WaitTimeSeconds = 5 });
+                if (redelivery.len != 1 or !eq(u8, redelivery[0].MessageId, sent_job.MessageId)) return error.MissingRedelivery;
+                try aws.sqs.changeMessageVisibility(&client, a, work_url, redelivery[0].ReceiptHandle, 0);
+                try sqs_worker.runArgs(&client, a, &.{ "zig-worker", "1" });
+                const attr = try aws.sqs.getQueueAttributes(&client, a, work_url, &.{ "ApproximateNumberOfMessages", "ApproximateNumberOfMessagesNotVisible" });
+                if (!eq(u8, attr.map.get("ApproximateNumberOfMessages") orelse "", "0") or !eq(u8, attr.map.get("ApproximateNumberOfMessagesNotVisible") orelse "", "0")) return error.JobNotDeleted;
+                try aws.sqs.deleteQueue(&client, a, work_url);
+                std.debug.print("PASS worker retry and delete\n", .{});
+            }
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
