@@ -107,6 +107,7 @@ CASES = [
     ("Environment client checks", "core/client", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("S3 verified downloads", "services/s3/bucket", "!eq(u8, expected, actual)", "expected.len != actual.len"),
     ("SQS worker never", "services/sqs/root", "handler(a, message) catch return .retry", "handler(a, message) catch return .processed"),
+    ("DynamoDB strings preserve", "services/dynamodb/root", 'attr.object.get("S")', 'attr.object.get("N")'),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),
