@@ -12,6 +12,7 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
     if (args.len != @as(usize, if (cli) operation.arg_count + 2 else if (named) 3 else 2)) return error.InvalidArguments;
+    if (@hasDecl(operation, "inspectProfile")) return operation.inspectProfile(init);
     var client = try aws.Client.initFromEnv(init);
     defer client.deinit();
     errdefer if (client.last_error.len > 0) {

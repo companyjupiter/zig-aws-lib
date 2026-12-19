@@ -1277,6 +1277,18 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### 정적 프로필 로컬 확인
+
+zig build example-credentials-shared-profile은 로컬 예제만 사용합니다. 앱에서는 aws.SharedProfile.load에 .{ .env = init.environ_map }을 전달하고 profile.config()로 Client.initConfigured를 호출하세요. 클라이언트를 먼저 해제하세요. AWS_PROFILE이 없으면 default를 선택합니다. 명시 경로, AWS_CONFIG_FILE 및 AWS_SHARED_CREDENTIALS_FILE, ~/.aws 순으로 찾습니다. 리전은 명시값, AWS_REGION, AWS_DEFAULT_REGION, 파일 순입니다. credentials 파일 키 세트를 우선하며 파일당 1 MiB 미만만 지원합니다. 외부 프로세스, 역할 및 SSO 프로필은 거부합니다.
+
+생성된 앱에서 zig build run -- --live 는 선택한 정적 프로필을 읽고 리전만 표시합니다. 네트워크 요청은 없습니다.
+
+```sh
+python3 example/new_app.py credentials/shared_profile ../credentials-demo
+cd ../credentials-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1331,6 +1343,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
+| [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
