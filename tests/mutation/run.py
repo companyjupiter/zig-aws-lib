@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Retry response copies", "core/client", "const body = try a.dupe(u8, reply.body);", "const body = @constCast(reply.body);"),
+    ("Retry policy bounds", "core/client", "sample % ceiling", "sample % (ceiling + 1)"),
     ("JSON error code fields", "core/client", "e.__type orelse e.code orelse e.Code", "e.__type"),
     ("AWS error details own", "core/client", ".attempts = attempts,", ".attempts = attempts + 1,"),
     ("SSO cache accepts", "core/sso", 'value, "UTC"', 'value, "GMT"'),

@@ -36,6 +36,29 @@ pub const Reply = struct {
     extended_request_id: ?S = null,
 };
 
+fn copyReply(a: Allocator, reply: Reply) !Reply {
+    const body = try a.dupe(u8, reply.body);
+    errdefer a.free(body);
+    const error_type = if (reply.error_type) |v| try a.dupe(u8, v) else null;
+    errdefer if (error_type) |v| a.free(v);
+    const checksum = if (reply.checksum) |v| try a.dupe(u8, v) else null;
+    errdefer if (checksum) |v| a.free(v);
+    const checksum_type = if (reply.checksum_type) |v| try a.dupe(u8, v) else null;
+    errdefer if (checksum_type) |v| a.free(v);
+    const request_id = if (reply.request_id) |v| try a.dupe(u8, v) else null;
+    errdefer if (request_id) |v| a.free(v);
+    const extended_request_id = if (reply.extended_request_id) |v| try a.dupe(u8, v) else null;
+    return .{
+        .status = reply.status,
+        .body = body,
+        .error_type = error_type,
+        .checksum = checksum,
+        .checksum_type = checksum_type,
+        .request_id = request_id,
+        .extended_request_id = extended_request_id,
+    };
+}
+
 pub const AwsError = struct {
     status: u16,
     code: S,
@@ -45,10 +68,51 @@ pub const AwsError = struct {
     retryable: bool,
 };
 
+/// Retry configuration is copied into the client. Hook context must outlive it.
+pub const RetryPolicy = struct {
+    max_attempts: usize = 3,
+    base_delay_ms: u64 = 200,
+    max_delay_ms: u64 = 20_000,
+    /// Bounds when retries may be scheduled; it does not cancel an in-flight attempt.
+    max_elapsed_ms: u64 = 60_000,
+    context: ?*anyopaque = null,
+    now_ms: ?*const fn (?*anyopaque, Io) i64 = null,
+    sleep_ms: ?*const fn (?*anyopaque, Io, u64) anyerror!void = null,
+    random: ?*const fn (?*anyopaque, Io) u64 = null,
+
+    fn now(p: RetryPolicy, io: Io) i64 {
+        if (p.now_ms) |f| return f(p.context, io);
+        return Io.Timestamp.now(io, .awake).toMilliseconds();
+    }
+    fn delay(p: RetryPolicy, io: Io, attempt: usize) u64 {
+        const shift: u6 = @intCast(@min(attempt, 63));
+        const ceiling = @min(p.max_delay_ms, if (p.base_delay_ms > (@as(u64, std.math.maxInt(u64)) >> shift)) std.math.maxInt(u64) else p.base_delay_ms << shift);
+        if (ceiling == 0) return 0;
+        const sample = if (p.random) |f| f(p.context, io) else blk: {
+            var bytes: [8]u8 = undefined;
+            io.random(&bytes);
+            break :blk std.mem.readInt(u64, &bytes, .little);
+        };
+        return sample % ceiling;
+    }
+    fn sleep(p: RetryPolicy, io: Io, ms: u64) !void {
+        if (p.sleep_ms) |f| return f(p.context, io, ms);
+        return io.sleep(.fromMilliseconds(@intCast(@min(ms, std.math.maxInt(i64)))), .awake);
+    }
+};
+
+fn retryTransport(err: anyerror) bool {
+    return switch (err) {
+        error.ConnectionResetByPeer, error.ConnectionRefused, error.ConnectionTimedOut, error.BrokenPipe, error.EndOfStream, error.HttpConnectionClosing, error.UnexpectedReadFailure, error.UnexpectedWriteFailure, error.AwsTimeout => true,
+        else => false,
+    };
+}
+
 pub const Client = struct {
     pub const test_transport = fixture;
     region: S,
     http: std.http.Client,
+    retry_policy: RetryPolicy = .{},
     provider: ?Provider = null,
     credentials: ?sig.Credentials = null,
     last_error: S = "",
@@ -154,52 +218,61 @@ pub const Client = struct {
             try c.recordError(reply, 1);
             return error.Aws;
         }
-        const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
-        const creds = try c.resolve(now);
-        const date = try sig.timestamp(now);
         var digest: [64]u8 = undefined;
         const hash = input.hash orelse blk: {
             digest = sig.sha256(input.body);
             break :blk &digest;
         };
-        var headers: std.ArrayList(Header) = .empty;
-        try headers.appendSlice(a, &.{
-            .{ .name = "host", .value = input.host },
-            .{ .name = "x-amz-date", .value = &date },
-            .{ .name = "x-amz-content-sha256", .value = hash },
-        });
-        if (creds.session_token.len != 0) try headers.append(a, .{ .name = "x-amz-security-token", .value = creds.session_token });
-        if (content_type) |value| try headers.append(a, .{ .name = "content-type", .value = value });
-        if (comptime op.target()) |target| try headers.append(a, .{ .name = "x-amz-target", .value = target });
-        try headers.appendSlice(a, input.extra);
-        // MSK configuration ARNs, Lambda and Bedrock require a second escape for signing.
-        const canonical = try canonicalPath(a, op, input.path);
-        const auth = try sig.authorization(a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
-        var extra: std.ArrayList(Header) = .empty;
-        for (headers.items) |h| {
-            if (!eq(u8, h.name, "host") and !eq(u8, h.name, "content-type")) try extra.append(a, h);
-        }
         const origin = if (fixture)
             try fmt(a, if (fixture_tls) "https://localhost:{d}" else "http://127.0.0.1:{d}", .{c.test_port})
         else
             try fmt(a, "https://{s}", .{input.host});
         const url = try fmt(a, "{s}{s}{s}{s}", .{ origin, input.path, if (input.query.len > 0) @as(S, "?") else "", input.query });
-        const options: std.http.Client.RequestOptions = .{
-            .headers = .{ .host = .{ .override = input.host }, .authorization = .{ .override = auth }, .content_type = if (content_type) |value| .{ .override = value } else .omit, .accept_encoding = .omit },
-            .extra_headers = extra.items,
-            .redirect_behavior = .not_allowed,
-        };
         // No automatic replay of a write whose response may have been lost.
-        const attempts = comptime op.attempts();
+        const safe_attempts = comptime op.attempts();
+        const attempts = if (safe_attempts == 1) 1 else @max(1, c.retry_policy.max_attempts);
+        const started = c.retry_policy.now(c.http.io);
         for (0..attempts) |attempt| {
             c.last_aws_error = null;
             c.last_error = "RequestFailed";
-            const reply = try c.bounded(a, op.method(), try std.Uri.parse(url), options, input, if (s3 or op.bedrock()) 130 else 30);
+            var attempt_arena = std.heap.ArenaAllocator.init(c.http.allocator);
+            defer attempt_arena.deinit();
+            const attempt_a = attempt_arena.allocator();
+            const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
+            const creds = try c.resolve(now);
+            const date = try sig.timestamp(now);
+            var headers: std.ArrayList(Header) = .empty;
+            try headers.appendSlice(attempt_a, &.{
+                .{ .name = "host", .value = input.host },
+                .{ .name = "x-amz-date", .value = &date },
+                .{ .name = "x-amz-content-sha256", .value = hash },
+            });
+            if (creds.session_token.len != 0) try headers.append(attempt_a, .{ .name = "x-amz-security-token", .value = creds.session_token });
+            if (content_type) |value| try headers.append(attempt_a, .{ .name = "content-type", .value = value });
+            if (comptime op.target()) |target| try headers.append(attempt_a, .{ .name = "x-amz-target", .value = target });
+            try headers.appendSlice(attempt_a, input.extra);
+            // MSK configuration ARNs, Lambda and Bedrock require a second escape for signing.
+            const canonical = try canonicalPath(attempt_a, op, input.path);
+            const auth = try sig.authorization(attempt_a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
+            var extra: std.ArrayList(Header) = .empty;
+            for (headers.items) |h| {
+                if (!eq(u8, h.name, "host") and !eq(u8, h.name, "content-type")) try extra.append(attempt_a, h);
+            }
+            const options: std.http.Client.RequestOptions = .{
+                .headers = .{ .host = .{ .override = input.host }, .authorization = .{ .override = auth }, .content_type = if (content_type) |value| .{ .override = value } else .omit, .accept_encoding = .omit },
+                .extra_headers = extra.items,
+                .redirect_behavior = .not_allowed,
+            };
+            const reply = c.bounded(attempt_a, op.method(), try std.Uri.parse(url), options, input, if (s3 or op.bedrock()) 130 else 30) catch |err| {
+                if (attempt + 1 == attempts or !retryTransport(err)) return err;
+                if (!try c.retryWait(started, attempt)) return err;
+                continue;
+            };
             const expected: u16 = if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
             if (reply.status == expected) {
                 c.last_aws_error = null;
                 c.last_error = "";
-                return reply;
+                return copyReply(a, reply);
             }
             try c.recordError(reply, attempt + 1);
             if (c.credentials == null and (eq(u8, c.last_error, "ExpiredToken") or eq(u8, c.last_error, "ExpiredTokenException"))) {
@@ -207,9 +280,20 @@ pub const Client = struct {
                 break;
             }
             if (attempt + 1 == attempts or !(reply.status == 429 or reply.status >= 500 or eq(u8, c.last_error, "ThrottlingException"))) break;
-            try c.http.io.sleep(.fromMilliseconds(@intCast(200 * (attempt + 1))), .awake);
+            if (!try c.retryWait(started, attempt)) break;
         }
         return error.Aws;
+    }
+
+    fn retryWait(c: *Client, started: i64, attempt: usize) !bool {
+        const p = c.retry_policy;
+        const elapsed: u64 = @intCast(@max(0, p.now(c.http.io) -| started));
+        if (elapsed >= p.max_elapsed_ms) return false;
+        const delay_ms = p.delay(c.http.io, attempt);
+        if (delay_ms > p.max_elapsed_ms - elapsed) return false;
+        try p.sleep(c.http.io, delay_ms);
+        const after: u64 = @intCast(@max(0, p.now(c.http.io) -| started));
+        return after < p.max_elapsed_ms;
     }
 
     fn recordError(c: *Client, reply: Reply, attempts: usize) !void {
@@ -607,4 +691,56 @@ test "JSON error code fields preserve known legacy values" {
     try std.testing.expectError(error.OutOfMemory, errorCode(std.testing.failing_allocator, .{ .status = 400, .body = "{\"code\":\"AccessDenied\"}" }));
     try std.testing.expectEqualStrings("ThrottlingException", try errorCode(a, .{ .status = 400, .body = "{\"code\":\"ThrottlingException\"}" }));
     try std.testing.expectEqualStrings("AccessDenied", try errorCode(a, .{ .status = 400, .body = "{\"Code\":\"AccessDenied\"}" }));
+}
+
+test "Retry response copies survive attempt cleanup" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var body = [_]u8{ 'd', 'a', 't', 'a' };
+    var checksum = [_]u8{ 's', 'u', 'm' };
+    const reply = try copyReply(arena.allocator(), .{ .status = 200, .body = &body, .checksum = &checksum });
+    body[0] = 'x';
+    checksum[0] = 'x';
+    try std.testing.expectEqualStrings("data", reply.body);
+    try std.testing.expectEqualStrings("sum", reply.checksum.?);
+}
+
+test "Retry policy bounds backoff and recognizes transport failures" {
+    const Hooks = struct {
+        fn random(_: ?*anyopaque, _: Io) u64 {
+            return 199;
+        }
+        fn now(_: ?*anyopaque, _: Io) i64 {
+            return 100;
+        }
+        fn sleep(_: ?*anyopaque, _: Io, _: u64) anyerror!void {}
+    };
+    const policy: RetryPolicy = .{ .base_delay_ms = 100, .max_delay_ms = 150, .random = Hooks.random, .now_ms = Hooks.now, .sleep_ms = Hooks.sleep };
+    try std.testing.expectEqual(@as(u64, 99), policy.delay(std.testing.io, 0));
+    try std.testing.expectEqual(@as(u64, 49), policy.delay(std.testing.io, 1));
+    try std.testing.expect(retryTransport(error.ConnectionResetByPeer));
+    try std.testing.expect(!retryTransport(error.OutOfMemory));
+    const large: RetryPolicy = .{ .base_delay_ms = std.math.maxInt(u64), .max_delay_ms = 100, .random = Hooks.random };
+    try std.testing.expectEqual(@as(u64, 99), large.delay(std.testing.io, 30));
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    client.retry_policy = .{ .max_elapsed_ms = 50, .base_delay_ms = 100, .random = Hooks.random, .now_ms = Hooks.now, .sleep_ms = Hooks.sleep };
+    try std.testing.expect(!try client.retryWait(0, 0));
+    const Clock = struct {
+        time: i64 = 0,
+        sleeps: usize = 0,
+        fn now(ctx: ?*anyopaque, _: Io) i64 {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            return self.time;
+        }
+        fn sleep(ctx: ?*anyopaque, _: Io, _: u64) anyerror!void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            self.sleeps += 1;
+            self.time = 100;
+        }
+    };
+    var clock: Clock = .{};
+    client.retry_policy = .{ .max_elapsed_ms = 50, .base_delay_ms = 1, .context = &clock, .random = Hooks.random, .now_ms = Clock.now, .sleep_ms = Clock.sleep };
+    try std.testing.expect(!try client.retryWait(0, 0));
+    try std.testing.expectEqual(@as(usize, 1), clock.sleeps);
 }

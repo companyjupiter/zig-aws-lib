@@ -8,6 +8,10 @@ An AWS client built with the Zig 0.17.1 standard library. The package is called 
 
 Run `zig build resilience` at the repository root for [local fault injection](tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. Only the test copy uses a one-second deadline.
 
+Configure `client.retry_policy` with `max_attempts`, `base_delay_ms`, `max_delay_ms` and `max_elapsed_ms` to bound retries and jittered exponential delays. Unsafe operations remain single-attempt. Optional `now_ms`, `sleep_ms`, `random` callbacks and `context` allow deterministic tests; keep the context alive while the client uses it. See `zig build example-client-retry-policy`. The resilience fixture uses local HTTP fault injection, distinct from the official AWS Emulator service tests.
+
+`max_elapsed_ms` limits when another retry can start; it does not limit an in-flight request. Request deadlines are tracked separately in issue #404.
+
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) checks explicit credentials first, then the supplied environment, then an ordered aws.CredentialChain. Only MissingCredentials permits fallback. Partial keys fail before a request. Keep inputs alive and use one chain per serial client. Run zig build example-credentials-provider with dummy keys.
 
 Load static profiles with aws.SharedProfile.load.
