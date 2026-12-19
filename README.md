@@ -6,6 +6,8 @@ An AWS client built with the Zig 0.17.1 standard library. The package is called 
 
 [Application APIs and error recovery](example/APPS.md)
 
+Run `zig build resilience` at the repository root for [local fault injection](tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. Only the test copy uses a one-second deadline.
+
 ## Use the library in your app
 
 The [SQS CLI](example/application/src/main.zig) reads the region and credentials from the environment and resolves a queue name to its URL and visibility timeout. Generate a separate project from any file in the [service index](example/README.md).
