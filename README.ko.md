@@ -17,6 +17,8 @@ RoleProvider.init에 별도 리전 STS 클라이언트와 환경 맵을 전달�
 
 ContainerProvider.init(gpa, env)는 ECS 상대 경로와 EKS 전체 URI를 지원합니다. HTTP 주소는 169.254.170.2, 169.254.170.23, [fd00:ec2::23]만 허용합니다. 갱신마다 토큰 파일(16 KiB)을 다시 읽습니다. 리디렉션은 금지하며 HTTP 제한은 2초, 응답은 64 KiB입니다. 환경 맵을 유지하고 갱신 또는 deinit 전에 키를 사용하세요. 오프라인 예제입니다. `zig build example-credentials-container`
 
+EC2는 ImdsProvider.init(gpa, env)로 선택합니다. IMDSv2만 사용하며 요청당 2초 제한과 401 응답 시 한 번의 재시도를 적용합니다. 환경 맵을 유지하고 갱신 또는 deinit 전에 키를 사용하세요. 예제는 AWS_EC2_METADATA_DISABLED=true로 실행합니다. `zig build example-credentials-imds`
+
 ## 버전 고정 및 설치 검증
 
 Zig 0.17.1에서 [호환성 및 변경 이력](CHANGELOG.md)을 확인하세요. Git 체크아웃 루트에서 아래 명령을 실행하면 HEAD 커밋만 패키징합니다. 미커밋 변경은 제외합니다. 로컬 서버에서 임시 앱으로 설치해 잘못된 해시의 거부와 정상 빌드를 확인합니다. 배포하지 않습니다.

@@ -61,7 +61,36 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def metadata(self, status, body=b""):
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_PUT(self):
+        assert self.path == "/latest/api/token"
+        assert self.headers["X-aws-ec2-metadata-token-ttl-seconds"] == "21600"
+        assert self.headers["Content-Length"] == "0"
+        self.server.sessions += 1
+        if self.server.sessions == 5:
+            return self.metadata(403)
+        return self.metadata(200, f"session{self.server.sessions}".encode())
+
     def do_GET(self):
+        if self.path.startswith("/latest/"):
+            self.server.imds_gets += 1
+            assert self.headers["X-aws-ec2-metadata-token"] == f"session{self.server.sessions}"
+            base = "/latest/meta-data/iam/security-credentials/"
+            if self.path == base:
+                return self.metadata(200, b"demo\n")
+            assert self.path == base + "demo"
+            self.server.keys += 1
+            if self.server.keys in (3, 5, 6):
+                return self.metadata(401)
+            key = f"K{self.server.sessions}N{self.server.keys}"
+            return self.metadata(200, json.dumps(dict(AccessKeyId=key, SecretAccessKey="fixture",
+                Token="temporary", Expiration="2099-01-01T00:00:00Z")).encode())
+
         if self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", "/first")
@@ -169,6 +198,7 @@ def check(tmp, mutated):
             sys.exit("Stale DeleteMessage mutation")
         service.write_text(service.read_text().replace(old, ".MessageId = receipt }, void)"))
     with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        server.sessions = server.keys = server.imds_gets = 0
         server.calls = []
         server.sts_calls = 0
         (tmp / "options.zig").write_text(
@@ -181,6 +211,8 @@ def check(tmp, mutated):
             ], cwd=tmp, text=True, capture_output=True, timeout=150)
         finally:
             server.shutdown()
+        if not mutated and (server.sessions, server.imds_gets) != (5, 12):
+            sys.exit(f"IMDS sequence failed {server.sessions}/{server.imds_gets}: {result.stderr[:500]}")
         expected = [body for _, body, _ in CASES]
         if mutated == "cost":
             expected = [{**expected[0], "Granularity": "MONTHLY"}]

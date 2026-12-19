@@ -38,8 +38,14 @@ fn exchange(a: std.mem.Allocator, io: Io, request: Request) anyerror!S {
         .headers = .{ .accept_encoding = .omit },
     });
     defer req.deinit();
-    try req.sendBodiless();
+    if (request.method.requestHasBody()) {
+        req.transfer_encoding = .{ .content_length = 0 };
+        var body = try req.sendBody(&.{});
+        try body.end();
+        try req.connection.?.flush();
+    } else try req.sendBodiless();
     var response = try req.receiveHead(&.{});
+    if (response.head.status == .unauthorized) return error.MetadataUnauthorized;
     if (response.head.status != .ok) return error.MetadataUnavailable;
     var buffer: [4096]u8 = undefined;
     return response.reader(&buffer).allocRemaining(a, .limited(64 * 1024));

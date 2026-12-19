@@ -97,4 +97,17 @@ pub fn main(init: std.process.Init) !void {
         };
         if (i >= 2 or !std.mem.eql(u8, keys.access_key, name)) return error.BadContainer;
     }
+
+    var instance_profile = aws.ImdsProvider.init(init.gpa, &env);
+    defer instance_profile.deinit();
+    const imds = instance_profile.provider();
+    try env.put("AWS_EC2_METADATA_DISABLED", "TRUE");
+    try std.testing.expectError(error.MissingCredentials, imds.resolve(imds.context, init.io, 0));
+    _ = env.swapRemove("AWS_EC2_METADATA_DISABLED");
+    for ([_]i64{ 0, 100, 21600 }, [_][]const u8{ "K1N1", "K1N2", "K3N4" }) |now, want| {
+        const result = try imds.resolve(imds.context, init.io, now);
+        try std.testing.expectEqualStrings(want, result.access_key);
+    }
+    try std.testing.expectError(error.MetadataUnauthorized, imds.resolve(imds.context, init.io, 21601));
+    try std.testing.expectError(error.MetadataUnavailable, imds.resolve(imds.context, init.io, 21602));
 }
