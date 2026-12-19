@@ -1360,6 +1360,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [client/json.zig](client/json.zig) | `zig build example-client-json` |
 | [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [client/retry_policy.zig](client/retry_policy.zig) | `zig build example-client-retry-policy` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |

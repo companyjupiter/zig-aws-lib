@@ -73,6 +73,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "client-json",
         "client-json-at",
         "client-request",
+        "client-retry-policy",
         "costexplorer-get-cost-and-usage",
         "credentials-shared-profile",
         "credentials-cache",
