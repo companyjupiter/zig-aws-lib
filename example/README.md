@@ -1277,6 +1277,18 @@ cd ../dynamodb-demo
 zig build run
 ```
 
+### Load a static profile offline
+
+Use zig build example-credentials-shared-profile for a local fixture. In your application pass .{ .env = init.environ_map } to aws.SharedProfile.load and pass profile.config() to Client.initConfigured. Deinit the client before the profile. AWS_PROFILE selects the profile, default otherwise. Explicit paths override AWS_CONFIG_FILE and AWS_SHARED_CREDENTIALS_FILE, then ~/.aws applies. Explicit region overrides AWS_REGION, AWS_DEFAULT_REGION and file values in order. Credentials files take precedence as a complete set. Each file must be under 1 MiB. External credential processes, role and SSO profiles are rejected.
+
+In the generated app, zig build run -- --live loads the selected static profile and prints only the region without making network requests.
+
+```sh
+python3 example/new_app.py credentials/shared_profile ../credentials-demo
+cd ../credentials-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1331,6 +1343,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
+| [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |

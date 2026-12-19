@@ -107,6 +107,8 @@ CASES = [
     ("Provider chain advances", "core/credentials", "error.MissingCredentials => continue", "error.MissingCredentials => return err"),
     ("Credential settings prioritize", "core/credentials", "if (options.credentials)", "if (@as(?Credentials, null))"),
     ("Configured client stops", "core/client", "options.chain orelse return error.MissingCredentials", "options.chain orelse return error.InvalidCredentials"),
+    ("Static profiles reject", "core/profile", '"credential_process"', '"ignored_process"'),
+    ("Shared profiles own", "core/profile", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("Environment client checks", "core/client", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("S3 verified downloads", "services/s3/bucket", "!eq(u8, expected, actual)", "expected.len != actual.len"),
     ("SQS worker never", "services/sqs/root", "handler(a, message) catch return .retry", "handler(a, message) catch return .processed"),
