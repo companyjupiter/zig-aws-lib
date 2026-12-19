@@ -76,6 +76,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "costexplorer-get-cost-and-usage",
         "credentials-shared-profile",
         "credentials-cache",
+        "credentials-role",
         "credentials-provider",
         "dynamodb-delete-item",
         "dynamodb-update-time-to-live",

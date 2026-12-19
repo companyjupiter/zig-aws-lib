@@ -119,6 +119,17 @@ pub const Client = struct {
         if (!eq(u8, input.host, base) and (!s3 or !std.mem.endsWith(u8, input.host, try std.mem.concat(a, u8, &.{ ".", base })))) return error.InvalidEndpoint;
         for (input.host) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-') return error.InvalidEndpoint;
         if (!std.mem.startsWith(u8, input.path, "/") or std.mem.indexOfAny(u8, input.path, "?#\r\n") != null or std.mem.indexOfAny(u8, input.query, "#\r\n") != null) return error.InvalidTarget;
+        // STS authenticates this action with the form token alone.
+        if (comptime op == .AssumeRoleWithWebIdentity) {
+            const origin = if (fixture) try fmt(a, if (fixture_tls) "https://localhost:{d}/" else "http://127.0.0.1:{d}/", .{c.test_port}) else try fmt(a, "https://{s}/", .{base});
+            const reply = try c.bounded(a, .POST, try std.Uri.parse(origin), .{
+                .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
+                .redirect_behavior = .not_allowed,
+            }, input, 30);
+            if (reply.status == 200) return reply;
+            c.last_error = try errorCode(a, reply);
+            return error.Aws;
+        }
         const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
         const creds = try c.resolve(now);
         const date = try sig.timestamp(now);
@@ -295,6 +306,7 @@ fn errorCode(a: Allocator, reply: Reply) !S {
         ProvisionedThroughputExceededException,
         ConditionalCheckFailedException,
         ResourceNotFoundException,
+        InvalidIdentityToken,
         InvalidClientTokenId,
         ValidationException,
         ModelErrorException,

@@ -13,6 +13,8 @@ Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) ch
 Load static profiles with aws.SharedProfile.load.
 Share CredentialCache with a thread-safe allocator and one Binding per serial client. Keep the source alive and release clients and bindings before the cache. Resolve refreshes within 60 seconds of expiry by default. Failed refreshes propagate instead of serving stale keys. The example uses a local clock and dummy credentials. `zig build example-credentials-cache`
 
+Use RoleProvider.init with a dedicated regional STS client and an environment map. Supports AWS_ROLE_ARN with AWS_WEB_IDENTITY_TOKEN_FILE, or config role_arn with source_profile or web_identity_token_file. Tokens reload on resolution. Keep the source alive and wrap it in CredentialCache for reuse. This example runs offline. `zig build example-credentials-role`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.

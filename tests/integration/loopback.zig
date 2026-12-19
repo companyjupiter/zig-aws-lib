@@ -51,4 +51,31 @@ pub fn main(init: std.process.Init) !void {
     const handle = messages[0].ReceiptHandle;
     try sqs.changeMessageVisibility(&client, a, url, handle, 60);
     try sqs.deleteMessage(&client, a, url, handle);
+    const cwd = std.Io.Dir.cwd();
+    var env = std.process.Environ.Map.init(init.gpa);
+    defer env.deinit();
+    try env.put("AWS_ROLE_ARN", "arn:aws:iam::123456789012:role/Demo");
+    try env.put("AWS_WEB_IDENTITY_TOKEN_FILE", "token");
+    var role = aws.RoleProvider.init(&client, .{ .env = &env });
+    defer role.deinit();
+    const provider = role.provider();
+    for ([_][]const u8{ "first+token", "rotated/token", "expired", "private" }, 0..) |value, i| {
+        try cwd.writeFile(init.io, .{ .sub_path = "token", .data = value });
+        const keys = provider.resolve(provider.context, init.io, 0);
+        if (i < 2) {
+            if (!std.mem.eql(u8, (try keys).access_key, if (i == 0) "KEY0" else "KEY1")) return error.BadRotation;
+        } else if (i == 2) {
+            if (keys) |_| return error.AcceptedExpired else |err| if (err != error.ExpiredCredentials) return err;
+        } else {
+            if (keys) |_| return error.ExpectedDenial else |err| if (err != error.Aws) return err;
+            if (!std.mem.eql(u8, client.last_error, "AccessDenied")) return error.BadRoleError;
+        }
+    }
+    try cwd.writeFile(init.io, .{ .sub_path = "roles", .data = "[profile top]\nrole_arn=arn:aws:iam::123456789012:role/Top\nsource_profile=middle\n[profile middle]\nrole_arn=arn:aws:iam::123456789012:role/Middle\nsource_profile=base\n" });
+    try cwd.writeFile(init.io, .{ .sub_path = "base", .data = "[base]\naws_access_key_id=BASE\naws_secret_access_key=fixture\n" });
+    role.options.name = "top";
+    role.options.config_path = "roles";
+    role.options.credentials_path = "base";
+    const final = try provider.resolve(provider.context, init.io, 0);
+    if (!std.mem.eql(u8, final.access_key, "KEY5") or !std.mem.eql(u8, client.credentials.?.access_key, "EXAMPLE")) return error.BadRoleChain;
 }
