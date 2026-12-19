@@ -26,7 +26,7 @@ def check(directory, mutated):
     subprocess.run([sys.executable, package / "example/new_app.py", "sqs/send_message", app], check=True)
     if (app / "src/operation.zig").read_bytes() != (package / "example/sqs/send_message.zig").read_bytes():
         sys.exit("Wrong operation copied")
-    main = app / "src/main.zig"
+    main = package / "src/core/client.zig"
     if mutated:
         main.write_text(main.read_text().replace("error.MissingRegion", "error.MissingCredentials"))
     env = {k: v for k, v in os.environ.items() if not k.startswith("AWS_")}

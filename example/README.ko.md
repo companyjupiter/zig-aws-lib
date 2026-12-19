@@ -1267,6 +1267,10 @@ cd ../budget-report
 zig build run
 ```
 
+## 환경 변수로 첫 호출하기
+
+AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없으면 MissingRegion, 키가 누락되면 MissingCredentials가 발생합니다. AWS_ACCESS_KEY_ID와 AWS_SECRET_ACCESS_KEY를 설정하고 임시 자격 증명에는 AWS_SESSION_TOKEN도 지정하세요. 클라이언트가 환경 변수 메모리를 참조하므로 해제 전까지 변경하지 마세요. 프로필 조회와 자동 갱신은 지원하지 않습니다.
+
 ## 서비스별 예제
 
 | 예제 | 실행 명령 |

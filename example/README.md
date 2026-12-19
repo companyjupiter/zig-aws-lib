@@ -1267,6 +1267,10 @@ cd ../budget-report
 zig build run
 ```
 
+## Make a first request from environment settings
+
+AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns MissingRegion. Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to avoid MissingCredentials. Include AWS_SESSION_TOKEN for temporary credentials. The client borrows these environment entries until deinit. Keep them unchanged. This initializer does not load profiles or refresh credentials.
+
 ## Service examples
 
 | Source | Command |

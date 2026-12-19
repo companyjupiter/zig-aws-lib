@@ -11,15 +11,8 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
     if (args.len != @as(usize, if (named) 3 else 2)) return error.InvalidArguments;
-    const env = init.environ_map;
-    const region = env.get("AWS_REGION") orelse return error.MissingRegion;
-    var client = try aws.Client.init(init.gpa, init.io, region);
+    var client = try aws.Client.initFromEnv(init);
     defer client.deinit();
-    client.credentials = .{
-        .access_key = env.get("AWS_ACCESS_KEY_ID") orelse return error.MissingCredentials,
-        .secret = env.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingCredentials,
-        .session_token = env.get("AWS_SESSION_TOKEN") orelse "",
-    };
     errdefer if (client.last_error.len > 0) {
         std.debug.print("AWS request failed ({s})\n", .{client.last_error});
     };

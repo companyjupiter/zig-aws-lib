@@ -104,6 +104,7 @@ CASES = [
     ("Resource Explorer rejects", "services/resourceexplorer2/root", "pos.len == 0", "pos.len == 2"),
     ("Compute Optimizer accepts", "services/computeoptimizer/root", "size > 1000", "size >= 1000"),
     ("Savings Plans rejects", "services/savingsplans/root", "token.len == 0", "token.len == 2"),
+    ("Environment client checks", "core/client", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("EC2 geography", "services/ec2/root", '"zoneId"', '"zoneName"'),
     ("Secret tag requests", "services/secretsmanager/root", "count > 50", "count >= 50"),
     ("SSM history binds", "services/ssm/root", "row.Version < 1", "row.Version < 0"),

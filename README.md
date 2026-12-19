@@ -16,6 +16,24 @@ zig build run
 
 The default run prints usage. Read the [configuration and safety notes](example/README.md) before making requests.
 
+## Make a first request from environment settings
+
+Generated apps and the [SQS CLI](example/application/src/main.zig) share this initializer. The following program makes a live AWS STS request and prints the account ID.
+
+```zig
+const std = @import("std");
+const aws = @import("aws");
+
+pub fn main(init: std.process.Init) !void {
+    var client = try aws.Client.initFromEnv(init);
+    defer client.deinit();
+    const identity = try aws.sts.getCallerIdentity(&client, init.arena.allocator());
+    std.debug.print("Account {s}\n", .{identity.account});
+}
+```
+
+AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns MissingRegion. Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to avoid MissingCredentials. Include AWS_SESSION_TOKEN for temporary credentials. The client borrows these environment entries until deinit. Keep them unchanged. This initializer does not load profiles or refresh credentials.
+
 ## Run an example
 
 With repository read access, clone the project and pick a command from the [example index](example/README.md).

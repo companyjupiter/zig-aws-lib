@@ -43,6 +43,25 @@ pub const Client = struct {
     last_error: S = "",
     test_port: if (fixture) u16 else void = if (fixture) 0 else {},
 
+    /// Borrows region and credentials from the process environment until deinit.
+    /// No network, profile lookup or automatic credential refresh.
+    pub fn initFromEnv(process: std.process.Init) !Client {
+        return fromMap(process.gpa, process.io, process.environ_map);
+    }
+    fn fromMap(gpa: Allocator, io: Io, env: *const std.process.Environ.Map) !Client {
+        const region_name = env.get("AWS_REGION") orelse env.get("AWS_DEFAULT_REGION") orelse return error.MissingRegion;
+        var client = try Client.init(gpa, io, region_name);
+        errdefer client.deinit();
+        const keys = sig.Credentials{
+            .access_key = env.get("AWS_ACCESS_KEY_ID") orelse return error.MissingCredentials,
+            .secret = env.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingCredentials,
+            .session_token = env.get("AWS_SESSION_TOKEN") orelse "",
+        };
+        try keys.validate();
+        client.credentials = keys;
+        return client;
+    }
+
     pub fn init(gpa: Allocator, io: Io, region: S) !Client {
         if (region.len < 3 or region.len > 63 or !std.ascii.isLower(region[0]) or !std.ascii.isDigit(region[region.len - 1]))
             return error.InvalidRegion;
@@ -406,4 +425,28 @@ test "MSK signs the encoded configuration ARN" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     try std.testing.expectEqualStrings("/v1/configurations/arn%253Aaws%252Fdemo", try canonicalPath(arena.allocator(), .DescribeConfiguration, "/v1/configurations/arn%3Aaws%2Fdemo"));
+}
+
+test "Environment client checks configuration before requests" {
+    const a = std.testing.allocator;
+    var env = std.process.Environ.Map.init(a);
+    defer env.deinit();
+    try std.testing.expectError(error.MissingRegion, Client.fromMap(a, std.testing.io, &env));
+    try env.put("AWS_DEFAULT_REGION", "us-east-1");
+    try std.testing.expectError(error.MissingCredentials, Client.fromMap(a, std.testing.io, &env));
+    try env.put("AWS_ACCESS_KEY_ID", "demo");
+    try env.put("AWS_SECRET_ACCESS_KEY", "");
+    try std.testing.expectError(error.InvalidCredentials, Client.fromMap(a, std.testing.io, &env));
+    try env.put("AWS_SECRET_ACCESS_KEY", "fixture");
+    {
+        var fallback = try Client.fromMap(a, std.testing.io, &env);
+        defer fallback.deinit();
+        try std.testing.expectEqualStrings("us-east-1", fallback.region);
+    }
+    try env.put("AWS_REGION", "ap-northeast-2");
+    try env.put("AWS_SESSION_TOKEN", "temporary");
+    var client = try Client.fromMap(a, std.testing.io, &env);
+    defer client.deinit();
+    try std.testing.expectEqualStrings("ap-northeast-2", client.region);
+    try std.testing.expectEqualStrings("temporary", (try client.resolve(0)).session_token);
 }
