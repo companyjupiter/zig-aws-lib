@@ -15,6 +15,8 @@ Share CredentialCache with a thread-safe allocator and one Binding per serial cl
 
 Use RoleProvider.init with a dedicated regional STS client and an environment map. Supports AWS_ROLE_ARN with AWS_WEB_IDENTITY_TOKEN_FILE, or config role_arn with source_profile or web_identity_token_file. Tokens reload on resolution. Keep the source alive and wrap it in CredentialCache for reuse. This example runs offline. `zig build example-credentials-role`
 
+ContainerProvider.init(gpa, env) accepts ECS relative paths or EKS full URIs over HTTP on 169.254.170.2, 169.254.170.23 and [fd00:ec2::23]. Token files (16 KiB) reload on refresh. No redirects, 2 s HTTP deadline, 64 KiB response. Keep env alive and use keys before refresh or deinit. Offline demo. `zig build example-credentials-container`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.

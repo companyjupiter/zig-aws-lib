@@ -15,6 +15,8 @@ CredentialCache는 스레드 안전 할당자로 공유하고 직렬 클라이�
 
 RoleProvider.init에 별도 리전 STS 클라이언트와 환경 맵을 전달하세요. AWS_ROLE_ARN과 AWS_WEB_IDENTITY_TOKEN_FILE 또는 config의 role_arn과 source_profile이나 web_identity_token_file 조합을 지원합니다. 조회 시 토큰 파일을 다시 읽습니다. 공급자를 유지하고 CredentialCache로 재사용하세요. 예제는 오프라인으로 동작합니다. `zig build example-credentials-role`
 
+ContainerProvider.init(gpa, env)는 ECS 상대 경로와 EKS 전체 URI를 지원합니다. HTTP 주소는 169.254.170.2, 169.254.170.23, [fd00:ec2::23]만 허용합니다. 갱신마다 토큰 파일(16 KiB)을 다시 읽습니다. 리디렉션은 금지하며 HTTP 제한은 2초, 응답은 64 KiB입니다. 환경 맵을 유지하고 갱신 또는 deinit 전에 키를 사용하세요. 오프라인 예제입니다. `zig build example-credentials-container`
+
 ## 버전 고정 및 설치 검증
 
 Zig 0.17.1에서 [호환성 및 변경 이력](CHANGELOG.md)을 확인하세요. Git 체크아웃 루트에서 아래 명령을 실행하면 HEAD 커밋만 패키징합니다. 미커밋 변경은 제외합니다. 로컬 서버에서 임시 앱으로 설치해 잘못된 해시의 거부와 정상 빌드를 확인합니다. 배포하지 않습니다.

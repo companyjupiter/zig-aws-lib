@@ -61,6 +61,25 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_GET(self):
+        if self.path == "/redirect":
+            self.send_response(302)
+            self.send_header("Location", "/first")
+            self.end_headers()
+            return
+        key = self.headers.get("Authorization")
+        assert self.path == "/" + key
+        body = json.dumps(dict(AccessKeyId=key, SecretAccessKey="fixture", Token="demo",
+                               Expiration="2099-01-01T00:00:00Z")).encode()
+        if key == "broken":
+            body = b"{"
+        if key == "large":
+            body += b" " * 65536
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def sts(self):
         fields = parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
         action = fields["Action"][0]

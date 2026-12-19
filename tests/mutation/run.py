@@ -9,6 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Container endpoints", "core/container", 'path, "//"', 'path, "///"'),
+    ("Container token reload", "core/container", "ch < 32", "ch < 10"),
     ("Cognito app client cursors", "services/cognito/root", "token.len == 0", "token.len == 1"),
     ("CodeCommit metadata batches", "services/codecommit/root", "names.len > 25", "names.len >= 25"),
     ("CodeCommit listing", "services/codecommit/root", "token.len == 0", "token.len == 1"),
