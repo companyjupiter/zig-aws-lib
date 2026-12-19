@@ -11,6 +11,8 @@ Run `zig build resilience` at the repository root for [local fault injection](te
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) checks explicit credentials first, then the supplied environment, then an ordered aws.CredentialChain. Only MissingCredentials permits fallback. Partial keys fail before a request. Keep inputs alive and use one chain per serial client. Run zig build example-credentials-provider with dummy keys.
 
 Load static profiles with aws.SharedProfile.load.
+Share CredentialCache with a thread-safe allocator and one Binding per serial client. Keep the source alive and release clients and bindings before the cache. Resolve refreshes within 60 seconds of expiry by default. Failed refreshes propagate instead of serving stale keys. The example uses a local clock and dummy credentials. `zig build example-credentials-cache`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.

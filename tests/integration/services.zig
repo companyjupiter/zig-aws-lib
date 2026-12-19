@@ -1261,6 +1261,7 @@ pub fn main(init: std.process.Init) !void {
                 _ = try aws.dynamodb.deleteItem(&client, a, .{ .TableName = db_args[0], .Key = db_key });
                 std.debug.print("PASS DynamoDB conflict preservation\n", .{});
             }
+            try @field(catalog, "credentials-cache").run(&client, a);
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;
