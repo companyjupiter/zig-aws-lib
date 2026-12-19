@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("SSO cache accepts", "core/sso", 'value, "UTC"', 'value, "GMT"'),
     ("IMDS role path", "core/imds", "name.len > 64", "name.len > 65"),
     ("Container endpoints", "core/container", 'path, "//"', 'path, "///"'),
     ("Container token reload", "core/container", "ch < 32", "ch < 10"),

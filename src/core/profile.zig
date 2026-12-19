@@ -55,15 +55,18 @@ pub const Profile = struct {
         return .{ .region = try a.dupe(u8, region), .credentials = .{ .access_key = try a.dupe(u8, values.access_key), .secret = try a.dupe(u8, values.secret), .session_token = try a.dupe(u8, values.session_token) }, .arena = storage };
     }
 };
-fn read(a: A, io: std.Io, dir: Dir, path: ?S, home: ?S, file: S) !S {
+pub fn read(a: A, io: std.Io, dir: Dir, path: ?S, home: ?S, file: S) !S {
     const resolved = path orelse try std.fs.path.join(a, &.{ home orelse return "", ".aws", file });
     return dir.readFileAlloc(io, resolved, a, .limited(1024 * 1024)) catch |err| switch (err) {
         error.FileNotFound => "",
         else => return err,
     };
 }
-const Fields = struct { role: ?S = null, source: ?S = null, session: ?S = null, web: ?S = null, external: ?S = null, found: bool = false, id: ?S = null, secret: ?S = null, token: ?S = null, region: ?S = null };
+const Fields = struct { sso_session: ?S = null, sso_account_id: ?S = null, sso_role_name: ?S = null, sso_region: ?S = null, sso_start_url: ?S = null, role: ?S = null, source: ?S = null, session: ?S = null, web: ?S = null, external: ?S = null, found: bool = false, id: ?S = null, secret: ?S = null, token: ?S = null, region: ?S = null };
 fn parse(a: A, bytes: S, section: S) !Fields {
+    return parseSection(a, bytes, section, false);
+}
+pub fn parseSection(a: A, bytes: S, section: S, comptime sso: bool) !Fields {
     var result = Fields{};
     var active = false;
     var seen: std.StringHashMapUnmanaged(void) = .empty;
@@ -91,6 +94,12 @@ fn parse(a: A, bytes: S, section: S) !Fields {
         if (std.mem.eql(u8, key, "role_session_name")) result.session = value;
         if (std.mem.eql(u8, key, "web_identity_token_file")) result.web = value;
         if (std.mem.eql(u8, key, "external_id")) result.external = value;
+        if (sso and std.mem.startsWith(u8, key, "sso_")) {
+            inline for (.{ "sso_session", "sso_account_id", "sso_role_name", "sso_region", "sso_start_url" }) |field| {
+                if (std.mem.eql(u8, key, field)) @field(result, field) = value;
+            }
+            continue;
+        }
         if (std.mem.eql(u8, key, "mfa_serial") or std.mem.eql(u8, key, "credential_source") or std.mem.startsWith(u8, key, "sso_")) return error.UnsupportedProfile;
         if (std.mem.eql(u8, key, "region")) result.region = value;
         if (std.mem.eql(u8, key, "aws_access_key_id")) result.id = value;

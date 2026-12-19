@@ -75,10 +75,13 @@ pub const Client = struct {
         return client;
     }
 
-    pub fn init(gpa: Allocator, io: Io, region: S) !Client {
+    pub fn validateRegion(region: S) !void {
         if (region.len < 3 or region.len > 63 or !std.ascii.isLower(region[0]) or !std.ascii.isDigit(region[region.len - 1]))
             return error.InvalidRegion;
         for (region) |ch| if (!std.ascii.isLower(ch) and !std.ascii.isDigit(ch) and ch != '-') return error.InvalidRegion;
+    }
+    pub fn init(gpa: Allocator, io: Io, region: S) !Client {
+        try validateRegion(region);
         return .{ .region = region, .http = .{ .allocator = gpa, .io = io } };
     }
 

@@ -1,6 +1,7 @@
 """Verify Cost Explorer, Translate, Identity Center and SQS HTTP contracts with fixed responses."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import hashlib
 import json
 from urllib.parse import parse_qs
 import shutil
@@ -77,6 +78,15 @@ class Handler(BaseHTTPRequestHandler):
         return self.metadata(200, f"session{self.server.sessions}".encode())
 
     def do_GET(self):
+        if self.path.startswith("/federation/"):
+            assert self.path == "/federation/credentials?account_id=123456789012&role_name=Read%2BOnly"
+            self.server.sso_gets += 1
+            token = self.headers["x-amz-sso_bearer_token"]
+            assert token == ("private-old" if self.server.sso_gets == 1 else "private-new")
+            return self.metadata(200, json.dumps(dict(roleCredentials=dict(
+                accessKeyId="SSO1", secretAccessKey="private", sessionToken="demo",
+                expiration=4000000000000))).encode())
+
         if self.path.startswith("/latest/"):
             self.server.imds_gets += 1
             assert self.headers["X-aws-ec2-metadata-token"] == f"session{self.server.sessions}"
@@ -135,6 +145,17 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_POST(self):
+        if self.path == "/token":
+            self.server.refreshes += 1
+            data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert data == dict(clientId="demo", clientSecret="private", grantType="refresh_token",
+                                refreshToken="private-rt" if self.server.refreshes == 1 else "rotated")
+            if self.server.refreshes == 2:
+                return self.metadata(503, b"private")
+            if self.server.refreshes == 3:
+                return self.metadata(400, b'{"error":"invalid_grant","error_description":"private"}')
+            return self.metadata(200, b'{"accessToken":"private-new","expiresIn":100,"refreshToken":"rotated"}')
+
         if self.headers.get("Host") == "sts.us-east-1.amazonaws.com":
             return self.sts()
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -198,6 +219,21 @@ def check(tmp, mutated):
             sys.exit("Stale DeleteMessage mutation")
         service.write_text(service.read_text().replace(old, ".MessageId = receipt }, void)"))
     with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        server.sso_gets = server.refreshes = 0
+        cache = tmp / ".aws/sso/cache"
+        cache.mkdir(parents=True)
+        start = "https://demo.awsapps.com/start"
+        for profile in ["team", "legacy", "missing"]:
+            content = "[default]\nsso_account_id=123456789012\nsso_role_name=Read+Only\n"
+            if profile != "legacy":
+                content += f"sso_session={profile}\n[sso-session {profile}]\n"
+            (tmp / profile).write_text(content + f"sso_region=us-east-1\nsso_start_url={start}\n")
+            if profile == "missing":
+                continue
+            filename = hashlib.sha1((start if profile == "legacy" else profile).encode()).hexdigest()
+            (cache / (filename + ".json")).write_text(json.dumps(dict(accessToken="private-old",
+                expiresAt="1970-01-01T00:01:00UTC", clientId="demo", clientSecret="private",
+                registrationExpiresAt="2099-01-01T00:00:00Z", refreshToken="private-rt")))
         server.sessions = server.keys = server.imds_gets = 0
         server.calls = []
         server.sts_calls = 0
@@ -211,6 +247,8 @@ def check(tmp, mutated):
             ], cwd=tmp, text=True, capture_output=True, timeout=150)
         finally:
             server.shutdown()
+        if not mutated and (server.sso_gets, server.refreshes) != (3, 3):
+            sys.exit(f"SSO sequence failed {server.sso_gets}/{server.refreshes}: {result.stderr[:500]}")
         if not mutated and (server.sessions, server.imds_gets) != (5, 12):
             sys.exit(f"IMDS sequence failed {server.sessions}/{server.imds_gets}: {result.stderr[:500]}")
         expected = [body for _, body, _ in CASES]
@@ -222,7 +260,7 @@ def check(tmp, mutated):
             expected = expected[:5] + [{"InstanceArn": INSTANCE}]
         elif mutated == "receipt":
             expected[-1] = {"QueueUrl": URL, "MessageId": "handle"}
-        if not mutated and (server.sts_calls != 6 or "private" in result.stderr):
+        if not mutated and (server.sts_calls != 6 or "private" in result.stderr + result.stdout):
             sys.exit(f"Unexpected STS behavior after {server.sts_calls} calls: {result.stderr[:300]}")
         if server.calls != expected or (result.returncode != 0) != bool(mutated) or (mutated and "error: Aws" not in result.stderr):
             sys.exit(f"Loopback check failed after {len(server.calls)} requests\n{result.stderr}")

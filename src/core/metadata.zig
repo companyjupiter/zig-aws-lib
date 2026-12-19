@@ -7,6 +7,7 @@ pub const Request = struct {
     origin: S,
     path: S,
     headers: []const std.http.Header,
+    body: S = "",
     method: std.http.Method = .GET,
 };
 
@@ -39,13 +40,20 @@ fn exchange(a: std.mem.Allocator, io: Io, request: Request) anyerror!S {
     });
     defer req.deinit();
     if (request.method.requestHasBody()) {
-        req.transfer_encoding = .{ .content_length = 0 };
+        req.transfer_encoding = .{ .content_length = request.body.len };
         var body = try req.sendBody(&.{});
+        try body.writer.writeAll(request.body);
         try body.end();
         try req.connection.?.flush();
     } else try req.sendBodiless();
     var response = try req.receiveHead(&.{});
     if (response.head.status == .unauthorized) return error.MetadataUnauthorized;
+    if (response.head.status == .bad_request and request.method == .POST) {
+        var buf: [4096]u8 = undefined;
+        const data = try response.reader(&buf).allocRemaining(a, .limited(65536));
+        const failure = try std.json.parseFromSliceLeaky(struct { @"error": S }, a, data, .{ .ignore_unknown_fields = true });
+        if (std.mem.eql(u8, failure.@"error", "invalid_grant") or std.mem.eql(u8, failure.@"error", "invalid_client")) return error.SsoLoginRequired;
+    }
     if (response.head.status != .ok) return error.MetadataUnavailable;
     var buffer: [4096]u8 = undefined;
     return response.reader(&buffer).allocRemaining(a, .limited(64 * 1024));
