@@ -9,6 +9,7 @@ pub const @"credentials-cache" = @import("credentials/cache.zig");
 pub const @"credentials-role" = @import("credentials/role.zig");
 pub const @"credentials-container" = @import("credentials/container.zig");
 pub const @"credentials-imds" = @import("credentials/imds.zig");
+pub const @"credentials-sso" = @import("credentials/sso.zig");
 pub const @"credentials-provider" = @import("credentials/provider.zig");
 pub const @"dynamodb-delete-item" = @import("dynamodb/delete_item.zig");
 pub const @"dynamodb-update-time-to-live" = @import("dynamodb/update_time_to_live.zig");

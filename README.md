@@ -19,6 +19,8 @@ ContainerProvider.init(gpa, env) accepts ECS relative paths or EKS full URIs ove
 
 Opt in to EC2 with ImdsProvider.init(gpa, env). IMDSv2 only, 2 s per request, one retry on 401. Keep env alive and consume keys before refresh or deinit. The demo sets AWS_EC2_METADATA_DISABLED=true. `zig build example-credentials-imds`
 
+SsoProvider.init(gpa, .{ .env = env }) reads AWS_PROFILE and the CLI login cache. Named sessions refresh in memory only. Legacy cache expiry or SsoLoginRequired needs a new CLI login. Retry SsoRefreshFailed later. Keep env alive, use keys before refresh or deinit. Offline demo. `zig build example-credentials-sso`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.

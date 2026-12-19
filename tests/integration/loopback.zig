@@ -110,4 +110,21 @@ pub fn main(init: std.process.Init) !void {
     }
     try std.testing.expectError(error.MetadataUnauthorized, imds.resolve(imds.context, init.io, 21601));
     try std.testing.expectError(error.MetadataUnavailable, imds.resolve(imds.context, init.io, 21602));
+
+    try env.put("HOME", ".");
+    var login = aws.SsoProvider.init(init.gpa, .{ .env = &env, .config_path = "missing" });
+    defer login.deinit();
+    const source_sso = login.provider();
+    try std.testing.expectError(error.SsoLoginRequired, source_sso.resolve(source_sso.context, init.io, 1));
+    login.options.config_path = "legacy";
+    const legacy = try source_sso.resolve(source_sso.context, init.io, 1);
+    try std.testing.expectEqual(@as(i64, 4000000000), legacy.expiration_unix);
+    try std.testing.expectError(error.SsoLoginRequired, source_sso.resolve(source_sso.context, init.io, 60));
+    login.options.config_path = "team";
+    for ([_]i64{ 60, 61 }) |now| {
+        const refreshed = try source_sso.resolve(source_sso.context, init.io, now);
+        try std.testing.expectEqualStrings("SSO1", refreshed.access_key);
+    }
+    try std.testing.expectError(error.SsoRefreshFailed, source_sso.resolve(source_sso.context, init.io, 160));
+    try std.testing.expectError(error.SsoLoginRequired, source_sso.resolve(source_sso.context, init.io, 161));
 }
