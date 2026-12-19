@@ -1249,6 +1249,18 @@ pub fn main(init: std.process.Init) !void {
                 try aws.sqs.deleteQueue(&client, a, work_url);
                 std.debug.print("PASS worker retry and delete\n", .{});
             }
+            {
+                const db_app = @field(catalog, "dynamodb-crud");
+                const db_args = &[_][]const u8{ "Example", "crud-42" };
+                try db_app.runArgs(&client, a, db_args);
+                const db_key = .{ .pk = .{ .S = db_args[1] } };
+                _ = try aws.dynamodb.putItem(&client, a, .{ .TableName = db_args[0], .Item = .{ .pk = db_key.pk, .demoStage = .{ .S = "existing" } } });
+                if (db_app.runArgs(&client, a, db_args)) |_| return error.ExpectedConflict else |err| if (err != error.KeyAlreadyExists) return err;
+                const preserved = (try aws.dynamodb.getItem(&client, a, .{ .TableName = db_args[0], .Key = db_key, .ConsistentRead = true })).Item orelse return error.ItemMissing;
+                if (!eq(u8, try aws.dynamodb.stringAttribute(preserved, "demoStage") orelse "", "existing")) return error.ItemChanged;
+                _ = try aws.dynamodb.deleteItem(&client, a, .{ .TableName = db_args[0], .Key = db_key });
+                std.debug.print("PASS DynamoDB conflict preservation\n", .{});
+            }
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

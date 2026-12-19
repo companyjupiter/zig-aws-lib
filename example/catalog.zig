@@ -13,6 +13,7 @@ pub const @"dynamodb-list-backups" = @import("dynamodb/list_backups.zig");
 pub const @"dynamodb-create-backup" = @import("dynamodb/create_backup.zig");
 pub const @"dynamodb-describe-backup" = @import("dynamodb/describe_backup.zig");
 pub const @"dynamodb-batch-get-item" = @import("dynamodb/batch_get_item.zig");
+pub const @"dynamodb-crud" = @import("dynamodb/crud.zig");
 pub const @"dynamodb-get-item" = @import("dynamodb/get_item.zig");
 pub const @"dynamodb-create-table" = @import("dynamodb/create_table.zig");
 pub const @"dynamodb-describe-table" = @import("dynamodb/describe_table.zig");

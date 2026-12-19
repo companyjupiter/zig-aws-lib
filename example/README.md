@@ -1247,6 +1247,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### Edit one disposable item safely
+
+Use a test table with only a string partition key pk. Grant dynamodb:PutItem, GetItem, UpdateItem and DeleteItem on it. After the offline run below, run zig build run -- --live Example demo-42. The app rejects existing keys, reads consistently and deletes only its own updated item. On conflict, inspect the item before retrying. An interrupted run can leave a test item.
+
+```sh
+python3 example/new_app.py dynamodb/crud ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1310,6 +1320,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
 | [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
 | [dynamodb/batch_get_item.zig](dynamodb/batch_get_item.zig) | `zig build example-dynamodb-batch-get-item` |
+| [dynamodb/crud.zig](dynamodb/crud.zig) | `zig build example-dynamodb-crud` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |

@@ -117,6 +117,15 @@ pub fn batchGetItem(c: *api.Client, a: Allocator, request: anytype) !BatchGet {
     return c.json(a, .BatchGetItem, request, BatchGet);
 }
 
+/// Borrow a DynamoDB string attribute. Missing attributes return null.
+pub fn stringAttribute(item: std.json.Value, name: []const u8) !?[]const u8 {
+    if (item != .object) return error.InvalidItem;
+    const attr = item.object.get(name) orelse return null;
+    if (attr != .object or attr.object.count() != 1) return error.InvalidAttribute;
+    const value = attr.object.get("S") orelse return error.ExpectedStringAttribute;
+    if (value != .string) return error.InvalidAttribute;
+    return value.string;
+}
 pub fn getItem(c: *api.Client, a: Allocator, request: anytype) !Get {
     return c.json(a, .GetItem, request, Get);
 }
@@ -195,4 +204,13 @@ test "DynamoDB batch reads distinguish absent items from pending keys" {
     const complete = try json.decode(BatchGet, a, "{\"Responses\":{\"Orders\":[]},\"UnprocessedKeys\":{}}");
     try std.testing.expect(!complete.needsRetry());
     try std.testing.expectEqual(0, complete.Responses.map.get("Orders").?.len);
+}
+
+test "DynamoDB strings preserve missing and numeric distinctions" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const item = try std.json.parseFromSliceLeaky(std.json.Value, arena.allocator(), "{\"pk\":{\"S\":\"42\"},\"n\":{\"N\":\"42\"}}", .{});
+    try std.testing.expectEqualStrings("42", (try stringAttribute(item, "pk")).?);
+    try std.testing.expect((try stringAttribute(item, "absent")) == null);
+    try std.testing.expectError(error.ExpectedStringAttribute, stringAttribute(item, "n"));
 }

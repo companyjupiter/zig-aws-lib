@@ -1247,6 +1247,16 @@ cd ../sqs-demo
 zig build run
 ```
 
+### 테스트 항목 조건부 변경
+
+문자열 파티션 키 pk만 있는 테스트 테이블에 dynamodb:PutItem, GetItem, UpdateItem, DeleteItem 권한을 부여하세요. 기본 실행 후 zig build run -- --live Example demo-42 로 실행하세요. 기존 키는 거부하고 강력한 일관성으로 읽어 앱이 변경한 항목만 삭제합니다. 중단 시 항목이 남을 수 있으므로 충돌하면 먼저 해당 키를 확인하세요.
+
+```sh
+python3 example/new_app.py dynamodb/crud ../dynamodb-demo
+cd ../dynamodb-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1310,6 +1320,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [dynamodb/create_backup.zig](dynamodb/create_backup.zig) | `zig build example-dynamodb-create-backup` |
 | [dynamodb/describe_backup.zig](dynamodb/describe_backup.zig) | `zig build example-dynamodb-describe-backup` |
 | [dynamodb/batch_get_item.zig](dynamodb/batch_get_item.zig) | `zig build example-dynamodb-batch-get-item` |
+| [dynamodb/crud.zig](dynamodb/crud.zig) | `zig build example-dynamodb-crud` |
 | [dynamodb/get_item.zig](dynamodb/get_item.zig) | `zig build example-dynamodb-get-item` |
 | [dynamodb/create_table.zig](dynamodb/create_table.zig) | `zig build example-dynamodb-create-table` |
 | [dynamodb/describe_table.zig](dynamodb/describe_table.zig) | `zig build example-dynamodb-describe-table` |
