@@ -114,6 +114,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-list-objects-v2",
         "s3-presign-download",
         "s3-presign-upload",
+        "s3-file-roundtrip",
         "s3-put-bytes",
         "s3-put-object",
         "secretsmanager-list-secrets",

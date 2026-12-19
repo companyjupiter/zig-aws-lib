@@ -1227,6 +1227,16 @@ cd ../savingsplans-demo
 zig build run
 ```
 
+### Verify an S3 file round trip
+
+Use an unversioned test bucket in AWS_REGION. Grant s3:PutObject, s3:GetObject and s3:DeleteObject on zig-roundtrip/* only. After the offline run below, use zig build run -- --live BUCKET INPUT OUTPUT with a new output path. Files under 8 MiB are buffered and checked byte for byte. The app deletes its random object. Check the printed key if interrupted. Versioned buckets may retain prior versions.
+
+```sh
+python3 example/new_app.py s3/file_roundtrip ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1330,6 +1340,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
 | [s3/presign_download.zig](s3/presign_download.zig) | `zig build example-s3-presign-download` |
 | [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
+| [s3/file_roundtrip.zig](s3/file_roundtrip.zig) | `zig build example-s3-file-roundtrip` |
 | [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/list_secrets.zig](secretsmanager/list_secrets.zig) | `zig build example-secretsmanager-list-secrets` |

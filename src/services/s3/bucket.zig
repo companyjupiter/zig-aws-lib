@@ -7,6 +7,9 @@ const S = []const u8;
 const Allocator = std.mem.Allocator;
 const fmt = std.fmt.allocPrint;
 const eq = std.mem.eql;
+fn verifyContents(expected: S, actual: S) !void {
+    if (!eq(u8, expected, actual)) return error.ObjectMismatch;
+}
 pub const Object = struct { key: S, size: u64 };
 pub const Encryption = union(enum) {
     bucket_default,
@@ -68,6 +71,13 @@ pub const Bucket = struct {
         return std.mem.concat(a, u8, &.{ b.root, try sig.escape(a, key, true) });
     }
     /// In-memory reads share the transport's 8 MiB limit. For larger objects use a download URL.
+    /// Read into the caller's arena and compare every byte with the expected payload.
+    pub fn getVerifiedObject(b: Bucket, a: Allocator, key: S, expected: S) !S {
+        const actual = try b.getObject(a, key);
+        try verifyContents(expected, actual);
+        return actual;
+    }
+
     pub fn getObject(b: Bucket, a: Allocator, key: S) !S {
         return (try b.client.request(a, .GetObject, .{ .host = b.host, .path = try b.path(a, key) })).body;
     }
@@ -282,4 +292,10 @@ test "AWS S3 query example and bounded temporary grants" {
     try testing.expectError(error.InvalidKey, b.presignDownload(a, "a/../x", .{ .expires_s = 1 }));
     client.credentials.?.expiration_unix = 1369353610;
     try testing.expectError(error.InvalidExpiry, b.presign(a, .GET, "k", 1369353600, 11, null, &headers));
+}
+
+test "S3 verified downloads compare binary contents and length" {
+    try verifyContents("a\x00b", "a\x00b");
+    try std.testing.expectError(error.ObjectMismatch, verifyContents("a\x00b", "a\x00c"));
+    try std.testing.expectError(error.ObjectMismatch, verifyContents("ab", "a"));
 }
