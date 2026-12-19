@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2] / "src"
 CASES = [
     ("Retry response copies", "core/client", "const body = try a.dupe(u8, reply.body);", "const body = @constCast(reply.body);"),
     ("Retry policy bounds", "core/client", "sample % ceiling", "sample % (ceiling + 1)"),
+    ("BCM Data Exports uses", "core/operations", "bcm-data-exports.us-east-1.api.aws", "bcm-data-exports.us-west-2.api.aws"),
+    ("BCM Data Exports validates", "services/bcmdataexports/root", "n > 300", "n >= 300"),
     ("JSON error code fields", "core/client", "e.__type orelse e.code orelse e.Code", "e.__type"),
     ("AWS error details own", "core/client", ".attempts = attempts,", ".attempts = attempts + 1,"),
     ("SSO cache accepts", "core/sso", 'value, "UTC"', 'value, "GMT"'),

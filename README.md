@@ -204,6 +204,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 | [transfer](src/services/transfer/root.zig) | Create SFTP servers and describe, list and delete Transfer Family servers |
 | [dms](src/services/dms/root.zig) | Create S3 target endpoints, list and delete endpoints and inspect replication instances and tasks |
 | [servicequotas](src/services/servicequotas/root.zig) | List services and inspect applied and default service quotas |
+| [bcmdataexports](src/services/bcmdataexports/root.zig) | List Data Exports tables and inspect column schemas and table properties. Requests use the AWS global endpoint in us-east-1. |
 | [pricing](src/services/pricing/root.zig) | Query services, attribute values and filtered price list JSON using a Pricing region such as us-east-1 |
 | [textract](src/services/textract/root.zig) | Create, get, list, update and delete Textract query adapters |
 | [wafv2](src/services/wafv2/root.zig) | Manage WAF v2 IP sets with optimistic locking |
@@ -339,6 +340,8 @@ Using the library requires Zig alone. Running the full suite also requires Pytho
 Open a GitHub issue for each task before implementation and reference it in the commit. Update README.md and README.ko.md with every implementation change. For new public APIs, add an [example](example/), register it in the [catalog](example/catalog.zig) and [build steps](build.zig), and update both example guides.
 
 For each new test add its unique name prefix, source module, original code and replacement to CASES in the [mutation runner](tests/mutation/run.py). The baseline must pass and the assigned test must detect the mutation. Missing entries, ambiguous replacements, build errors and crashes fail the check. The detection ratio counts the explicitly selected mutations.
+
+BCM Data Exports uses the global `us-east-1` endpoint. The [ListTables](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DataExports_ListTables.html) and [GetTable](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DataExports_GetTable.html) examples return data owned by the caller's allocator. AWS Emulator verifies the service, and a local HTTP fixture checks request shape and detects an incorrect action.
 
 A failed AWS request returns `error.Aws` and exposes `client.last_aws_error`,
 including HTTP status, normalized error code, request IDs, attempt count, and

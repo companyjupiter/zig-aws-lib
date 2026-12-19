@@ -187,7 +187,20 @@ pub fn main(init: std.process.Init) !void {
         "costexplorer-get-cost-and-usage", "iam-rds",                    "iam-elasti-cache",
         "iam-elasti-cache-serverless",     "credentials-provider",       "sigv4-sign",
     };
-    if (init.environ_map.get("TEST_MUTANT") == null) try topics(&client, init.arena.allocator());
+    if (init.environ_map.get("TEST_MUTANT") == null) {
+        const a = init.arena.allocator();
+        const page = try aws.bcmdataexports.listTables(&client, a, .{ .MaxResults = 1 });
+        if ((page.Tables orelse return error.MissingTables).len != 1) return error.BadTablePage;
+        const next = page.NextToken orelse return error.MissingTableToken;
+        const second = try aws.bcmdataexports.listTables(&client, a, .{ .MaxResults = 1, .NextToken = next });
+        if ((second.Tables orelse return error.MissingTables).len != 1) return error.BadTablePage;
+        const table = try aws.bcmdataexports.getTable(&client, a, .{ .TableName = "COST_AND_USAGE_REPORT" });
+        if (!eq(u8, table.TableName orelse "", "COST_AND_USAGE_REPORT")) return error.WrongTable;
+        if ((table.Schema orelse return error.MissingSchema).len == 0) return error.MissingColumns;
+        if (table.TableProperties == null) return error.MissingTableProperties;
+        std.debug.print("PASS BCM Data Exports table pages and schema\n", .{});
+        try topics(&client, a);
+    }
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();
         try aws.cloudwatch.putMetricData(&client, a, "Demo", &.{.{ .MetricName = "Jobs", .Value = 42, .Unit = "Count" }});

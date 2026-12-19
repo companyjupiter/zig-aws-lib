@@ -44,6 +44,10 @@ pub fn build(b: *std.Build) void {
     integration_step.dependOn(&resilience.step);
     integration_step.dependOn(&integration.step);
     integration_step.dependOn(&loopback.step);
+    const bcm_fixture = b.addSystemCommand(&.{"python3"});
+    bcm_fixture.addFileArg(b.path("tests/integration/bcmdataexports.py"));
+    bcm_fixture.addArg(b.graph.zig_exe);
+    integration_step.dependOn(&bcm_fixture.step);
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
     all_services.dependOn(integration_step);
     for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
@@ -68,6 +72,8 @@ pub fn build(b: *std.Build) void {
 
 pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
     const operations = [_][]const u8{
+        "bcmdataexports-list-tables",
+        "bcmdataexports-get-table",
         "bedrock-converse",
         "bedrock-invoke-model",
         "client-json",

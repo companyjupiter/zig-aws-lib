@@ -546,6 +546,8 @@ pub const Operation = enum {
     InvokeModel,
     Converse,
     GetCostAndUsage,
+    BcmDataExportsListTables,
+    BcmDataExportsGetTable,
 
     pub fn method(comptime op: Operation) std.http.Method {
         return comptime route(op).binding.method;
@@ -651,6 +653,15 @@ comptime {
 }
 
 const services = [_]Service{
+    .{
+        .name = "bcm-data-exports",
+        .protocol = .{ .json11 = "AWSBillingAndCostManagementDataExports" },
+        .endpoint = .{ .global = .{ .host = "bcm-data-exports.us-east-1.api.aws", .region = "us-east-1" } },
+        .operations = &.{
+            .{ .id = .BcmDataExportsListTables, .action = "ListTables", .retry = true },
+            .{ .id = .BcmDataExportsGetTable, .action = "GetTable", .retry = true },
+        },
+    },
     .{
         .name = "autoscaling-plans",
         .protocol = .{ .json11 = "AnyScaleScalingPlannerFrontendService" },

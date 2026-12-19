@@ -1696,6 +1696,8 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [servicequotas/list_aws_default_service_quotas.zig](servicequotas/list_aws_default_service_quotas.zig) | `zig build example-servicequotas-list-aws-default-service-quotas` |
 | [servicequotas/get_service_quota.zig](servicequotas/get_service_quota.zig) | `zig build example-servicequotas-get-service-quota` |
 | [servicequotas/get_aws_default_service_quota.zig](servicequotas/get_aws_default_service_quota.zig) | `zig build example-servicequotas-get-aws-default-service-quota` |
+| [bcmdataexports/list_tables.zig](bcmdataexports/list_tables.zig) | `zig build example-bcmdataexports-list-tables` |
+| [bcmdataexports/get_table.zig](bcmdataexports/get_table.zig) | `zig build example-bcmdataexports-get-table` |
 | [pricing/describe_services.zig](pricing/describe_services.zig) | `zig build example-pricing-describe-services` |
 | [pricing/get_attribute_values.zig](pricing/get_attribute_values.zig) | `zig build example-pricing-get-attribute-values` |
 | [pricing/get_products.zig](pricing/get_products.zig) | `zig build example-pricing-get-products` |
