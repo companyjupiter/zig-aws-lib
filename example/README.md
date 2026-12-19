@@ -23,6 +23,8 @@ Run `zig build resilience` at the repository root for [local fault injection](..
 
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) checks explicit credentials first, then the supplied environment, then an ordered aws.CredentialChain. Only MissingCredentials permits fallback. Partial keys fail before a request. Keep inputs alive and use one chain per serial client. Run zig build example-credentials-provider with dummy keys.
 
+Share CredentialCache with a thread-safe allocator and one Binding per serial client. Keep the source alive and release clients and bindings before the cache. Resolve refreshes within 60 seconds of expiry by default. Failed refreshes propagate instead of serving stale keys. The example uses a local clock and dummy credentials. `zig build example-credentials-cache`
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](../CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.
@@ -1344,6 +1346,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
+| [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |
