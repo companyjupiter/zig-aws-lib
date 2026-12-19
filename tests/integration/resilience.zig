@@ -16,7 +16,15 @@ pub fn main(init: std.process.Init) !void {
     client.credentials = .{ .access_key = "TEST", .secret = "fixture" };
 
     if (aws.sqs.getQueueUrl(&client, a, "busy")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
+    const detail = client.last_aws_error orelse return error.MissingErrorDetails;
+    if (detail.status != 503 or detail.attempts < 2 or !detail.retryable) return error.BadErrorDetails;
+    if (!std.mem.eql(u8, detail.request_id orelse return error.MissingRequestId, "fixture-request")) return error.BadRequestId;
+    if (!std.mem.eql(u8, detail.extended_request_id orelse return error.MissingExtendedId, "fixture-extended")) return error.BadExtendedId;
+    if (aws.sqs.getQueueUrl(&client, a, "redirect")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
+    const redirect = client.last_aws_error orelse return error.MissingRedirectDetails;
+    if (redirect.status != 304 or !std.mem.eql(u8, redirect.request_id orelse return error.MissingRequestId, "fixture-request")) return error.BadRedirectDetails;
     if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, a, "recover"), "jobs")) return error.NoRecovery;
+    if (client.last_aws_error != null or client.last_error.len != 0) return error.StaleError;
     if (aws.sqs.deleteMessage(&client, a, "jobs", "handle")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
 
     const bucket = try aws.s3.Bucket.init(&client, a, "examplebucket");

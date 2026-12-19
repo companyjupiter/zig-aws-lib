@@ -560,4 +560,5 @@ pub const @"ssm-get-parameter-history" = @import("ssm/get_parameter_history.zig"
 pub const @"ssm-get-parameter" = @import("ssm/get_parameter.zig");
 pub const @"ssm-get-parameters-by-path" = @import("ssm/get_parameters_by_path.zig");
 pub const @"sts-assume-role" = @import("sts/assume_role.zig");
+pub const @"sts-error-details" = @import("sts/error_details.zig");
 pub const @"sts-get-caller-identity" = @import("sts/get_caller_identity.zig");

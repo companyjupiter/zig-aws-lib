@@ -21,6 +21,8 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, code, payload):
         self.send_response(code)
         self.send_header("Content-Length", str(len(payload)))
+        self.send_header("x-amzn-requestid", "fixture-request")
+        self.send_header("x-amz-id-2", "fixture-extended")
         self.end_headers()
         self.wfile.write(payload)
 
@@ -41,6 +43,8 @@ class Handler(BaseHTTPRequestHandler):
         if name == "slow":
             time.sleep(3)
             return
+        if name == "redirect":
+            return self.reply(304, b"")
         if name == "recover":
             if self.server.counts[name] == 1:
                 return self.reply(429, b"{}")
@@ -89,7 +93,7 @@ def run(tmp, mutation):
             if result.returncode and "error: " + expected in result.stderr:
                 return
         else:
-            expected = Counter(busy=2 if mutation else 3, recover=2, DeleteMessage=1, ReceiveMessage=32, slow=1)
+            expected = Counter(busy=2 if mutation else 3, redirect=1, recover=2, DeleteMessage=1, ReceiveMessage=32, slow=1)
             if not result.returncode and server.counts == expected and server.tokens == ["", "A", "B"]:
                 return
         sys.exit(f"Resilience failure {mutation}: {server.counts} {server.tokens}\n{result.stderr}")

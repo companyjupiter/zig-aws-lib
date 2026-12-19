@@ -335,3 +335,12 @@ Using the library requires Zig alone. Running the full suite also requires Pytho
 Open a GitHub issue for each task before implementation and reference it in the commit. Update README.md and README.ko.md with every implementation change. For new public APIs, add an [example](example/), register it in the [catalog](example/catalog.zig) and [build steps](build.zig), and update both example guides.
 
 For each new test add its unique name prefix, source module, original code and replacement to CASES in the [mutation runner](tests/mutation/run.py). The baseline must pass and the assigned test must detect the mutation. Missing entries, ambiguous replacements, build errors and crashes fail the check. The detection ratio counts the explicitly selected mutations.
+
+A failed AWS request returns `error.Aws` and exposes `client.last_aws_error`,
+including HTTP status, normalized error code, request IDs, attempt count, and
+whether the response is retryable. These details are owned by the client and
+remain valid until its next request or `deinit`. `last_error` remains available
+for existing callers, including its status-based fallback for unknown codes;
+`last_aws_error.code` preserves the normalized code received from AWS.
+
+Example: [structured AWS errors](example/sts/error_details.zig), `zig build example-sts-error-details`. The resilience fixture uses local HTTP; it is not the official AWS Emulator.
