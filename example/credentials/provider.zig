@@ -13,13 +13,11 @@ const Source = struct {
 };
 
 pub fn run(client: *aws.Client, _: std.mem.Allocator) !void {
-    const now = std.Io.Timestamp.now(client.http.io, .real).toSeconds();
-    const creds = client.credentials orelse return error.MissingCredentials;
-    client.credentials = null;
-    defer client.credentials = creds;
-    var source = Source{ .value = creds };
-    client.provider = .{ .context = &source, .resolve = Source.resolve };
-    defer client.provider = null;
-    const resolved = try client.resolve(now);
-    try resolved.validate();
+    var source = Source{ .value = .{ .access_key = "demo", .secret = "fixture" } };
+    var chain = aws.CredentialChain{ .providers = &.{.{ .context = &source, .resolve = Source.resolve }} };
+    var configured = try aws.Client.initConfigured(client.http.allocator, client.http.io, .{ .region = client.region, .chain = &chain });
+    defer configured.deinit();
+    const resolved = try configured.resolve(0);
+    if (!std.mem.eql(u8, resolved.access_key, "demo")) return error.UnexpectedSource;
+    std.debug.print("Resolved credentials locally without sending a request\n", .{});
 }

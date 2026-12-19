@@ -20,3 +20,97 @@ pub const Provider = struct {
     resolve: *const fn (*anyopaque, Io, i64) anyerror!Credentials,
     invalidate: ?*const fn (*anyopaque) void = null,
 };
+
+/// Keep this chain, the providers and their contexts alive for the serial client.
+/// Only MissingCredentials permits fallback. Other errors stop resolution.
+pub const Chain = struct {
+    providers: []const Provider,
+    selected: ?Provider = null,
+    pub fn provider(self: *Chain) Provider {
+        return .{ .context = self, .resolve = resolve, .invalidate = invalidate };
+    }
+    fn resolve(ctx: *anyopaque, io: Io, now: i64) anyerror!Credentials {
+        const self: *Chain = @ptrCast(@alignCast(ctx));
+        self.selected = null;
+        for (self.providers) |candidate| {
+            const keys = candidate.resolve(candidate.context, io, now) catch |err| switch (err) {
+                error.MissingCredentials => continue,
+                else => return err,
+            };
+            try keys.validate();
+            self.selected = candidate;
+            return keys;
+        }
+        return error.MissingCredentials;
+    }
+    fn invalidate(ctx: *anyopaque) void {
+        const self: *Chain = @ptrCast(@alignCast(ctx));
+        const current = self.selected orelse return;
+        self.selected = null;
+        if (current.invalidate) |clear| clear(current.context);
+    }
+};
+pub const Config = struct {
+    region: ?S = null,
+    credentials: ?Credentials = null,
+    env: ?*const std.process.Environ.Map = null,
+    chain: ?*Chain = null,
+
+    pub fn regionName(options: Config) !S {
+        if (options.region) |region| return region;
+        const env = options.env orelse return error.MissingRegion;
+        return env.get("AWS_REGION") orelse env.get("AWS_DEFAULT_REGION") orelse return error.MissingRegion;
+    }
+    pub fn staticKeys(options: Config) !?Credentials {
+        if (options.credentials) |keys| {
+            try keys.validate();
+            return keys;
+        }
+        const env = options.env orelse return null;
+        const id = env.get("AWS_ACCESS_KEY_ID");
+        const secret = env.get("AWS_SECRET_ACCESS_KEY");
+        const token = env.get("AWS_SESSION_TOKEN");
+        if (id == null and secret == null and token == null) return null;
+        const keys = Credentials{ .access_key = id orelse return error.InvalidCredentials, .secret = secret orelse return error.InvalidCredentials, .session_token = token orelse "" };
+        try keys.validate();
+        return keys;
+    }
+};
+test "Provider chain advances only on absence and invalidates selected source" {
+    const Fake = struct {
+        calls: usize = 0,
+        result: anyerror!Credentials = error.MissingCredentials,
+        fn read(ctx: *anyopaque, _: Io, _: i64) anyerror!Credentials {
+            const self: *@This() = @ptrCast(@alignCast(ctx));
+            self.calls += 1;
+            return self.result;
+        }
+        fn clear(ctx: *anyopaque) void {
+            const self: *@This() = @ptrCast(@alignCast(ctx));
+            self.calls = 0;
+        }
+    };
+    var first = Fake{};
+    var second = Fake{ .result = .{ .access_key = "second", .secret = "fixture" } };
+    var chain = Chain{ .providers = &.{ .{ .context = &first, .resolve = Fake.read, .invalidate = Fake.clear }, .{ .context = &second, .resolve = Fake.read, .invalidate = Fake.clear } } };
+    const p = chain.provider();
+    const keys = try p.resolve(p.context, std.testing.io, 0);
+    try std.testing.expectEqualStrings("second", keys.access_key);
+    p.invalidate.?(p.context);
+    try std.testing.expect(first.calls == 1 and second.calls == 0);
+    first.result = error.InvalidCredentials;
+    try std.testing.expectError(error.InvalidCredentials, p.resolve(p.context, std.testing.io, 0));
+    try std.testing.expect(second.calls == 0);
+}
+test "Credential settings prioritize explicit keys and reject incomplete environment" {
+    var env = std.process.Environ.Map.init(std.testing.allocator);
+    defer env.deinit();
+    var options = Config{ .env = &env };
+    try std.testing.expect((try options.staticKeys()) == null);
+    try env.put("AWS_ACCESS_KEY_ID", "env");
+    try std.testing.expectError(error.InvalidCredentials, options.staticKeys());
+    try env.put("AWS_SECRET_ACCESS_KEY", "fixture");
+    try std.testing.expectEqualStrings("env", (try options.staticKeys()).?.access_key);
+    options.credentials = .{ .access_key = "explicit", .secret = "fixture" };
+    try std.testing.expectEqualStrings("explicit", (try options.staticKeys()).?.access_key);
+}
