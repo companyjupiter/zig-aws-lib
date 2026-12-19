@@ -1,0 +1,32 @@
+//! Compiled against a local HTTP fixture with a shortened deadline.
+const std = @import("std");
+const aws = @import("aws");
+const config = @import("transport");
+
+fn unexpected(_: std.mem.Allocator, _: aws.sqs.Message) !void {
+    return error.UnexpectedDelivery;
+}
+
+pub fn main(init: std.process.Init) !void {
+    if (!config.loopback) @compileError("local transport required");
+    const a = init.arena.allocator();
+    var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
+    defer client.deinit();
+    client.test_port = config.port;
+    client.credentials = .{ .access_key = "TEST", .secret = "fixture" };
+
+    if (aws.sqs.getQueueUrl(&client, a, "busy")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
+    if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, a, "recover"), "jobs")) return error.NoRecovery;
+    if (aws.sqs.deleteMessage(&client, a, "jobs", "handle")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
+
+    const bucket = try aws.s3.Bucket.init(&client, a, "examplebucket");
+    if (bucket.listObjectsV2(a, "cycle/")) |_| return error.CycleMissed else |err| if (err != error.InvalidNextToken) return err;
+
+    for (0..32) |_| {
+        var memory: std.heap.DebugAllocator(.{}) = .init;
+        const outcome = aws.sqs.processOne(&client, memory.allocator(), .{ .QueueUrl = "jobs" }, unexpected);
+        if (memory.deinit() == .leak) return error.PollLeak;
+        if (try outcome != .empty) return error.UnexpectedDelivery;
+    }
+    if (aws.sqs.getQueueUrl(&client, a, "slow")) |_| return error.DeadlineMissed else |err| if (err != error.AwsTimeout) return error.WrongDeadlineError;
+}

@@ -33,6 +33,11 @@ pub fn build(b: *std.Build) void {
     loopback.addFileArg(b.path("tests/integration/loopback.py"));
     loopback.addArg(b.graph.zig_exe);
     const integration_step = b.step("integration", "Check package installation and local HTTP contracts");
+    const resilience = b.addSystemCommand(&.{"python3"});
+    resilience.addFileArg(b.path("tests/integration/resilience.py"));
+    resilience.addArg(b.graph.zig_exe);
+    b.step("resilience", "Inject local HTTP faults and test memory cleanup").dependOn(&resilience.step);
+    integration_step.dependOn(&resilience.step);
     integration_step.dependOn(&integration.step);
     integration_step.dependOn(&loopback.step);
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");

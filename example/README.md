@@ -19,6 +19,8 @@ Each run function takes a client and an arena allocator. The S3 file example has
 
 [Application APIs and error recovery](APPS.md)
 
+Run `zig build resilience` at the repository root for [local fault injection](../tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. Only the test copy uses a one-second deadline.
+
 ## Run a real application
 
 From the repository root, build the [SQS CLI](application/src/main.zig). Its [lookup function](application/src/operation.zig) resolves the queue URL and returns the visibility timeout in seconds. Use an existing queue with `sqs:GetQueueUrl` and `sqs:GetQueueAttributes` permissions.

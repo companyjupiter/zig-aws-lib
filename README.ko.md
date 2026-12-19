@@ -6,6 +6,8 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 [세 앱의 API와 오류 복구 가이드](example/APPS.ko.md)
 
+저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 타임아웃은 테스트용 복사본에서만 1초로 단축합니다.
+
 ## 내 앱에서 사용하기
 
 [SQS 조회 앱](example/application/src/main.zig)은 리전과 임시 자격 증명을 환경에서 읽고 큐 이름으로 URL과 메시지 가시성 제한 시간을 조회합니다. [서비스별 예제](example/README.ko.md)에서 원하는 파일을 선택해 독립 실행 프로젝트를 생성할 수도 있습니다.

@@ -1,0 +1,101 @@
+"""Check real HTTP attempts, cyclic pagination, polling lifetimes and cancellation on localhost."""
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from urllib.parse import parse_qs, urlsplit
+
+HERE = Path(__file__).resolve().parent
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, code, payload):
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self):
+        tokens = self.server.tokens
+        tokens.append(parse_qs(urlsplit(self.path).query).get("continuation-token", [""])[0])
+        if len(tokens) > 3:
+            return self.reply(400, b"")
+        token = ("A", "B", "A")[len(tokens) - 1]
+        self.reply(200, ("<ListBucketResult><EncodingType>url</EncodingType><KeyCount>0</KeyCount>"
+                         "<IsTruncated>true</IsTruncated><NextContinuationToken>"
+                         f"{token}</NextContinuationToken></ListBucketResult>").encode())
+
+    def do_POST(self):
+        data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        name = data.get("QueueName", self.headers["X-Amz-Target"].split(".")[-1])
+        self.server.counts[name] += 1
+        if name == "slow":
+            time.sleep(3)
+            return
+        if name == "recover":
+            if self.server.counts[name] == 1:
+                return self.reply(429, b"{}")
+            return self.reply(200, b'{"QueueUrl":"jobs"}')
+        if name == "ReceiveMessage":
+            return self.reply(200, b'{"Messages":[]}')
+        self.reply(503, b"{}")
+
+
+def replace(path, before, after):
+    source = path.read_text()
+    if source.count(before) != 1:
+        sys.exit(f"Stale resilience fixture in {path}: {before}")
+    path.write_text(source.replace(before, after))
+
+
+def run(tmp, mutation):
+    src = tmp / "src"
+    shutil.copytree(HERE.parents[1] / "src", src)
+    client = src / "core/client.zig"
+    replace(client, "if (s3 or op.bedrock()) 130 else 30", "1")
+    if mutation == "attempts":
+        replace(client, "comptime op.attempts()", "comptime @min(2, op.attempts())")
+    elif mutation == "deadline":
+        replace(client, ".deadline => error.AwsTimeout", ".deadline => error.Aws")
+    elif mutation == "cycle":
+        replace(src / "services/s3/bucket.zig", "return error.InvalidNextToken;\n            next = token;",
+                "return objects.items;\n            next = token;")
+    elif mutation == "leak":
+        replace(src / "services/sqs/root.zig", "defer arena.deinit();\n    const a = arena.allocator();\n    const batch",
+                "const a = arena.allocator();\n    const batch")
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        server.counts = Counter()
+        server.tokens = []
+        (tmp / "options.zig").write_text(f"pub const loopback=true; pub const port:u16={server.server_port};")
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            result = subprocess.run([sys.argv[1], "run", "--dep", "aws", "--dep", "transport",
+                                     f"-Mroot={HERE / 'resilience.zig'}", "--dep", "transport",
+                                     "-Maws=src/root.zig", "-Mtransport=options.zig"],
+                                    cwd=tmp, capture_output=True, text=True, timeout=150)
+        finally:
+            server.shutdown()
+        if mutation in ("deadline", "cycle", "leak"):
+            expected = {"deadline": "WrongDeadlineError", "cycle": "CycleMissed", "leak": "PollLeak"}[mutation]
+            if result.returncode and "error: " + expected in result.stderr:
+                return
+        else:
+            expected = Counter(busy=2 if mutation else 3, recover=2, DeleteMessage=1, ReceiveMessage=32, slow=1)
+            if not result.returncode and server.counts == expected and server.tokens == ["", "A", "B"]:
+                return
+        sys.exit(f"Resilience failure {mutation}: {server.counts} {server.tokens}\n{result.stderr}")
+
+
+for case in (None, "attempts", "deadline", "cycle", "leak"):
+    with tempfile.TemporaryDirectory() as directory:
+        run(Path(directory), case)
+    print("PASS resilience", case or "baseline", flush=True)
