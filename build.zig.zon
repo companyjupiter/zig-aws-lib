@@ -4,5 +4,5 @@
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0xae48843b43ffa9ca,
     .dependencies = .{},
-    .paths = .{ "build.zig", "tests", "build.zig.zon", "src", "example", "README.md", "README.ko.md", ".gitignore", "LICENSE" },
+    .paths = .{ "build.zig", "tests", "build.zig.zon", "src", "example", "README.md", "README.ko.md", ".gitignore", "LICENSE", "CHANGELOG.md" },
 }

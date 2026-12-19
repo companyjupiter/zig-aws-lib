@@ -18,7 +18,7 @@ def check(directory, mutated):
     ignore = shutil.ignore_patterns(".zig-cache", "zig-out", "__pycache__")
     shutil.copytree(ROOT / "example", consumer, ignore=ignore)
     package.mkdir()
-    for name in ("build.zig", "build.zig.zon", "LICENSE", "README.md", "README.ko.md", ".gitignore"):
+    for name in ("build.zig", "build.zig.zon", "LICENSE", "CHANGELOG.md", "README.md", "README.ko.md", ".gitignore"):
         shutil.copy2(ROOT / name, package)
     for name in ("src", "example", "tests"):
         shutil.copytree(ROOT / name, package / name, ignore=ignore)

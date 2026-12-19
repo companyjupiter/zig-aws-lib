@@ -21,6 +21,20 @@ Each run function takes a client and an arena allocator. The S3 file example has
 
 Run `zig build resilience` at the repository root for [local fault injection](../tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. Only the test copy uses a one-second deadline.
 
+## Pin and verify a build
+
+Use Zig 0.17.1 and review [compatibility and changes](../CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.
+
+```sh
+zig build release-check
+```
+
+Keep the archive under zig-out/COMMIT/ and its printed package hash. In your consumer, replace COMMIT with the full commit ID and commit both URL and hash in build.zig.zon. Repository access is required. For a local file install, repeat zig fetch with the same file on each new machine.
+
+```sh
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#COMMIT"
+```
+
 ## Run a real application
 
 From the repository root, build the [SQS CLI](application/src/main.zig). Its [lookup function](application/src/operation.zig) resolves the queue URL and returns the visibility timeout in seconds. Use an existing queue with `sqs:GetQueueUrl` and `sqs:GetQueueAttributes` permissions.
