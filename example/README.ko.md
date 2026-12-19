@@ -1237,6 +1237,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### 메시지 처리 성공 후 삭제
+
+테스트 큐에 sqs:GetQueueUrl, sqs:ReceiveMessage, sqs:DeleteMessage 권한을 부여하세요. 아래 기본 실행 후 zig build run -- --live jobs 10 으로 최대 5초씩 열 번 수신합니다. 본문이 ping이면 ID를 출력하고 삭제합니다. 나머지는 큐의 가시성 제한 시간이 지나면 재전달됩니다. handle을 중복 실행해도 안전한 처리로 교체하고 처리 시간보다 긴 제한 시간과 실패 메시지용 큐를 설정하세요. 매 수신 후 아레나를 해제합니다.
+
+```sh
+python3 example/new_app.py sqs/worker ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1826,6 +1836,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
+| [sqs/worker.zig](sqs/worker.zig) | `zig build example-sqs-worker` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
 | [sqs/delete_message_batch.zig](sqs/delete_message_batch.zig) | `zig build example-sqs-delete-message-batch` |

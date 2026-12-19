@@ -600,6 +600,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sqs-get-queue-attributes",
         "sqs-send-message-batch",
         "sqs-send-message",
+        "sqs-worker",
         "sqs-receive-message",
         "sqs-change-message-visibility",
         "sqs-delete-message-batch",

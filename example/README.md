@@ -1237,6 +1237,16 @@ cd ../s3-demo
 zig build run
 ```
 
+### Process jobs and acknowledge success
+
+Use a disposable queue and grant sqs:GetQueueUrl, sqs:ReceiveMessage and sqs:DeleteMessage. After the offline run, use zig build run -- --live jobs 10 for ten polls of up to five seconds each. The sample accepts ping, prints its ID and deletes it. Other bodies remain for retry after the queue visibility timeout. Replace handle with idempotent work. Set the timeout longer than processing and configure a dead-letter queue. Each poll frees its own arena.
+
+```sh
+python3 example/new_app.py sqs/worker ../sqs-demo
+cd ../sqs-demo
+zig build run
+```
+
 ### Inspect directory logging
 
 The app pages through directories and counts the log subscriptions for each ID. Grant ds:DescribeDirectories and ds:ListLogSubscriptions.
@@ -1826,6 +1836,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [sqs/get_queue_attributes.zig](sqs/get_queue_attributes.zig) | `zig build example-sqs-get-queue-attributes` |
 | [sqs/send_message_batch.zig](sqs/send_message_batch.zig) | `zig build example-sqs-send-message-batch` |
 | [sqs/send_message.zig](sqs/send_message.zig) | `zig build example-sqs-send-message` |
+| [sqs/worker.zig](sqs/worker.zig) | `zig build example-sqs-worker` |
 | [sqs/receive_message.zig](sqs/receive_message.zig) | `zig build example-sqs-receive-message` |
 | [sqs/change_message_visibility.zig](sqs/change_message_visibility.zig) | `zig build example-sqs-change-message-visibility` |
 | [sqs/delete_message_batch.zig](sqs/delete_message_batch.zig) | `zig build example-sqs-delete-message-batch` |

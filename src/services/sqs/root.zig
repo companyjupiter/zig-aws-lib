@@ -214,6 +214,26 @@ fn validateVisibility(seconds: u16) !void {
     if (seconds > 43200) return error.InvalidVisibilityTimeout;
 }
 
+pub const PollResult = enum { empty, processed, retry };
+pub const Handler = *const fn (Allocator, Message) anyerror!void;
+/// Handles at most one message. The handler must copy anything kept after return.
+/// Handler errors leave the message for redelivery. Transport and delete errors propagate.
+/// Use a freeing allocator for gpa. One arena is released after every poll.
+pub fn processOne(client: *Client, gpa: Allocator, input: Receive, handler: Handler) !PollResult {
+    if (input.MaxNumberOfMessages != 1) return error.InvalidMessageCount;
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const batch = try receiveMessage(client, a, input);
+    if (batch.len == 0) return .empty;
+    if (batch.len != 1) return error.UnexpectedMessageCount;
+    return dispatch(client, a, input.QueueUrl, batch[0], handler);
+}
+fn dispatch(client: *Client, a: Allocator, url: S, message: Message, handler: Handler) !PollResult {
+    handler(a, message) catch return .retry;
+    try deleteMessage(client, a, url, message.ReceiptHandle);
+    return .processed;
+}
 pub fn receiveMessage(client: *Client, a: Allocator, input: Receive) ![]const Message {
     try validateReceive(input);
     const result = try client.json(a, .ReceiveMessage, input, Received);
@@ -359,4 +379,22 @@ test "SQS dead-letter source pages preserve queue URLs and advance" {
     try std.testing.expectEqualStrings("source", result.QueueUrls[0]);
     try std.testing.expectEqualStrings("more", result.NextToken.?);
     try std.testing.expectError(error.InvalidNextToken, normalizeSources(page, "more"));
+}
+
+test "SQS worker never acknowledges failed processing" {
+    const handlers = struct {
+        fn fail(_: Allocator, _: Message) !void {
+            return error.RejectedJob;
+        }
+        fn succeed(_: Allocator, _: Message) !void {}
+    };
+    const a = std.testing.allocator;
+    var client = try Client.init(a, std.testing.io, "us-east-1");
+    defer client.deinit();
+    const message = Message{ .MessageId = "id", .ReceiptHandle = "receipt", .Body = "test", .MD5OfBody = "" };
+    try std.testing.expectEqual(PollResult.retry, try dispatch(&client, a, "url", message, handlers.fail));
+    var arena = std.heap.ArenaAllocator.init(a);
+    defer arena.deinit();
+    try std.testing.expectError(error.MissingCredentials, dispatch(&client, arena.allocator(), "url", message, handlers.succeed));
+    for (0..1000) |_| try std.testing.expectError(error.MissingCredentials, processOne(&client, a, .{ .QueueUrl = "url" }, handlers.succeed));
 }
