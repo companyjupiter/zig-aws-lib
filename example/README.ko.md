@@ -17,6 +17,8 @@ zig build examples  # 전체 실행
 
 각 파일의 `run`은 클라이언트와 아레나 할당자를 받습니다. S3 파일 업로드 예제는 작업 디렉터리의 `build.zig`를 읽어 체크섬을 계산합니다. DynamoDB 예제는 문자열 파티션 키 `pk`를 가정합니다.
 
+[세 앱의 API와 오류 복구 가이드](APPS.ko.md)
+
 ## 실제 앱에서 호출하기
 
 저장소 루트에서 아래 명령으로 [SQS 앱](application/src/main.zig)을 빌드합니다. [조회 로직](application/src/operation.zig)은 큐 이름으로 URL을 찾고 가시성 제한 시간을 초 단위 정수로 반환합니다. 기존 큐와 `sqs:GetQueueUrl`, `sqs:GetQueueAttributes` 권한이 필요합니다.

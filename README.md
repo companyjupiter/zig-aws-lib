@@ -4,6 +4,8 @@ English · [한국어](README.ko.md)
 
 An AWS client built with the Zig 0.17.1 standard library. The package is called `zig_aws_lib` and exports the `aws` module. No AWS CLI or third-party packages are required.
 
+[Application APIs and error recovery](example/APPS.md)
+
 ## Use the library in your app
 
 The [SQS CLI](example/application/src/main.zig) reads the region and credentials from the environment and resolves a queue name to its URL and visibility timeout. Generate a separate project from any file in the [service index](example/README.md).

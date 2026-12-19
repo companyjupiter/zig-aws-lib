@@ -17,6 +17,8 @@ The [runner](main.zig) verifies that service calls return MissingCredentials bef
 
 Each run function takes a client and an arena allocator. The S3 file example hashes build.zig in the working directory. DynamoDB examples assume a string partition key named pk.
 
+[Application APIs and error recovery](APPS.md)
+
 ## Run a real application
 
 From the repository root, build the [SQS CLI](application/src/main.zig). Its [lookup function](application/src/operation.zig) resolves the queue URL and returns the visibility timeout in seconds. Use an existing queue with `sqs:GetQueueUrl` and `sqs:GetQueueAttributes` permissions.
