@@ -1227,6 +1227,16 @@ cd ../savingsplans-demo
 zig build run
 ```
 
+### S3 파일 왕복 검증
+
+AWS_REGION의 버전 관리가 없는 테스트 버킷에서 zig-roundtrip/*에 s3:PutObject, s3:GetObject, s3:DeleteObject를 허용하세요. 아래 기본 실행 후 zig build run -- --live 버킷 입력경로 새출력경로 로 실행하세요. 8 MiB 미만 파일을 메모리에 읽어 바이트별로 비교하고 임시 객체를 삭제합니다. 중단 시 출력한 키를 확인하세요. 버전 관리 버킷에서는 이전 버전이 남을 수 있습니다.
+
+```sh
+python3 example/new_app.py s3/file_roundtrip ../s3-demo
+cd ../s3-demo
+zig build run
+```
+
 ### 디렉터리별 로그 구독 수 확인
 
 디렉터리 목록에서 얻은 ID로 각 로그 구독을 끝까지 조회합니다. ds:DescribeDirectories와 ds:ListLogSubscriptions 권한이 필요합니다.
@@ -1330,6 +1340,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |
 | [s3/presign_download.zig](s3/presign_download.zig) | `zig build example-s3-presign-download` |
 | [s3/presign_upload.zig](s3/presign_upload.zig) | `zig build example-s3-presign-upload` |
+| [s3/file_roundtrip.zig](s3/file_roundtrip.zig) | `zig build example-s3-file-roundtrip` |
 | [s3/put_bytes.zig](s3/put_bytes.zig) | `zig build example-s3-put-bytes` |
 | [s3/put_object.zig](s3/put_object.zig) | `zig build example-s3-put-object` |
 | [secretsmanager/list_secrets.zig](secretsmanager/list_secrets.zig) | `zig build example-secretsmanager-list-secrets` |

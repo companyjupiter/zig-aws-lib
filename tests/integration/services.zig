@@ -1216,6 +1216,19 @@ pub fn main(init: std.process.Init) !void {
             if (offers_page.searchResults.len == 0 or offers_page.searchResults[0].offeringId.len == 0 or offers_page.searchResults[0].durationSeconds == 0) return error.MissingSavingsOffer;
             try @field(catalog, "savingsplans-describe-savings-plans").run(&client, a);
             try @field(catalog, "savingsplans-describe-savings-plans-offerings").run(&client, a);
+            {
+                const file_app = @field(catalog, "s3-file-roundtrip");
+                const cwd = std.Io.Dir.cwd();
+                const payload = "s3\x00\xff\n";
+                try cwd.writeFile(init.io, .{ .sub_path = "in.bin", .data = payload });
+                const paths = &[_][]const u8{ "examplebucket", "in.bin", "out.bin" };
+                try file_app.runArgs(&client, a, paths);
+                if (file_app.runArgs(&client, a, paths)) |_| return error.Overwritten else |err| if (err != error.PathAlreadyExists) return err;
+                for (paths[1..]) |path| if (!eq(u8, payload, try cwd.readFileAlloc(init.io, path, a, .limited(1024)))) return error.BadRoundTrip;
+                std.debug.print("PASS S3 binary round trip and exclusive destination\n", .{});
+                const test_bucket = try aws.s3.Bucket.init(&client, a, paths[0]);
+                if ((try test_bucket.listObjectsV2(a, "zig-roundtrip/")).len != 0) return error.TemporaryObjectRemains;
+            }
             const msk = aws.kafka;
             const kafka_versions = try msk.listKafkaVersions(&client, a, .{});
             if (kafka_versions.kafkaVersions.len == 0) return error.ExpectedKafkaVersions;

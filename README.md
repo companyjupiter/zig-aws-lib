@@ -126,7 +126,7 @@ For FIFO sends, supply `MessageGroupId` and, when needed, `MessageDeduplicationI
 
 | Module | Operations |
 | --- | --- |
-| [s3](src/services/s3/root.zig) | Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
+| [s3](src/services/s3/root.zig) | Try the [file round trip](example/s3/file_roundtrip.zig) with a separate output path. Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
 | [lambda](src/services/lambda/root.zig) | Inspect event source mappings and batch settings. Manage function tags and report team ownership. List versions and aliases and inspect the primary version of an alias. List functions using NextMarker and read configuration metadata by name or ARN. |
 | [cloudwatch](src/services/cloudwatch/root.zig) | Enable and disable alarm actions. Manage dashboards and report widget counts. Create, update, inspect and delete fixed-threshold metric alarms. Publish scalar custom metrics and list metrics using NextToken. |
 | [eventbridge](src/services/eventbridge/root.zig) | Find rules by target across event buses. Manage rules and inspect target metadata. Create, describe and delete custom buses, publish events and inspect individual failures |

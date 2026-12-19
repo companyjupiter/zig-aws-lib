@@ -53,6 +53,7 @@ pub const @"s3-head-object" = @import("s3/head_object.zig");
 pub const @"s3-list-objects-v2" = @import("s3/list_objects_v2.zig");
 pub const @"s3-presign-download" = @import("s3/presign_download.zig");
 pub const @"s3-presign-upload" = @import("s3/presign_upload.zig");
+pub const @"s3-file-roundtrip" = @import("s3/file_roundtrip.zig");
 pub const @"s3-put-bytes" = @import("s3/put_bytes.zig");
 pub const @"s3-put-object" = @import("s3/put_object.zig");
 pub const @"secretsmanager-list-secrets" = @import("secretsmanager/list_secrets.zig");
