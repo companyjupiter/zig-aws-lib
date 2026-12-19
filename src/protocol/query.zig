@@ -22,7 +22,7 @@ pub fn send(c: *api.Client, a: Allocator, comptime op: api.Operation, fields: []
         .RedshiftDescribeClusters, .DescribeClusterParameterGroups, .DescribeClusterSubnetGroups => "2012-12-01",
         .DescribeDBParameters, .DescribeDBParameterGroups, .DescribeDBInstances, .DescribeDBClusters, .DescribeDBSubnetGroups, .DescribeDBEngineVersions, .DescribeDBSnapshots => "2014-10-31",
         .DescribeSecurityGroups, .DescribeRegions, .DescribeAvailabilityZones, .DescribeRouteTables, .DescribeInternetGateways, .DescribeVpcs, .DescribeSubnets, .DescribeInstances => "2016-11-15",
-        .AssumeRole, .GetCallerIdentity => "2011-06-15",
+        .AssumeRoleWithWebIdentity, .AssumeRole, .GetCallerIdentity => "2011-06-15",
         else => @compileError("Not an AWS Query operation"),
     };
     var body = std.Io.Writer.Allocating.init(a);

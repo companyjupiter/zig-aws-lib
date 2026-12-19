@@ -6,6 +6,7 @@ pub const @"client-request" = @import("client/request.zig");
 pub const @"costexplorer-get-cost-and-usage" = @import("costexplorer/get_cost_and_usage.zig");
 pub const @"credentials-shared-profile" = @import("credentials/shared_profile.zig");
 pub const @"credentials-cache" = @import("credentials/cache.zig");
+pub const @"credentials-role" = @import("credentials/role.zig");
 pub const @"credentials-provider" = @import("credentials/provider.zig");
 pub const @"dynamodb-delete-item" = @import("dynamodb/delete_item.zig");
 pub const @"dynamodb-update-time-to-live" = @import("dynamodb/update_time_to_live.zig");

@@ -25,6 +25,16 @@ Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) ch
 
 Share CredentialCache with a thread-safe allocator and one Binding per serial client. Keep the source alive and release clients and bindings before the cache. Resolve refreshes within 60 seconds of expiry by default. Failed refreshes propagate instead of serving stale keys. The example uses a local clock and dummy credentials. `zig build example-credentials-cache`
 
+Use RoleProvider.init with a dedicated regional STS client and an environment map. Supports AWS_ROLE_ARN with AWS_WEB_IDENTITY_TOKEN_FILE, or config role_arn with source_profile or web_identity_token_file. Tokens reload on resolution. Keep the source alive and wrap it in CredentialCache for reuse. This example runs offline. `zig build example-credentials-role`
+
+In the generated app set AWS_REGION and either AWS_PROFILE or the web identity variables. The --live command contacts STS and prints only the account ID.
+
+```sh
+python3 example/new_app.py credentials/role ../role-demo
+cd ../role-demo
+zig build run
+```
+
 ## Pin and verify a build
 
 Use Zig 0.17.1 and review [compatibility and changes](../CHANGELOG.md). Run this at the Git checkout root. It packages the HEAD commit, excludes uncommitted edits and verifies hash rejection and a clean consumer build over localhost. It does not publish anything.
@@ -1347,6 +1357,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |
+| [credentials/role.zig](credentials/role.zig) | `zig build example-credentials-role` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |

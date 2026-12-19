@@ -2,6 +2,7 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
+from urllib.parse import parse_qs
 import shutil
 import subprocess
 import sys
@@ -60,7 +61,34 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def sts(self):
+        fields = parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+        action = fields["Action"][0]
+        index = self.server.sts_calls
+        self.server.sts_calls += 1
+        auth = self.headers.get("Authorization", "")
+        if index < 4:
+            if (action != "AssumeRoleWithWebIdentity" or auth or self.headers.get("X-Amz-Security-Token")
+                    or fields.get("WebIdentityToken") != [("first+token", "rotated/token", "expired", "private")[index]]):
+                self.send_error(400)
+                return
+        elif action != "AssumeRole" or ("Credential=" + ("BASE" if index == 4 else "KEY4") + "/") not in auth:
+            self.send_error(400)
+            return
+        year = "2000" if index == 2 else "2099"
+        payload = (f"<{action}Response><{action}Result><Credentials><AccessKeyId>KEY{index}</AccessKeyId>"
+                   "<SecretAccessKey>fixture</SecretAccessKey><SessionToken>temporary</SessionToken>"
+                   f"<Expiration>{year}-01-01T00:00:00Z</Expiration></Credentials></{action}Result></{action}Response>").encode()
+        if index == 3:
+            payload = b"<Error><Code>AccessDenied</Code><Message>private</Message></Error>"
+        self.send_response(403 if index == 3 else 200)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
+        if self.headers.get("Host") == "sts.us-east-1.amazonaws.com":
+            return self.sts()
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         op, expected, reply = CASES[len(self.server.calls)]
         auth = self.headers.get("Authorization", "")
@@ -123,6 +151,7 @@ def check(tmp, mutated):
         service.write_text(service.read_text().replace(old, ".MessageId = receipt }, void)"))
     with HTTPServer(("127.0.0.1", 0), Handler) as server:
         server.calls = []
+        server.sts_calls = 0
         (tmp / "options.zig").write_text(
             f"pub const loopback = true; pub const port: u16 = {server.server_port};")
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -142,6 +171,8 @@ def check(tmp, mutated):
             expected = expected[:5] + [{"InstanceArn": INSTANCE}]
         elif mutated == "receipt":
             expected[-1] = {"QueueUrl": URL, "MessageId": "handle"}
+        if not mutated and (server.sts_calls != 6 or "private" in result.stderr):
+            sys.exit(f"Unexpected STS behavior after {server.sts_calls} calls: {result.stderr[:300]}")
         if server.calls != expected or (result.returncode != 0) != bool(mutated) or (mutated and "error: Aws" not in result.stderr):
             sys.exit(f"Loopback check failed after {len(server.calls)} requests\n{result.stderr}")
 

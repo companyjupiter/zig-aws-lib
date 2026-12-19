@@ -89,6 +89,9 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
         const role = init.environ_map.get("TEST_ROLE") orelse return error.MissingRole;
         const credentials = try aws.sts.assumeRole(client, a, .{ .arn = role, .session_name = "example" });
         if (credentials.session_token.len == 0) return error.MissingToken;
+        if (aws.sts.assumeRoleWithWebIdentity(client, a, .{ .arn = role, .session_name = "example" }, "fixture")) |_| return error.UnexpectedToken else |err| {
+            if (err != error.Aws or !eq(u8, client.last_error, "InvalidIdentityToken")) return err;
+        }
     } else {
         try @field(catalog, name).run(client, a);
     }

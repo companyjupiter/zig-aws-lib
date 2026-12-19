@@ -34,7 +34,18 @@ pub fn assumeRole(c: *api.Client, a: Allocator, role: Role) !Credentials {
         .{ "RoleArn", role.arn },                                                     .{ "RoleSessionName", role.session_name },
         .{ "DurationSeconds", try std.fmt.allocPrint(a, "{d}", .{role.duration_s}) }, .{ "ExternalId", role.external_id },
     });
-    const item = try q.child(try q.child(root, "AssumeRoleResult"), "Credentials");
+    return parseKeys(a, root, "AssumeRoleResult", std.Io.Timestamp.now(c.http.io, .real).toSeconds());
+}
+pub fn assumeRoleWithWebIdentity(c: *api.Client, a: Allocator, role: Role, token: S) !Credentials {
+    if (role.external_id != null or !std.mem.startsWith(u8, role.arn, "arn:aws:iam::") or std.mem.indexOf(u8, role.arn, ":role/") == null or role.session_name.len < 2 or role.session_name.len > 64) return error.InvalidRole;
+    if (role.duration_s < 900 or role.duration_s > 43200) return error.InvalidDuration;
+    for (role.session_name) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, "_+=,.@-", ch) == null) return error.InvalidRole;
+    if (token.len < 4 or token.len > 20000 or std.mem.indexOfAny(u8, token, " \r\n\t") != null) return error.InvalidIdentityToken;
+    const root = try q.send(c, a, .AssumeRoleWithWebIdentity, &.{ .{ "RoleArn", role.arn }, .{ "RoleSessionName", role.session_name }, .{ "DurationSeconds", try std.fmt.allocPrint(a, "{d}", .{role.duration_s}) }, .{ "WebIdentityToken", token } });
+    return parseKeys(a, root, "AssumeRoleWithWebIdentityResult", std.Io.Timestamp.now(c.http.io, .real).toSeconds());
+}
+fn parseKeys(a: Allocator, root: *const q.Element, result: S, now: i64) !Credentials {
+    const item = try q.child(try q.child(root, result), "Credentials");
     const creds: Credentials = .{
         .access_key = try q.required(a, item, "AccessKeyId"),
         .secret = try q.required(a, item, "SecretAccessKey"),
@@ -42,7 +53,7 @@ pub fn assumeRole(c: *api.Client, a: Allocator, role: Role) !Credentials {
         .expiration_unix = try expiration(try q.required(a, item, "Expiration")),
     };
     try creds.validate();
-    if (creds.expiration_unix <= std.Io.Timestamp.now(c.http.io, .real).toSeconds()) return error.ExpiredCredentials;
+    if (creds.expiration_unix <= now) return error.ExpiredCredentials;
     return creds;
 }
 

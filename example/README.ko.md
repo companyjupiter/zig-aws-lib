@@ -25,6 +25,16 @@ Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는
 
 CredentialCache는 스레드 안전 할당자로 공유하고 직렬 클라이언트별로 Binding을 두세요. 공급자를 유지하고 클라이언트와 바인딩을 먼저 해제하세요. 기본적으로 만료 60초 전부터 조회 시 갱신하며 실패하면 오류를 반환합니다. 예제는 가상 시각과 가짜 키를 사용합니다. `zig build example-credentials-cache`
 
+RoleProvider.init에 별도 리전 STS 클라이언트와 환경 맵을 전달하세요. AWS_ROLE_ARN과 AWS_WEB_IDENTITY_TOKEN_FILE 또는 config의 role_arn과 source_profile이나 web_identity_token_file 조합을 지원합니다. 조회 시 토큰 파일을 다시 읽습니다. 공급자를 유지하고 CredentialCache로 재사용하세요. 예제는 오프라인으로 동작합니다. `zig build example-credentials-role`
+
+생성 앱에서 AWS_REGION과 AWS_PROFILE 또는 웹 자격 증명 변수를 설정하세요. --live는 STS를 호출하고 계정 번호만 출력합니다.
+
+```sh
+python3 example/new_app.py credentials/role ../role-demo
+cd ../role-demo
+zig build run
+```
+
 ## 버전 고정 및 설치 검증
 
 Zig 0.17.1에서 [호환성 및 변경 이력](../CHANGELOG.md)을 확인하세요. Git 체크아웃 루트에서 아래 명령을 실행하면 HEAD 커밋만 패키징합니다. 미커밋 변경은 제외합니다. 로컬 서버에서 임시 앱으로 설치해 잘못된 해시의 거부와 정상 빌드를 확인합니다. 배포하지 않습니다.
@@ -1347,6 +1357,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |
 | [credentials/cache.zig](credentials/cache.zig) | `zig build example-credentials-cache` |
+| [credentials/role.zig](credentials/role.zig) | `zig build example-credentials-role` |
 | [credentials/provider.zig](credentials/provider.zig) | `zig build example-credentials-provider` |
 | [dynamodb/delete_item.zig](dynamodb/delete_item.zig) | `zig build example-dynamodb-delete-item` |
 | [dynamodb/update_time_to_live.zig](dynamodb/update_time_to_live.zig) | `zig build example-dynamodb-update-time-to-live` |

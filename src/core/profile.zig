@@ -42,6 +42,7 @@ pub const Profile = struct {
         const section = if (std.mem.eql(u8, name, "default")) name else try std.mem.concat(tmp, u8, &.{ "profile ", name });
         const settings = try parse(tmp, cfg, section);
         const keys = try parse(tmp, shared, name);
+        if (settings.role != null or keys.role != null or settings.web != null or keys.web != null) return error.UnsupportedProfile;
         if (!settings.found and !keys.found) return error.ProfileNotFound;
         const region = options.region orelse env.get("AWS_REGION") orelse env.get("AWS_DEFAULT_REGION") orelse settings.region orelse keys.region orelse return error.MissingRegion;
         const source = if (keys.id != null or keys.secret != null or keys.token != null) keys else settings;
@@ -61,7 +62,7 @@ fn read(a: A, io: std.Io, dir: Dir, path: ?S, home: ?S, file: S) !S {
         else => return err,
     };
 }
-const Fields = struct { found: bool = false, id: ?S = null, secret: ?S = null, token: ?S = null, region: ?S = null };
+const Fields = struct { role: ?S = null, source: ?S = null, session: ?S = null, web: ?S = null, external: ?S = null, found: bool = false, id: ?S = null, secret: ?S = null, token: ?S = null, region: ?S = null };
 fn parse(a: A, bytes: S, section: S) !Fields {
     var result = Fields{};
     var active = false;
@@ -85,13 +86,114 @@ fn parse(a: A, bytes: S, section: S) !Fields {
         if ((try seen.getOrPut(a, key)).found_existing) return error.DuplicateProfileKey;
         const value = std.mem.trim(u8, line[split + 1 ..], " \t");
         if (std.mem.eql(u8, key, "credential_process")) return error.UnsupportedCredentialProcess;
-        if (std.mem.eql(u8, key, "role_arn") or std.mem.startsWith(u8, key, "sso_")) return error.UnsupportedProfile;
+        if (std.mem.eql(u8, key, "role_arn")) result.role = value;
+        if (std.mem.eql(u8, key, "source_profile")) result.source = value;
+        if (std.mem.eql(u8, key, "role_session_name")) result.session = value;
+        if (std.mem.eql(u8, key, "web_identity_token_file")) result.web = value;
+        if (std.mem.eql(u8, key, "external_id")) result.external = value;
+        if (std.mem.eql(u8, key, "mfa_serial") or std.mem.eql(u8, key, "credential_source") or std.mem.startsWith(u8, key, "sso_")) return error.UnsupportedProfile;
         if (std.mem.eql(u8, key, "region")) result.region = value;
         if (std.mem.eql(u8, key, "aws_access_key_id")) result.id = value;
         if (std.mem.eql(u8, key, "aws_secret_access_key")) result.secret = value;
         if (std.mem.eql(u8, key, "aws_session_token")) result.token = value;
     }
     return result;
+}
+
+const sts = @import("../services/sts/root.zig");
+const Client = @import("client.zig").Client;
+/// Use a dedicated STS client (not the client consuming this provider).
+/// Keys are borrowed until the next resolution or deinit. Wrap in CredentialCache for reuse.
+pub const RoleProvider = struct {
+    client: *Client,
+    options: Options,
+    arena: std.heap.ArenaAllocator,
+    pub fn init(client: *Client, options: Options) RoleProvider {
+        return .{ .client = client, .options = options, .arena = std.heap.ArenaAllocator.init(client.http.allocator) };
+    }
+    pub fn deinit(self: *RoleProvider) void {
+        self.arena.deinit();
+        self.* = undefined;
+    }
+    pub fn provider(self: *RoleProvider) auth.Provider {
+        return .{ .context = self, .resolve = resolve };
+    }
+    fn web(self: *RoleProvider, a: A, role: sts.Role, path: S) !auth.Credentials {
+        const bytes = try self.options.dir.readFileAlloc(self.client.http.io, path, a, .limited(20003));
+        defer std.crypto.secureZero(u8, bytes);
+        return sts.assumeRoleWithWebIdentity(self.client, a, role, std.mem.trim(u8, bytes, "\r\n"));
+    }
+    fn resolve(ctx: *anyopaque, _: std.Io, now: i64) anyerror!auth.Credentials {
+        const self: *RoleProvider = @ptrCast(@alignCast(ctx));
+        _ = self.arena.reset(.free_all);
+        const a = self.arena.allocator();
+        const keys = try self.load(a);
+        if (keys.expiration_unix <= now) return error.ExpiredCredentials;
+        return keys;
+    }
+    fn load(self: *RoleProvider, a: A) !auth.Credentials {
+        const opts = self.options;
+        const env = opts.env;
+        if (opts.name == null) {
+            if (env.get("AWS_WEB_IDENTITY_TOKEN_FILE")) |path| {
+                return self.web(a, .{ .arn = env.get("AWS_ROLE_ARN") orelse return error.InvalidRole, .session_name = env.get("AWS_ROLE_SESSION_NAME") orelse "zig-session" }, path);
+            }
+        }
+        const home = env.get("HOME") orelse env.get("USERPROFILE");
+        const io = self.client.http.io;
+        const cfg = try read(a, io, opts.dir, opts.config_path orelse env.get("AWS_CONFIG_FILE"), home, "config");
+        const shared = try read(a, io, opts.dir, opts.credentials_path orelse env.get("AWS_SHARED_CREDENTIALS_FILE"), home, "credentials");
+        var name = opts.name orelse env.get("AWS_PROFILE") orelse "default";
+        var roles: [16]sts.Role = undefined;
+        var depth: usize = 0;
+        var seen: std.StringHashMapUnmanaged(void) = .empty;
+        var result: auth.Credentials = undefined;
+        while (true) {
+            if ((try seen.getOrPut(a, name)).found_existing) return error.RoleCycle;
+            const section = if (std.mem.eql(u8, name, "default")) name else try std.mem.concat(a, u8, &.{ "profile ", name });
+            const entry = try parse(a, cfg, section);
+            const arn = entry.role orelse {
+                if (depth == 0) return error.MissingCredentials;
+                const keys = try parse(a, shared, name);
+                const base = if (keys.id != null or keys.secret != null or keys.token != null) keys else entry;
+                result = .{ .access_key = base.id orelse return error.InvalidCredentials, .secret = base.secret orelse return error.InvalidCredentials, .session_token = base.token orelse "" };
+                try result.validate();
+                break;
+            };
+            const role = sts.Role{ .arn = arn, .session_name = entry.session orelse "zig-session", .external_id = entry.external };
+            if (entry.web) |path| {
+                if (entry.source != null) return error.InvalidProfile;
+                result = try self.web(a, role, path);
+                break;
+            }
+            if (depth == roles.len) return error.RoleDepthExceeded;
+            roles[depth] = role;
+            depth += 1;
+            name = entry.source orelse return error.InvalidProfile;
+        }
+        const previous = self.client.credentials;
+        defer self.client.credentials = previous;
+        while (depth != 0) {
+            depth -= 1;
+            self.client.credentials = result;
+            result = try sts.assumeRole(self.client, a, roles[depth]);
+        }
+        return result;
+    }
+};
+test "STS role profile cycles stop before any transport" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "cfg", .data = "[profile a]\nrole_arn=first\nsource_profile=b\n[profile b]\nrole_arn=second\nsource_profile=a\n" });
+    var env = Map.init(std.testing.allocator);
+    defer env.deinit();
+    var c = try Client.init(std.testing.allocator, io, "us-east-1");
+    defer c.deinit();
+    var source = RoleProvider.init(&c, .{ .dir = tmp.dir, .env = &env, .name = "a", .config_path = "cfg" });
+    defer source.deinit();
+    const p = source.provider();
+    try std.testing.expectError(error.RoleCycle, p.resolve(p.context, io, 0));
 }
 
 test "Static profiles reject ambiguous settings and external commands" {

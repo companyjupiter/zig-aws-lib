@@ -111,6 +111,7 @@ CASES = [
     ("Shared profiles own", "core/profile", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("Cached credential refresh", "core/cache", "now < expiry", "now <= expiry"),
     ("Parallel cache bindings", "core/cache", "self.version == cache.generation", "self.version != null"),
+    ("STS role profile cycles", "core/profile", "return error.RoleCycle", "return error.InvalidProfile"),
     ("Environment client checks", "core/client", 'env.get("AWS_REGION")', 'env.get("AWS_DEFAULT_REGION")'),
     ("S3 verified downloads", "services/s3/bucket", "!eq(u8, expected, actual)", "expected.len != actual.len"),
     ("SQS worker never", "services/sqs/root", "handler(a, message) catch return .retry", "handler(a, message) catch return .processed"),

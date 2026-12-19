@@ -74,6 +74,7 @@ pub const sts = @import("services/sts/root.zig");
 pub const Client = @import("core/client.zig").Client;
 pub const Credentials = sigv4.Credentials;
 pub const CredentialCache = @import("core/cache.zig");
+pub const RoleProvider = @import("core/profile.zig").RoleProvider;
 pub const SharedProfile = @import("core/profile.zig").Profile;
 pub const CredentialChain = @import("core/credentials.zig").Chain;
 pub const Provider = @import("core/client.zig").Provider;

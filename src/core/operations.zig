@@ -501,6 +501,7 @@ pub const Operation = enum {
     ListTables,
     Query,
     Scan,
+    AssumeRoleWithWebIdentity,
     AssumeRole,
     GetCallerIdentity,
     DescribeCacheParameters,
@@ -1714,6 +1715,7 @@ const services = [_]Service{
         .name = "sts",
         .protocol = .query,
         .operations = &.{
+            .{ .id = .AssumeRoleWithWebIdentity },
             .{ .id = .AssumeRole },
             .{ .id = .GetCallerIdentity, .retry = true },
         },
