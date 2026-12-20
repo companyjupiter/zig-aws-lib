@@ -63,6 +63,11 @@ pub fn build(b: *std.Build) void {
     download.addArg(b.graph.zig_exe);
     b.step("download", "Check verified atomic downloads locally").dependOn(&download.step);
     integration_step.dependOn(&download.step);
+    const typed_api = b.addSystemCommand(&.{"python3"});
+    typed_api.addFileArg(b.path("tests/integration/typed_api.py"));
+    typed_api.addArg(b.graph.zig_exe);
+    b.step("typed-api", "Check typed request contracts and compile errors").dependOn(&typed_api.step);
+    integration_step.dependOn(&typed_api.step);
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
     all_services.dependOn(integration_step);
     for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
@@ -87,6 +92,8 @@ pub fn build(b: *std.Build) void {
 
 pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
     const operations = [_][]const u8{
+        "typed-dynamodb",
+        "typed-sqs",
         "bcmdataexports-list-tables",
         "bcmdataexports-get-table",
         "bedrock-converse",

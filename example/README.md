@@ -1414,6 +1414,8 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [s3/get_bucket_tagging.zig](s3/get_bucket_tagging.zig) | `zig build example-s3-get-bucket-tagging` |
 | [s3/get_object_tagging.zig](s3/get_object_tagging.zig) | `zig build example-s3-get-object-tagging` |
 | [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
+| [typed/dynamodb.zig](typed/dynamodb.zig) | `zig build example-typed-dynamodb` |
+| [typed/sqs.zig](typed/sqs.zig) | `zig build example-typed-sqs` |
 | [s3/download_file.zig](s3/download_file.zig) | `zig build example-s3-download-file` |
 | [s3/get_object_to_writer.zig](s3/get_object_to_writer.zig) | `zig build example-s3-get-object-to-writer` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
