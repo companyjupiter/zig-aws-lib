@@ -48,6 +48,11 @@ pub fn build(b: *std.Build) void {
     bcm_fixture.addFileArg(b.path("tests/integration/bcmdataexports.py"));
     bcm_fixture.addArg(b.graph.zig_exe);
     integration_step.dependOn(&bcm_fixture.step);
+    const timeouts = b.addSystemCommand(&.{"python3"});
+    timeouts.addFileArg(b.path("tests/integration/timeouts.py"));
+    timeouts.addArg(b.graph.zig_exe);
+    b.step("timeouts", "Exercise request deadlines and cancellation locally").dependOn(&timeouts.step);
+    integration_step.dependOn(&timeouts.step);
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
     all_services.dependOn(integration_step);
     for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
@@ -80,6 +85,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "client-json-at",
         "client-request",
         "client-retry-policy",
+        "client-timeouts",
         "costexplorer-get-cost-and-usage",
         "credentials-shared-profile",
         "credentials-cache",

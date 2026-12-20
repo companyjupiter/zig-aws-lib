@@ -88,15 +88,14 @@ def run(tmp, mutation):
     src = tmp / "src"
     shutil.copytree(HERE.parents[1] / "src", src)
     client = src / "core/client.zig"
-    replace(client, "if (s3 or op.bedrock()) 130 else 30", "1")
     if mutation == "attempts":
         replace(client, "@max(1, c.retry_policy.max_attempts)", "@min(2, @max(1, c.retry_policy.max_attempts))")
     elif mutation == "provider":
         replace(client, "const creds = try c.resolve(now);", 'const creds = c.credentials orelse sig.Credentials{ .access_key = "TEST", .secret = "fixture" };')
     elif mutation == "attempt-memory":
-        replace(client, "c.bounded(attempt_a, op.method()", "c.bounded(a, op.method()")
+        replace(client, "c.bounded(Signed.run, .{ c, attempt_a,", "c.bounded(Signed.run, .{ c, blk: { _ = attempt_a; break :blk a; },")
     elif mutation == "deadline":
-        replace(client, ".deadline => error.AwsTimeout", ".deadline => error.Aws")
+        replace(client, "break :blk error.AwsTimeout;", "break :blk error.Aws;")
     elif mutation == "cycle":
         replace(src / "services/s3/bucket.zig", "return error.InvalidNextToken;\n            next = token;",
                 "return objects.items;\n            next = token;")
