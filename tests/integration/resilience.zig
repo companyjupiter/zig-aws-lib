@@ -26,6 +26,7 @@ pub fn main(init: std.process.Init) !void {
     defer client.deinit();
     client.test_port = config.port;
     client.credentials = .{ .access_key = "TEST", .secret = "fixture" };
+    client.timeout_policy.attempt_ms = 1000;
 
     if (aws.sqs.getQueueUrl(&client, a, "busy")) |_| return error.UnexpectedSuccess else |err| if (err != error.Aws) return err;
     const detail = client.last_aws_error orelse return error.MissingErrorDetails;

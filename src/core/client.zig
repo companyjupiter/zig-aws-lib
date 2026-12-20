@@ -101,6 +101,21 @@ pub const RetryPolicy = struct {
     }
 };
 
+/// Optional millisecond limits; null preserves the operation's existing attempt limit.
+/// The total limit includes credential lookup, attempts and retry backoff.
+pub const TimeoutPolicy = struct {
+    attempt_ms: ?u64 = null,
+    total_ms: ?u64 = null,
+
+    fn attemptDuration(p: TimeoutPolicy, default_ms: u64) Io.Duration {
+        return durationMs(p.attempt_ms orelse default_ms);
+    }
+};
+
+fn durationMs(ms: u64) Io.Duration {
+    return .fromMilliseconds(@intCast(@min(ms, std.math.maxInt(i64))));
+}
+
 fn retryTransport(err: anyerror) bool {
     return switch (err) {
         error.ConnectionResetByPeer, error.ConnectionRefused, error.ConnectionTimedOut, error.BrokenPipe, error.EndOfStream, error.HttpConnectionClosing, error.UnexpectedReadFailure, error.UnexpectedWriteFailure, error.AwsTimeout => true,
@@ -113,6 +128,7 @@ pub const Client = struct {
     region: S,
     http: std.http.Client,
     retry_policy: RetryPolicy = .{},
+    timeout_policy: TimeoutPolicy = .{},
     provider: ?Provider = null,
     credentials: ?sig.Credentials = null,
     last_error: S = "",
@@ -193,12 +209,63 @@ pub const Client = struct {
     }
 
     pub fn request(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
+        const total = c.timeout_policy.total_ms orelse return c.requestInner(a, op, input) catch |err| {
+            if (err == error.Canceled) c.clearError();
+            return err;
+        };
+        if (total == 0) {
+            c.clearError();
+            return error.AwsDeadlineExceeded;
+        }
+        var arena = std.heap.ArenaAllocator.init(c.http.allocator);
+        defer arena.deinit();
+        const Race = union(enum) { result: anyerror!Reply, deadline: Io.Cancelable!void };
+        var buf: [2]Race = undefined;
+        var race = Io.Select(Race).init(c.http.io, &buf);
+        defer race.cancelDiscard();
+        const deadline_at = Io.Clock.Timestamp.fromNow(c.http.io, .{ .raw = durationMs(total), .clock = .awake });
+        const Runner = struct {
+            fn run(client: *Client, alloc: Allocator, value: Input) anyerror!Reply {
+                return client.requestInner(alloc, op, value);
+            }
+        };
+        try race.concurrent(.result, Runner.run, .{ c, arena.allocator(), input });
+        try race.concurrent(.deadline, waitDeadline, .{ c.http.io, deadline_at });
+        const result = race.await() catch |err| {
+            race.cancelDiscard();
+            c.clearError();
+            return err;
+        };
+        return switch (result) {
+            .result => |value| blk: {
+                const reply = value catch |err| {
+                    if (err == error.Canceled) c.clearError();
+                    return err;
+                };
+                break :blk try copyReply(a, reply);
+            },
+            .deadline => |value| blk: {
+                try value;
+                race.cancelDiscard();
+                c.clearError();
+                break :blk error.AwsDeadlineExceeded;
+            },
+        };
+    }
+
+    fn clearError(c: *Client) void {
+        if (c.error_arena) |*arena| arena.deinit();
+        c.error_arena = null;
+        c.last_aws_error = null;
+        c.last_error = "RequestFailed";
+    }
+
+    fn requestInner(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
         if (c.error_arena) |*arena| arena.deinit();
         c.error_arena = null;
         c.last_aws_error = null;
         c.last_error = "RequestFailed";
         const service = comptime op.service();
-        const content_type = comptime op.contentType();
         const base = try op.host(a, c.region);
         const s3 = comptime eq(u8, service, "s3");
         if (!eq(u8, input.host, base) and (!s3 or !std.mem.endsWith(u8, input.host, try std.mem.concat(a, u8, &.{ ".", base })))) return error.InvalidEndpoint;
@@ -207,10 +274,11 @@ pub const Client = struct {
         // STS authenticates this action with the form token alone.
         if (comptime op == .AssumeRoleWithWebIdentity) {
             const origin = if (fixture) try fmt(a, if (fixture_tls) "https://localhost:{d}/" else "http://127.0.0.1:{d}/", .{c.test_port}) else try fmt(a, "https://{s}/", .{base});
-            const reply = try c.bounded(a, .POST, try std.Uri.parse(origin), .{
+            const options: std.http.Client.RequestOptions = .{
                 .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
                 .redirect_behavior = .not_allowed,
-            }, input, 30);
+            };
+            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input }, c.timeout_policy.attemptDuration(30_000));
             if (reply.status == 200) {
                 c.last_error = "";
                 return reply;
@@ -238,32 +306,12 @@ pub const Client = struct {
             var attempt_arena = std.heap.ArenaAllocator.init(c.http.allocator);
             defer attempt_arena.deinit();
             const attempt_a = attempt_arena.allocator();
-            const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
-            const creds = try c.resolve(now);
-            const date = try sig.timestamp(now);
-            var headers: std.ArrayList(Header) = .empty;
-            try headers.appendSlice(attempt_a, &.{
-                .{ .name = "host", .value = input.host },
-                .{ .name = "x-amz-date", .value = &date },
-                .{ .name = "x-amz-content-sha256", .value = hash },
-            });
-            if (creds.session_token.len != 0) try headers.append(attempt_a, .{ .name = "x-amz-security-token", .value = creds.session_token });
-            if (content_type) |value| try headers.append(attempt_a, .{ .name = "content-type", .value = value });
-            if (comptime op.target()) |target| try headers.append(attempt_a, .{ .name = "x-amz-target", .value = target });
-            try headers.appendSlice(attempt_a, input.extra);
-            // MSK configuration ARNs, Lambda and Bedrock require a second escape for signing.
-            const canonical = try canonicalPath(attempt_a, op, input.path);
-            const auth = try sig.authorization(attempt_a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), service, creds);
-            var extra: std.ArrayList(Header) = .empty;
-            for (headers.items) |h| {
-                if (!eq(u8, h.name, "host") and !eq(u8, h.name, "content-type")) try extra.append(attempt_a, h);
-            }
-            const options: std.http.Client.RequestOptions = .{
-                .headers = .{ .host = .{ .override = input.host }, .authorization = .{ .override = auth }, .content_type = if (content_type) |value| .{ .override = value } else .omit, .accept_encoding = .omit },
-                .extra_headers = extra.items,
-                .redirect_behavior = .not_allowed,
+            const Signed = struct {
+                fn run(client: *Client, alloc: Allocator, value: Input, digest_value: S, target_url: S) anyerror!Reply {
+                    return client.signedExchange(alloc, op, value, digest_value, target_url);
+                }
             };
-            const reply = c.bounded(attempt_a, op.method(), try std.Uri.parse(url), options, input, if (s3 or op.bedrock()) 130 else 30) catch |err| {
+            const reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url }, c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)) catch |err| {
                 if (attempt + 1 == attempts or !retryTransport(err)) return err;
                 if (!try c.retryWait(started, attempt)) return err;
                 continue;
@@ -283,6 +331,35 @@ pub const Client = struct {
             if (!try c.retryWait(started, attempt)) break;
         }
         return error.Aws;
+    }
+
+    fn signedExchange(c: *Client, a: Allocator, comptime op: Operation, input: Input, hash: S, url: S) anyerror!Reply {
+        const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
+        const creds = try c.resolve(now);
+        const date = try sig.timestamp(now);
+        const content_type = comptime op.contentType();
+        var headers: std.ArrayList(Header) = .empty;
+        try headers.appendSlice(a, &.{
+            .{ .name = "host", .value = input.host },
+            .{ .name = "x-amz-date", .value = &date },
+            .{ .name = "x-amz-content-sha256", .value = hash },
+        });
+        if (creds.session_token.len != 0) try headers.append(a, .{ .name = "x-amz-security-token", .value = creds.session_token });
+        if (content_type) |value| try headers.append(a, .{ .name = "content-type", .value = value });
+        if (comptime op.target()) |target| try headers.append(a, .{ .name = "x-amz-target", .value = target });
+        try headers.appendSlice(a, input.extra);
+        const canonical = try canonicalPath(a, op, input.path);
+        const auth = try sig.authorization(a, op.method(), canonical, input.query, headers.items, hash, &date, op.region(c.region), op.service(), creds);
+        var extra: std.ArrayList(Header) = .empty;
+        for (headers.items) |h| {
+            if (!eq(u8, h.name, "host") and !eq(u8, h.name, "content-type")) try extra.append(a, h);
+        }
+        const options: std.http.Client.RequestOptions = .{
+            .headers = .{ .host = .{ .override = input.host }, .authorization = .{ .override = auth }, .content_type = if (content_type) |value| .{ .override = value } else .omit, .accept_encoding = .omit },
+            .extra_headers = extra.items,
+            .redirect_behavior = .not_allowed,
+        };
+        return exchange(c, a, op.method(), try std.Uri.parse(url), options, input);
     }
 
     fn retryWait(c: *Client, started: i64, attempt: usize) !bool {
@@ -322,21 +399,26 @@ pub const Client = struct {
         c.last_aws_error = detail;
     }
 
-    fn bounded(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, seconds: i64) !Reply {
-        const Race = union(enum) { result: anyerror!Reply, deadline: void };
+    fn bounded(c: *Client, comptime function: anytype, args: anytype, timeout: Io.Duration) !Reply {
+        if (timeout.nanoseconds <= 0) return error.AwsTimeout;
+        const Race = union(enum) { result: anyerror!Reply, deadline: Io.Cancelable!void };
         var buf: [2]Race = undefined;
         var race = Io.Select(Race).init(c.http.io, &buf);
         defer race.cancelDiscard();
-        try race.concurrent(.result, exchange, .{ c, a, method, uri, opts, input });
-        try race.concurrent(.deadline, deadline, .{ c.http.io, seconds });
+        const deadline_at = Io.Clock.Timestamp.fromNow(c.http.io, .{ .raw = timeout, .clock = .awake });
+        try race.concurrent(.result, function, args);
+        try race.concurrent(.deadline, waitDeadline, .{ c.http.io, deadline_at });
         return switch (try race.await()) {
             .result => |value| value,
-            .deadline => error.AwsTimeout,
+            .deadline => |value| blk: {
+                try value;
+                break :blk error.AwsTimeout;
+            },
         };
     }
 
-    fn deadline(io: Io, seconds: i64) void {
-        io.sleep(.fromSeconds(seconds), .awake) catch {};
+    fn waitDeadline(io: Io, when: Io.Clock.Timestamp) Io.Cancelable!void {
+        return when.wait(io);
     }
 
     fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input) anyerror!Reply {
@@ -691,6 +773,15 @@ test "JSON error code fields preserve known legacy values" {
     try std.testing.expectError(error.OutOfMemory, errorCode(std.testing.failing_allocator, .{ .status = 400, .body = "{\"code\":\"AccessDenied\"}" }));
     try std.testing.expectEqualStrings("ThrottlingException", try errorCode(a, .{ .status = 400, .body = "{\"code\":\"ThrottlingException\"}" }));
     try std.testing.expectEqualStrings("AccessDenied", try errorCode(a, .{ .status = 400, .body = "{\"Code\":\"AccessDenied\"}" }));
+}
+
+test "Timeout policy preserves defaults and honors overrides" {
+    const defaults: TimeoutPolicy = .{};
+    try std.testing.expectEqual(@as(i64, 30_000), defaults.attemptDuration(30_000).toMilliseconds());
+    try std.testing.expectEqual(@as(i64, 130_000), defaults.attemptDuration(130_000).toMilliseconds());
+    const configured: TimeoutPolicy = .{ .attempt_ms = 25 };
+    try std.testing.expectEqual(@as(i64, 25), configured.attemptDuration(30_000).toMilliseconds());
+    try std.testing.expectEqual(std.math.maxInt(i64), durationMs(std.math.maxInt(u64)).toMilliseconds());
 }
 
 test "Retry response copies survive attempt cleanup" {

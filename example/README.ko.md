@@ -19,7 +19,7 @@ zig build examples  # 전체 실행
 
 [세 앱의 API와 오류 복구 가이드](APPS.ko.md)
 
-저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](../tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 타임아웃은 테스트용 복사본에서만 1초로 단축합니다.
+저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](../tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 테스트 클라이언트는 시도별 제한을 1초로 설정합니다.
 
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
@@ -1360,6 +1360,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [client/json.zig](client/json.zig) | `zig build example-client-json` |
 | [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [client/timeouts.zig](client/timeouts.zig) | `zig build example-client-timeouts` |
 | [client/retry_policy.zig](client/retry_policy.zig) | `zig build example-client-retry-policy` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |

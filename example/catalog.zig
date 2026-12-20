@@ -5,6 +5,7 @@ pub const @"bedrock-invoke-model" = @import("bedrock/invoke_model.zig");
 pub const @"client-json" = @import("client/json.zig");
 pub const @"client-json-at" = @import("client/json_at.zig");
 pub const @"client-request" = @import("client/request.zig");
+pub const @"client-timeouts" = @import("client/timeouts.zig");
 pub const @"client-retry-policy" = @import("client/retry_policy.zig");
 pub const @"costexplorer-get-cost-and-usage" = @import("costexplorer/get_cost_and_usage.zig");
 pub const @"credentials-shared-profile" = @import("credentials/shared_profile.zig");

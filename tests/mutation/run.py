@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Timeout policy preserves", "core/client", "p.attempt_ms orelse default_ms", "(p.attempt_ms orelse default_ms) + 1"),
     ("Retry response copies", "core/client", "const body = try a.dupe(u8, reply.body);", "const body = @constCast(reply.body);"),
     ("Retry policy bounds", "core/client", "sample % ceiling", "sample % (ceiling + 1)"),
     ("BCM Data Exports uses", "core/operations", "bcm-data-exports.us-east-1.api.aws", "bcm-data-exports.us-west-2.api.aws"),

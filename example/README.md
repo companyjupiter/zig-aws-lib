@@ -19,7 +19,7 @@ Each run function takes a client and an arena allocator. The S3 file example has
 
 [Application APIs and error recovery](APPS.md)
 
-Run `zig build resilience` at the repository root for [local fault injection](../tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. Only the test copy uses a one-second deadline.
+Run `zig build resilience` at the repository root for [local fault injection](../tests/integration/resilience.py). Check three attempts on 503 reads, recovery after 429, one delete attempt, cyclic S3 tokens and allocation cleanup across 32 SQS polls. The test client sets a one-second attempt limit.
 
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain }) checks explicit credentials first, then the supplied environment, then an ordered aws.CredentialChain. Only MissingCredentials permits fallback. Partial keys fail before a request. Keep inputs alive and use one chain per serial client. Run zig build example-credentials-provider with dummy keys.
 
@@ -1360,6 +1360,7 @@ AWS_REGION takes precedence over AWS_DEFAULT_REGION. Missing both returns Missin
 | [client/json.zig](client/json.zig) | `zig build example-client-json` |
 | [client/json_at.zig](client/json_at.zig) | `zig build example-client-json-at` |
 | [client/request.zig](client/request.zig) | `zig build example-client-request` |
+| [client/timeouts.zig](client/timeouts.zig) | `zig build example-client-timeouts` |
 | [client/retry_policy.zig](client/retry_policy.zig) | `zig build example-client-retry-policy` |
 | [costexplorer/get_cost_and_usage.zig](costexplorer/get_cost_and_usage.zig) | `zig build example-costexplorer-get-cost-and-usage` |
 | [credentials/shared_profile.zig](credentials/shared_profile.zig) | `zig build example-credentials-shared-profile` |

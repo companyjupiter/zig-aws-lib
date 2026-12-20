@@ -6,11 +6,11 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 [세 앱의 API와 오류 복구 가이드](example/APPS.ko.md)
 
-저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 타임아웃은 테스트용 복사본에서만 1초로 단축합니다.
+저장소 루트에서 `zig build resilience`로 [로컬 장애 주입 검사](tests/integration/resilience.py)를 실행하세요. 503 응답의 읽기 3회 상한, 429 후 복구, 삭제 요청 1회, S3 토큰 순환, SQS 수신 32회의 메모리 해제를 확인합니다. 테스트 클라이언트는 시도별 제한을 1초로 설정합니다.
 
 `client.retry_policy`의 `max_attempts`, `base_delay_ms`, `max_delay_ms`, `max_elapsed_ms`로 재시도 횟수와 지터를 적용한 지수 지연을 제한합니다. 안전하지 않은 작업은 한 번만 시도합니다. 선택적인 `now_ms`, `sleep_ms`, `random` 콜백과 `context`로 결정적인 테스트를 구성할 수 있으며, 클라이언트가 사용하는 동안 context를 유지해야 합니다. `zig build example-client-retry-policy`를 참고하세요. resilience는 로컬 HTTP 장애 주입이며 공식 AWS Emulator 서비스 검사와 별도입니다.
 
-`max_elapsed_ms`는 다음 재시도를 시작할 수 있는 시점을 제한하며 이미 진행 중인 요청의 시간은 제한하지 않습니다. 요청 시간 제한은 이슈 #404에서 별도로 다룹니다.
+`max_elapsed_ms`는 다음 재시도 시작을 제한하며 진행 중인 요청은 제한하지 않습니다. `client.timeout_policy.attempt_ms`는 시도별 제한이고 `total_ms`는 자격 증명 조회와 재시도 대기를 포함한 전체 요청 제한입니다. null은 기존 시도별 기본값(30초, S3와 Bedrock은 130초)을 유지하고 전체 제한은 적용하지 않습니다. 시도별 초과는 `error.AwsTimeout`, 전체 초과는 `error.AwsDeadlineExceeded`, 호출자 취소는 `error.Canceled`를 반환합니다. 취소된 요청이 종료된 뒤 직렬 클라이언트를 다시 사용할 수 있습니다. [예제](example/client/timeouts.zig)와 `zig build timeouts`는 로컬 지연·읽기 중단·취소·재사용을 검사하며 공식 AWS Emulator 검증은 `zig build services`로 별도 실행합니다.
 
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
