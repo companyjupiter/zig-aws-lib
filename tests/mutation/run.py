@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("S3 file downloads require", "services/s3/bucket", "!eq(u8, &actual, &expected)", "eq(u8, &actual, &expected)"),
     ("Streaming response honors", "core/client", "if (count == limit)", "if (count != limit)"),
     ("Timeout policy preserves", "core/client", "p.attempt_ms orelse default_ms", "(p.attempt_ms orelse default_ms) + 1"),
     ("Retry response copies", "core/client", "const body = try a.dupe(u8, reply.body);", "const body = @constCast(reply.body);"),

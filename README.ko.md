@@ -14,6 +14,8 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 `Bucket.getObjectToWriter`는 S3 응답을 호출자 소유 `std.Io.Writer`로 스트리밍하고 flush하되 닫지 않습니다. 바이트 제한을 지정하고 요청이 끝날 때까지 writer를 유지하세요. `Client.request`의 `response_writer`, `response_limit`, `error_limit`도 설정할 수 있으며 기본 성공·오류 응답 제한은 각각 8 MiB입니다. 기존 버퍼 응답도 유지됩니다. 제한 초과는 `error.StreamTooLong`, 고정 길이 응답의 조기 종료는 `error.UnexpectedEndOfStream`을 반환하고 writer 오류도 전파합니다. 출력이 시작된 요청은 재시도하지 않으므로 실패 시 부분 출력을 버려야 합니다. [예제](example/s3/get_object_to_writer.zig)와 `zig build streaming`에서 로컬 HTTP 경계 및 변이 검사를 확인하세요.
 
+`Bucket.downloadVerifiedFile`은 목적지 디렉터리의 임시 파일로 스트리밍하고 SHA-256 검증과 파일 동기화가 끝난 뒤에만 원자적으로 연결합니다. 기존 목적지는 덮어쓰지 않습니다. 파일 시스템이 삭제를 거부하면 임시 파일 정리는 보장되지 않습니다. 기본적으로 S3의 전체 객체 SHA-256 응답 체크섬이 필요하며, 헤더가 없으면 신뢰할 수 있는 전체 객체 해시를 `expected_sha256`으로 지정할 수 있습니다. 복합 체크섬은 전체 객체 체크섬으로 취급하지 않습니다. `max_bytes`로 크기를 제한하고 디렉터리·목적지·키는 호출이 끝날 때까지 유지하세요. [독립 실행 예제](example/s3/download_file.zig)와 [S3 GetObject 체크섬 문서](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)를 참고하세요. `zig build download`는 로컬 HTTP 실패·취소·정리와 POSIX 파일 크기 제한 오류를 검사하며 공식 AWS Emulator 검증은 `zig build services`로 별도 실행합니다.
+
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
 aws.SharedProfile.load로 정적 프로필을 읽습니다.

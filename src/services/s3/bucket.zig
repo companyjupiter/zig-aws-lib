@@ -92,6 +92,47 @@ pub const Bucket = struct {
         });
     }
 
+    pub const DownloadFileOptions = struct {
+        max_bytes: usize = std.math.maxInt(usize),
+        /// Trusted full-object SHA-256. Null requires S3's full-object SHA-256 header.
+        expected_sha256: ?[32]u8 = null,
+    };
+
+    /// Downloads into a temporary file and atomically links it only after verification.
+    /// Existing destinations are never replaced. `dir`, `destination`, and `key`
+    /// remain caller-owned and must stay valid until the call finishes.
+    pub fn downloadVerifiedFile(b: Bucket, a: Allocator, key: S, dir: std.Io.Dir, destination: S, options: DownloadFileOptions) !u64 {
+        const io = b.client.http.io;
+        var temporary = try dir.createFileAtomic(io, destination, .{});
+        defer {
+            const previous = io.swapCancelProtection(.blocked);
+            temporary.deinit(io);
+            _ = io.swapCancelProtection(previous);
+        }
+        var file_buffer: [8192]u8 = undefined;
+        var file_writer = temporary.file.writerStreaming(io, &file_buffer);
+        var hash_buffer: [8192]u8 = undefined;
+        var hashing = std.Io.Writer.hashed(&file_writer.interface, std.crypto.hash.sha2.Sha256.init(.{}), &hash_buffer);
+        const reply = b.client.request(a, .GetObject, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .extra = &.{.{ .name = "x-amz-checksum-mode", .value = "ENABLED" }},
+            .response_writer = &hashing.writer,
+            .response_limit = options.max_bytes,
+        }) catch |err| {
+            if (err == error.WriteFailed) return file_writer.err orelse err;
+            return err;
+        };
+        file_writer.interface.flush() catch |err| return file_writer.err orelse err;
+        var actual: [32]u8 = undefined;
+        hashing.hasher.final(&actual);
+        try verifySha256(actual, options.expected_sha256, reply.checksum, reply.checksum_type);
+        const bytes = (try temporary.file.stat(io)).size;
+        try temporary.file.sync(io);
+        try temporary.link(io);
+        return bytes;
+    }
+
     pub const Download = struct { expires_s: u32, version_id: ?S = null };
     pub const Upload = struct {
         expires_s: u32,
@@ -216,6 +257,20 @@ pub const Bucket = struct {
     }
 };
 
+fn verifySha256(actual: [32]u8, explicit: ?[32]u8, encoded: ?S, kind: ?S) !void {
+    var expected: [32]u8 = undefined;
+    if (explicit) |value| {
+        expected = value;
+    } else {
+        if (kind) |value| if (!eq(u8, value, "FULL_OBJECT")) return error.UnsupportedChecksumType;
+        const checksum = encoded orelse return error.MissingChecksum;
+        const decoder = std.base64.standard.Decoder;
+        if ((decoder.calcSizeForSlice(checksum) catch return error.InvalidChecksum) != expected.len) return error.InvalidChecksum;
+        decoder.decode(&expected, checksum) catch return error.InvalidChecksum;
+    }
+    if (!eq(u8, &actual, &expected)) return error.ChecksumMismatch;
+}
+
 // Only the ListObjectsV2 subset. Encoded keys cannot contain XML markup.
 // A partial or contradictory listing must never drive a deletion.
 fn tag(xml: S, comptime name: S) !S {
@@ -308,4 +363,20 @@ test "S3 verified downloads compare binary contents and length" {
     try verifyContents("a\x00b", "a\x00b");
     try std.testing.expectError(error.ObjectMismatch, verifyContents("a\x00b", "a\x00c"));
     try std.testing.expectError(error.ObjectMismatch, verifyContents("ab", "a"));
+}
+
+test "S3 file downloads require a matching full-object SHA256" {
+    var digest: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash("hello", &digest, .{});
+    var encoded: [44]u8 = undefined;
+    const text = std.base64.standard.Encoder.encode(&encoded, &digest);
+    try verifySha256(digest, null, text, "FULL_OBJECT");
+    try verifySha256(digest, digest, null, null);
+    try std.testing.expectError(error.MissingChecksum, verifySha256(digest, null, null, null));
+    try std.testing.expectError(error.UnsupportedChecksumType, verifySha256(digest, null, text, "COMPOSITE"));
+    try std.testing.expectError(error.InvalidChecksum, verifySha256(digest, null, "bad", null));
+    var changed = digest;
+    changed[0] ^= 1;
+    try std.testing.expectError(error.ChecksumMismatch, verifySha256(changed, null, text, null));
+    try std.testing.expectError(error.ChecksumMismatch, verifySha256(digest, changed, null, null));
 }
