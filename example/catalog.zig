@@ -1,3 +1,5 @@
+pub const @"typed-dynamodb" = @import("typed/dynamodb.zig");
+pub const @"typed-sqs" = @import("typed/sqs.zig");
 pub const @"bcmdataexports-list-tables" = @import("bcmdataexports/list_tables.zig");
 pub const @"bcmdataexports-get-table" = @import("bcmdataexports/get_table.zig");
 pub const @"bedrock-converse" = @import("bedrock/converse.zig");

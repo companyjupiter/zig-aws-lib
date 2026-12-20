@@ -16,6 +16,8 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 `Bucket.downloadVerifiedFile`은 목적지 디렉터리의 임시 파일로 스트리밍하고 SHA-256 검증과 파일 동기화가 끝난 뒤에만 원자적으로 연결합니다. 기존 목적지는 덮어쓰지 않습니다. 파일 시스템이 삭제를 거부하면 임시 파일 정리는 보장되지 않습니다. 기본적으로 S3의 전체 객체 SHA-256 응답 체크섬이 필요하며, 헤더가 없으면 신뢰할 수 있는 전체 객체 해시를 `expected_sha256`으로 지정할 수 있습니다. 복합 체크섬은 전체 객체 체크섬으로 취급하지 않습니다. `max_bytes`로 크기를 제한하고 디렉터리·목적지·키는 호출이 끝날 때까지 유지하세요. [독립 실행 예제](example/s3/download_file.zig)와 [S3 GetObject 체크섬 문서](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)를 참고하세요. `zig build download`는 로컬 HTTP 실패·취소·정리와 POSIX 파일 크기 제한 오류를 검사하며 공식 AWS Emulator 검증은 `zig build services`로 별도 실행합니다.
 
+`aws.typed.Request(op)`, `Response(op)`, `call`은 DynamoDB 항목 CRUD와 SQS 전송·수신·삭제의 요청과 응답 타입을 컴파일 시 선택합니다. DynamoDB `AttributeValue`는 AWS 전송 태그를 사용하며 숫자는 문자열, 바이너리는 base64 문자열로 유지합니다. 요청의 맵과 슬라이스는 빌려 쓰고 응답은 전달한 allocator가 소유합니다. 기존 저수준 `dynamodb`와 `sqs` 호출도 그대로 사용할 수 있습니다. [DynamoDB](example/typed/dynamodb.zig)와 [SQS](example/typed/sqs.zig) 예제를 참고하세요. `zig build typed-api`는 로컬 HTTP에서 전송 필드, 컴파일 오류 및 동작 변이를 검사하며 공식 AWS Emulator 검증은 별도입니다.
+
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
 aws.SharedProfile.load로 정적 프로필을 읽습니다.
