@@ -467,12 +467,15 @@ pub const Client = struct {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-id-2")) reply.extended_request_id = try a.dupe(u8, h.value);
             }
         }
-        if (method == .HEAD) {
+        if (method == .HEAD or (method == .GET and reply.status == expected)) {
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-sha256")) reply.checksum = try a.dupe(u8, h.value);
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-type")) reply.checksum_type = try a.dupe(u8, h.value);
             }
+        }
+        if (method == .HEAD) {
+            // HEAD has no response body.
         } else if (response.head.status == .no_content or response.head.status == .not_modified or response.head.status.class() == .informational) {
             // Zig 0.17.1 otherwise drains until EOF in Request.deinit when
             // S3 returns 204 without Content-Length on a persistent connection.

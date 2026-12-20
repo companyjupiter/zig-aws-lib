@@ -65,6 +65,13 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
         var writer: std.Io.Writer = .fixed(&bytes);
         try bucket.getObjectToWriter(a, "demo/hello.txt", &writer, bytes.len);
         if (!eq(u8, writer.buffered(), "Hello, Zig!")) return error.BadStreamedObject;
+    } else if (comptime eq(u8, name, "s3-download-file")) {
+        const bucket = try aws.s3.Bucket.init(client, a, "examplebucket");
+        const dir = std.Io.Dir.cwd();
+        defer dir.deleteFile(init.io, "verified-download") catch {};
+        if (try bucket.downloadVerifiedFile(a, "demo/hello.txt", dir, "verified-download", .{}) != 11) return error.BadDownloadSize;
+        const contents = try dir.readFileAlloc(init.io, "verified-download", a, .limited(64));
+        if (!eq(u8, contents, "Hello, Zig!")) return error.BadDownload;
     } else if (comptime eq(u8, name, "kms-decrypt")) {
         const key_arn = init.environ_map.get("TEST_KEY") orelse return error.MissingKey;
         const info = try aws.kms.describeKey(client, a, "alias/zig-demo");
@@ -181,18 +188,18 @@ pub fn main(init: std.process.Init) !void {
         .secret = init.environ_map.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingTestSecret,
     };
     const cases = .{
-        "sts-get-caller-identity",         "sts-assume-role",                 "ec2-describe-instances",
-        "s3-put-bytes",                    "s3-put-object",                   "s3-head-object",
-        "s3-get-object",                   "s3-get-object-to-writer",         "s3-list-objects-v2",
-        "s3-presign-download",             "s3-presign-upload",               "client-request",
-        "s3-delete-object",                "dynamodb-list-tables",            "dynamodb-put-item",
-        "dynamodb-get-item",               "dynamodb-update-item",            "dynamodb-query",
-        "dynamodb-scan",                   "dynamodb-delete-item",            "client-json",
-        "client-json-at",                  "ssm-get-parameter",               "ssm-get-parameters-by-path",
-        "secretsmanager-get-secret-value", "kms-decrypt",                     "bedrock-converse",
-        "bedrock-invoke-model",            "costexplorer-get-cost-and-usage", "iam-rds",
-        "iam-elasti-cache",                "iam-elasti-cache-serverless",     "credentials-provider",
-        "sigv4-sign",
+        "sts-get-caller-identity",    "sts-assume-role",                 "ec2-describe-instances",
+        "s3-put-bytes",               "s3-put-object",                   "s3-head-object",
+        "s3-get-object",              "s3-get-object-to-writer",         "s3-download-file",
+        "s3-list-objects-v2",         "s3-presign-download",             "s3-presign-upload",
+        "client-request",             "s3-delete-object",                "dynamodb-list-tables",
+        "dynamodb-put-item",          "dynamodb-get-item",               "dynamodb-update-item",
+        "dynamodb-query",             "dynamodb-scan",                   "dynamodb-delete-item",
+        "client-json",                "client-json-at",                  "ssm-get-parameter",
+        "ssm-get-parameters-by-path", "secretsmanager-get-secret-value", "kms-decrypt",
+        "bedrock-converse",           "bedrock-invoke-model",            "costexplorer-get-cost-and-usage",
+        "iam-rds",                    "iam-elasti-cache",                "iam-elasti-cache-serverless",
+        "credentials-provider",       "sigv4-sign",
     };
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();
