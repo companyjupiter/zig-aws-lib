@@ -24,6 +24,12 @@ pub const Input = struct {
     file: ?Io.File = null,
     hash: ?S = null,
     extra: []const Header = &.{},
+    /// Optional caller-owned destination for a successful response body.
+    response_writer: ?*Io.Writer = null,
+    /// Maximum bytes read from a successful response, including streamed bodies.
+    response_limit: usize = 8 * 1024 * 1024,
+    /// Maximum buffered error-body bytes.
+    error_limit: usize = 8 * 1024 * 1024,
 };
 
 pub const Reply = struct {
@@ -268,6 +274,7 @@ pub const Client = struct {
         const service = comptime op.service();
         const base = try op.host(a, c.region);
         const s3 = comptime eq(u8, service, "s3");
+        var output_started = false;
         if (!eq(u8, input.host, base) and (!s3 or !std.mem.endsWith(u8, input.host, try std.mem.concat(a, u8, &.{ ".", base })))) return error.InvalidEndpoint;
         for (input.host) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-') return error.InvalidEndpoint;
         if (!std.mem.startsWith(u8, input.path, "/") or std.mem.indexOfAny(u8, input.path, "?#\r\n") != null or std.mem.indexOfAny(u8, input.query, "#\r\n") != null) return error.InvalidTarget;
@@ -278,7 +285,7 @@ pub const Client = struct {
                 .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
                 .redirect_behavior = .not_allowed,
             };
-            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input }, c.timeout_policy.attemptDuration(30_000));
+            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input, @as(u16, 200), &output_started }, c.timeout_policy.attemptDuration(30_000));
             if (reply.status == 200) {
                 c.last_error = "";
                 return reply;
@@ -307,16 +314,17 @@ pub const Client = struct {
             defer attempt_arena.deinit();
             const attempt_a = attempt_arena.allocator();
             const Signed = struct {
-                fn run(client: *Client, alloc: Allocator, value: Input, digest_value: S, target_url: S) anyerror!Reply {
-                    return client.signedExchange(alloc, op, value, digest_value, target_url);
+                fn run(client: *Client, alloc: Allocator, value: Input, digest_value: S, target_url: S, written: *bool) anyerror!Reply {
+                    return client.signedExchange(alloc, op, value, digest_value, target_url, written);
                 }
             };
-            const reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url }, c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)) catch |err| {
+            const reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)) catch |err| {
+                if (output_started) return err;
                 if (attempt + 1 == attempts or !retryTransport(err)) return err;
                 if (!try c.retryWait(started, attempt)) return err;
                 continue;
             };
-            const expected: u16 = if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
+            const expected = comptime expectedStatus(op);
             if (reply.status == expected) {
                 c.last_aws_error = null;
                 c.last_error = "";
@@ -333,7 +341,7 @@ pub const Client = struct {
         return error.Aws;
     }
 
-    fn signedExchange(c: *Client, a: Allocator, comptime op: Operation, input: Input, hash: S, url: S) anyerror!Reply {
+    fn signedExchange(c: *Client, a: Allocator, comptime op: Operation, input: Input, hash: S, url: S, output_started: *bool) anyerror!Reply {
         const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
         const creds = try c.resolve(now);
         const date = try sig.timestamp(now);
@@ -359,7 +367,7 @@ pub const Client = struct {
             .extra_headers = extra.items,
             .redirect_behavior = .not_allowed,
         };
-        return exchange(c, a, op.method(), try std.Uri.parse(url), options, input);
+        return exchange(c, a, op.method(), try std.Uri.parse(url), options, input, expectedStatus(op), output_started);
     }
 
     fn retryWait(c: *Client, started: i64, attempt: usize) !bool {
@@ -421,7 +429,7 @@ pub const Client = struct {
         return when.wait(io);
     }
 
-    fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input) anyerror!Reply {
+    fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, expected: u16, output_started: *bool) anyerror!Reply {
         var req = try c.http.request(method, uri, opts);
         defer req.deinit();
         if (input.file) |file| {
@@ -472,11 +480,48 @@ pub const Client = struct {
             req.response_transfer_encoding = .none;
         } else {
             var buf: [8192]u8 = undefined;
-            reply.body = try response.reader(&buf).allocRemaining(a, .limited(8 * 1024 * 1024));
+            const declared = if (response.head.transfer_encoding == .none) response.head.content_length else null;
+            const reader = response.reader(&buf);
+            if (reply.status == expected) {
+                if (input.response_writer) |writer| {
+                    const count = try streamBody(reader, writer, input.response_limit, output_started);
+                    if (declared) |length| if (count != length) return error.UnexpectedEndOfStream;
+                } else {
+                    reply.body = try reader.allocRemaining(a, .limited(@min(input.response_limit, std.math.maxInt(usize) - 1)));
+                    if (declared) |length| if (reply.body.len != length) return error.UnexpectedEndOfStream;
+                }
+            } else {
+                reply.body = try reader.allocRemaining(a, .limited(@min(input.error_limit, std.math.maxInt(usize) - 1)));
+                if (declared) |length| if (reply.body.len != length) return error.UnexpectedEndOfStream;
+            }
         }
         return reply;
     }
 };
+
+fn expectedStatus(comptime op: Operation) u16 {
+    return if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
+}
+
+fn streamBody(reader: *Io.Reader, writer: *Io.Writer, limit: usize, started: *bool) !usize {
+    var buffer: [8192]u8 = undefined;
+    var count: usize = 0;
+    while (count < limit) {
+        const chunk = buffer[0..@min(buffer.len, limit - count)];
+        const n = try reader.readSliceShort(chunk);
+        if (n == 0) break;
+        started.* = true;
+        try writer.writeAll(chunk[0..n]);
+        count += n;
+        if (n < chunk.len) break;
+    }
+    if (count == limit) {
+        var probe: [1]u8 = undefined;
+        if (try reader.readSliceShort(&probe) != 0) return error.StreamTooLong;
+    }
+    try writer.flush();
+    return count;
+}
 
 fn canonicalPath(a: Allocator, comptime op: Operation, path: S) !S {
     if (comptime op.bedrock() or eq(u8, op.service(), "kafka") or eq(u8, op.service(), "lambda")) return sig.escape(a, path, true);
@@ -773,6 +818,33 @@ test "JSON error code fields preserve known legacy values" {
     try std.testing.expectError(error.OutOfMemory, errorCode(std.testing.failing_allocator, .{ .status = 400, .body = "{\"code\":\"AccessDenied\"}" }));
     try std.testing.expectEqualStrings("ThrottlingException", try errorCode(a, .{ .status = 400, .body = "{\"code\":\"ThrottlingException\"}" }));
     try std.testing.expectEqualStrings("AccessDenied", try errorCode(a, .{ .status = 400, .body = "{\"Code\":\"AccessDenied\"}" }));
+}
+
+test "Streaming response honors byte limits and writer failures" {
+    var buffer: [8]u8 = undefined;
+    var writer: Io.Writer = .fixed(&buffer);
+    var reader: Io.Reader = .fixed("abcd");
+    var started = false;
+    try std.testing.expectEqual(@as(usize, 4), try streamBody(&reader, &writer, 4, &started));
+    try std.testing.expect(started);
+    try std.testing.expectEqualStrings("abcd", writer.buffered());
+    writer = .fixed(&buffer);
+    reader = .fixed("abcd");
+    started = false;
+    try std.testing.expectError(error.StreamTooLong, streamBody(&reader, &writer, 3, &started));
+    try std.testing.expectEqualStrings("abc", writer.buffered());
+    var failing: Io.Writer = .failing;
+    reader = .fixed("data");
+    started = false;
+    try std.testing.expectError(error.WriteFailed, streamBody(&reader, &failing, 8, &started));
+    try std.testing.expect(started);
+    reader = .fixed("");
+    writer = .fixed(&buffer);
+    started = false;
+    try std.testing.expectEqual(@as(usize, 0), try streamBody(&reader, &writer, 0, &started));
+    reader = .fixed("x");
+    try std.testing.expectError(error.StreamTooLong, streamBody(&reader, &writer, 0, &started));
+    try std.testing.expect(!started);
 }
 
 test "Timeout policy preserves defaults and honors overrides" {

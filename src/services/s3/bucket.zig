@@ -82,6 +82,16 @@ pub const Bucket = struct {
         return (try b.client.request(a, .GetObject, .{ .host = b.host, .path = try b.path(a, key) })).body;
     }
 
+    /// Streams at most limit bytes to the caller-owned writer and flushes it.
+    pub fn getObjectToWriter(b: Bucket, a: Allocator, key: S, writer: *std.Io.Writer, limit: usize) !void {
+        _ = try b.client.request(a, .GetObject, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .response_writer = writer,
+            .response_limit = limit,
+        });
+    }
+
     pub const Download = struct { expires_s: u32, version_id: ?S = null };
     pub const Upload = struct {
         expires_s: u32,
