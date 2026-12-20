@@ -4,6 +4,7 @@ const std = @import("std");
 const api = @import("../../core/client.zig");
 const Allocator = std.mem.Allocator;
 const types = @import("types.zig");
+pub const mapper = @import("mapper.zig");
 pub const Tables = types.Tables;
 pub const Options = types.Options;
 pub const Get = types.Get;
@@ -146,6 +147,7 @@ pub fn scan(c: *api.Client, a: Allocator, request: anytype) !Page {
 }
 
 test "DynamoDB request validation never queries the network without an identity" {
+    _ = mapper;
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();

@@ -9,6 +9,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2] / "src"
 # Unique test prefix, source module, original expression, replacement.
 CASES = [
+    ("Dynamo mapper limits depth", "services/dynamodb/mapper", "depth > 32", "depth > 33"),
+    ("Dynamo mapper enforces", "services/dynamodb/mapper", "last - start + 1 > 38", "last - start + 1 > 39"),
+    ("Dynamo mapper round trips", "services/dynamodb/mapper", "!std.unicode.utf8ValidateSlice(value)", "std.unicode.utf8ValidateSlice(value)"),
+    ("Dynamo mapper checks", "services/dynamodb/mapper", "if (!known) return error.UnknownAttribute;", "if (false and !known) return error.UnknownAttribute;"),
+    ("Dynamo mapper propagates", "services/dynamodb/mapper", "const encoded = try encodeValue(a, value, 0);", "const encoded = encodeValue(a, value, 0) catch return error.UnsupportedType;"),
     ("Typed operations map", "core/typed", ".dynamo_get => GetResult,", ".dynamo_get => WriteResult,"),
     ("S3 file downloads require", "services/s3/bucket", "!eq(u8, &actual, &expected)", "eq(u8, &actual, &expected)"),
     ("Streaming response honors", "core/client", "if (count == limit)", "if (count != limit)"),

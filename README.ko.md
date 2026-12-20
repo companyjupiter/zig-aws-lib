@@ -18,6 +18,8 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 `aws.typed.Request(op)`, `Response(op)`, `call`은 DynamoDB 항목 CRUD와 SQS 전송·수신·삭제의 요청과 응답 타입을 컴파일 시 선택합니다. DynamoDB `AttributeValue`는 AWS 전송 태그를 사용하며 숫자는 문자열, 바이너리는 base64 문자열로 유지합니다. 요청의 맵과 슬라이스는 빌려 쓰고 응답은 전달한 allocator가 소유합니다. 기존 저수준 `dynamodb`와 `sqs` 호출도 그대로 사용할 수 있습니다. [DynamoDB](example/typed/dynamodb.zig)와 [SQS](example/typed/sqs.zig) 예제를 참고하세요. `zig build typed-api`는 로컬 HTTP에서 전송 필드, 컴파일 오류 및 동작 변이를 검사하며 공식 AWS Emulator 검증은 별도입니다.
 
+`aws.dynamodb.mapper.marshal`과 `unmarshal`은 Zig 구조체와 타입이 지정된 DynamoDB 속성 맵을 변환합니다. 바이트 슬라이스는 UTF-8 문자열로 처리하고 바이너리는 `mapper.Binary`, 정확한 10진 문자열은 `mapper.Number`로 감쌉니다. 정수, 유한 실수, 불리언, enum, optional, 중첩 구조체, 리스트와 고정 배열을 지원합니다. 중첩은 32단계로 제한하며 일반 슬라이스 이외의 포인터와 sentinel 슬라이스는 지원하지 않습니다. DynamoDB의 38자리 정밀도와 숫자 범위를 검사하며 정수 디코딩은 10진 정수 표현과 대상 타입 범위도 검사합니다. 필수 필드 누락과 알 수 없는 속성은 오류이며 `.ignore_unknown_fields = true`로 알 수 없는 속성을 허용할 수 있습니다. 누락된 optional과 기본값 필드는 기본값을 사용합니다. arena allocator를 사용해 결과가 필요한 동안 유지하세요. 복사·디코딩 데이터와 할당 실패 시의 중간 데이터도 arena가 소유합니다. [오프라인 예제](example/dynamodb/map_struct.zig)와 `zig build services`의 AWS Emulator 왕복 검증을 참고하세요.
+
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
 aws.SharedProfile.load로 정적 프로필을 읽습니다.

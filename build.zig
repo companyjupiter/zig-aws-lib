@@ -121,6 +121,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-batch-get-item",
         "dynamodb-crud",
         "dynamodb-get-item",
+        "dynamodb-map-struct",
         "dynamodb-create-table",
         "dynamodb-describe-table",
         "dynamodb-delete-table",

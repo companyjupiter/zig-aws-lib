@@ -27,6 +27,7 @@ pub const @"dynamodb-describe-backup" = @import("dynamodb/describe_backup.zig");
 pub const @"dynamodb-batch-get-item" = @import("dynamodb/batch_get_item.zig");
 pub const @"dynamodb-crud" = @import("dynamodb/crud.zig");
 pub const @"dynamodb-get-item" = @import("dynamodb/get_item.zig");
+pub const @"dynamodb-map-struct" = @import("dynamodb/map_struct.zig");
 pub const @"dynamodb-create-table" = @import("dynamodb/create_table.zig");
 pub const @"dynamodb-describe-table" = @import("dynamodb/describe_table.zig");
 pub const @"dynamodb-delete-table" = @import("dynamodb/delete_table.zig");
