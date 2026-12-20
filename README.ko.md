@@ -12,6 +12,8 @@ Zig 0.17.1 표준 라이브러리로 작성한 AWS 클라이언트입니다. 패
 
 `max_elapsed_ms`는 다음 재시도 시작을 제한하며 진행 중인 요청은 제한하지 않습니다. `client.timeout_policy.attempt_ms`는 시도별 제한이고 `total_ms`는 자격 증명 조회와 재시도 대기를 포함한 전체 요청 제한입니다. null은 기존 시도별 기본값(30초, S3와 Bedrock은 130초)을 유지하고 전체 제한은 적용하지 않습니다. 시도별 초과는 `error.AwsTimeout`, 전체 초과는 `error.AwsDeadlineExceeded`, 호출자 취소는 `error.Canceled`를 반환합니다. 취소된 요청이 종료된 뒤 직렬 클라이언트를 다시 사용할 수 있습니다. [예제](example/client/timeouts.zig)와 `zig build timeouts`는 로컬 지연·읽기 중단·취소·재사용을 검사하며 공식 AWS Emulator 검증은 `zig build services`로 별도 실행합니다.
 
+`Bucket.getObjectToWriter`는 S3 응답을 호출자 소유 `std.Io.Writer`로 스트리밍하고 flush하되 닫지 않습니다. 바이트 제한을 지정하고 요청이 끝날 때까지 writer를 유지하세요. `Client.request`의 `response_writer`, `response_limit`, `error_limit`도 설정할 수 있으며 기본 성공·오류 응답 제한은 각각 8 MiB입니다. 기존 버퍼 응답도 유지됩니다. 제한 초과는 `error.StreamTooLong`, 고정 길이 응답의 조기 종료는 `error.UnexpectedEndOfStream`을 반환하고 writer 오류도 전파합니다. 출력이 시작된 요청은 재시도하지 않으므로 실패 시 부분 출력을 버려야 합니다. [예제](example/s3/get_object_to_writer.zig)와 `zig build streaming`에서 로컬 HTTP 경계 및 변이 검사를 확인하세요.
+
 Client.initConfigured(gpa, io, .{ .env = init.environ_map, .chain = &chain })는 명시한 키, 전달한 환경 변수, aws.CredentialChain 순으로 확인합니다. MissingCredentials일 때만 다음 공급자를 호출합니다. 불완전한 키는 요청 전에 거부합니다. 입력은 클라이언트 해제까지 유지하고 직렬 클라이언트마다 체인을 따로 두세요. zig build example-credentials-provider로 가짜 키를 사용해 확인할 수 있습니다.
 
 aws.SharedProfile.load로 정적 프로필을 읽습니다.

@@ -1414,6 +1414,7 @@ AWS_REGION이 없을 때만 AWS_DEFAULT_REGION을 사용합니다. 둘 다 없�
 | [s3/get_bucket_tagging.zig](s3/get_bucket_tagging.zig) | `zig build example-s3-get-bucket-tagging` |
 | [s3/get_object_tagging.zig](s3/get_object_tagging.zig) | `zig build example-s3-get-object-tagging` |
 | [s3/get_bucket_versioning.zig](s3/get_bucket_versioning.zig) | `zig build example-s3-get-bucket-versioning` |
+| [s3/get_object_to_writer.zig](s3/get_object_to_writer.zig) | `zig build example-s3-get-object-to-writer` |
 | [s3/get_object.zig](s3/get_object.zig) | `zig build example-s3-get-object` |
 | [s3/head_object.zig](s3/head_object.zig) | `zig build example-s3-head-object` |
 | [s3/list_objects_v2.zig](s3/list_objects_v2.zig) | `zig build example-s3-list-objects-v2` |

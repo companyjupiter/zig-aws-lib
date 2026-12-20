@@ -60,6 +60,7 @@ pub const @"s3-get-bucket-tagging" = @import("s3/get_bucket_tagging.zig");
 pub const @"s3-get-object-tagging" = @import("s3/get_object_tagging.zig");
 pub const @"s3-get-bucket-versioning" = @import("s3/get_bucket_versioning.zig");
 pub const @"s3-get-object" = @import("s3/get_object.zig");
+pub const @"s3-get-object-to-writer" = @import("s3/get_object_to_writer.zig");
 pub const @"s3-head-object" = @import("s3/head_object.zig");
 pub const @"s3-list-objects-v2" = @import("s3/list_objects_v2.zig");
 pub const @"s3-presign-download" = @import("s3/presign_download.zig");

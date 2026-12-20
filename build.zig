@@ -53,6 +53,11 @@ pub fn build(b: *std.Build) void {
     timeouts.addArg(b.graph.zig_exe);
     b.step("timeouts", "Exercise request deadlines and cancellation locally").dependOn(&timeouts.step);
     integration_step.dependOn(&timeouts.step);
+    const streaming = b.addSystemCommand(&.{"python3"});
+    streaming.addFileArg(b.path("tests/integration/streaming.py"));
+    streaming.addArg(b.graph.zig_exe);
+    b.step("streaming", "Check local response streaming and limits").dependOn(&streaming.step);
+    integration_step.dependOn(&streaming.step);
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
     all_services.dependOn(integration_step);
     for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
@@ -139,6 +144,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-get-object-tagging",
         "s3-get-bucket-versioning",
         "s3-get-object",
+        "s3-get-object-to-writer",
         "s3-head-object",
         "s3-list-objects-v2",
         "s3-presign-download",
