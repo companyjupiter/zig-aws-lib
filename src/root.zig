@@ -45,6 +45,7 @@ pub const transfer = @import("services/transfer/root.zig");
 pub const dms = @import("services/dms/root.zig");
 pub const servicequotas = @import("services/servicequotas/root.zig");
 pub const pricing = @import("services/pricing/root.zig");
+pub const bcmdataexports = @import("services/bcmdataexports/root.zig");
 pub const textract = @import("services/textract/root.zig");
 pub const wafv2 = @import("services/wafv2/root.zig");
 pub const networkfirewall = @import("services/networkfirewall/root.zig");
@@ -116,6 +117,7 @@ pub const sqs = @import("services/sqs/root.zig");
 pub const ssm = @import("services/ssm/root.zig");
 test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
+    _ = bcmdataexports;
     _ = sigv4;
     _ = lambda;
     _ = cloudwatch;

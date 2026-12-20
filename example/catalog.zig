@@ -1,3 +1,5 @@
+pub const @"bcmdataexports-list-tables" = @import("bcmdataexports/list_tables.zig");
+pub const @"bcmdataexports-get-table" = @import("bcmdataexports/get_table.zig");
 pub const @"bedrock-converse" = @import("bedrock/converse.zig");
 pub const @"bedrock-invoke-model" = @import("bedrock/invoke_model.zig");
 pub const @"client-json" = @import("client/json.zig");
