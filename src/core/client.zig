@@ -32,8 +32,32 @@ pub const Input = struct {
     error_limit: usize = 8 * 1024 * 1024,
 };
 
+pub const ContentRange = struct {
+    first: u64,
+    last: u64,
+    total: u64,
+
+    fn number(raw: S) !u64 {
+        if (raw.len == 0) return error.InvalidContentRange;
+        for (raw) |c| if (!std.ascii.isDigit(c)) return error.InvalidContentRange;
+        return std.fmt.parseInt(u64, raw, 10) catch error.InvalidContentRange;
+    }
+
+    fn parse(raw: S) !ContentRange {
+        if (!std.mem.startsWith(u8, raw, "bytes ")) return error.InvalidContentRange;
+        const dash = std.mem.indexOfScalarPos(u8, raw, 6, '-') orelse return error.InvalidContentRange;
+        const slash = std.mem.indexOfScalarPos(u8, raw, dash + 1, '/') orelse return error.InvalidContentRange;
+        const first = try number(raw[6..dash]);
+        const last = try number(raw[dash + 1 .. slash]);
+        const total = try number(raw[slash + 1 ..]);
+        if (first > last or last >= total) return error.InvalidContentRange;
+        return .{ .first = first, .last = last, .total = total };
+    }
+};
+
 pub const Reply = struct {
     status: u16,
+    content_range: ?ContentRange = null,
     body: S = "",
     error_type: ?S = null,
     checksum: ?S = null,
@@ -60,6 +84,7 @@ fn copyReply(a: Allocator, reply: Reply) !Reply {
         .error_type = error_type,
         .checksum = checksum,
         .checksum_type = checksum_type,
+        .content_range = reply.content_range,
         .request_id = request_id,
         .extended_request_id = extended_request_id,
     };
@@ -324,7 +349,7 @@ pub const Client = struct {
                 if (!try c.retryWait(started, attempt)) return err;
                 continue;
             };
-            const expected = comptime expectedStatus(op);
+            const expected = expectedStatus(op, input);
             if (reply.status == expected) {
                 c.last_aws_error = null;
                 c.last_error = "";
@@ -367,7 +392,7 @@ pub const Client = struct {
             .extra_headers = extra.items,
             .redirect_behavior = .not_allowed,
         };
-        return exchange(c, a, op.method(), try std.Uri.parse(url), options, input, expectedStatus(op), output_started);
+        return exchange(c, a, op.method(), try std.Uri.parse(url), options, input, expectedStatus(op, input), output_started);
     }
 
     fn retryWait(c: *Client, started: i64, attempt: usize) !bool {
@@ -457,6 +482,11 @@ pub const Client = struct {
         if (method.requestHasBody()) try req.connection.?.flush();
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };
+        // Do not drain a whole object when the server ignored a bounded range.
+        errdefer if (expected == 206) {
+            if (req.connection) |conn| conn.closing = true;
+        };
+        if (expected == 206 and reply.status == 200) return error.RangeNotHonored;
         if (reply.status >= 300) {
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
@@ -472,7 +502,12 @@ pub const Client = struct {
             while (it.next()) |h| {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-sha256")) reply.checksum = try a.dupe(u8, h.value);
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-type")) reply.checksum_type = try a.dupe(u8, h.value);
+                if (expected == 206 and std.ascii.eqlIgnoreCase(h.name, "content-range")) {
+                    if (reply.content_range != null) return error.InvalidContentRange;
+                    reply.content_range = try ContentRange.parse(h.value);
+                }
             }
+            if (expected == 206 and reply.content_range == null) return error.InvalidContentRange;
         }
         if (method == .HEAD) {
             // HEAD has no response body.
@@ -502,7 +537,10 @@ pub const Client = struct {
     }
 };
 
-fn expectedStatus(comptime op: Operation) u16 {
+fn expectedStatus(comptime op: Operation, input: Input) u16 {
+    if (comptime op == .GetObject) {
+        for (input.extra) |h| if (std.ascii.eqlIgnoreCase(h.name, "range")) return 206;
+    }
     return if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
 }
 

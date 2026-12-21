@@ -82,6 +82,26 @@ pub const Bucket = struct {
         return (try b.client.request(a, .GetObject, .{ .host = b.host, .path = try b.path(a, key) })).body;
     }
 
+    pub const ObjectRange = struct { body: S, first: u64, last: u64, total: u64 };
+
+    /// Read at most length bytes starting at first. S3 may clip the end at EOF.
+    /// The caller can use total to reject objects larger than its policy allows.
+    pub fn getObjectRange(b: Bucket, a: Allocator, key: S, first: u64, length: usize) !ObjectRange {
+        if (length == 0) return error.InvalidRange;
+        const last = std.math.add(u64, first, length - 1) catch return error.InvalidRange;
+        const value = try fmt(a, "bytes={d}-{d}", .{ first, last });
+        const reply = try b.client.request(a, .GetObject, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .extra = &.{.{ .name = "range", .value = value }},
+            .response_limit = length,
+        });
+        const r = reply.content_range orelse return error.InvalidContentRange;
+        if (r.first != first or r.last != @min(last, r.total - 1) or
+            reply.body.len != r.last - r.first + 1) return error.InvalidContentRange;
+        return .{ .body = reply.body, .first = r.first, .last = r.last, .total = r.total };
+    }
+
     /// Streams at most limit bytes to the caller-owned writer and flushes it.
     pub fn getObjectToWriter(b: Bucket, a: Allocator, key: S, writer: *std.Io.Writer, limit: usize) !void {
         _ = try b.client.request(a, .GetObject, .{
