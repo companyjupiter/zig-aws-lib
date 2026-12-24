@@ -9,6 +9,22 @@ pub const AttributeMap = typed.AttributeMap;
 pub const Binary = struct { bytes: []const u8 };
 /// Preserves an exact DynamoDB decimal without converting through a binary float.
 pub const Number = struct { text: []const u8 };
+pub const Error = A.Error || error{
+    DepthExceeded,
+    ExpectedStruct,
+    InvalidBinaryEncoding,
+    InvalidEnumValue,
+    InvalidListLength,
+    InvalidNull,
+    InvalidNumber,
+    InvalidUtf8,
+    MissingField,
+    NumberOutOfRange,
+    TypeMismatch,
+    UnknownAttribute,
+    UnsupportedType,
+};
+
 pub const DecodeOptions = struct { ignore_unknown_fields: bool = false };
 
 /// Copies strings and binary data into the caller's arena.
@@ -26,7 +42,7 @@ pub fn unmarshal(comptime T: type, a: A, attributes: AttributeMap, options: Deco
     return decodeValue(T, a, .{ .M = attributes }, options, 0);
 }
 
-fn encodeValue(a: A, value: anytype, depth: usize) anyerror!Value {
+fn encodeValue(a: A, value: anytype, depth: usize) Error!Value {
     try checkDepth(depth);
     const T = @TypeOf(value);
     if (T == Binary) {
@@ -81,7 +97,7 @@ fn encodeValue(a: A, value: anytype, depth: usize) anyerror!Value {
     };
 }
 
-fn decodeValue(comptime T: type, a: A, value: Value, options: DecodeOptions, depth: usize) anyerror!T {
+fn decodeValue(comptime T: type, a: A, value: Value, options: DecodeOptions, depth: usize) Error!T {
     try checkDepth(depth);
     if (T == Binary) {
         const encoded = switch (value) {
