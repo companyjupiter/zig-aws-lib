@@ -194,6 +194,99 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     std.debug.print("PASS SNS create, list, publish, delete\n", .{});
 }
 
+fn pagination(client: *aws.Client, gpa: std.mem.Allocator) !void {
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const table = "zig-pages";
+    var info = try aws.dynamodb.createTable(client, a, .{ .name = table, .partition_key = .{ .name = "pk" }, .sort_key = .{ .name = "sk", .kind = .N } });
+    for (0..60) |_| {
+        if (eq(u8, info.TableStatus, "ACTIVE")) break;
+        try client.http.io.sleep(.fromMilliseconds(250), .awake);
+        info = try aws.dynamodb.describeTable(client, a, table);
+    } else return error.TableTimeout;
+    const numbers = [_]S{ "1", "2", "3", "4", "5" };
+    for (numbers, 0..) |n, i| {
+        // The filter below leaves the second page, items 3 and 4, empty.
+        _ = try aws.dynamodb.putItem(client, a, .{ .TableName = table, .Item = .{ .pk = .{ .S = "a" }, .sk = .{ .N = n }, .keep = .{ .BOOL = i < 2 or i > 3 } } });
+    }
+    {
+        const request = .{
+            .TableName = table,
+            .KeyConditionExpression = "pk = :pk",
+            .FilterExpression = "keep = :keep",
+            .ExpressionAttributeValues = .{ .@":pk" = .{ .S = "a" }, .@":keep" = .{ .BOOL = true } },
+            .Limit = 2,
+        };
+        var pages = aws.dynamodb.queryPages(client, gpa, request);
+        defer pages.deinit();
+        for ([_]usize{ 2, 0, 1 }) |expected| {
+            _ = arena.reset(.free_all);
+            const page = try pages.next(a) orelse return error.MissingQueryPage;
+            if (page.Items.len != expected) return error.BadQueryPage;
+        }
+        if (try pages.next(a) != null) return error.ExtraQueryPage;
+    }
+    {
+        var pages = aws.dynamodb.scanPages(client, gpa, .{ .TableName = table, .Limit = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            for (page.Items) |item| {
+                if (!eq(u8, item.object.get("sk").?.object.get("N").?.string, numbers[count])) return error.BadScanOrder;
+                count += 1;
+            }
+            _ = arena.reset(.free_all);
+        }
+        if (count != numbers.len) return error.MissingScanItems;
+    }
+    std.debug.print("PASS DynamoDB query and scan page iteration\n", .{});
+    _ = try aws.dynamodb.deleteTable(client, a, table);
+    {
+        const names = [_]S{ "/zig-pages/a", "/zig-pages/b", "/zig-pages/c" };
+        for (names) |name| _ = try aws.ssm.putParameter(client, a, .{ .Name = name, .Value = "x", .Type = .String });
+        var pages = aws.ssm.describeParametersPages(client, gpa, .{ .MaxResults = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            if (page.Parameters.len > 1) return error.BadParameterPage;
+            for (page.Parameters) |parameter| count += @intFromBool(std.mem.startsWith(u8, parameter.Name, "/zig-pages/"));
+            _ = arena.reset(.free_all);
+        }
+        if (count != names.len) return error.MissingPagedParameters;
+        for (names) |name| try aws.ssm.deleteParameter(client, a, name);
+        std.debug.print("PASS SSM page iteration\n", .{});
+    }
+    {
+        var pages = aws.kms.listKeysPages(client, gpa, .{ .Limit = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            if (page.Keys.len != 1) return error.BadKeyPage;
+            count += 1;
+            _ = arena.reset(.free_all);
+        }
+        if (count != (try aws.kms.listKeys(client, a, .{})).Keys.len or count < 2) return error.MissingPagedKeys;
+        std.debug.print("PASS KMS page iteration\n", .{});
+    }
+    {
+        // ListTopics returns 100 topics per page and has no size option.
+        var arns: [101]S = undefined;
+        for (&arns, 0..) |*arn, i| arn.* = try aws.sns.createTopic(client, a, try std.fmt.allocPrint(a, "zig-page-{d}", .{i}));
+        var pages = aws.sns.listTopicsPages(client, gpa);
+        defer pages.deinit();
+        var count: usize = 0;
+        var requests: usize = 0;
+        while (try pages.next(a)) |page| {
+            requests += 1;
+            for (page.arns) |arn| count += @intFromBool(std.mem.find(u8, arn, ":zig-page-") != null);
+        }
+        if (count != 101 or requests < 2) return error.MissingPagedTopics;
+        for (arns) |arn| try aws.sns.deleteTopic(client, a, arn);
+        std.debug.print("PASS SNS page iteration\n", .{});
+    }
+}
+
 pub fn main(init: std.process.Init) !void {
     if (!config.loopback or !config.tls) @compileError("requires AWS Emulator over local TLS");
     var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
@@ -234,6 +327,7 @@ pub fn main(init: std.process.Init) !void {
         if (table.TableProperties == null) return error.MissingTableProperties;
         std.debug.print("PASS BCM Data Exports table pages and schema\n", .{});
         try topics(&client, a);
+        try pagination(&client, init.gpa);
     }
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();

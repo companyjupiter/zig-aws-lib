@@ -258,6 +258,7 @@ def services(base, port, cli, env):
          "--billing-mode", "PROVISIONED", "--provisioned-throughput", "ReadCapacityUnits=1,WriteCapacityUnits=1")
     call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1", "--tags", "Key=team,Value=demo")
     call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
+    call("kms", "create-key", "--description", "second page")
     key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")
     if key:
         call("kms", "create-alias", "--alias-name", "alias/zig-demo", "--target-key-id", key)
