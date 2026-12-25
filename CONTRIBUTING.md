@@ -83,7 +83,7 @@ The emulator does not cover everything:
 Documentation is kept in English and Korean (`*.ko.md`). Update both when behavior changes:
 
 - [docs](docs) for how the library behaves. These pages are also published as [the documentation site](https://companyjupiter.github.io/zig-aws-lib/) when they reach `main`
-- [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations
+- [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations. The site generates its API reference from `src/services` and `example`, so only a new service needs an entry, in `CATALOG` in [.github/mkdocs_hook.py](.github/mkdocs_hook.py)
 - the README only when installation, the quick start or the limitations change
 - the [changelog](CHANGELOG.md) for anything users will notice
 

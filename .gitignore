@@ -2,3 +2,4 @@
 zig-out/
 site/
 .venv/
+docs/services/

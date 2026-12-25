@@ -11,11 +11,47 @@ AWS CLI, C SDK, 외부 패키지 없이 Zig에서 100개가 넘는 AWS 서비스
 [시작하기](#빠른-시작){ .md-button .md-button--primary }
 [GitHub에서 보기](https://github.com/companyjupiter/zig-aws-lib){ .md-button }
 
+<p class="stats"><!-- stats --></p>
+
 </div>
 
 !!! note "참고"
 
     아직 개발 중인 0.x 버전이라 마이너 버전 사이에 API가 바뀔 수 있습니다. Zig 0.17.1이 필요합니다.
+
+## 코드 미리보기
+
+[예제](https://github.com/companyjupiter/zig-aws-lib/tree/main/example)에 있는 파일 전체입니다. 거의 모든 작업마다 예제가 하나씩 있습니다.
+
+=== "S3"
+
+    ```zig
+    --8<-- "example/s3/get_object_to_writer.zig"
+    ```
+
+=== "DynamoDB"
+
+    ```zig
+    --8<-- "example/dynamodb/query.zig"
+    ```
+
+=== "SQS"
+
+    ```zig
+    --8<-- "example/sqs/send_message.zig"
+    ```
+
+=== "Bedrock"
+
+    ```zig
+    --8<-- "example/bedrock/converse.zig"
+    ```
+
+=== "Secrets Manager"
+
+    ```zig
+    --8<-- "example/secretsmanager/get_secret_value.zig"
+    ```
 
 ## 빠른 시작
 
@@ -90,6 +126,14 @@ pub fn main(init: std.process.Init) !void {
     [타입 지정 요청](client.ko.md#타입-지정-요청)
 
 </div>
+
+## 지원 서비스
+
+서비스 페이지마다 함수의 시그니처, 타입, 예제를 볼 수 있습니다.
+
+<!-- services -->
+
+[전체 API 보기](services.ko.md){ .md-button }
 
 ## 제한 사항
 

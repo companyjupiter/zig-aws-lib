@@ -18,6 +18,9 @@ theme:
     - content.code.copy
     - navigation.footer
     - navigation.sections
+    - navigation.tabs
+    - navigation.indexes
+    - content.tabs.link
     - navigation.top
     - search.highlight
     - search.suggest
@@ -48,7 +51,7 @@ nav:
       - Credentials: credentials.md
       - S3: s3.md
       - Request signing: signing.md
-  - Supported services: services.md
+  - API reference: []  # Filled in by .github/mkdocs_hook.py
   - Project:
       - Examples: https://github.com/companyjupiter/zig-aws-lib/tree/main/example
       - Contributing: https://github.com/companyjupiter/zig-aws-lib/blob/main/CONTRIBUTING.md
@@ -73,7 +76,20 @@ plugins:
             Client: 클라이언트
             Credentials: 자격 증명
             Request signing: 요청 서명
-            Supported services: 지원 서비스
+            API reference: API 목록
+            Compute: 컴퓨팅
+            Containers: 컨테이너
+            Storage: 스토리지
+            Databases: 데이터베이스
+            Messaging and workflows: 메시징과 워크플로
+            Streaming and analytics: 스트리밍과 분석
+            AI and machine learning: AI와 머신러닝
+            Security and identity: 보안과 자격 증명
+            Networking: 네트워킹
+            Monitoring and management: 모니터링과 관리
+            Developer tools: 개발자 도구
+            Cost management: 비용 관리
+            Desktops and IoT: 데스크톱과 IoT
             Project: 프로젝트
             Examples: 예제
             Contributing: 기여하기
@@ -96,8 +112,13 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.details
   - pymdownx.highlight
+  - pymdownx.snippets:
+      check_paths: true
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
 
 validation:
   links:
