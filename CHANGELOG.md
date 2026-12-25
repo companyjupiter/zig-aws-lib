@@ -9,6 +9,7 @@
 - Added page iterators for DynamoDB Query and Scan, KMS ListKeys, SNS ListTopics and SSM DescribeParameters, and aws.Pages for other list functions. Each page can be freed before the next one, and repeated tokens return InvalidNextToken.
 - Added lambda.invoke for synchronous, asynchronous and dry-run calls. FunctionError reports a failure inside the function, and the request is never retried.
 - Added S3 multipart uploads. Bucket.uploadFile sends a file in parallel parts, 4 at a time by default, retries failed parts and aborts the upload on failure. Set parallel to 1 to send one part at a time. The create, upload part, complete and abort calls are also available.
+- Added Bucket.downloadFile, which saves an S3 object to a file in parallel ranges, 4 at a time by default. It retries only the failed range, returns ObjectChanged if the object is replaced during the download, and can check a SHA-256 you supply.
 - Added Client.share for parallel requests. Shares use one connection pool, credential provider and request limit, 32 by default, and keep separate error details.
 - Fixed a hang after a request was canceled or timed out while sending its body. The next request could reuse the unfinished connection.
 
@@ -19,6 +20,7 @@
 - DynamoDB Query와 Scan, KMS ListKeys, SNS ListTopics, SSM DescribeParameters에 페이지 반복자를 추가했습니다. 다른 목록 함수에는 aws.Pages를 사용합니다. 다음 페이지를 받기 전에 이전 페이지를 해제할 수 있고, 토큰이 반복되면 InvalidNextToken을 반환합니다.
 - 함수를 동기, 비동기, 시험 실행으로 호출하는 lambda.invoke를 추가했습니다. 함수 내부의 실패는 FunctionError로 알리며 요청은 재시도하지 않습니다.
 - S3 멀티파트 업로드를 추가했습니다. Bucket.uploadFile은 파일을 파트로 나눠 기본 4개씩 동시에 보내고, 실패한 파트를 재시도하며, 업로드가 실패하면 중단합니다. 하나씩 보내려면 parallel을 1로 설정합니다. 생성, 파트 전송, 완료, 중단 호출도 따로 쓸 수 있습니다.
+- S3 객체를 여러 범위로 나눠 기본 4개씩 동시에 받아 파일로 저장하는 Bucket.downloadFile을 추가했습니다. 실패한 범위만 다시 요청하고, 받는 중에 객체가 바뀌면 ObjectChanged를 반환합니다. 직접 지정한 SHA-256으로 검증할 수도 있습니다.
 - 병렬 요청을 위한 Client.share를 추가했습니다. 연결 풀, 자격 증명 공급자, 요청 제한(기본 32개)을 함께 쓰고 오류 정보는 따로 보관합니다.
 - 본문을 보내는 중에 요청이 취소되거나 제한 시간을 넘기면 다음 요청이 멈출 수 있던 문제를 고쳤습니다. 끝나지 않은 연결을 다시 사용하지 않습니다.
 
