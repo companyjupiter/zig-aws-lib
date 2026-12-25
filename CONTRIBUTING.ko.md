@@ -79,6 +79,17 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 - Bedrock 응답은 모의 응답입니다.
 - 실제 AWS의 IAM 권한은 검증하지 않습니다.
 
+### 지속적 통합
+
+[CI](.github/workflows/ci.yml)는 모든 풀 리퀘스트와 `main` 푸시에서 실행됩니다. 비밀 값이나 AWS 계정은 쓰지 않습니다.
+
+| 작업 | 실행 내용 |
+| --- | --- |
+| Test | Linux와 macOS에서 형식 검사, `unit`, `examples`, `integration` |
+| Mutation | Linux에서 `mutation` |
+| Windows cross-compile only | Linux에서 단위 테스트와 예제를 Windows용으로 컴파일. Windows에서 실행하지는 않음. 지금은 알려진 컴파일 오류로 실패하며, 전체 결과에는 영향을 주지 않음 |
+| AWS Emulator | Linux에서 이미지를 새로 빌드해 `services` 실행 |
+
 ## 문서
 
 문서는 영어와 한국어(`*.ko.md`)로 관리합니다. 동작이 바뀌면 두 언어를 함께 고쳐 주세요.

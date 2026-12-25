@@ -2,6 +2,8 @@
 //! field names. Attribute values retain their type tags, including N as a string.
 const std = @import("std");
 const api = @import("../../core/client.zig");
+const json = @import("../../protocol/json.zig");
+const Pages = @import("../../core/pages.zig").Pages;
 const Allocator = std.mem.Allocator;
 const types = @import("types.zig");
 pub const mapper = @import("mapper.zig");
@@ -146,6 +148,27 @@ pub fn scan(c: *api.Client, a: Allocator, request: anytype) !Page {
     return c.json(a, .Scan, request, Page);
 }
 
+/// Query and Scan requests can be any struct, so later pages send a JSON copy with the key added.
+fn Keyed(comptime call: anytype, comptime Request: type) type {
+    return struct {
+        fn list(c: *api.Client, a: Allocator, request: Request, key: ?std.json.Value) !Page {
+            const start = key orelse return call(c, a, request);
+            var input = try json.decode(std.json.Value, a, try json.encode(a, request));
+            try input.object.put(a, "ExclusiveStartKey", start);
+            return call(c, a, input);
+        }
+    };
+}
+/// Iterates over the pages of query. `gpa` holds only the last key. Call `deinit` when done.
+/// The request's slices are borrowed until the last `next`.
+pub fn queryPages(c: *api.Client, gpa: Allocator, request: anytype) Pages(Keyed(query, @TypeOf(request)).list, null, "LastEvaluatedKey") {
+    return .init(c, gpa, .{ request, null });
+}
+/// Iterates over the pages of scan, like queryPages.
+pub fn scanPages(c: *api.Client, gpa: Allocator, request: anytype) Pages(Keyed(scan, @TypeOf(request)).list, null, "LastEvaluatedKey") {
+    return .init(c, gpa, .{ request, null });
+}
+
 test "DynamoDB request validation never queries the network without an identity" {
     _ = mapper;
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -199,13 +222,35 @@ test "DynamoDB batch reads distinguish absent items from pending keys" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const json = @import("../../protocol/json.zig");
     const partial = try json.decode(BatchGet, a, "{\"Responses\":{\"Orders\":[]},\"UnprocessedKeys\":{\"Other\":{\"Keys\":[{\"pk\":{\"S\":\"x\"}}]}}}");
     try std.testing.expect(partial.needsRetry());
     try std.testing.expect(partial.UnprocessedKeys.map.contains("Other"));
     const complete = try json.decode(BatchGet, a, "{\"Responses\":{\"Orders\":[]},\"UnprocessedKeys\":{}}");
     try std.testing.expect(!complete.needsRetry());
     try std.testing.expectEqual(0, complete.Responses.map.get("Orders").?.len);
+}
+
+test "DynamoDB page requests add only the start key" {
+    const Fake = struct {
+        fn call(_: *api.Client, a: Allocator, request: anytype) !Page {
+            // The first page returns a key. Later pages echo their request.
+            if (@TypeOf(request) != std.json.Value) return json.decode(Page, a, "{\"Count\":1,\"LastEvaluatedKey\":{\"pk\":{\"S\":\"x\"},\"n\":{\"N\":\"1.20\"}}}");
+            return .{ .Items = try a.dupe(std.json.Value, &.{request}), .Count = 1 };
+        }
+    };
+    var client = try api.Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const request = .{ .TableName = "Example", .Limit = 2, .IndexName = @as(?[]const u8, null) };
+    var pages = Pages(Keyed(Fake.call, @TypeOf(request)).list, null, "LastEvaluatedKey").init(&client, std.testing.allocator, .{ request, null });
+    defer pages.deinit();
+    _ = (try pages.next(a)).?;
+    _ = arena.reset(.free_all);
+    const sent = try json.encode(a, (try pages.next(a)).?.Items[0]);
+    try std.testing.expectEqualStrings("{\"TableName\":\"Example\",\"Limit\":2,\"ExclusiveStartKey\":{\"pk\":{\"S\":\"x\"},\"n\":{\"N\":\"1.20\"}}}", sent);
+    try std.testing.expect(try pages.next(a) == null);
 }
 
 test "DynamoDB strings preserve missing and numeric distinctions" {
