@@ -1148,20 +1148,25 @@ test "Shares keep separate error details and refer to the first client" {
 }
 
 test "Request slots cap attempts across shares and survive cancellation" {
-    const io = std.testing.io;
+    // The debug allocator behind std.testing.io can swallow a cancellation while it records a stack trace.
+    var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
     const Probe = struct {
         active: std.atomic.Value(usize) = .init(0),
         peak: std.atomic.Value(usize) = .init(0),
-        fn attempt(self: *@This(), delay: Io.Duration) anyerror!Reply {
+        finished: std.atomic.Value(usize) = .init(0),
+        fn attempt(self: *@This(), attempt_io: Io, delay: Io.Duration) anyerror!Reply {
             _ = self.peak.fetchMax(self.active.fetchAdd(1, .monotonic) + 1, .monotonic);
             defer _ = self.active.fetchSub(1, .monotonic);
-            try std.testing.io.sleep(delay, .awake);
+            try attempt_io.sleep(delay, .awake);
+            _ = self.finished.fetchAdd(1, .monotonic);
             return .{ .status = 200 };
         }
         fn run(self: *@This(), client: *Client, delay: Io.Duration) Io.Cancelable!void {
             var worker = client.share();
             defer worker.deinit();
-            _ = worker.bounded(attempt, .{ self, delay }, .fromSeconds(30)) catch |err| if (err == error.Canceled) return error.Canceled;
+            _ = worker.bounded(attempt, .{ self, client.http.io, delay }, .fromSeconds(30)) catch |err| if (err == error.Canceled) return error.Canceled;
         }
     };
     var client = try Client.init(std.testing.allocator, io, "us-east-1");
@@ -1172,9 +1177,11 @@ test "Request slots cap attempts across shares and survive cancellation" {
     defer group.cancel(io);
     for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromMilliseconds(5) });
     try group.await(io);
-    for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromSeconds(30) });
+    for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromSeconds(5) });
     while (probe.active.load(.monotonic) < 2) try io.sleep(.fromMilliseconds(1), .awake);
     group.cancel(io);
+    // An attempt that slept to its end missed its cancellation.
+    try std.testing.expectEqual(@as(usize, 8), probe.finished.load(.monotonic));
     try std.testing.expectEqual(@as(usize, 2), probe.peak.load(.monotonic));
     try std.testing.expectEqual(@as(usize, 2), client.request_slots.permits);
 }
