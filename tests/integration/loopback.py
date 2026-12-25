@@ -1,6 +1,7 @@
-"""Verify Cost Explorer, Translate, Identity Center and SQS HTTP contracts with fixed responses."""
+"""Verify Cost Explorer, Translate, Identity Center, SQS and Lambda HTTP contracts with fixed responses."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import base64
 import hashlib
 import json
 from urllib.parse import parse_qs
@@ -55,6 +56,19 @@ CASES = [
      {"Messages": [{"MessageId": "id", "ReceiptHandle": "handle", "Body": "demo", "MD5OfBody": "digest"}]}),
     ("ChangeMessageVisibility", {**RECEIPT, "VisibilityTimeout": 60}, None),
     ("DeleteMessage", RECEIPT, None),
+]
+
+FUNCTIONS = "/2015-03-31/functions/"
+# Path, invocation type, log type, body, status, headers, response. Lambda limits the log to 4 KB.
+INVOCATIONS = [
+    (FUNCTIONS + "arn%3Aaws%3Alambda%3Aus-east-1%3A123456789012%3Afunction%3Ademo/invocations?Qualifier=%24LATEST",
+     "RequestResponse", "None", b'{ "n":1.0 }', 200, {"X-Amz-Executed-Version": "$LATEST"}, b'{ "n":1.0 }\n'),
+    (FUNCTIONS + "demo/invocations", "RequestResponse", "Tail", b"{}", 200,
+     {"X-Amz-Function-Error": "Unhandled", "X-Amz-Executed-Version": "3",
+      "X-Amz-Log-Result": base64.b64encode(b"x" * 4096).decode()}, b'{"errorMessage":"boom"}'),
+    (FUNCTIONS + "demo/invocations", "Event", "None", b"{}", 202, {}, b""),
+    (FUNCTIONS + "demo/invocations", "DryRun", "None", b"", 204, {}, b""),
+    (FUNCTIONS + "demo/invocations", "RequestResponse", "None", b"{}", 500, {"X-Amzn-ErrorType": "ServiceException"}, b"{}"),
 ]
 
 
@@ -144,7 +158,29 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def invoke(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.server.invocations == len(INVOCATIONS):
+            return self.send_error(400)
+        path, kind, log, expected, status, headers, payload = INVOCATIONS[self.server.invocations]
+        auth = self.headers.get("Authorization", "")
+        if (self.path != path or body != expected or self.headers.get("X-Amz-Invocation-Type") != kind
+                or self.headers.get("X-Amz-Log-Type") != log or self.headers.get("Content-Type") != "application/json"
+                or self.headers.get("Host") != "lambda.us-east-1.amazonaws.com"
+                or "/us-east-1/lambda/aws4_request" not in auth or "x-amz-invocation-type;x-amz-log-type" not in auth):
+            return self.send_error(400)
+        self.server.invocations += 1
+        self.send_response(status)
+        for name, value in headers.items():
+            self.send_header(name, value)
+        if status != 204:
+            self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
+        if self.path.startswith(FUNCTIONS):
+            return self.invoke()
         if self.path == "/token":
             self.server.refreshes += 1
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -236,7 +272,7 @@ def check(tmp, mutated):
                 registrationExpiresAt="2099-01-01T00:00:00Z", refreshToken="private-rt")))
         server.sessions = server.keys = server.imds_gets = 0
         server.calls = []
-        server.sts_calls = 0
+        server.sts_calls = server.invocations = 0
         (tmp / "options.zig").write_text(
             f"pub const loopback = true; pub const port: u16 = {server.server_port};")
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -251,6 +287,8 @@ def check(tmp, mutated):
             sys.exit(f"SSO sequence failed {server.sso_gets}/{server.refreshes}: {result.stderr[:500]}")
         if not mutated and (server.sessions, server.imds_gets) != (5, 12):
             sys.exit(f"IMDS sequence failed {server.sessions}/{server.imds_gets}: {result.stderr[:500]}")
+        if not mutated and server.invocations != len(INVOCATIONS):
+            sys.exit(f"Lambda sequence failed {server.invocations}: {result.stderr[:500]}")
         expected = [body for _, body, _ in CASES]
         if mutated == "cost":
             expected = [{**expected[0], "Granularity": "MONTHLY"}]
@@ -269,4 +307,4 @@ def check(tmp, mutated):
 for mutated in (None, "cost", "languages", "permission", "receipt"):
     with tempfile.TemporaryDirectory() as directory:
         check(Path(directory), mutated)
-print("Cost Explorer, Translate, Identity Center and SQS passed, granularity, language, permission set and receipt mutations detected")
+print("Cost Explorer, Translate, Identity Center, SQS and Lambda passed, granularity, language, permission set and receipt mutations detected")

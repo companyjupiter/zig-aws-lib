@@ -7,12 +7,14 @@
 - Added local fault injection and an isolated archive installation check.
 - Fixed retries after a connection reset. Retryable operations now recover instead of returning ReadFailed or WriteFailed.
 - Added page iterators for DynamoDB Query and Scan, KMS ListKeys, SNS ListTopics and SSM DescribeParameters, and aws.Pages for other list functions. Each page can be freed before the next one, and repeated tokens return InvalidNextToken.
+- Added lambda.invoke for synchronous, asynchronous and dry-run calls. FunctionError reports a failure inside the function, and the request is never retried.
 
 - Client.initFromEnv에서 환경 변수의 인증 정보와 리전을 읽습니다. 기존 Client.init도 유지합니다.
 - S3 파일 앱은 다운로드 바이트를 비교하고 SQS 워커는 처리에 성공한 메시지만 삭제합니다. DynamoDB 앱은 조건부 쓰기를 사용합니다.
 - 로컬 장애 주입 검사와 외부 프로젝트 설치 검증을 추가했습니다.
 - 연결이 재설정된 뒤 재시도하지 않던 문제를 고쳤습니다. 재시도할 수 있는 작업은 ReadFailed나 WriteFailed를 반환하지 않고 복구합니다.
 - DynamoDB Query와 Scan, KMS ListKeys, SNS ListTopics, SSM DescribeParameters에 페이지 반복자를 추가했습니다. 다른 목록 함수에는 aws.Pages를 사용합니다. 다음 페이지를 받기 전에 이전 페이지를 해제할 수 있고, 토큰이 반복되면 InvalidNextToken을 반환합니다.
+- 함수를 동기, 비동기, 시험 실행으로 호출하는 lambda.invoke를 추가했습니다. 함수 내부의 실패는 FunctionError로 알리며 요청은 재시도하지 않습니다.
 
 ## Compatibility / 호환성
 

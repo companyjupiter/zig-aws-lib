@@ -25,7 +25,7 @@ Keep secrets and response bodies in short-lived memory, and keep plaintext and p
 
 ## Retries
 
-Only operations that are safe to repeat, such as reads, are retried. Writes, deletes, `ReceiveMessage`, `AssumeRole`, Bedrock inference and Cost Explorer queries are always sent once, because a lost response does not mean the request failed.
+Only operations that are safe to repeat, such as reads, are retried. Writes, deletes, `ReceiveMessage`, `AssumeRole`, Bedrock inference, Lambda `invoke` and Cost Explorer queries are always sent once, because a lost response does not mean the request failed.
 
 A retryable operation makes up to three attempts by default. It is repeated after:
 
@@ -255,6 +255,7 @@ Examples: [client/json.zig](../example/client/json.zig), [client/request.zig](..
 - **EC2 and STS** responses are parsed as XML without DTDs, limited to depth 48, 200,000 elements per document and 64 attributes per element. Lower `max_results` if an EC2 response is too large.
 - **Cost Explorer** signs in `us-east-1` and excludes the end date. Read a metric with `result.Total.map.get("UnblendedCost")`. Each query is billed.
 - **Bedrock** takes an unescaped model ID and a request struct, and returns `std.json.Value`. Inference is billed.
+- **Lambda** `invoke` returns normally even when the function fails, so check `FunctionError` before using `Payload`. A synchronous call can run for up to 30 minutes, but an attempt stops after 30 seconds by default, and the function can keep running after `error.AwsTimeout`. Set `client.timeout_policy.attempt_ms` above the function's timeout. The policy covers every call on that client, so a separate client suits long invocations. For long jobs, prefer `.InvocationType = .Event`, which returns once the event is queued.
 - **KMS** `encrypt` accepts 1 to 4096 bytes and returns raw ciphertext. `decrypt` takes that ciphertext, the original encryption context or `null`, and the key ARN you trust. The context is not secret, so keep sensitive values out of it. Wipe plaintext with `std.crypto.secureZero` after use.
 - **SQS** FIFO queues need a `MessageGroupId`, and a `MessageDeduplicationId` unless the queue uses content-based deduplication. If processing takes longer than the visibility timeout, extend it with `changeMessageVisibility` and the latest receipt handle.
 - **BCM Data Exports** always uses the global endpoint in `us-east-1`.

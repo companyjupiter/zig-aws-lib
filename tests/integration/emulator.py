@@ -324,7 +324,7 @@ def services(base, port, cli, env):
     call("configservice", "put-configuration-recorder", "--configuration-recorder",
          json.dumps({"name": "default", "roleARN": f"arn:aws:iam::{account}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"}))
     with zipfile.ZipFile(base / "function.zip", "w") as archive:
-        archive.writestr("demo.py", "def handler(event, context): return event")
+        archive.writestr("demo.py", "def handler(event, context):\n    if event == 'fail': raise ValueError('boom')\n    return event")
     for name in ("zig-demo", "zig-extra"):
         call("lambda", "create-function", "--function-name", name, "--runtime", "python3.12",
              "--role", env["TEST_ROLE"], "--handler", "demo.handler", "--zip-file", "fileb://" + str(base / "function.zip"))

@@ -93,6 +93,7 @@ pub const @"lambda-list-event-source-mappings" = @import("lambda/list_event_sour
 pub const @"lambda-get-event-source-mapping" = @import("lambda/get_event_source_mapping.zig");
 pub const @"lambda-list-functions" = @import("lambda/list_functions.zig");
 pub const @"lambda-get-function-configuration" = @import("lambda/get_function_configuration.zig");
+pub const @"lambda-invoke" = @import("lambda/invoke.zig");
 pub const @"cloudwatch-put-metric-data" = @import("cloudwatch/put_metric_data.zig");
 pub const @"cloudwatch-put-metric-alarm" = @import("cloudwatch/put_metric_alarm.zig");
 pub const @"cloudwatch-enable-alarm-actions" = @import("cloudwatch/enable_alarm_actions.zig");
