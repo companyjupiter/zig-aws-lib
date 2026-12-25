@@ -9,6 +9,8 @@ var large: [data.large_len]u8 = undefined;
 var sent: []const u8 = "";
 var received: []const u8 = "";
 var item: []const u8 = "";
+/// Each attribute of the item. Other SDKs send them in another order.
+var attributes: [data.attributes + 1][]const u8 = undefined;
 var verify = false;
 
 pub fn main(init: std.process.Init) !void {
@@ -28,7 +30,11 @@ pub fn main(init: std.process.Init) !void {
     received = text.written();
     text = .init(a);
     try text.writer.writeAll("{\"Item\":{\"pk\":{\"S\":\"user-42\"}");
-    for (0..data.attributes) |i| try text.writer.print(",\"field{d}\":{{\"S\":\"{s}\"}}", .{ i, data.attribute });
+    attributes[data.attributes] = "\"pk\":{\"S\":\"user-42\"}";
+    for (attributes[0..data.attributes], 0..) |*attribute, i| {
+        attribute.* = try std.fmt.allocPrint(a, "\"field{d}\":{{\"S\":\"{s}\"}}", .{ i, data.attribute });
+        try text.writer.print(",{s}", .{attribute.*});
+    }
     try text.writer.writeAll("}}");
     item = text.written();
 
@@ -58,7 +64,7 @@ fn serve(io: std.Io, stream: std.Io.net.Stream) void {
     }
 }
 
-const Answer = struct { status: std.http.Status = .ok, type: []const u8 = "application/x-amz-json-1.0", body: []const u8 = "", expected: []const u8 = "" };
+const Answer = struct { status: std.http.Status = .ok, type: []const u8 = "application/x-amz-json-1.0", body: []const u8 = "", expected: []const []const u8 = &.{} };
 
 fn answer(request: *std.http.Server.Request) !void {
     const path = request.head.target[0 .. std.mem.indexOfScalar(u8, request.head.target, '?') orelse request.head.target.len];
@@ -96,17 +102,18 @@ fn route(method: std.http.Method, path: []const u8, target: []const u8) ?Answer 
     const s3 = "application/octet-stream";
     if (method == .GET and std.mem.endsWith(u8, path, "/small")) return .{ .type = s3, .body = &data.small };
     if (method == .GET and std.mem.endsWith(u8, path, "/large")) return .{ .type = s3, .body = &large };
-    if (method == .PUT and std.mem.endsWith(u8, path, "/upload")) return .{ .type = s3, .expected = &large };
+    if (method == .PUT and std.mem.endsWith(u8, path, "/upload")) return .{ .type = s3, .expected = &.{&large} };
     if (method != .POST) return null;
-    if (std.mem.eql(u8, target, "AmazonSQS.SendMessage")) return .{ .body = sent, .expected = &data.message };
-    if (std.mem.eql(u8, target, "AmazonSQS.ReceiveMessage")) return .{ .body = received, .expected = "\"MaxNumberOfMessages\":10" };
-    if (std.mem.eql(u8, target, "DynamoDB_20120810.GetItem")) return .{ .body = item, .expected = "{\"pk\":{\"S\":\"user-42\"}}" };
-    if (std.mem.eql(u8, target, "DynamoDB_20120810.PutItem")) return .{ .body = "{}", .expected = item[1 .. item.len - 1] };
+    if (std.mem.eql(u8, target, "AmazonSQS.SendMessage")) return .{ .body = sent, .expected = &.{&data.message} };
+    if (std.mem.eql(u8, target, "AmazonSQS.ReceiveMessage")) return .{ .body = received, .expected = &.{"\"MaxNumberOfMessages\":10"} };
+    if (std.mem.eql(u8, target, "DynamoDB_20120810.GetItem")) return .{ .body = item, .expected = &.{"{\"pk\":{\"S\":\"user-42\"}}"} };
+    if (std.mem.eql(u8, target, "DynamoDB_20120810.PutItem")) return .{ .body = "{}", .expected = &attributes };
     return null;
 }
 
-fn matches(body: *std.Io.Reader, expected: []const u8) !bool {
+fn matches(body: *std.Io.Reader, expected: []const []const u8) !bool {
     const bytes = try body.allocRemaining(std.heap.smp_allocator, .limited(2 * data.large_len));
     defer std.heap.smp_allocator.free(bytes);
-    return std.mem.indexOf(u8, bytes, expected) != null;
+    for (expected) |part| if (std.mem.indexOf(u8, bytes, part) == null) return false;
+    return true;
 }

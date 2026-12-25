@@ -12,6 +12,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +26,12 @@ SCENARIOS = {
 }
 CONCURRENCY = [1, 4, 16]
 ROUNDS = 5
+
+
+def build_server(directory):
+    output = directory / "server"
+    subprocess.run([ZIG, "build-exe", "-OReleaseFast", f"-femit-bin={output}", HERE / "server.zig"], check=True, cwd=directory)
+    return output
 
 
 def build(directory, mode, loopback):
@@ -50,10 +57,12 @@ class Server:
 
     def run(self, client, mode, scenario, concurrency, warmup, requests):
         """Run one client process. Return its result and its peak resident memory."""
-        command = [client, mode, scenario, self.port, str(concurrency), str(warmup), str(requests)]
+        command = [*client, mode, scenario, self.port, str(concurrency), str(warmup), str(requests)]
+        started = time.monotonic_ns()
         process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
         output = process.stdout.read()
         _, status, usage = os.wait4(process.pid, 0)
+        wall = time.monotonic_ns() - started
         process.returncode = os.waitstatus_to_exitcode(status)
         if process.returncode:
             sys.exit(f"{scenario} failed in {mode} mode")
@@ -63,13 +72,13 @@ class Server:
         if stats != {"requests": warmup + requests, "rejected": 0}:
             sys.exit(f"{scenario}: unexpected requests {stats}")
         rss = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
-        return json.loads(output) | {"max_rss_bytes": rss}
+        return json.loads(output) | {"wall_ns": wall, "max_rss_bytes": rss}
 
 
-def check_answers(server_binary, clients):
+def check_answers(server_binary, clients, scenarios=SCENARIOS):
     with Server(server_binary, "verify") as server:
         for client in clients:
-            for scenario in SCENARIOS:
+            for scenario in scenarios:
                 for concurrency in (1, 4):
                     server.run(client, "check", scenario, concurrency, 4, 8)
 
@@ -115,7 +124,7 @@ def measure(server_binary, clients, sizes):
     return {"environment": environment(), "rounds": ROUNDS, "binary_bytes": sizes, "allocations": allocations, "runs": runs}
 
 
-def tables(results):
+def baseline_tables(results):
     """The rows shown in the docs. Each number is the median of the rounds."""
     speed, memory = [], []
     for scenario in SCENARIOS:
@@ -142,8 +151,21 @@ def tables(results):
     return {"speed": speed, "memory": memory, "size": sizes}
 
 
+def save(results, name=""):
+    env = results["environment"]
+    path = HERE / "results" / f"{env['date']}-{sys.platform}-{env['machine']}{name}.json"
+    path.parent.mkdir(exist_ok=True)
+    rows = {k: v for k, v in results.items() if isinstance(v, list)}
+    head = json.dumps({k: v for k, v in results.items() if k not in rows}, indent=2)[:-2]
+    lists = ",\n".join(f'  "{k}": [\n' + ",\n".join("    " + json.dumps(row) for row in v) + "\n  ]" for k, v in rows.items())
+    path.write_text(f"{head},\n{lists}\n}}\n")
+    print(f"\nSaved {path.relative_to(ROOT)}")
+
+
 def check_docs():
-    for page in ("benchmarks.md", "benchmarks.ko.md"):
+    import compare
+    for page, tables in (("benchmarks.md", baseline_tables), ("benchmarks.ko.md", baseline_tables),
+                         ("sdk-comparison.md", compare.tables), ("sdk-comparison.ko.md", compare.tables)):
         text = (ROOT / "docs" / page).read_text()
         saved = [p for p in sorted((HERE / "results").glob("*.json")) if p.name in text]
         if not saved:
@@ -159,9 +181,8 @@ def main():
     quick = "--check" in sys.argv[2:]
     with tempfile.TemporaryDirectory() as directory:
         directory = Path(directory)
-        server = directory / "server"
-        subprocess.run([ZIG, "build-exe", "-OReleaseFast", f"-femit-bin={server}", HERE / "server.zig"], check=True, cwd=directory)
-        clients = {mode: build(directory, mode, True) for mode in (MODES[:1] if quick else MODES)}
+        server = build_server(directory)
+        clients = {mode: [build(directory, mode, True)] for mode in (MODES[:1] if quick else MODES)}
         check_answers(server, clients.values())
         if quick:
             with Server(server) as plain:
@@ -172,15 +193,9 @@ def main():
             return
         sizes = {mode: build(directory, mode, False).stat().st_size for mode in MODES}
         results = measure(server, clients, sizes)
-    env = results["environment"]
-    path = HERE / "results" / f"{env['date']}-{sys.platform}-{env['machine']}.json"
-    path.parent.mkdir(exist_ok=True)
-    head = json.dumps({k: v for k, v in results.items() if k not in ("allocations", "runs")}, indent=2)[:-2]
-    lists = ",\n".join(f'  "{k}": [\n' + ",\n".join("    " + json.dumps(row) for row in results[k]) + "\n  ]" for k in ("allocations", "runs"))
-    path.write_text(f"{head},\n{lists}\n}}\n")
-    for name, rows in tables(results).items():
+    for name, rows in baseline_tables(results).items():
         print(f"\n{name}", *rows, sep="\n")
-    print(f"\nSaved {path.relative_to(ROOT)}")
+    save(results)
 
 
 if __name__ == "__main__":

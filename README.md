@@ -119,6 +119,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
 | [Benchmarks](docs/benchmarks.md) | Throughput, latency, memory and binary size against a local server |
+| [SDK comparison](docs/sdk-comparison.md) | Cold start, speed, memory and size next to the Go and Java SDKs |
 | [Examples](example/README.md) | Example index and app generator |
 | [Changelog](CHANGELOG.md) | Changes and compatibility policy |
 
