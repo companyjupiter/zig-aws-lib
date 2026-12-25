@@ -47,8 +47,10 @@ extra_css:
 nav:
   - Home: index.md
   - Guide:
+      - Install and upgrade: upgrading.md
       - Client: client.md
       - Credentials: credentials.md
+      - Memory and errors: memory-and-errors.md
       - S3: s3.md
       - Request signing: signing.md
       - Benchmarks: benchmarks.md
@@ -75,7 +77,12 @@ plugins:
           nav_translations:
             Home: 홈
             Guide: 가이드
+            Install and upgrade: 설치와 업그레이드
             Client: 클라이언트
+            Memory and errors: 메모리와 오류
+            Client and shared types: 클라이언트와 공통 타입
+            Pages and waiting: 페이지 처리와 상태 대기
+            Typed requests: 타입 지정 요청
             Credentials: 자격 증명
             Request signing: 요청 서명
             Benchmarks: 벤치마크

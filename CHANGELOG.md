@@ -1,5 +1,13 @@
 # Changes / 변경 이력
 
+## 0.5.0-dev (unreleased / 미출시)
+
+- Added an [installing and upgrading guide](docs/upgrading.md) and [tables of memory ownership and error recovery](docs/memory-and-errors.md). The site's API reference now includes the client, credentials, pagination, waiting, typed requests and signing.
+- Every change is now checked against the public API of the last release. A change that can break code has to be explained in the upgrade guide.
+
+- [설치와 업그레이드 안내](docs/upgrading.ko.md)와 [메모리 소유권과 오류 복구 표](docs/memory-and-errors.ko.md)를 추가했습니다. 사이트의 API 목록에 클라이언트, 자격 증명, 페이지 처리, 상태 대기, 타입 지정 요청, 서명도 나옵니다.
+- 모든 변경을 마지막 릴리스의 공개 API와 비교합니다. 기존 코드를 깨뜨릴 수 있는 변경은 업그레이드 안내에서 설명해야 합니다.
+
 ## 0.4.0
 
 Adds waiting for AWS resources and typed DynamoDB tables, and makes small requests faster.
@@ -78,6 +86,7 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
+| 0.5.0-dev | 0.17.1 | 0.17.1 | In development / 개발 중 |
 | 0.4.0 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 

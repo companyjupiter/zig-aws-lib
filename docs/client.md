@@ -10,6 +10,7 @@ English · [한국어](client.ko.md)
 - [Timeouts](#timeouts)
 - [Errors](#errors)
 - [Pagination](#pagination)
+- [Waiting for a state](#waiting-for-a-state)
 - [Bedrock streams](#bedrock-streams)
 - [Typed requests](#typed-requests)
 - [Low-level requests](#low-level-requests)
@@ -22,6 +23,8 @@ English · [한국어](client.ko.md)
 - The client borrows its region, credentials and provider. Keep them alive and unchanged until `deinit`.
 - Responses are allocated with the allocator you pass to each call. An arena per request or per page is the simplest choice. Copy anything you want to keep before resetting it.
 - Each request runs in its own task, so that it can be stopped at its time limit. The `std.Io` you pass must support concurrency. In a `-fsingle-threaded` build requests fail with `error.ConcurrencyUnavailable`.
+
+[Memory and errors](memory-and-errors.md#memory) lists the owner of every kind of value.
 
 Keep secrets and response bodies in short-lived memory, and keep plaintext and presigned URLs out of logs.
 
@@ -131,6 +134,8 @@ _ = aws.sts.getCallerIdentity(&client, a) catch |err| {
 The client owns these details. They stay valid until its next request or `deinit`. `retryable` tells you whether the response was a throttling or server error.
 
 `client.last_error` is an older string form that substitutes a generic code when AWS sends an unknown one. Prefer `last_aws_error.code`, which keeps the code AWS sent.
+
+[Memory and errors](memory-and-errors.md#errors) lists the other errors and how to recover from them.
 
 Example: [sts/error_details.zig](../example/sts/error_details.zig)
 

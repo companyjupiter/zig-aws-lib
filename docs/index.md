@@ -61,7 +61,7 @@ Add the package:
 zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID.
+Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID. To move to a newer version, see [upgrading](upgrading.md#upgrading).
 
 Import the module in `build.zig`:
 

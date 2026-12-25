@@ -53,7 +53,9 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build ranges` | Parallel range downloads, replaced objects, retries, cleanup and memory use |
 | `zig build waiters` | Waiting for tables and instances: states, time limits and cancellation |
 | `zig build typed-api` | Typed requests and tables, their compile errors, and that typed calls send the same requests as the service modules |
-| `zig build docs` | That every Zig block in the docs compiles, matches in both languages, and that the list of untyped calls is complete |
+| `zig build docs` | That every Zig block in the docs compiles, matches in both languages, and that the list of untyped calls is complete. Also links, the version in install commands and the names of errors |
+| `zig build api` | That no public function, type or field was removed or changed since the last release |
+| `zig build quickstart` | That the installation steps and the quick start of the README work in an empty project |
 | `zig build benchmark-check` | That the [benchmark](docs/benchmarks.md) gets correct answers and that its tables match the saved results. `zig build benchmark` measures again, and [compare.py](tests/benchmark/compare.py) repeats the [SDK comparison](docs/sdk-comparison.md) |
 
 None of these contact AWS.
@@ -63,6 +65,10 @@ None of these contact AWS.
 A block without a `main` function is compiled as the body of one. It can use names such as `client`, `a` and `io` without declaring them. To allow another name, add it to `NAMES` in [docs.py](tests/integration/docs.py). The English and Korean pages must show the same code, but comments can differ.
 
 A new public function that takes `anytype` also needs a row under [Calls without fixed types](docs/client.md#calls-without-fixed-types) in both languages.
+
+### Compatibility
+
+`zig build api` compares the public API with the list of the last release in [tests/api](tests/api). Additions are fine: new functions, enum values, and fields with a default value. If a change has to break code, name each function, type or field that the check reports, in backticks, under the next version in [docs/upgrading.md](docs/upgrading.md) in both languages, and say what to do.
 
 ### Mutation entries
 
@@ -107,7 +113,8 @@ The emulator does not cover everything:
 Documentation is kept in English and Korean (`*.ko.md`). Update both when behavior changes:
 
 - [docs](docs) for how the library behaves. These pages are also published as [the documentation site](https://companyjupiter.github.io/zig-aws-lib/) when they reach `main`
-- [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations. The site generates its API reference from `src/services` and `example`, so only a new service needs an entry, in `CATALOG` in [.github/mkdocs_hook.py](.github/mkdocs_hook.py)
+- [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations. The site generates its API reference from `src` and `example`, so only a new service needs an entry, in `CATALOG`, and a new export of `src/core` one in `SHARED`, both in [.github/mkdocs_hook.py](.github/mkdocs_hook.py)
+- [docs/memory-and-errors.md](docs/memory-and-errors.md) for a new kind of result, a new error or a new value to release
 - the README only when installation, the quick start or the limitations change
 - the [changelog](CHANGELOG.md) for anything users will notice
 
@@ -129,7 +136,7 @@ This packages the HEAD commit, without uncommitted edits, and installs it into a
 
 To publish a version:
 
-1. Set `.version` in `build.zig.zon`, update `CHANGELOG.md` and the version in the install commands, and merge once CI passes.
+1. Set `.version` in `build.zig.zon`, update `CHANGELOG.md`, `docs/upgrading.md` and the version in the install commands. Run `python3 tests/integration/api.py zig --save` to store the public API of this version. Merge once CI passes.
 2. Run `zig build release-check` on the merged commit.
 3. Tag that commit `vVERSION` and create a GitHub release from the tag.
 4. Install the tag in an empty project and compare the package hash with the one from step 2.

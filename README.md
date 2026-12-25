@@ -28,7 +28,7 @@ Add the package:
 zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID.
+Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID. To move to a newer version, see [upgrading](docs/upgrading.md#upgrading).
 
 Then import the `aws` module in your `build.zig`:
 
@@ -113,8 +113,10 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 
 | Page | Contents |
 | --- | --- |
+| [Install and upgrade](docs/upgrading.md) | Pinning a version, upgrading, going back, and what changed for your code in each version |
 | [Client](docs/client.md) | Memory ownership, parallel requests, retries, timeouts, errors, pagination, waiting, typed requests and tables |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
+| [Memory and errors](docs/memory-and-errors.md) | Who owns each value and when to free it, and how to recover from each error |
 | [S3](docs/s3.md) | Uploads, multipart uploads, streaming, verified and parallel downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
