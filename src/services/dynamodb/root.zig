@@ -4,9 +4,11 @@ const std = @import("std");
 const api = @import("../../core/client.zig");
 const json = @import("../../protocol/json.zig");
 const Pages = @import("../../core/pages.zig").Pages;
+const wait = @import("../../core/wait.zig");
 const Allocator = std.mem.Allocator;
 const types = @import("types.zig");
 pub const mapper = @import("mapper.zig");
+pub const TypedTable = @import("table.zig").TypedTable;
 pub const Tables = types.Tables;
 pub const Options = types.Options;
 pub const Get = types.Get;
@@ -27,7 +29,7 @@ fn validateCreate(input: CreateOptions) !void {
     }
 }
 
-/// Creates an on-demand table. Wait for ACTIVE before accessing items.
+/// Creates an on-demand table. Use waitForTable before accessing items.
 pub fn createTable(c: *api.Client, a: Allocator, input: CreateOptions) !Table {
     try validateCreate(input);
     var attrs: [2]types.Attribute = undefined;
@@ -97,6 +99,31 @@ pub fn describeTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
 pub fn deleteTable(c: *api.Client, a: Allocator, name: []const u8) !Table {
     const result = try c.json(a, .DeleteTable, .{ .TableName = name }, struct { TableDescription: Table });
     return result.TableDescription;
+}
+
+pub const TableTarget = enum { active, deleted };
+/// Waits until the table can be used or is gone. Waiting for `.active` returns `error.WaitFailed`
+/// if the table is being deleted or archived, or cannot use its encryption key.
+pub fn waitForTable(c: *api.Client, name: []const u8, target: TableTarget, options: wait.Options) !void {
+    const Poll = struct { name: []const u8, target: TableTarget };
+    return wait.until(c, options, Poll{ .name = name, .target = target }, struct {
+        fn check(poll: Poll, client: *api.Client, a: Allocator) !wait.Status {
+            const table = describeTable(client, a, poll.name) catch |err| {
+                if (err != error.Aws or !std.mem.eql(u8, client.last_error, "ResourceNotFoundException")) return err;
+                return tableStatus(poll.target, null);
+            };
+            return tableStatus(poll.target, table.TableStatus);
+        }
+    }.check);
+}
+/// A new table can be missing at first, and a deleted one can still be reported.
+fn tableStatus(target: TableTarget, status: ?[]const u8) wait.Status {
+    const text = status orelse return if (target == .deleted) .ready else .waiting;
+    if (target == .deleted) return .waiting;
+    if (std.mem.eql(u8, text, "ACTIVE")) return .ready;
+    for ([_][]const u8{ "DELETING", "ARCHIVING", "ARCHIVED", "INACCESSIBLE_ENCRYPTION_CREDENTIALS" }) |failed|
+        if (std.mem.eql(u8, text, failed)) return .failed;
+    return .waiting;
 }
 
 pub fn listTables(c: *api.Client, a: Allocator, options: Options) !Tables {
@@ -171,6 +198,7 @@ pub fn scanPages(c: *api.Client, gpa: Allocator, request: anytype) Pages(Keyed(s
 
 test "DynamoDB request validation never queries the network without an identity" {
     _ = mapper;
+    _ = TypedTable;
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -196,6 +224,14 @@ test "DynamoDB sort and partition keys must differ" {
     try std.testing.expectError(error.DuplicateKey, validateCreate(input));
     input.sort_key = .{ .name = "" };
     try std.testing.expectError(error.InvalidKeyName, validateCreate(input));
+}
+
+test "DynamoDB waits tell table states apart" {
+    for ([_]struct { TableTarget, ?[]const u8, wait.Status }{
+        .{ .active, "ACTIVE", .ready },    .{ .active, "CREATING", .waiting },  .{ .active, "UPDATING", .waiting },
+        .{ .active, null, .waiting },      .{ .active, "DELETING", .failed },   .{ .active, "ARCHIVED", .failed },
+        .{ .deleted, "ACTIVE", .waiting }, .{ .deleted, "DELETING", .waiting }, .{ .deleted, null, .ready },
+    }) |case| try std.testing.expectEqual(case[2], tableStatus(case[0], case[1]));
 }
 
 test "DynamoDB TTL attribute length accepts one to 255 characters" {

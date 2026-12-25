@@ -1,6 +1,9 @@
 const std = @import("std");
 const aws = @import("aws");
 
+const Item = struct { pk: []const u8, demoOwner: []const u8, demoStage: enum { new, done } };
+const Items = aws.dynamodb.TypedTable(Item, .{ .partition_key = "pk" });
+
 pub fn run(client: *aws.Client, a: std.mem.Allocator) !void {
     return runArgs(client, a, &.{ "Example", "demo-42" });
 }
@@ -9,25 +12,20 @@ pub const usage = " TABLE KEY";
 pub const arg_count = 2;
 pub fn runArgs(client: *aws.Client, a: std.mem.Allocator, args: []const []const u8) !void {
     if (args.len != arg_count or args[1].len == 0) return error.InvalidArguments;
-    const db = aws.dynamodb;
-    const table = args[0];
-    const key = .{ .pk = .{ .S = args[1] } };
+    const items: Items = .{ .client = client, .name = args[0] };
+    const key: Items.Key = .{ .pk = args[1] };
     var nonce: [16]u8 = undefined;
     client.http.io.random(&nonce);
     const hex = std.fmt.bytesToHex(nonce, .lower);
     const owner: []const u8 = &hex;
-    _ = db.putItem(client, a, .{ .TableName = table, .Item = .{ .pk = key.pk, .demoOwner = .{ .S = owner }, .demoStage = .{ .S = "new" } }, .ConditionExpression = "attribute_not_exists(pk)" }) catch |err| {
-        if (err == error.Aws and std.mem.eql(u8, client.last_error, "ConditionalCheckFailedException")) return error.KeyAlreadyExists;
-        return err;
-    };
-    const read = .{ .TableName = table, .Key = key, .ConsistentRead = true };
-    const created = (try db.getItem(client, a, read)).Item orelse return error.ItemMissing;
-    if (!std.mem.eql(u8, try db.stringAttribute(created, "demoStage") orelse "", "new")) return error.UnexpectedStage;
-    const condition = "demoOwner = :owner AND demoStage = :stage";
-    const updated = try db.updateItem(client, a, .{ .TableName = table, .Key = key, .ConditionExpression = condition, .UpdateExpression = "SET demoStage = :next", .ExpressionAttributeValues = .{ .@":owner" = .{ .S = owner }, .@":stage" = .{ .S = "new" }, .@":next" = .{ .S = "done" } }, .ReturnValues = "ALL_NEW" });
-    const result = updated.Attributes orelse return error.ItemMissing;
-    if (!std.mem.eql(u8, try db.stringAttribute(result, "demoStage") orelse "", "done")) return error.UnexpectedStage;
-    _ = try db.deleteItem(client, a, .{ .TableName = table, .Key = key, .ConditionExpression = condition, .ExpressionAttributeValues = .{ .@":owner" = .{ .S = owner }, .@":stage" = .{ .S = "done" } } });
-    if ((try db.getItem(client, a, read)).Item != null) return error.ItemStillPresent;
+    items.create(a, .{ .pk = key.pk, .demoOwner = owner, .demoStage = .new }) catch |err|
+        return if (err == error.ConditionFailed) error.KeyAlreadyExists else err;
+    const created = try items.get(a, key, .{ .consistent = true }) orelse return error.ItemMissing;
+    if (created.demoStage != .new) return error.UnexpectedStage;
+    try items.update(a, key, .{ .demoStage = .done }, .{ .demoOwner = owner, .demoStage = .new });
+    const updated = try items.get(a, key, .{ .consistent = true }) orelse return error.ItemMissing;
+    if (updated.demoStage != .done) return error.UnexpectedStage;
+    try items.delete(a, key, .{ .demoOwner = owner, .demoStage = .done });
+    if (try items.get(a, key, .{ .consistent = true }) != null) return error.ItemStillPresent;
     std.debug.print("Verified create, read, update and delete\n", .{});
 }

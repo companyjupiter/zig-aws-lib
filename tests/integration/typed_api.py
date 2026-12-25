@@ -1,4 +1,5 @@
 """Verify typed DynamoDB/SQS JSON, compile errors and an action mutation."""
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
@@ -10,12 +11,27 @@ import threading
 
 HERE = Path(__file__).resolve().parent
 KEY = {"pk": {"S": "demo"}}
+ORDER = {"customer": {"S": "c1"}, "number": {"N": "7"}}
+CONFLICT = {"__type": "com.amazonaws.dynamodb.v20120810#ConditionalCheckFailedException"}
+EXISTS = lambda function: {"ConditionExpression": f"{function}(#key)", "ExpressionAttributeNames": {"#key": "customer"}}
 CASES = [
     ("DynamoDB_20120810.GetItem", {"TableName": "Example", "Key": KEY, "ConsistentRead": True, "ReturnConsumedCapacity": "TOTAL"}, {"Item": KEY}),
     ("DynamoDB_20120810.PutItem", {"TableName": "Example", "Item": {**KEY, "n": {"N": "1.20"}}, "ReturnValues": "ALL_OLD"}, {}),
     ("DynamoDB_20120810.UpdateItem", {"TableName": "Example", "Key": KEY, "UpdateExpression": "SET n = :n", "ExpressionAttributeValues": {":n": {"N": "2"}}, "ReturnValues": "ALL_NEW"}, {"Attributes": {"n": {"N": "2"}}}),
     ("DynamoDB_20120810.DeleteItem", {"TableName": "Example", "Key": KEY, "ReturnValues": "ALL_OLD"}, {}),
     ("DynamoDB_20120810.GetItem", {"TableName": "Example", "Key": KEY}, {"Item": KEY}),
+    ("DynamoDB_20120810.PutItem", {"TableName": "Orders", "Item": {"customer": {"S": "c1"}, "number": {"N": "7"}, "stage": {"S": "new"}, "note": {"NULL": True}}, **EXISTS("attribute_not_exists")}, {}),
+    ("DynamoDB_20120810.PutItem", {"TableName": "Orders", "Item": {"customer": {"S": "c1"}, "number": {"N": "7"}, "stage": {"S": "done"}, "note": {"NULL": True}}, **EXISTS("attribute_not_exists")}, CONFLICT),
+    ("DynamoDB_20120810.GetItem", {"TableName": "Orders", "Key": ORDER, "ConsistentRead": True}, {"Item": {**ORDER, "stage": {"S": "new"}, "other": {"BOOL": True}}}),
+    ("DynamoDB_20120810.GetItem", {"TableName": "Orders", "Key": ORDER, "ConsistentRead": False}, {}),
+    ("DynamoDB_20120810.UpdateItem", {"TableName": "Orders", "Key": ORDER, "UpdateExpression": "SET #1 = :1, #2 = :2", "ConditionExpression": "attribute_exists(#key) AND (attribute_not_exists(#0) OR #0 = :0)",
+        "ExpressionAttributeNames": {"#key": "customer", "#0": "stage", "#1": "stage", "#2": "note"}, "ExpressionAttributeValues": {":0": {"S": "new"}, ":1": {"S": "done"}, ":2": {"S": "paid"}}}, {}),
+    ("DynamoDB_20120810.UpdateItem", {"TableName": "Orders", "Key": ORDER, "UpdateExpression": "SET #0 = :0", "ConditionExpression": "attribute_exists(#key)",
+        "ExpressionAttributeNames": {"#key": "customer", "#0": "note"}, "ExpressionAttributeValues": {":0": {"NULL": True}}}, CONFLICT),
+    ("DynamoDB_20120810.DeleteItem", {"TableName": "Orders", "Key": ORDER, **EXISTS("attribute_exists")}, {}),
+    ("DynamoDB_20120810.DeleteItem", {"TableName": "Orders", "Key": ORDER, "ConditionExpression": "attribute_exists(#key) AND #0 = :0",
+        "ExpressionAttributeNames": {"#key": "customer", "#0": "stage"}, "ExpressionAttributeValues": {":0": {"S": "done"}}}, CONFLICT),
+    ("DynamoDB_20120810.DeleteItem", {"TableName": "Orders", "Key": ORDER, **EXISTS("attribute_exists")}, {"__type": "AccessDeniedException"}),
     ("AmazonSQS.SendMessage", {"QueueUrl": "jobs", "MessageBody": "hello", "DelaySeconds": 0}, {"MessageId": "m1", "MD5OfMessageBody": "fixture"}),
     ("AmazonSQS.ReceiveMessage", {"QueueUrl": "jobs", "MaxNumberOfMessages": 1}, {"Messages": [{"MessageId": "m1", "ReceiptHandle": "r1", "Body": "hello", "MD5OfBody": "fixture"}]}),
     ("AmazonSQS.DeleteMessage", {"QueueUrl": "jobs", "ReceiptHandle": "r1"}, {}),
@@ -31,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
         self.server.calls.append((target, body))
         valid = index < len(CASES) and (target, body) == CASES[index][:2]
         payload = json.dumps(CASES[index][2] if valid else {}).encode()
-        self.send_response(200 if valid else 400)
+        self.send_response(200 if valid and "__type" not in CASES[index][2] else 400)
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
@@ -44,12 +60,32 @@ def compile_fail(base):
         ('const x: aws.typed.Request(.dynamo_put) = .{ .TableName = "x", .Item = .{}, .ReturnValues = .UPDATED_NEW }; _ = x;', 'UPDATED_NEW'),
         ('const x: aws.typed.Response(.dynamo_get) = .{ .Attirbutes = null }; _ = x;', 'Attirbutes'),
     ]
-    for index, (body, expected) in enumerate(cases):
+    table = 'const T = struct { pk: []const u8, sk: u32, on: bool, note: ?[]const u8 = null }; const t: aws.dynamodb.TypedTable(T, .{ %s }) = undefined; const a: @import("std").mem.Allocator = undefined; %s'
+    use = '_ = t.get(a, .{ .pk = "x", .sk = 1 }, .{}) catch {};'
+    good = '.partition_key = "pk", .sort_key = "sk"'
+    cases += [(table % case[:2], case[2]) for case in (
+        ('.partition_key = "id"', use, 'No key field id'),
+        ('.partition_key = "on"', use, 'The key field on must be'),
+        ('.partition_key = "note"', use, 'The key field note must be'),
+        ('.partition_key = "pk", .sort_key = "pk"', use, 'The sort key must differ'),
+        (good, '_ = t.get(a, .{ .pk = "x" }, .{}) catch {};', 'missing struct field: sk'),
+        (good, '_ = t.get(a, .{ .pk = "x", .sk = "1" }, .{}) catch {};', "expected type 'u32'"),
+        (good, 't.update(a, .{ .pk = "x", .sk = 1 }, .{ .sk = 2 }, .{}) catch {};', 'The key field sk cannot be changed'),
+        (good, 't.update(a, .{ .pk = "x", .sk = 1 }, .{}, .{}) catch {};', 'An update needs at least one change'),
+        (good, 't.update(a, .{ .pk = "x", .sk = 1 }, .{ .onn = true }, .{}) catch {};', 'No field onn'),
+        (good, 't.update(a, .{ .pk = "x", .sk = 1 }, .{ .on = 1 }, .{}) catch {};', "expected type 'bool'"),
+        (good, 't.delete(a, .{ .pk = "x", .sk = 1 }, .{ .pk = "y" }) catch {};', 'already part of the condition'),
+    )]
+    def fails(job):
+        index, (body, expected) = job
         source = base / f"bad-{index}.zig"
         source.write_text('const aws = @import("aws"); export fn entry() void { ' + body + ' }')
         result = subprocess.run([sys.argv[1], "build-obj", "-fno-emit-bin", "--dep", "aws", f"-Mroot={source}", "--dep", "transport", "-Maws=src/root.zig", "-Mtransport=options.zig"], cwd=base, text=True, capture_output=True, timeout=120)
         if result.returncode == 0 or expected not in result.stderr:
-            sys.exit(f"Expected compile failure containing {expected}\n{result.stderr}")
+            return f"Expected compile failure containing {expected}\n{result.stderr}"
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        if errors := list(filter(None, pool.map(fails, enumerate(cases)))):
+            sys.exit("\n".join(errors))
 
 
 def check(mutate):

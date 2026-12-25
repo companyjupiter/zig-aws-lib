@@ -66,6 +66,7 @@ pub const dynamodbstreams = @import("services/dynamodbstreams/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const typed = @import("core/typed.zig");
 pub const Pages = @import("core/pages.zig").Pages;
+pub const wait = @import("core/wait.zig");
 pub const elasticache = @import("services/elasticache/root.zig");
 pub const cloudformation = @import("services/cloudformation/root.zig");
 pub const elasticbeanstalk = @import("services/elasticbeanstalk/root.zig");
@@ -121,6 +122,7 @@ test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = typed;
     _ = @import("core/pages.zig");
+    _ = wait;
     _ = @import("protocol/eventstream.zig");
     _ = @import("services/s3/parallel.zig");
     _ = bcmdataexports;

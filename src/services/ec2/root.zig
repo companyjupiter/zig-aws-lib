@@ -2,6 +2,7 @@
 const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
 const q = @import("../../protocol/query.zig");
+const wait = @import("../../core/wait.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
@@ -26,6 +27,44 @@ pub fn describeInstances(c: *Client, a: Allocator, options: Options) !Page {
     const page = try parse(a, root);
     if (page.next_token) |next| if (std.mem.eql(u8, next, options.next_token orelse "")) return error.InvalidNextToken;
     return page;
+}
+
+pub const InstanceTarget = enum { running, stopped, terminated };
+/// Waits until every instance reaches the state. `ids` holds 1 to 1000 instance IDs. Returns
+/// `error.WaitFailed` if an instance moves to a state that AWS treats as a failure for the target,
+/// such as `terminated` while waiting for `.running`.
+pub fn waitForInstances(c: *Client, ids: []const S, target: InstanceTarget, options: wait.Options) !void {
+    // Without IDs, AWS would describe every instance.
+    if (ids.len == 0 or ids.len > 1000) return error.InvalidInstanceIds;
+    const Poll = struct { ids: []const S, target: InstanceTarget };
+    return wait.until(c, options, Poll{ .ids = ids, .target = target }, struct {
+        fn check(poll: Poll, client: *Client, a: Allocator) !wait.Status {
+            const fields = try a.alloc(q.Field, poll.ids.len);
+            for (fields, poll.ids, 1..) |*field, id, n| field.* = .{ try std.fmt.allocPrint(a, "InstanceId.{d}", .{n}), id };
+            const root = q.send(client, a, .DescribeInstances, fields) catch |err| {
+                // A new instance can be unknown at first.
+                const unknown = err == error.Aws and std.mem.eql(u8, client.last_aws_error.?.code, "InvalidInstanceID.NotFound");
+                return if (unknown and poll.target == .running) .waiting else err;
+            };
+            return instancesStatus(poll.ids, poll.target, (try parse(a, root)).instances);
+        }
+    }.check);
+}
+fn instancesStatus(ids: []const S, target: InstanceTarget, instances: []const Instance) wait.Status {
+    const failures: []const S = switch (target) {
+        .running => &.{ "shutting-down", "terminated", "stopping" },
+        .stopped => &.{ "pending", "shutting-down", "terminated" },
+        .terminated => &.{ "pending", "stopping" },
+    };
+    var status: wait.Status = .ready;
+    for (ids) |id| {
+        const state = for (instances) |instance| {
+            if (std.mem.eql(u8, instance.id, id)) break instance.state;
+        } else "";
+        for (failures) |failed| if (std.mem.eql(u8, state, failed)) return .failed;
+        if (!std.mem.eql(u8, state, @tagName(target))) status = .waiting;
+    }
+    return status;
 }
 
 pub const Region = struct { name: S, endpoint: S, opt_in_status: ?S };
@@ -202,6 +241,25 @@ test "EC2 reads only complete reservations and direct instance fields" {
     try std.testing.expectEqual(@as(usize, 0), empty.instances.len);
     const nested = try q.root(a, "<r><reservationSet><item><instancesSet><item><groupSet><instanceId>bad</instanceId></groupSet></item></instancesSet></item></reservationSet></r>", "r");
     try std.testing.expectError(error.MissingField, parse(a, nested));
+}
+
+test "EC2 waits need every instance" {
+    var instances: [2]Instance = @splat(.{ .id = "i-1", .state = "running", .instance_type = null, .name = null, .owner = null, .private_ip = null, .public_ip = null });
+    instances[1].id = "i-2";
+    const ids = &[_]S{ "i-1", "i-2" };
+    try std.testing.expectEqual(.ready, instancesStatus(ids, .running, &instances));
+    try std.testing.expectEqual(.waiting, instancesStatus(ids, .running, instances[0..1]));
+    try std.testing.expectEqual(.waiting, instancesStatus(ids, .stopped, &instances));
+    instances[1].state = "pending";
+    try std.testing.expectEqual(.waiting, instancesStatus(ids, .running, &instances));
+    instances[1].state = "terminated";
+    // A failure counts even when an earlier instance is still waiting.
+    instances[0].state = "pending";
+    try std.testing.expectEqual(.failed, instancesStatus(ids, .running, &instances));
+    try std.testing.expectEqual(.ready, instancesStatus(ids[1..], .terminated, &instances));
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    try std.testing.expectError(error.InvalidInstanceIds, waitForInstances(&client, &.{}, .running, .{}));
 }
 
 test "EC2 subnet availability uses the available IP count" {

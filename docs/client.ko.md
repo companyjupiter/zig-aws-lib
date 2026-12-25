@@ -225,6 +225,47 @@ if (tables.LastEvaluatedTableName) |name| {
 
 예제: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
+## 상태 대기
+
+테이블 생성처럼 AWS가 작업을 끝내기 전에 응답하는 호출이 있습니다. 다음 함수는 원하는 상태가 될 때까지 조회를 반복합니다.
+
+```zig
+try aws.dynamodb.waitForTable(&client, "Orders", .active, .{});
+try aws.ec2.waitForInstances(&client, &.{"i-0123456789abcdef0"}, .running, .{ .max_wait_ms = 120_000 });
+```
+
+`waitForTable`은 `.active`나 `.deleted`를 기다립니다. `waitForInstances`는 모든 인스턴스가 `.running`, `.stopped`, `.terminated` 중 지정한 상태가 될 때까지 기다립니다.
+
+| 옵션 | 기본값 | 의미 |
+| --- | --- | --- |
+| `min_delay_ms` | 2초 | 첫 간격이자 가장 짧은 간격 |
+| `max_delay_ms` | 30초 | 가장 긴 간격. 간격은 무작위로 정하며 상한은 조회할 때마다 두 배로 늘어납니다 |
+| `max_wait_ms` | 5분 | 진행 중인 요청을 포함한 전체 대기 시간. 요청마다 남은 시간을 모두 쓸 수 있으므로 직접 만든 확인 함수는 요청을 하나만 보내세요 |
+
+| 오류 | 원인 |
+| --- | --- |
+| `error.WaitTimeout` | 제한 시간이 지났습니다. 더 조회할 시간이 없으면 최대 `min_delay_ms`만큼 일찍 반환합니다 |
+| `error.WaitFailed` | 목표에 도달할 수 없는 상태가 됐습니다. 예를 들어 `.running`을 기다리는 중에 `terminated`가 된 경우입니다 |
+| `error.Canceled` | 작업이 취소됐습니다. 요청을 더 보내지 않습니다 |
+| `error.Aws` 등 | 조회가 [재시도](#재시도) 후에도 실패했습니다 |
+
+다른 상태를 기다리려면 확인 함수를 만들어 `aws.wait.until`에 전달하세요. 함수의 반환 타입은 `!aws.wait.Status`이며 `.waiting`, `.ready`, `.failed` 중 하나를 반환합니다.
+
+```zig
+fn backupStatus(arn: []const u8, c: *aws.Client, arena: std.mem.Allocator) !aws.wait.Status {
+    const backup = try aws.dynamodb.describeBackup(c, arena, arn);
+    return if (std.mem.eql(u8, backup.BackupStatus, "AVAILABLE")) .ready else .waiting;
+}
+```
+
+```zig
+try aws.wait.until(&client, .{}, backup_arn, backupStatus);
+```
+
+아레나는 조회할 때마다 해제하므로 이전 조회의 메모리가 남지 않습니다. 대기가 끝날 때까지 클라이언트를 계속 사용하므로 그동안 다른 요청은 `client.share()`로 보내세요.
+
+예제: [client/wait.zig](../example/client/wait.zig), [dynamodb/wait_for_table.zig](../example/dynamodb/wait_for_table.zig), [ec2/wait_for_instances.zig](../example/ec2/wait_for_instances.zig)
+
 ## Bedrock 스트림
 
 `bedrock.converseStream`과 `bedrock.invokeModelWithResponseStream`은 모델이 응답을 만드는 동안 받은 내용을 바로 돌려줍니다. `next`는 이벤트 하나를 기다립니다.
@@ -317,6 +358,48 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 아레나를 사용하고 결과를 쓰는 동안 유지하세요. 복사하거나 디코딩한 값은 물론 실패했을 때 남은 중간 데이터도 아레나가 소유합니다.
 
 예제: [dynamodb/map_struct.zig](../example/dynamodb/map_struct.zig)
+
+### 타입 기반 DynamoDB 테이블
+
+`aws.dynamodb.TypedTable`은 한 테이블의 항목을 구조체로 읽고 씁니다. 키가 되는 필드의 이름을 지정하세요.
+
+```zig
+const Order = struct {
+    customer: []const u8,
+    number: u32,
+    stage: enum { new, paid } = .new,
+    note: ?[]const u8 = null,
+};
+const Orders = aws.dynamodb.TypedTable(Order, .{ .partition_key = "customer", .sort_key = "number" });
+
+const orders: Orders = .{ .client = &client, .name = "Orders" };
+const key: Orders.Key = .{ .customer = "c-1", .number = 7 };
+
+try orders.create(a, .{ .customer = "c-1", .number = 7 });
+try orders.update(a, key, .{ .stage = .paid }, .{ .stage = .new });
+if (try orders.get(a, key, .{ .consistent = true })) |order| std.debug.print("{t}\n", .{order.stage});
+try orders.delete(a, key, .{});
+```
+
+| 호출 | 동작 | `error.ConditionFailed` |
+| --- | --- | --- |
+| `get` | 항목이나 `null`을 반환 | 발생하지 않음 |
+| `create` | 새 항목을 추가 | 같은 키가 이미 있음 |
+| `update` | 지정한 필드만 바꾸고 나머지는 유지 | 항목이 없거나 예상한 값과 다름 |
+| `delete` | 항목을 삭제 | 항목이 없거나 예상한 값과 다름 |
+
+`update`와 `delete`의 마지막 인자에는 항목에 있어야 할 값을 적습니다. 항목이 있는지만 확인하려면 `.{}`를 전달하세요. 없는 속성은 `get`이 돌려주는 값, 즉 필드의 기본값이나 `null`로 봅니다.
+
+- 필드 이름이나 타입이 틀리거나, 키 필드가 빠지거나, 키 필드를 바꾸려 하면 컴파일 오류가 납니다. 키에는 문자열, 정수, enum, `mapper.Number`, `mapper.Binary`를 쓸 수 있습니다.
+- 값은 [위에서 설명한 방식](#구조체를-dynamodb-항목으로-변환하기)으로 변환합니다. 단, `get`은 구조체에 없는 속성을 무시합니다.
+- 중첩 구조체와 리스트는 통째로 쓰고 비교합니다. 저장된 값에 구조체에 없는 속성이 있으면, 그 필드를 바꿀 때 해당 속성이 사라지고 예상 값으로 지정하면 `error.ConditionFailed`를 반환합니다.
+- `update`와 `delete`에 구조체 값을 넘길 때는 `mapper.Number{ .text = "1.5" }`처럼 타입 이름을 적으세요.
+- 쓰기는 한 번만 보냅니다. 응답을 받지 못했다면 다시 시도하기 전에 항목을 조회하세요.
+- 요청과 결과는 호출마다 전달한 아레나가 소유합니다. 클라이언트와 테이블 이름은 참조만 합니다.
+
+Query와 Scan, 그 밖의 표현식에는 `aws.dynamodb.query`, `scan`, `updateItem`을 사용하세요.
+
+예제: [dynamodb/crud.zig](../example/dynamodb/crud.zig)
 
 ## 저수준 요청
 

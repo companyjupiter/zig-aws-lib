@@ -207,12 +207,9 @@ fn pagination(client: *aws.Client, gpa: std.mem.Allocator) !void {
     defer arena.deinit();
     const a = arena.allocator();
     const table = "zig-pages";
-    var info = try aws.dynamodb.createTable(client, a, .{ .name = table, .partition_key = .{ .name = "pk" }, .sort_key = .{ .name = "sk", .kind = .N } });
-    for (0..60) |_| {
-        if (eq(u8, info.TableStatus, "ACTIVE")) break;
-        try client.http.io.sleep(.fromMilliseconds(250), .awake);
-        info = try aws.dynamodb.describeTable(client, a, table);
-    } else return error.TableTimeout;
+    _ = try aws.dynamodb.createTable(client, a, .{ .name = table, .partition_key = .{ .name = "pk" }, .sort_key = .{ .name = "sk", .kind = .N } });
+    const wait: aws.wait.Options = .{ .min_delay_ms = 100, .max_wait_ms = 15_000 };
+    try aws.dynamodb.waitForTable(client, table, .active, wait);
     const numbers = [_]S{ "1", "2", "3", "4", "5" };
     for (numbers, 0..) |n, i| {
         // The filter below leaves the second page, items 3 and 4, empty.
@@ -250,6 +247,7 @@ fn pagination(client: *aws.Client, gpa: std.mem.Allocator) !void {
     }
     std.debug.print("PASS DynamoDB query and scan page iteration\n", .{});
     _ = try aws.dynamodb.deleteTable(client, a, table);
+    try aws.dynamodb.waitForTable(client, table, .deleted, wait);
     {
         const names = [_]S{ "/zig-pages/a", "/zig-pages/b", "/zig-pages/c" };
         for (names) |name| _ = try aws.ssm.putParameter(client, a, .{ .Name = name, .Value = "x", .Type = .String });
@@ -1441,7 +1439,19 @@ pub fn main(init: std.process.Init) !void {
                 if (db_app.runArgs(&client, a, db_args)) |_| return error.ExpectedConflict else |err| if (err != error.KeyAlreadyExists) return err;
                 const preserved = (try aws.dynamodb.getItem(&client, a, .{ .TableName = db_args[0], .Key = db_key, .ConsistentRead = true })).Item orelse return error.ItemMissing;
                 if (!eq(u8, try aws.dynamodb.stringAttribute(preserved, "demoStage") orelse "", "existing")) return error.ItemChanged;
-                _ = try aws.dynamodb.deleteItem(&client, a, .{ .TableName = db_args[0], .Key = db_key });
+                // An attribute that is missing and one that holds null both match null.
+                const Stage = struct { pk: S, demoStage: S, note: ?S = null, level: u32 = 1 };
+                const stages: aws.dynamodb.TypedTable(Stage, .{ .partition_key = "pk" }) = .{ .client = &client, .name = db_args[0] };
+                const stage: @TypeOf(stages).Key = .{ .pk = db_args[1] };
+                try stages.update(a, stage, .{ .note = null }, .{ .note = null, .level = 1 });
+                try stages.update(a, stage, .{ .note = "seen" }, .{ .note = null });
+                if (stages.update(a, stage, .{ .demoStage = "lost" }, .{ .note = null })) |_| return error.ExpectedConflict else |err| if (err != error.ConditionFailed) return err;
+                const noted = try stages.get(a, stage, .{ .consistent = true }) orelse return error.ItemMissing;
+                if (!eq(u8, noted.note orelse "", "seen") or !eq(u8, noted.demoStage, "existing")) return error.ItemChanged;
+                try stages.delete(a, stage, .{});
+                if (stages.delete(a, stage, .{})) |_| return error.ExpectedMissing else |err| if (err != error.ConditionFailed) return err;
+                if (stages.update(a, stage, .{ .note = "new" }, .{})) |_| return error.ExpectedMissing else |err| if (err != error.ConditionFailed) return err;
+                if (try stages.get(a, stage, .{ .consistent = true }) != null) return error.ItemStillPresent;
                 std.debug.print("PASS DynamoDB conflict preservation\n", .{});
             }
             try @field(catalog, "credentials-cache").run(&client, a);
