@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Checksums come from https://ziglang.org/download/index.json.
+      - &zig
+        name: Install Zig 0.17.1
+        run: |
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) name=zig-x86_64-linux-0.17.1 sha=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a ;;
+            macOS-ARM64) name=zig-aarch64-macos-0.17.1 sha=75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d ;;
+            *) echo "No pinned Zig for $RUNNER_OS-$RUNNER_ARCH" >&2; exit 1 ;;
+          esac
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 --retry-all-errors -o zig.tar.xz "https://ziglang.org/download/0.17.1/$name.tar.xz"
+          echo "$sha  zig.tar.xz" | shasum -a 256 -c -
+          tar -xf zig.tar.xz
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - run: zig fmt --check build.zig src example tests
+      - run: zig build unit
+      - run: zig build examples
+      - run: zig build integration
+
+  mutation:
+    name: Mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *zig
+      - run: zig build mutation
+
+  windows-compile:
+    name: Windows cross-compile only (no tests run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *zig
+      - run: echo 'pub const loopback = false;' > "$RUNNER_TEMP/transport.zig"
+      - name: Compile the unit tests
+        run: >
+          zig test --test-no-exec -femit-bin="$RUNNER_TEMP/tests.exe" -target x86_64-windows
+          --dep transport -Mroot=src/root.zig "-Mtransport=$RUNNER_TEMP/transport.zig"
+      - name: Compile the examples
+        if: ${{ !cancelled() }}
+        run: >
+          zig build-exe -femit-bin="$RUNNER_TEMP/examples.exe" -target x86_64-windows
+          --dep aws -Mroot=example/main.zig
+          --dep transport -Maws=src/root.zig "-Mtransport=$RUNNER_TEMP/transport.zig"
+
+  emulator:
+    name: AWS Emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *zig
+      - run: docker build -t aws-emulator -f tests/integration/aws-emulator.Dockerfile tests/integration
+      - run: zig build services

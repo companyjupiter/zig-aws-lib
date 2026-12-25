@@ -78,6 +78,17 @@ The emulator does not cover everything:
 - Bedrock responses are simulated.
 - IAM permissions on live AWS are not validated.
 
+### Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. It uses no secrets and no AWS account.
+
+| Job | What it runs |
+| --- | --- |
+| Test | Formatting, `unit`, `examples` and `integration` on Linux and macOS |
+| Mutation | `mutation` on Linux |
+| Windows cross-compile only | Compiles the unit tests and examples for Windows on Linux. Nothing runs on Windows |
+| AWS Emulator | `services` on Linux, with an image built during the run |
+
 ## Documentation
 
 Documentation is kept in English and Korean (`*.ko.md`). Update both when behavior changes:
