@@ -93,6 +93,6 @@ macOS 26.7.3, Apple M5 Pro(논리 CPU 15개), 메모리 48GiB, Zig 0.17.1, 라�
 zig build benchmark
 ```
 
-약 2분이 걸리고 Python 3이 필요하며, 표의 행을 출력합니다. 원시 결과는 `tests/benchmark/results`에 날짜와 시스템 이름을 붙인 파일로 저장합니다. 다른 프로그램을 먼저 닫고, 같은 컴퓨터에서 잰 결과끼리만 비교하세요.
+약 2분이 걸리고 Python 3이 필요하며, 표의 행을 출력합니다. 원시 결과는 `tests/benchmark/results`에 날짜, 시스템, 커밋을 이름으로 쓴 파일로 저장합니다. 다른 프로그램을 먼저 닫고, 같은 컴퓨터에서 잰 결과끼리만 비교하세요.
 
 `zig build benchmark-check`는 시간을 재지 않고 응답이 맞는지, 이 문서의 표가 저장된 결과와 같은지 확인합니다. CI에서는 `integration`에 포함해 실행합니다.

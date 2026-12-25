@@ -180,7 +180,7 @@ MUTATIONS = {
     "cut-off": ("core/client", "if (s.req.reader.state != .ready) return", "if (false) return", "MissingStreamError"),
     "incomplete": ("services/bedrock/root", "if (s.complete) null else", "if (true) null else", "MissingStreamError"),
     "slot": ("core/client", "        s.client.root().request_slots.post(s.client.http.io);\n", "", "SlotLost"),
-    "wait": ("core/client", "Client.timed(?eventstream.Message, io, read, .{s}, limit)", "s.read()", "CancellationNotPropagated"),
+    "wait": ("core/client", "Client.timed(?eventstream.Message, io, read, .{s}, limit, late)", "s.read()", "CancellationNotPropagated"),
     "total": ("core/client", "deadline.compare(.lt, limit)", "deadline.compare(.gt, limit)", "MissingStreamError"),
     "memory": ("protocol/eventstream", "buffer.clearRetainingCapacity();", "buffer.* = .empty;", "Leak"),
 }

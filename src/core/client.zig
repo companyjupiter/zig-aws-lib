@@ -341,38 +341,17 @@ pub const Client = struct {
         }
         var arena = std.heap.ArenaAllocator.init(c.http.allocator);
         defer arena.deinit();
-        const Race = union(enum) { result: anyerror!Reply, deadline: Io.Cancelable!void };
-        var buf: [2]Race = undefined;
-        var race = Io.Select(Race).init(c.http.io, &buf);
-        defer race.cancelDiscard();
         const deadline_at = Io.Clock.Timestamp.fromNow(c.http.io, .{ .raw = durationMs(total), .clock = .awake });
         const Runner = struct {
             fn run(client: *Client, alloc: Allocator, value: Input) anyerror!Reply {
                 return client.requestInner(alloc, op, value);
             }
         };
-        try race.concurrent(.result, Runner.run, .{ c, arena.allocator(), input });
-        try race.concurrent(.deadline, waitDeadline, .{ c.http.io, deadline_at });
-        const result = race.await() catch |err| {
-            race.cancelDiscard();
-            c.clearError();
+        const reply = timed(Reply, c.http.io, Runner.run, .{ c, arena.allocator(), input }, deadline_at, error.AwsDeadlineExceeded) catch |err| {
+            if (err == error.Canceled or err == error.AwsDeadlineExceeded) c.clearError();
             return err;
         };
-        return switch (result) {
-            .result => |value| blk: {
-                const reply = value catch |err| {
-                    if (err == error.Canceled) c.clearError();
-                    return err;
-                };
-                break :blk try copyReply(a, reply);
-            },
-            .deadline => |value| blk: {
-                try value;
-                race.cancelDiscard();
-                c.clearError();
-                break :blk error.AwsDeadlineExceeded;
-            },
-        };
+        return copyReply(a, reply);
     }
 
     /// Opens a response that arrives as an event stream. `a` holds only temporary data.
@@ -556,28 +535,26 @@ pub const Client = struct {
         try slots.wait(c.http.io);
         // An open stream keeps the slot, even if this attempt then fails, until it is closed.
         defer if (opening == null or !opening.?.open) slots.post(c.http.io);
-        return timed(Reply, c.http.io, function, args, .fromNow(c.http.io, .{ .raw = timeout, .clock = .awake }));
+        return timed(Reply, c.http.io, function, args, .fromNow(c.http.io, .{ .raw = timeout, .clock = .awake }), error.AwsTimeout);
     }
 
-    /// Runs `function` until `deadline_at`. It has always finished when this returns.
-    fn timed(comptime T: type, io: Io, comptime function: anytype, args: anytype, deadline_at: Io.Clock.Timestamp) !T {
-        const Race = union(enum) { result: anyerror!T, deadline: Io.Cancelable!void };
-        var buf: [2]Race = undefined;
-        var race = Io.Select(Race).init(io, &buf);
-        defer race.cancelDiscard();
-        try race.concurrent(.result, function, args);
-        try race.concurrent(.deadline, waitDeadline, .{ io, deadline_at });
-        return switch (try race.await()) {
-            .result => |value| value,
-            .deadline => |value| blk: {
-                try value;
-                break :blk error.AwsTimeout;
-            },
+    /// Runs `function` until `deadline_at`, then cancels it and returns `late`. It has
+    /// always finished when this returns. The caller keeps the time itself, because a
+    /// timer task for every request would have to be canceled each time, which is slow.
+    fn timed(comptime T: type, io: Io, comptime function: anytype, args: anytype, deadline_at: Io.Clock.Timestamp, late: anyerror) anyerror!T {
+        const Task = struct {
+            fn run(done: *Io.Event, task_io: Io, task_args: @TypeOf(args)) anyerror!T {
+                defer done.set(task_io);
+                return @call(.auto, function, task_args);
+            }
         };
-    }
-
-    fn waitDeadline(io: Io, when: Io.Clock.Timestamp) Io.Cancelable!void {
-        return when.wait(io);
+        var done: Io.Event = .unset;
+        var task = try io.concurrent(Task.run, .{ &done, io, args });
+        done.waitTimeout(io, .{ .deadline = deadline_at }) catch |err| {
+            _ = task.cancel(io) catch {};
+            return if (err == error.Timeout) late else err;
+        };
+        return task.await(io);
     }
 
     fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, expected: u16, output_started: *bool) anyerror!Reply {
@@ -596,7 +573,7 @@ pub const Client = struct {
             const length = (try file.stat(c.http.io)).size;
             req.transfer_encoding = .{ .content_length = length };
             var buffer: [65536]u8 = undefined;
-            var body = try req.sendBody(&.{});
+            var body = try req.sendBodyUnflushed(&.{});
             var offset: u64 = 0;
             while (offset < length) {
                 const chunk = buffer[0..@min(length - offset, buffer.len)];
@@ -608,7 +585,7 @@ pub const Client = struct {
             if ((try file.stat(c.http.io)).size != length) return error.FileChanged;
         } else if (method.requestHasBody()) {
             req.transfer_encoding = .{ .content_length = input.body.len };
-            var body = try req.sendBody(&.{});
+            var body = try req.sendBodyUnflushed(&.{});
             try body.writer.writeAll(input.body);
             try body.end();
         } else try req.sendBodiless();
@@ -759,7 +736,7 @@ pub const EventStream = struct {
             // Events that have already arrived must not extend the total limit.
             if (deadline.durationFromNow(io).raw.nanoseconds <= 0) return late;
         };
-        return Client.timed(?eventstream.Message, io, read, .{s}, limit) catch |err| return if (err == error.AwsTimeout) late else err;
+        return Client.timed(?eventstream.Message, io, read, .{s}, limit, late);
     }
 
     fn read(s: *EventStream) anyerror!?eventstream.Message {
@@ -1331,6 +1308,78 @@ test "Shares keep separate error details and refer to the first client" {
     try std.testing.expectEqualStrings("First", first.last_aws_error.?.code);
     try std.testing.expectEqualStrings("Second", second.last_aws_error.?.code);
     try std.testing.expect(client.last_aws_error == null);
+}
+
+test "Time limits need one task and wait for canceled work" {
+    const Work = struct {
+        fn run(work_io: Io, delay_ms: i64, canceled: *bool) anyerror!u8 {
+            if (delay_ms < 0) return error.Failed;
+            work_io.sleep(.fromMilliseconds(delay_ms), .awake) catch |err| {
+                canceled.* = true;
+                return err;
+            };
+            return 7;
+        }
+        fn limited(delay_ms: i64, limit_ms: i64, canceled: *bool) !u8 {
+            // A finished task can count toward the limit for a moment, so each call gets its own.
+            var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{ .concurrent_limit = .limited(1) });
+            defer threaded.deinit();
+            const work_io = threaded.io();
+            return Client.timed(u8, work_io, run, .{ work_io, delay_ms, canceled }, .fromNow(work_io, .{ .raw = .fromMilliseconds(limit_ms), .clock = .awake }), error.AwsTimeout);
+        }
+    };
+    var canceled = false;
+    try std.testing.expectEqual(@as(u8, 7), try Work.limited(1, 30_000, &canceled));
+    try std.testing.expectError(error.Failed, Work.limited(-1, 30_000, &canceled));
+    try std.testing.expect(!canceled);
+    try std.testing.expectError(error.AwsTimeout, Work.limited(30_000, 5, &canceled));
+    try std.testing.expect(canceled);
+}
+
+test "Request headers and body leave in one write" {
+    var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    const address: Io.net.IpAddress = .{ .ip4 = .loopback(0) };
+    var listener = try address.listen(io, .{});
+    defer listener.deinit(io);
+    const count = 20;
+    const Peer = struct {
+        /// Returns how many requests needed more than one read.
+        fn run(server: *Io.net.Server, peer_io: Io) anyerror!usize {
+            const connection = try server.accept(peer_io);
+            defer connection.close(peer_io);
+            var writer = connection.writer(peer_io, &.{});
+            var split: usize = 0;
+            for (0..count) |_| {
+                var bytes: [4096]u8 = undefined;
+                var len: usize = 0;
+                while (!std.mem.endsWith(u8, bytes[0..len], "\r\n\r\nbody")) {
+                    if (len != 0) split += 1;
+                    var rest = [_][]u8{bytes[len..]};
+                    const n = try connection.read(peer_io, &rest);
+                    if (n == 0) return error.EndOfStream;
+                    len += n;
+                }
+                try writer.interface.writeAll("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
+            }
+            return split;
+        }
+    };
+    var peer = try io.concurrent(Peer.run, .{ &listener, io });
+    defer _ = peer.cancel(io) catch {};
+    var client = try Client.init(std.testing.allocator, io, "us-east-1");
+    defer client.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const uri = try std.Uri.parse(try fmt(a, "http://127.0.0.1:{d}/", .{listener.socket.address.getPort()}));
+    var output_started = false;
+    for (0..count) |_| {
+        const reply = try client.exchange(a, .POST, uri, .{}, .{ .host = "", .body = "body" }, 200, &output_started);
+        try std.testing.expectEqualStrings("{}", reply.body);
+    }
+    try std.testing.expectEqual(@as(usize, 0), try peer.await(io));
 }
 
 test "Request slots cap attempts across shares and survive cancellation" {

@@ -93,6 +93,6 @@ Bytes of the stripped benchmark client, built for the real HTTPS endpoints.
 zig build benchmark
 ```
 
-It takes about two minutes, needs Python 3 and prints the rows of the tables. The raw results go to `tests/benchmark/results`, in a file named after the date and system. Close other programs first, and compare only results from the same machine.
+It takes about two minutes, needs Python 3 and prints the rows of the tables. The raw results go to `tests/benchmark/results`, in a file named after the date, system and commit. Close other programs first, and compare only results from the same machine.
 
 `zig build benchmark-check` checks the answers without measuring, and that these tables match the saved results. CI runs it as part of `integration`.
