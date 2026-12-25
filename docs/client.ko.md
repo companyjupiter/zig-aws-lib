@@ -66,7 +66,7 @@ client.http.connection_pool.free_size = 64; // 유지할 유휴 연결 수. 기�
 
 ## 재시도
 
-조회처럼 반복해도 안전한 작업만 재시도합니다. 쓰기, 삭제, `ReceiveMessage`, `AssumeRole`, Bedrock 추론, Cost Explorer 조회는 항상 한 번만 보냅니다. 응답을 받지 못했다고 해서 요청이 실패한 것은 아니기 때문입니다.
+조회처럼 반복해도 안전한 작업만 재시도합니다. 쓰기, 삭제, `ReceiveMessage`, `AssumeRole`, Bedrock 추론, Lambda `invoke`, Cost Explorer 조회는 항상 한 번만 보냅니다. 응답을 받지 못했다고 해서 요청이 실패한 것은 아니기 때문입니다.
 
 재시도할 수 있는 작업은 기본적으로 최대 3회 시도합니다. 다음 경우에 다시 보냅니다.
 
@@ -106,7 +106,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 
 | 필드 | 기본값 | 초과했을 때 |
 | --- | --- | --- |
-| `attempt_ms` | 30초, S3와 Bedrock은 130초 | `error.AwsTimeout`. 재시도할 수 있는 작업이면 다시 시도합니다 |
+| `attempt_ms` | 30초, S3와 Bedrock은 130초. 멀티파트 업로드 완료는 10분, 중단은 30초 | `error.AwsTimeout`. 재시도할 수 있는 작업이면 다시 시도합니다 |
 | `total_ms` | 제한 없음 | `error.AwsDeadlineExceeded`. 재시도하지 않습니다 |
 
 전체 제한에는 자격 증명 조회, 모든 시도, 그 사이의 대기 시간이 포함됩니다. 호출한 작업을 취소하면 `error.Canceled`를 반환합니다.
@@ -135,7 +135,79 @@ _ = aws.sts.getCallerIdentity(&client, a) catch |err| {
 
 ## 페이지 처리
 
-목록 조회는 한 페이지씩 반환합니다. 응답의 토큰을 다음 요청에 전달하고, 페이지의 아레나를 해제하더라도 토큰은 유지하세요.
+목록 조회는 한 페이지씩 반환합니다. 반복자를 쓰면 토큰을 직접 넘기지 않고 다음 페이지를 이어서 요청할 수 있습니다.
+
+```zig
+var arena = std.heap.ArenaAllocator.init(gpa);
+defer arena.deinit();
+var pages = aws.dynamodb.queryPages(&client, gpa, .{
+    .TableName = "Example",
+    .KeyConditionExpression = "pk = :id",
+    .ExpressionAttributeValues = .{ .@":id" = .{ .S = "user-42" } },
+});
+defer pages.deinit();
+while (try pages.next(arena.allocator())) |page| {
+    std.debug.print("{d} items\n", .{page.Items.len});
+    _ = arena.reset(.retain_capacity);
+}
+```
+
+다음 함수가 반복자를 반환합니다.
+
+| 함수 | 이어서 요청하는 방법 |
+| --- | --- |
+| `dynamodb.queryPages`, `dynamodb.scanPages` | `LastEvaluatedKey`를 `ExclusiveStartKey`로 전달 |
+| `kms.listKeysPages` | `NextMarker`를 `Marker`로 전달 |
+| `sns.listTopicsPages` | `next_token`을 별도 인자로 전달 |
+| `ssm.describeParametersPages` | `NextToken`을 옵션 필드로 전달 |
+
+다른 목록 함수에는 `aws.Pages`로 토큰 필드 이름을 지정하세요. 첫 번째 이름은 마지막 인자에 있는 필드이며, 그 인자가 토큰 자체라면 `null`입니다. 두 번째는 결과에 있는 필드입니다. `init`에는 할당자 다음에 오는 인자를 전달합니다.
+
+```zig
+const InstancePages = aws.Pages(aws.rds.describeDBInstances, "marker", "marker");
+var instances = InstancePages.init(&client, gpa, .{.{ .max_records = 20 }});
+defer instances.deinit();
+
+const NodegroupPages = aws.Pages(aws.eks.listNodegroups, null, "nextToken");
+var nodegroups = NodegroupPages.init(&client, gpa, .{ "my-cluster", null });
+defer nodegroups.deinit();
+```
+
+### 페이지 소유권
+
+| 메모리 | 소유자 | 유효 기간 |
+| --- | --- | --- |
+| 페이지 | `next`에 전달한 할당자 | 직접 해제할 때까지. 다음 호출 전에 해제해도 됩니다 |
+| 토큰 | 반복자. 생성할 때 전달한 할당자를 사용합니다 | 다음 페이지를 받거나 `deinit`을 호출할 때까지 |
+| 클라이언트와 요청의 슬라이스 | 호출자 | 마지막 `next` 호출까지 유지해야 합니다 |
+
+`next`는 호출할 때마다 요청을 한 번 보내며 미리 가져오지 않습니다. 언제든 반복을 멈추고 `deinit`을 호출할 수 있습니다. 반복자는 한 번에 한 작업에서만 사용하세요.
+
+### 빈 페이지와 오류
+
+- DynamoDB 필터가 모든 항목을 걸러낸 경우처럼, 페이지가 비어 있어도 뒤에 페이지가 더 있을 수 있습니다. `null`만 끝을 뜻합니다.
+- `next`가 실패하면 반복자는 그 자리에 머뭅니다. `next`를 다시 호출해 같은 페이지를 요청하거나 중단하세요. 건너뛰는 페이지는 없습니다.
+- 실패한 호출이 일부 데이터를 남길 수 있으므로 오류가 난 뒤에도 아레나를 초기화하세요.
+
+### 반복되는 토큰
+
+이미 사용한 토큰이 돌아오면 반복자는 그 페이지까지 반환합니다. 이후에는 요청을 보내지 않고 매번 `error.InvalidNextToken`을 반환합니다. A-B-A처럼 더 긴 순환도 찾습니다.
+
+반복자는 읽은 페이지 수와 관계없이 약 2KiB에 SHA-256의 앞 128비트를 보관합니다.
+
+- 최근 토큰 128개와 직접 비교하므로 128페이지 이하의 순환은 처음 반복될 때 찾습니다.
+- 더 긴 순환은 저장한 토큰 하나를 1, 2, 4, 8페이지처럼 두 배 간격으로 바꿔 가며 찾습니다(브렌트 알고리즘). 결국 찾지만 그 전에 일부 페이지를 다시 반환하며, 최대 서로 다른 페이지 수의 약 세 배까지 읽습니다.
+
+다음과 같은 한계가 있습니다.
+
+- 내용이 아니라 토큰을 비교합니다. 서비스가 계속 새 토큰을 보내면 반복이 끝나지 않으므로 필요하면 페이지 수를 직접 제한하세요.
+- DynamoDB 키는 JSON 텍스트로 비교합니다. 요청에 직접 넣은 `ExclusiveStartKey`는 비교하지 않습니다.
+- 일부 목록 함수는 같은 토큰이 바로 반복되면 페이지를 반환하지 않고 스스로 오류를 냅니다. KMS는 이때 `error.InvalidMarker`를 사용합니다.
+- CloudWatch Logs `GetLogEvents`의 `nextForwardToken`처럼 토큰 반복이 정상이거나, Kinesis `listStreams`처럼 결과에 토큰이 없는 작업에는 `aws.Pages`를 사용하지 마세요.
+
+### 토큰을 직접 전달하기
+
+기존 목록 함수는 그대로 사용할 수 있습니다. 응답의 토큰을 다음 요청에 전달하고, 페이지의 아레나를 해제하더라도 토큰은 유지하세요.
 
 ```zig
 const tables = try aws.dynamodb.listTables(&client, a, .{ .Limit = 10 });
@@ -149,6 +221,8 @@ if (tables.LastEvaluatedTableName) |name| {
 ```
 
 토큰 이름은 서비스마다 다릅니다. DynamoDB의 Query와 Scan은 `LastEvaluatedKey`를 `ExclusiveStartKey`로 전달하고, EC2는 `next_token`, Cost Explorer는 `NextPageToken`을 사용합니다.
+
+예제: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
 ## 타입 지정 요청
 
@@ -222,6 +296,7 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 - **EC2와 STS** 응답은 DTD가 없는 XML로 처리합니다. 깊이 48, 문서당 요소 200,000개, 요소당 속성 64개까지 허용합니다. EC2 응답이 너무 크면 `max_results`를 줄이세요.
 - **Cost Explorer**는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표는 `result.Total.map.get("UnblendedCost")`로 읽습니다. 조회할 때마다 요금이 발생합니다.
 - **Bedrock**은 인코딩하지 않은 모델 ID와 요청 구조체를 받아 `std.json.Value`를 반환합니다. 추론에는 요금이 발생합니다.
+- **Lambda** `invoke`는 함수가 실패해도 정상적으로 반환하므로 `Payload`를 쓰기 전에 `FunctionError`를 확인하세요. 동기 호출은 최대 30분까지 실행될 수 있지만 한 번의 시도는 기본적으로 30초 뒤에 중단되며, `error.AwsTimeout` 이후에도 함수는 계속 실행될 수 있습니다. `client.timeout_policy.attempt_ms`를 함수의 제한 시간보다 길게 설정하세요. 이 설정은 그 클라이언트의 모든 호출에 적용되므로 오래 걸리는 호출에는 클라이언트를 따로 두는 편이 좋습니다. 오래 걸리는 작업에는 이벤트가 대기열에 들어가면 바로 반환하는 `.InvocationType = .Event`를 권장합니다.
 - **KMS**의 `encrypt`는 1~4096바이트를 받아 원본 암호문을 반환합니다. `decrypt`에는 그 암호문, 암호화할 때 쓴 문맥 또는 `null`, 신뢰하는 키 ARN을 전달합니다. 문맥은 비밀이 아니므로 민감한 값을 넣지 마세요. 평문은 사용한 뒤 `std.crypto.secureZero`로 지우세요.
 - **SQS** FIFO 큐에는 `MessageGroupId`가 필요합니다. 큐가 콘텐츠 기반 중복 제거를 쓰지 않으면 `MessageDeduplicationId`도 지정하세요. 처리가 가시성 제한 시간보다 길어지면 최신 수신 핸들로 `changeMessageVisibility`를 호출해 늘리세요.
 - **BCM Data Exports**는 항상 `us-east-1` 전역 엔드포인트를 사용합니다.

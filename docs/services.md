@@ -72,7 +72,7 @@ Runnable examples for every call are in the [example index](../example/README.md
 | [kinesis](../src/services/kinesis/root.zig) | Manage enhanced fan-out consumers. Write raw records in batches. Add, list and remove stream tags. List streams and shards and inspect retention. Create, describe and delete streams, write records and read from shard iterators. Pass the last shard ID to `describeStreamPage` as `ExclusiveStartShardId` while `HasMoreShards` is true. Set `Limit` to 1–10,000 or omit it. |
 | [kinesisvideo](../src/services/kinesisvideo/root.zig) | Manage video stream tags. Inspect video stream retention and discover media endpoints. |
 | [kms](../src/services/kms/root.zig) | Inspect and manage key tags. Inspect automatic key rotation. Inspect key states, usage and aliases. Encrypt and decrypt with a symmetric key and verify the returned key against a trusted ARN. |
-| [lambda](../src/services/lambda/root.zig) | Inspect event source mappings and batch settings. Manage function tags and report team ownership. List versions and aliases and inspect the primary version of an alias. List functions using NextMarker and read configuration metadata by name or ARN. |
+| [lambda](../src/services/lambda/root.zig) | Invoke functions synchronously or asynchronously and tell function errors from success. Inspect event source mappings and batch settings. Manage function tags and report team ownership. List versions and aliases and inspect the primary version of an alias. List functions using NextMarker and read configuration metadata by name or ARN. |
 | [macie2](../src/services/macie2/root.zig) | Check Macie session and automated discovery status. |
 | [networkfirewall](../src/services/networkfirewall/root.zig) | Create, describe, list and delete Network Firewall policies. |
 | [opensearch](../src/services/opensearch/root.zig) | Inspect OpenSearch domains, data nodes and engine versions. |
@@ -89,7 +89,7 @@ Runnable examples for every call are in the [example index](../example/README.md
 | [resourcegroups](../src/services/resourcegroups/root.zig) | Count resources by group and resource type. |
 | [route53](../src/services/route53/root.zig) | Read hosted zone and health check tags. Read hosted zones, record sets and alias targets using compound cursors. |
 | [route53resolver](../src/services/route53resolver/root.zig) | Create SYSTEM rules and get, list and delete Route 53 Resolver rules. |
-| [s3](../src/services/s3/root.zig) | Try the [file round trip](../example/s3/file_roundtrip.zig) with a separate output path. Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Supports SSE-S3 and SSE-KMS. |
+| [s3](../src/services/s3/root.zig) | Try the [file round trip](../example/s3/file_roundtrip.zig) with a separate output path. Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Upload large files in parts, one after another. Supports SSE-S3 and SSE-KMS. |
 | [sagemaker](../src/services/sagemaker/root.zig) | Create, describe, list and delete SageMaker models. |
 | [savingsplans](../src/services/savingsplans/root.zig) | List Savings Plans and match active plans to offerings. |
 | [scheduler](../src/services/scheduler/root.zig) | Read schedule timing and target metadata. Inspect EventBridge Scheduler groups and schedules. |

@@ -68,6 +68,11 @@ pub fn build(b: *std.Build) void {
     download.addArg(b.graph.zig_exe);
     b.step("download", "Check verified atomic downloads locally").dependOn(&download.step);
     integration_step.dependOn(&download.step);
+    const multipart = b.addSystemCommand(&.{"python3"});
+    multipart.addFileArg(b.path("tests/integration/multipart.py"));
+    multipart.addArg(b.graph.zig_exe);
+    b.step("multipart", "Check multipart uploads, retries and cleanup locally").dependOn(&multipart.step);
+    integration_step.dependOn(&multipart.step);
     const typed_api = b.addSystemCommand(&.{"python3"});
     typed_api.addFileArg(b.path("tests/integration/typed_api.py"));
     typed_api.addArg(b.graph.zig_exe);
@@ -107,6 +112,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "client-json-at",
         "client-parallel",
         "client-request",
+        "client-pages",
         "client-retry-policy",
         "client-timeouts",
         "costexplorer-get-cost-and-usage",
@@ -134,7 +140,9 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-list-tables",
         "dynamodb-put-item",
         "dynamodb-query",
+        "dynamodb-query-pages",
         "dynamodb-scan",
+        "dynamodb-scan-pages",
         "dynamodb-update-item",
         "ec2-describe-regions",
         "ec2-describe-availability-zones",
@@ -148,6 +156,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "iam-elasti-cache-serverless",
         "iam-rds",
         "kms-list-keys",
+        "kms-list-keys-pages",
         "kms-tag-resource",
         "kms-untag-resource",
         "kms-list-resource-tags",
@@ -172,6 +181,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-file-roundtrip",
         "s3-put-bytes",
         "s3-put-object",
+        "s3-upload-file",
+        "s3-multipart-upload",
         "secretsmanager-list-secrets",
         "secretsmanager-tag-resource",
         "secretsmanager-untag-resource",
@@ -189,6 +200,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "lambda-get-event-source-mapping",
         "lambda-list-functions",
         "lambda-get-function-configuration",
+        "lambda-invoke",
         "cloudwatch-put-metric-data",
         "cloudwatch-put-metric-alarm",
         "cloudwatch-enable-alarm-actions",
@@ -641,6 +653,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "sns-get-topic-attributes",
         "sns-get-subscription-attributes",
         "sns-list-topics",
+        "sns-list-topics-pages",
         "sns-publish",
         "sns-delete-topic",
         "sqs-create-queue",
@@ -663,6 +676,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ssm-put-parameter",
         "ssm-delete-parameter",
         "ssm-describe-parameters",
+        "ssm-describe-parameters-pages",
         "ssm-list-parameter-tags",
         "ssm-get-parameters",
         "ssm-get-parameter-history",

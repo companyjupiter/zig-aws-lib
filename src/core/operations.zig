@@ -480,6 +480,10 @@ pub const Operation = enum {
     HeadObject,
     PutObject,
     DeleteObject,
+    CreateMultipartUpload,
+    UploadPart,
+    CompleteMultipartUpload,
+    AbortMultipartUpload,
     CreateTable,
     UpdateTimeToLive,
     DescribeTimeToLive,
@@ -548,6 +552,7 @@ pub const Operation = enum {
     GetCostAndUsage,
     BcmDataExportsListTables,
     BcmDataExportsGetTable,
+    Invoke,
 
     pub fn method(comptime op: Operation) std.http.Method {
         return comptime route(op).binding.method;
@@ -576,7 +581,7 @@ pub const Operation = enum {
             .json11 => "application/x-amz-json-1.1",
             .query => "application/x-www-form-urlencoded",
             .bedrock, .rest_json => "application/json",
-            .rest => if (op == .TagResource) "application/json" else null,
+            .rest => if (op == .TagResource or op == .Invoke) "application/json" else null,
         };
     }
 
@@ -1608,6 +1613,7 @@ const services = [_]Service{
             .{ .id = .GetEventSourceMapping, .method = .GET, .retry = true },
             .{ .id = .ListFunctions, .method = .GET },
             .{ .id = .GetFunctionConfiguration, .method = .GET },
+            .{ .id = .Invoke },
         },
     },
     .{
@@ -1686,6 +1692,11 @@ const services = [_]Service{
             .{ .id = .HeadObject, .method = .HEAD, .retry = true },
             .{ .id = .PutObject, .method = .PUT },
             .{ .id = .DeleteObject, .method = .DELETE },
+            .{ .id = .CreateMultipartUpload },
+            // Repeating a part number replaces the part, and an upload ID completes or aborts only once.
+            .{ .id = .UploadPart, .method = .PUT, .retry = true },
+            .{ .id = .CompleteMultipartUpload, .retry = true },
+            .{ .id = .AbortMultipartUpload, .method = .DELETE, .retry = true },
         },
     },
     .{

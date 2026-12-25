@@ -2,6 +2,8 @@
 
 [English](README.md) · 한국어
 
+[![CI](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml)
+
 Zig 표준 라이브러리만으로 작성한 AWS 클라이언트 라이브러리입니다.
 
 - **100개가 넘는 서비스 모듈**을 제공합니다. S3, DynamoDB, SQS, Lambda, EC2, KMS, Bedrock 등이 있으며 전체 목록은 [지원 서비스](docs/services.ko.md)에 있습니다.
@@ -111,7 +113,7 @@ zig build example-s3-put-object
 | --- | --- |
 | [클라이언트](docs/client.ko.md) | 메모리 소유권, 병렬 요청, 재시도, 제한 시간, 오류, 페이지 처리, 타입 지정 요청 |
 | [자격 증명](docs/credentials.ko.md) | 환경 변수, 프로필, 역할, 컨테이너, EC2, SSO, 캐시 |
-| [S3](docs/s3.ko.md) | 업로드, 스트리밍과 검증 다운로드, 바이트 범위, 임시 URL |
+| [S3](docs/s3.ko.md) | 업로드, 멀티파트 업로드, 스트리밍과 검증 다운로드, 바이트 범위, 임시 URL |
 | [지원 서비스](docs/services.ko.md) | 모듈별 지원 범위 |
 | [요청 서명](docs/signing.ko.md) | 다른 HTTP 클라이언트에서 SigV4와 IAM 토큰 사용 |
 | [예제](example/README.ko.md) | 예제 목록과 앱 생성 도구 |
@@ -121,7 +123,7 @@ zig build example-s3-put-object
 
 - 클라이언트 하나는 한 리전만 사용합니다. 병렬로 요청하려면 작업마다 `client.share()`가 필요합니다. [병렬 요청](docs/client.ko.md#병렬-요청)을 참고하세요.
 - AWS 상용 리전만 지원합니다.
-- S3 업로드는 단일 PUT이며 멀티파트 업로드를 지원하지 않습니다.
+- S3 멀티파트 업로드는 파트를 하나씩 차례로 보냅니다.
 - Bedrock 응답은 스트리밍하지 않습니다.
 - 서비스마다 일부 작업만 지원합니다. 필요한 호출이 있는지 [서비스 목록](docs/services.ko.md)에서 확인하세요.
 - 테스트는 로컬 HTTP 서버와 AWS Emulator에서 실행하며 실제 AWS 계정은 사용하지 않습니다.

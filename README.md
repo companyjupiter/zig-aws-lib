@@ -2,6 +2,8 @@
 
 English · [한국어](README.ko.md)
 
+[![CI](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml)
+
 An AWS client library written in Zig, using only the standard library.
 
 - **100+ service modules**, including S3, DynamoDB, SQS, Lambda, EC2, KMS and Bedrock. See [supported services](docs/services.md).
@@ -111,7 +113,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | --- | --- |
 | [Client](docs/client.md) | Memory ownership, parallel requests, retries, timeouts, errors, pagination, typed requests |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
-| [S3](docs/s3.md) | Uploads, streaming and verified downloads, byte ranges, presigned URLs |
+| [S3](docs/s3.md) | Uploads, multipart uploads, streaming and verified downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
 | [Examples](example/README.md) | Example index and app generator |
@@ -121,7 +123,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 
 - A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](docs/client.md#parallel-requests).
 - Only commercial AWS regions are supported.
-- S3 uploads use a single PUT. Multipart uploads are not supported.
+- S3 multipart uploads send one part at a time.
 - Bedrock responses are not streamed.
 - Services are covered per operation. Check the [service list](docs/services.md) for the calls you need.
 - Tests run against local HTTP servers and AWS Emulator, not live AWS accounts.

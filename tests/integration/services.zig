@@ -202,6 +202,99 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
     std.debug.print("PASS SNS create, list, publish, delete\n", .{});
 }
 
+fn pagination(client: *aws.Client, gpa: std.mem.Allocator) !void {
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const table = "zig-pages";
+    var info = try aws.dynamodb.createTable(client, a, .{ .name = table, .partition_key = .{ .name = "pk" }, .sort_key = .{ .name = "sk", .kind = .N } });
+    for (0..60) |_| {
+        if (eq(u8, info.TableStatus, "ACTIVE")) break;
+        try client.http.io.sleep(.fromMilliseconds(250), .awake);
+        info = try aws.dynamodb.describeTable(client, a, table);
+    } else return error.TableTimeout;
+    const numbers = [_]S{ "1", "2", "3", "4", "5" };
+    for (numbers, 0..) |n, i| {
+        // The filter below leaves the second page, items 3 and 4, empty.
+        _ = try aws.dynamodb.putItem(client, a, .{ .TableName = table, .Item = .{ .pk = .{ .S = "a" }, .sk = .{ .N = n }, .keep = .{ .BOOL = i < 2 or i > 3 } } });
+    }
+    {
+        const request = .{
+            .TableName = table,
+            .KeyConditionExpression = "pk = :pk",
+            .FilterExpression = "keep = :keep",
+            .ExpressionAttributeValues = .{ .@":pk" = .{ .S = "a" }, .@":keep" = .{ .BOOL = true } },
+            .Limit = 2,
+        };
+        var pages = aws.dynamodb.queryPages(client, gpa, request);
+        defer pages.deinit();
+        for ([_]usize{ 2, 0, 1 }) |expected| {
+            _ = arena.reset(.free_all);
+            const page = try pages.next(a) orelse return error.MissingQueryPage;
+            if (page.Items.len != expected) return error.BadQueryPage;
+        }
+        if (try pages.next(a) != null) return error.ExtraQueryPage;
+    }
+    {
+        var pages = aws.dynamodb.scanPages(client, gpa, .{ .TableName = table, .Limit = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            for (page.Items) |item| {
+                if (!eq(u8, item.object.get("sk").?.object.get("N").?.string, numbers[count])) return error.BadScanOrder;
+                count += 1;
+            }
+            _ = arena.reset(.free_all);
+        }
+        if (count != numbers.len) return error.MissingScanItems;
+    }
+    std.debug.print("PASS DynamoDB query and scan page iteration\n", .{});
+    _ = try aws.dynamodb.deleteTable(client, a, table);
+    {
+        const names = [_]S{ "/zig-pages/a", "/zig-pages/b", "/zig-pages/c" };
+        for (names) |name| _ = try aws.ssm.putParameter(client, a, .{ .Name = name, .Value = "x", .Type = .String });
+        var pages = aws.ssm.describeParametersPages(client, gpa, .{ .MaxResults = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            if (page.Parameters.len > 1) return error.BadParameterPage;
+            for (page.Parameters) |parameter| count += @intFromBool(std.mem.startsWith(u8, parameter.Name, "/zig-pages/"));
+            _ = arena.reset(.free_all);
+        }
+        if (count != names.len) return error.MissingPagedParameters;
+        for (names) |name| try aws.ssm.deleteParameter(client, a, name);
+        std.debug.print("PASS SSM page iteration\n", .{});
+    }
+    {
+        var pages = aws.kms.listKeysPages(client, gpa, .{ .Limit = 1 });
+        defer pages.deinit();
+        var count: usize = 0;
+        while (try pages.next(a)) |page| {
+            if (page.Keys.len != 1) return error.BadKeyPage;
+            count += 1;
+            _ = arena.reset(.free_all);
+        }
+        if (count != (try aws.kms.listKeys(client, a, .{})).Keys.len or count < 2) return error.MissingPagedKeys;
+        std.debug.print("PASS KMS page iteration\n", .{});
+    }
+    {
+        // ListTopics returns 100 topics per page and has no size option.
+        var arns: [101]S = undefined;
+        for (&arns, 0..) |*arn, i| arn.* = try aws.sns.createTopic(client, a, try std.fmt.allocPrint(a, "zig-page-{d}", .{i}));
+        var pages = aws.sns.listTopicsPages(client, gpa);
+        defer pages.deinit();
+        var count: usize = 0;
+        var requests: usize = 0;
+        while (try pages.next(a)) |page| {
+            requests += 1;
+            for (page.arns) |arn| count += @intFromBool(std.mem.find(u8, arn, ":zig-page-") != null);
+        }
+        if (count != 101 or requests < 2) return error.MissingPagedTopics;
+        for (arns) |arn| try aws.sns.deleteTopic(client, a, arn);
+        std.debug.print("PASS SNS page iteration\n", .{});
+    }
+}
+
 pub fn main(init: std.process.Init) !void {
     if (!config.loopback or !config.tls) @compileError("requires AWS Emulator over local TLS");
     var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
@@ -242,6 +335,7 @@ pub fn main(init: std.process.Init) !void {
         if (table.TableProperties == null) return error.MissingTableProperties;
         std.debug.print("PASS BCM Data Exports table pages and schema\n", .{});
         try topics(&client, a);
+        try pagination(&client, init.gpa);
     }
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();
@@ -1286,6 +1380,27 @@ pub fn main(init: std.process.Init) !void {
                 std.debug.print("PASS S3 binary round trip and exclusive destination\n", .{});
                 const test_bucket = try aws.s3.Bucket.init(&client, a, paths[0]);
                 if ((try test_bucket.listObjectsV2(a, "zig-roundtrip/")).len != 0) return error.TemporaryObjectRemains;
+
+                const large = try a.alloc(u8, 5 * 1024 * 1024 + 4096);
+                init.io.random(large);
+                try cwd.writeFile(init.io, .{ .sub_path = "large.bin", .data = large });
+                const large_file = try cwd.openFile(init.io, "large.bin", .{});
+                defer large_file.close(init.io);
+                const upload_options: aws.s3.Bucket.UploadFileOptions = .{ .part_size = 5 * 1024 * 1024, .once = true, .encryption = .aes256 };
+                _ = try test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options);
+                _ = try test_bucket.getVerifiedObject(a, "multipart/large.bin", large);
+                if (!eq(u8, (try test_bucket.headObject(a, "multipart/large.bin")).kind orelse "", "COMPOSITE")) return error.WrongChecksumType;
+                if (test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options)) |_| return error.Overwritten else |err| if (err != error.Aws or !eq(u8, client.last_error, "PreconditionFailed")) return err;
+                try cwd.writeFile(init.io, .{ .sub_path = "empty.bin", .data = "" });
+                try @field(catalog, "s3-upload-file").runArgs(&client, a, &.{ paths[0], "multipart/empty.bin", "empty.bin" });
+                _ = try test_bucket.getVerifiedObject(a, "multipart/empty.bin", "");
+                try @field(catalog, "s3-multipart-upload").run(&client, a);
+                if ((try test_bucket.getObject(a, "demo/multipart.bin")).len != 5 * 1024 * 1024 + 38) return error.BadMultipartSize;
+                const aborted = try test_bucket.createMultipartUpload(a, "multipart/aborted.bin", .{});
+                _ = try test_bucket.uploadPart(a, "multipart/aborted.bin", aborted, 1, "x");
+                try test_bucket.abortMultipartUpload(a, "multipart/aborted.bin", aborted);
+                if (test_bucket.uploadPart(a, "multipart/aborted.bin", aborted, 1, "x")) |_| return error.UploadNotAborted else |err| if (err != error.Aws or !eq(u8, client.last_aws_error.?.code, "NoSuchUpload")) return err;
+                std.debug.print("PASS S3 multipart round trip, write-once and abort\n", .{});
             }
             {
                 const sqs_worker = @field(catalog, "sqs-worker");
@@ -1902,6 +2017,15 @@ pub fn main(init: std.process.Init) !void {
             } else return error.MissingAliasVersion;
             try @field(catalog, "lambda-list-aliases").run(&client, a);
             std.debug.print("PASS Lambda published version and alias lookup\n", .{});
+            const echo = try aws.lambda.invoke(&client, a, cfg.FunctionArn, "{\"n\": 1}", .{ .Qualifier = "live", .LogType = .Tail });
+            if (echo.StatusCode != 200 or echo.FunctionError != null or echo.LogResult == null or !eq(u8, echo.Payload, "{\"n\": 1}") or !eq(u8, echo.ExecutedVersion orelse "", alias.FunctionVersion)) return error.BadInvocation;
+            const crash = try aws.lambda.invoke(&client, a, "zig-demo", "\"fail\"", .{});
+            if (crash.StatusCode != 200 or !eq(u8, crash.FunctionError orelse "", "Unhandled") or std.mem.indexOf(u8, crash.Payload, "boom") == null) return error.MissingFunctionError;
+            const queued = try aws.lambda.invoke(&client, a, "zig-demo", "{}", .{ .InvocationType = .Event });
+            const dry = try aws.lambda.invoke(&client, a, "zig-demo", "{}", .{ .InvocationType = .DryRun });
+            if (queued.StatusCode != 202 or dry.StatusCode != 204) return error.BadInvocationStatus;
+            try @field(catalog, "lambda-invoke").run(&client, a);
+            std.debug.print("PASS Lambda invocation and function error\n", .{});
         }
         std.debug.print("PASS Lambda pagination and configuration by name and ARN\n", .{});
     }

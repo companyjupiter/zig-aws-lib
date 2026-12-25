@@ -48,6 +48,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build concurrency` | Parallel requests, the request limit, connection reuse and key refresh. Set `CONCURRENCY_TSAN=1` to use the thread sanitizer |
 | `zig build streaming` | Response streaming, byte ranges and size limits |
 | `zig build download` | Verified downloads and cleanup |
+| `zig build multipart` | Multipart uploads, part retries, cleanup and memory use |
 | `zig build typed-api` | Typed request contracts and compile errors |
 
 None of these contact AWS.
@@ -78,6 +79,17 @@ The emulator does not cover everything:
 - IAM Identity Center permission sets need an organization instance, so they are skipped there and checked over local HTTP.
 - Bedrock responses are simulated.
 - IAM permissions on live AWS are not validated.
+
+### Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. It uses no secrets and no AWS account.
+
+| Job | What it runs |
+| --- | --- |
+| Test | Formatting, `unit`, `examples` and `integration` on Linux and macOS |
+| Mutation | `mutation` on Linux |
+| Windows cross-compile only | Compiles the unit tests and examples for Windows on Linux. Nothing runs on Windows. This job fails today because of a known compile error and does not block the run |
+| AWS Emulator | `services` on Linux, with an image built during the run |
 
 ## Documentation
 

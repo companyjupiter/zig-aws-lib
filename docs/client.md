@@ -66,7 +66,7 @@ Example: [client/parallel.zig](../example/client/parallel.zig)
 
 ## Retries
 
-Only operations that are safe to repeat, such as reads, are retried. Writes, deletes, `ReceiveMessage`, `AssumeRole`, Bedrock inference and Cost Explorer queries are always sent once, because a lost response does not mean the request failed.
+Only operations that are safe to repeat, such as reads, are retried. Writes, deletes, `ReceiveMessage`, `AssumeRole`, Bedrock inference, Lambda `invoke` and Cost Explorer queries are always sent once, because a lost response does not mean the request failed.
 
 A retryable operation makes up to three attempts by default. It is repeated after:
 
@@ -106,7 +106,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 
 | Field | Default | When exceeded |
 | --- | --- | --- |
-| `attempt_ms` | 30 seconds, or 130 for S3 and Bedrock | `error.AwsTimeout`, retried when the operation allows it |
+| `attempt_ms` | 30 seconds, or 130 for S3 and Bedrock. 10 minutes to complete a multipart upload, 30 seconds to abort one | `error.AwsTimeout`, retried when the operation allows it |
 | `total_ms` | Unlimited | `error.AwsDeadlineExceeded`, never retried |
 
 The total covers credential lookup, every attempt and the backoff between them. Canceling the calling task returns `error.Canceled`.
@@ -135,7 +135,79 @@ Example: [sts/error_details.zig](../example/sts/error_details.zig)
 
 ## Pagination
 
-List operations return one page. Pass the token from one page to the next request, and keep it alive if you release the page's arena.
+List operations return one page. An iterator requests the following pages and passes the token for you:
+
+```zig
+var arena = std.heap.ArenaAllocator.init(gpa);
+defer arena.deinit();
+var pages = aws.dynamodb.queryPages(&client, gpa, .{
+    .TableName = "Example",
+    .KeyConditionExpression = "pk = :id",
+    .ExpressionAttributeValues = .{ .@":id" = .{ .S = "user-42" } },
+});
+defer pages.deinit();
+while (try pages.next(arena.allocator())) |page| {
+    std.debug.print("{d} items\n", .{page.Items.len});
+    _ = arena.reset(.retain_capacity);
+}
+```
+
+These functions return an iterator:
+
+| Function | Continues with |
+| --- | --- |
+| `dynamodb.queryPages`, `dynamodb.scanPages` | `LastEvaluatedKey`, sent as `ExclusiveStartKey` |
+| `kms.listKeysPages` | `NextMarker`, sent as `Marker` |
+| `sns.listTopicsPages` | `next_token`, a separate argument |
+| `ssm.describeParametersPages` | `NextToken`, a field of the options |
+
+For any other list function, name its token fields with `aws.Pages`. The first name is the field in the last argument, or `null` when that argument is the token itself. The second is the field in the result. `init` takes the arguments that follow the allocator:
+
+```zig
+const InstancePages = aws.Pages(aws.rds.describeDBInstances, "marker", "marker");
+var instances = InstancePages.init(&client, gpa, .{.{ .max_records = 20 }});
+defer instances.deinit();
+
+const NodegroupPages = aws.Pages(aws.eks.listNodegroups, null, "nextToken");
+var nodegroups = NodegroupPages.init(&client, gpa, .{ "my-cluster", null });
+defer nodegroups.deinit();
+```
+
+### Page ownership
+
+| Memory | Owner | Valid until |
+| --- | --- | --- |
+| A page | The allocator passed to `next` | You free it. This can be before the next call |
+| The token | The iterator, using the allocator passed at creation | The next page arrives, or `deinit` |
+| The client and the request's slices | You | The last call to `next` |
+
+Each call to `next` sends one request, and nothing is fetched ahead. You can leave the loop at any point and call `deinit`. Use an iterator from one task at a time.
+
+### Empty pages and errors
+
+- A page can be empty and still have more after it, for example when a DynamoDB filter removes every item. Only `null` means the end.
+- If `next` fails, the iterator stays where it was. Call `next` again to request the same page, or stop. No page is skipped.
+- Reset the arena after an error too, because a failed call can leave partial data in it.
+
+### Repeated tokens
+
+If a page returns a token that was already used, the iterator still returns that page. Every later call returns `error.InvalidNextToken` without sending a request. This also covers longer cycles such as A-B-A.
+
+The iterator keeps 128-bit SHA-256 prefixes in about 2 KiB, however many pages it reads:
+
+- The last 128 tokens are compared directly, so a cycle of up to 128 pages is found at its first repeat.
+- For longer cycles, one saved token is replaced after 1, 2, 4, 8 and so on pages (Brent's algorithm). The cycle is still found, but some pages are returned again first, up to about three times the number of distinct pages.
+
+Some limits apply:
+
+- Tokens are compared, not contents. A service that keeps sending new tokens never ends the loop, so set your own page limit if you need one.
+- A DynamoDB key is compared as JSON text. An `ExclusiveStartKey` in your own request is not compared.
+- Some list functions reject an immediate repeat themselves and return no page. KMS uses `error.InvalidMarker` for this.
+- Do not use `aws.Pages` where a repeated token is normal, such as `nextForwardToken` in CloudWatch Logs `GetLogEvents`, or where the result has no token, such as Kinesis `listStreams`.
+
+### Passing tokens yourself
+
+The list functions work as before. Pass the token from one page to the next request, and keep it alive if you release the page's arena.
 
 ```zig
 const tables = try aws.dynamodb.listTables(&client, a, .{ .Limit = 10 });
@@ -149,6 +221,8 @@ if (tables.LastEvaluatedTableName) |name| {
 ```
 
 Token names follow each service. DynamoDB Query and Scan take `LastEvaluatedKey` as `ExclusiveStartKey`, EC2 uses `next_token` and Cost Explorer uses `NextPageToken`.
+
+Examples: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
 ## Typed requests
 
@@ -222,6 +296,7 @@ Examples: [client/json.zig](../example/client/json.zig), [client/request.zig](..
 - **EC2 and STS** responses are parsed as XML without DTDs, limited to depth 48, 200,000 elements per document and 64 attributes per element. Lower `max_results` if an EC2 response is too large.
 - **Cost Explorer** signs in `us-east-1` and excludes the end date. Read a metric with `result.Total.map.get("UnblendedCost")`. Each query is billed.
 - **Bedrock** takes an unescaped model ID and a request struct, and returns `std.json.Value`. Inference is billed.
+- **Lambda** `invoke` returns normally even when the function fails, so check `FunctionError` before using `Payload`. A synchronous call can run for up to 30 minutes, but an attempt stops after 30 seconds by default, and the function can keep running after `error.AwsTimeout`. Set `client.timeout_policy.attempt_ms` above the function's timeout. The policy covers every call on that client, so a separate client suits long invocations. For long jobs, prefer `.InvocationType = .Event`, which returns once the event is queued.
 - **KMS** `encrypt` accepts 1 to 4096 bytes and returns raw ciphertext. `decrypt` takes that ciphertext, the original encryption context or `null`, and the key ARN you trust. The context is not secret, so keep sensitive values out of it. Wipe plaintext with `std.crypto.secureZero` after use.
 - **SQS** FIFO queues need a `MessageGroupId`, and a `MessageDeduplicationId` unless the queue uses content-based deduplication. If processing takes longer than the visibility timeout, extend it with `changeMessageVisibility` and the latest receipt handle.
 - **BCM Data Exports** always uses the global endpoint in `us-east-1`.

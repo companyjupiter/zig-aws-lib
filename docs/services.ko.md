@@ -72,7 +72,7 @@
 | [kinesis](../src/services/kinesis/root.zig) | 향상된 팬아웃 소비자 관리. 원본 바이트 레코드 일괄 전송. 스트림 태그 추가·조회·삭제. 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
 | [kinesisvideo](../src/services/kinesisvideo/root.zig) | 비디오 스트림 태그 관리. 비디오 스트림 보존 기간과 미디어 엔드포인트 조회 |
 | [kms](../src/services/kms/root.zig) | 키 태그 조회 및 관리. 자동 키 교체 상태 조회. 키 상태·용도·별칭 조회. 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
-| [lambda](../src/services/lambda/root.zig) | 이벤트 소스 매핑과 배치 설정 조회. 함수 태그 관리와 담당 팀 조회. 함수 버전·별칭 목록과 별칭의 기본 버전 조회. NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
+| [lambda](../src/services/lambda/root.zig) | 함수를 동기 또는 비동기로 호출하고 함수 오류와 성공을 구분. 이벤트 소스 매핑과 배치 설정 조회. 함수 태그 관리와 담당 팀 조회. 함수 버전·별칭 목록과 별칭의 기본 버전 조회. NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
 | [macie2](../src/services/macie2/root.zig) | Macie 세션 및 자동 민감 데이터 검색 상태 확인. |
 | [networkfirewall](../src/services/networkfirewall/root.zig) | Network Firewall 정책 생성·상세 조회·목록 조회·삭제 |
 | [opensearch](../src/services/opensearch/root.zig) | OpenSearch 도메인·데이터 노드·엔진 버전 조회 |
@@ -89,7 +89,7 @@
 | [resourcegroups](../src/services/resourcegroups/root.zig) | 그룹별 리소스 유형과 수량 조회 |
 | [route53](../src/services/route53/root.zig) | 호스팅 영역과 상태 확인 리소스의 태그 조회. 호스팅 영역·레코드·별칭 대상 조회 및 복합 커서 페이지 처리 |
 | [route53resolver](../src/services/route53resolver/root.zig) | Route 53 Resolver SYSTEM 규칙 생성 및 규칙 조회·목록 조회·삭제 |
-| [s3](../src/services/s3/root.zig) | [파일 왕복 예제](../example/s3/file_roundtrip.zig)로 별도 경로에 내려받아 검증합니다. 버킷·객체 태그 조회. 버킷 목록·리전·버전 관리 상태 조회. 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, SSE-S3와 SSE-KMS |
+| [s3](../src/services/s3/root.zig) | [파일 왕복 예제](../example/s3/file_roundtrip.zig)로 별도 경로에 내려받아 검증합니다. 버킷·객체 태그 조회. 버킷 목록·리전·버전 관리 상태 조회. 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, 파트를 차례로 보내는 멀티파트 업로드, SSE-S3와 SSE-KMS |
 | [sagemaker](../src/services/sagemaker/root.zig) | SageMaker 모델 생성·상세 조회·목록 조회·삭제 |
 | [savingsplans](../src/services/savingsplans/root.zig) | Savings Plans 계약 목록 및 상품별 활성 계약 조회. |
 | [scheduler](../src/services/scheduler/root.zig) | 일정별 실행 시간과 대상 조회. EventBridge Scheduler 그룹과 일정 상태 조회 |

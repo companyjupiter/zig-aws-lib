@@ -64,8 +64,13 @@ pub const Reply = struct {
     error_type: ?S = null,
     checksum: ?S = null,
     checksum_type: ?S = null,
+    etag: ?S = null,
     request_id: ?S = null,
     extended_request_id: ?S = null,
+    /// Lambda invocation headers.
+    function_error: ?S = null,
+    executed_version: ?S = null,
+    log_result: ?S = null,
 };
 
 fn copyReply(a: Allocator, reply: Reply) !Reply {
@@ -77,18 +82,30 @@ fn copyReply(a: Allocator, reply: Reply) !Reply {
     errdefer if (checksum) |v| a.free(v);
     const checksum_type = if (reply.checksum_type) |v| try a.dupe(u8, v) else null;
     errdefer if (checksum_type) |v| a.free(v);
+    const etag = if (reply.etag) |v| try a.dupe(u8, v) else null;
+    errdefer if (etag) |v| a.free(v);
     const request_id = if (reply.request_id) |v| try a.dupe(u8, v) else null;
     errdefer if (request_id) |v| a.free(v);
     const extended_request_id = if (reply.extended_request_id) |v| try a.dupe(u8, v) else null;
+    errdefer if (extended_request_id) |v| a.free(v);
+    const function_error = if (reply.function_error) |v| try a.dupe(u8, v) else null;
+    errdefer if (function_error) |v| a.free(v);
+    const executed_version = if (reply.executed_version) |v| try a.dupe(u8, v) else null;
+    errdefer if (executed_version) |v| a.free(v);
+    const log_result = if (reply.log_result) |v| try a.dupe(u8, v) else null;
     return .{
         .status = reply.status,
         .body = body,
         .error_type = error_type,
         .checksum = checksum,
         .checksum_type = checksum_type,
+        .etag = etag,
         .content_range = reply.content_range,
         .request_id = request_id,
         .extended_request_id = extended_request_id,
+        .function_error = function_error,
+        .executed_version = executed_version,
+        .log_result = log_result,
     };
 }
 
@@ -409,13 +426,17 @@ pub const Client = struct {
                     return client.signedExchange(alloc, op, value, digest_value, target_url, written);
                 }
             };
-            const reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)) catch |err| {
+            var reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(attemptLimit(op))) catch |err| {
                 if (output_started) return err;
                 if (attempt + 1 == attempts or !retryTransport(err)) return err;
                 if (!try c.retryWait(started, attempt)) return err;
                 continue;
             };
             const expected = expectedStatus(op, input);
+            // S3 answers 200 before it assembles the parts, so a failure can follow in the body.
+            if (comptime op == .CompleteMultipartUpload) if (reply.status == 200 and try embeddedError(attempt_arena.allocator(), reply.body)) {
+                reply.status = 500;
+            };
             if (reply.status == expected) {
                 c.last_aws_error = null;
                 c.last_error = "";
@@ -571,6 +592,14 @@ pub const Client = struct {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-id-2")) reply.extended_request_id = try a.dupe(u8, h.value);
             }
         }
+        if (method == .POST and reply.status == expected) {
+            var it = response.head.iterateHeaders();
+            while (it.next()) |h| {
+                if (std.ascii.eqlIgnoreCase(h.name, "x-amz-function-error")) reply.function_error = try a.dupe(u8, h.value);
+                if (std.ascii.eqlIgnoreCase(h.name, "x-amz-executed-version")) reply.executed_version = try a.dupe(u8, h.value);
+                if (std.ascii.eqlIgnoreCase(h.name, "x-amz-log-result")) reply.log_result = try a.dupe(u8, h.value);
+            }
+        }
         if (method == .HEAD or (method == .GET and reply.status == expected)) {
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
@@ -582,6 +611,12 @@ pub const Client = struct {
                 }
             }
             if (expected == 206 and reply.content_range == null) return error.InvalidContentRange;
+        }
+        if (method == .PUT and reply.status == expected) {
+            var it = response.head.iterateHeaders();
+            while (it.next()) |h| if (std.ascii.eqlIgnoreCase(h.name, "etag")) {
+                reply.etag = try a.dupe(u8, h.value);
+            };
         }
         if (method == .HEAD) {
             // HEAD has no response body.
@@ -626,11 +661,32 @@ fn loadCertificates(http: *std.http.Client) !void {
     http.now = now;
 }
 
+/// Assembling a large upload can take S3 minutes. An abort is cleanup that the caller waits for.
+fn attemptLimit(comptime op: Operation) u64 {
+    if (op == .CompleteMultipartUpload) return 600_000;
+    if (op == .AbortMultipartUpload) return 30_000;
+    return if (comptime eq(u8, op.service(), "s3") or op.bedrock()) 130_000 else 30_000;
+}
+
+fn embeddedError(a: Allocator, body: S) !bool {
+    const doc = @import("../protocol/xml.zig").parse(a, body) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return false,
+    };
+    return eq(u8, doc.root.local, "Error");
+}
+
 fn expectedStatus(comptime op: Operation, input: Input) u16 {
     if (comptime op == .GetObject) {
         for (input.extra) |h| if (std.ascii.eqlIgnoreCase(h.name, "range")) return 206;
     }
-    return if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
+    if (comptime op == .Invoke) {
+        for (input.extra) |h| if (std.ascii.eqlIgnoreCase(h.name, "x-amz-invocation-type")) {
+            if (eq(u8, h.value, "Event")) return 202;
+            if (eq(u8, h.value, "DryRun")) return 204;
+        };
+    }
+    return if (op == .DeleteObject or op == .AbortMultipartUpload or op == .TagResource or op == .UntagResource) 204 else 200;
 }
 
 fn streamBody(reader: *Io.Reader, writer: *Io.Writer, limit: usize, started: *bool) !usize {
@@ -986,6 +1042,21 @@ test "Timeout policy preserves defaults and honors overrides" {
     try std.testing.expectEqual(std.math.maxInt(i64), durationMs(std.math.maxInt(u64)).toMilliseconds());
 }
 
+test "S3 multipart requests have their own limits, status and embedded errors" {
+    try std.testing.expectEqual(600_000, attemptLimit(.CompleteMultipartUpload));
+    try std.testing.expectEqual(30_000, attemptLimit(.AbortMultipartUpload));
+    try std.testing.expectEqual(130_000, attemptLimit(.UploadPart));
+    try std.testing.expectEqual(130_000, attemptLimit(.InvokeModel));
+    try std.testing.expectEqual(30_000, attemptLimit(.ListQueues));
+    try std.testing.expectEqual(204, expectedStatus(.AbortMultipartUpload, .{ .host = "" }));
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expect(try embeddedError(a, "\n <?xml version=\"1.0\"?>\n<Error><Code>InternalError</Code></Error>"));
+    try std.testing.expect(!try embeddedError(a, "<CompleteMultipartUploadResult><Key>Error</Key></CompleteMultipartUploadResult>"));
+    try std.testing.expect(!try embeddedError(a, ""));
+}
+
 test "Retry response copies survive attempt cleanup" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -996,6 +1067,25 @@ test "Retry response copies survive attempt cleanup" {
     checksum[0] = 'x';
     try std.testing.expectEqualStrings("data", reply.body);
     try std.testing.expectEqualStrings("sum", reply.checksum.?);
+}
+
+test "Lambda invocation types expect their own status" {
+    inline for (.{ "RequestResponse", "Event", "DryRun" }, .{ 200, 202, 204 }) |kind, status| {
+        const input: Input = .{ .host = "", .extra = &.{.{ .name = "x-amz-invocation-type", .value = kind }} };
+        try std.testing.expectEqual(@as(u16, status), expectedStatus(.Invoke, input));
+    }
+    try std.testing.expectEqual(@as(u16, 200), expectedStatus(.Invoke, .{ .host = "" }));
+}
+
+test "Lambda function errors survive response copies" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var kind = [_]u8{ 'H', 'a', 'n', 'd', 'l', 'e', 'd' };
+    const reply = try copyReply(arena.allocator(), .{ .status = 200, .function_error = &kind, .executed_version = "3", .log_result = "bG9n" });
+    kind[0] = 'x';
+    try std.testing.expectEqualStrings("Handled", reply.function_error orelse "");
+    try std.testing.expectEqualStrings("3", reply.executed_version orelse "");
+    try std.testing.expectEqualStrings("bG9n", reply.log_result orelse "");
 }
 
 test "Retry policy bounds backoff and recognizes transport failures" {

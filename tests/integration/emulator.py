@@ -258,6 +258,7 @@ def services(base, port, cli, env):
          "--billing-mode", "PROVISIONED", "--provisioned-throughput", "ReadCapacityUnits=1,WriteCapacityUnits=1")
     call("ssm", "put-parameter", "--name", "/app/region", "--type", "String", "--value", "us-east-1", "--tags", "Key=team,Value=demo")
     call("secretsmanager", "create-secret", "--name", "app/database", "--secret-string", "fixture")
+    call("kms", "create-key", "--description", "second page")
     key = call("kms", "create-key").get("KeyMetadata", {}).get("Arn")
     if key:
         call("kms", "create-alias", "--alias-name", "alias/zig-demo", "--target-key-id", key)
@@ -323,7 +324,7 @@ def services(base, port, cli, env):
     call("configservice", "put-configuration-recorder", "--configuration-recorder",
          json.dumps({"name": "default", "roleARN": f"arn:aws:iam::{account}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"}))
     with zipfile.ZipFile(base / "function.zip", "w") as archive:
-        archive.writestr("demo.py", "def handler(event, context): return event")
+        archive.writestr("demo.py", "def handler(event, context):\n    if event == 'fail': raise ValueError('boom')\n    return event")
     for name in ("zig-demo", "zig-extra"):
         call("lambda", "create-function", "--function-name", name, "--runtime", "python3.12",
              "--role", env["TEST_ROLE"], "--handler", "demo.handler", "--zip-file", "fileb://" + str(base / "function.zip"))

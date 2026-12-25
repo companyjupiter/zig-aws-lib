@@ -65,6 +65,7 @@ pub const costexplorer = @import("services/costexplorer/root.zig");
 pub const dynamodbstreams = @import("services/dynamodbstreams/root.zig");
 pub const dynamodb = @import("services/dynamodb/root.zig");
 pub const typed = @import("core/typed.zig");
+pub const Pages = @import("core/pages.zig").Pages;
 pub const elasticache = @import("services/elasticache/root.zig");
 pub const cloudformation = @import("services/cloudformation/root.zig");
 pub const elasticbeanstalk = @import("services/elasticbeanstalk/root.zig");
@@ -119,6 +120,7 @@ pub const ssm = @import("services/ssm/root.zig");
 test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = typed;
+    _ = @import("core/pages.zig");
     _ = bcmdataexports;
     _ = sigv4;
     _ = lambda;
@@ -183,6 +185,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = ses;
     _ = route53;
     _ = s3.listBuckets;
+    _ = s3.Part;
     _ = cloudfront;
     _ = apigatewayv2;
     _ = opensearch;

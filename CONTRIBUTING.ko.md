@@ -48,6 +48,7 @@ zig build unit
 | `zig build concurrency` | 병렬 요청, 동시 실행 제한, 연결 재사용, 키 갱신. `CONCURRENCY_TSAN=1`을 지정하면 스레드 새니타이저를 사용 |
 | `zig build streaming` | 응답 스트리밍, 바이트 범위, 크기 제한 |
 | `zig build download` | 검증 다운로드와 정리 |
+| `zig build multipart` | 멀티파트 업로드, 파트 재시도, 정리, 메모리 사용량 |
 | `zig build typed-api` | 타입 지정 요청의 형식과 컴파일 오류 |
 
 모두 AWS에 연결하지 않습니다.
@@ -78,6 +79,17 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 - IAM Identity Center 권한 세트에는 조직 인스턴스가 필요해 에뮬레이터에서는 건너뛰고 로컬 HTTP로 확인합니다.
 - Bedrock 응답은 모의 응답입니다.
 - 실제 AWS의 IAM 권한은 검증하지 않습니다.
+
+### 지속적 통합
+
+[CI](.github/workflows/ci.yml)는 모든 풀 리퀘스트와 `main` 푸시에서 실행됩니다. 비밀 값이나 AWS 계정은 쓰지 않습니다.
+
+| 작업 | 실행 내용 |
+| --- | --- |
+| Test | Linux와 macOS에서 형식 검사, `unit`, `examples`, `integration` |
+| Mutation | Linux에서 `mutation` |
+| Windows cross-compile only | Linux에서 단위 테스트와 예제를 Windows용으로 컴파일. Windows에서 실행하지는 않음. 지금은 알려진 컴파일 오류로 실패하며, 전체 결과에는 영향을 주지 않음 |
+| AWS Emulator | Linux에서 이미지를 새로 빌드해 `services` 실행 |
 
 ## 문서
 
