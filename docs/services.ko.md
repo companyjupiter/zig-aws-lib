@@ -72,7 +72,7 @@
 | [kinesis](../src/services/kinesis/root.zig) | 향상된 팬아웃 소비자 관리. 원본 바이트 레코드 일괄 전송. 스트림 태그 추가·조회·삭제. 스트림·샤드 목록 및 보존 기간 조회. 스트림 생성·조회·삭제, 레코드 쓰기 및 샤드 반복자로 읽기. `HasMoreShards`가 참이면 마지막 샤드 ID를 `describeStreamPage`의 `ExclusiveStartShardId`에 전달해 다음 페이지를 읽습니다. `Limit`은 생략하거나 1~10,000으로 지정합니다. |
 | [kinesisvideo](../src/services/kinesisvideo/root.zig) | 비디오 스트림 태그 관리. 비디오 스트림 보존 기간과 미디어 엔드포인트 조회 |
 | [kms](../src/services/kms/root.zig) | 키 태그 조회 및 관리. 자동 키 교체 상태 조회. 키 상태·용도·별칭 조회. 대칭 키 암호화·복호화. 입력과 별도로 신뢰하는 키 ARN을 지정하고 반환된 키와 대조 |
-| [lambda](../src/services/lambda/root.zig) | 이벤트 소스 매핑과 배치 설정 조회. 함수 태그 관리와 담당 팀 조회. 함수 버전·별칭 목록과 별칭의 기본 버전 조회. NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
+| [lambda](../src/services/lambda/root.zig) | 함수를 동기 또는 비동기로 호출하고 함수 오류와 성공을 구분. 이벤트 소스 매핑과 배치 설정 조회. 함수 태그 관리와 담당 팀 조회. 함수 버전·별칭 목록과 별칭의 기본 버전 조회. NextMarker로 함수 목록을 탐색하고 이름 또는 ARN으로 설정을 조회합니다. |
 | [macie2](../src/services/macie2/root.zig) | Macie 세션 및 자동 민감 데이터 검색 상태 확인. |
 | [networkfirewall](../src/services/networkfirewall/root.zig) | Network Firewall 정책 생성·상세 조회·목록 조회·삭제 |
 | [opensearch](../src/services/opensearch/root.zig) | OpenSearch 도메인·데이터 노드·엔진 버전 조회 |

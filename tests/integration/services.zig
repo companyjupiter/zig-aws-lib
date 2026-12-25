@@ -1894,6 +1894,15 @@ pub fn main(init: std.process.Init) !void {
             } else return error.MissingAliasVersion;
             try @field(catalog, "lambda-list-aliases").run(&client, a);
             std.debug.print("PASS Lambda published version and alias lookup\n", .{});
+            const echo = try aws.lambda.invoke(&client, a, cfg.FunctionArn, "{\"n\": 1}", .{ .Qualifier = "live", .LogType = .Tail });
+            if (echo.StatusCode != 200 or echo.FunctionError != null or echo.LogResult == null or !eq(u8, echo.Payload, "{\"n\": 1}") or !eq(u8, echo.ExecutedVersion orelse "", alias.FunctionVersion)) return error.BadInvocation;
+            const crash = try aws.lambda.invoke(&client, a, "zig-demo", "\"fail\"", .{});
+            if (crash.StatusCode != 200 or !eq(u8, crash.FunctionError orelse "", "Unhandled") or std.mem.indexOf(u8, crash.Payload, "boom") == null) return error.MissingFunctionError;
+            const queued = try aws.lambda.invoke(&client, a, "zig-demo", "{}", .{ .InvocationType = .Event });
+            const dry = try aws.lambda.invoke(&client, a, "zig-demo", "{}", .{ .InvocationType = .DryRun });
+            if (queued.StatusCode != 202 or dry.StatusCode != 204) return error.BadInvocationStatus;
+            try @field(catalog, "lambda-invoke").run(&client, a);
+            std.debug.print("PASS Lambda invocation and function error\n", .{});
         }
         std.debug.print("PASS Lambda pagination and configuration by name and ARN\n", .{});
     }

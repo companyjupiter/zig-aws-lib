@@ -1,4 +1,4 @@
-//! Lambda metadata and tags. Project only metadata, excluding environment variables.
+//! Lambda invocation, metadata and tags. Project only metadata, excluding environment variables.
 const std = @import("std");
 const api = @import("../../core/client.zig");
 const sig = @import("../../core/sigv4.zig");
@@ -137,6 +137,61 @@ pub fn getAlias(c: *api.Client, a: Allocator, name: S, alias: S) !Alias {
     try validateAlias(alias);
     const path = try std.fmt.allocPrint(a, "{s}/{s}", .{ try functionPath(a, name, "aliases"), alias });
     return read(c, a, .GetAlias, path, "", Alias);
+}
+
+/// `Tail` returns the end of the execution log. Lambda ignores it for `Event`.
+pub const InvokeOptions = struct {
+    Qualifier: ?S = null,
+    InvocationType: enum { RequestResponse, Event, DryRun } = .RequestResponse,
+    LogType: enum { None, Tail } = .None,
+};
+pub const Invocation = struct {
+    /// 200 for RequestResponse, 202 for Event and 204 for DryRun.
+    StatusCode: u16,
+    /// Set when the function itself failed. Payload then describes the error.
+    FunctionError: ?S,
+    ExecutedVersion: ?S,
+    /// Up to the last 4 KB of the log, base64-encoded.
+    LogResult: ?S,
+    /// Unparsed response bytes. Empty for Event and DryRun.
+    Payload: S,
+};
+fn invokeQuery(a: Allocator, options: InvokeOptions) !S {
+    const qualifier = options.Qualifier orelse return "";
+    if (qualifier.len == 0 or qualifier.len > 128) return error.InvalidQualifier;
+    return std.mem.concat(a, u8, &.{ "Qualifier=", try sig.escape(a, qualifier, false) });
+}
+/// Runs a function by name or ARN with a JSON payload, and sends the request once.
+/// A function that fails still returns normally, so check `FunctionError`.
+/// Raise `client.timeout_policy.attempt_ms` above the function's timeout: the
+/// default is 30 seconds, and a function can keep running after `error.AwsTimeout`.
+pub fn invoke(c: *api.Client, a: Allocator, name: S, payload: S, options: InvokeOptions) !Invocation {
+    const op = api.Operation.Invoke;
+    const reply = try c.request(a, op, .{
+        .host = try op.host(a, c.region),
+        .path = try functionPath(a, name, "invocations"),
+        .query = try invokeQuery(a, options),
+        .body = payload,
+        .extra = &.{
+            .{ .name = "x-amz-invocation-type", .value = @tagName(options.InvocationType) },
+            .{ .name = "x-amz-log-type", .value = @tagName(options.LogType) },
+        },
+    });
+    return .{ .StatusCode = reply.status, .FunctionError = reply.function_error, .ExecutedVersion = reply.executed_version, .LogResult = reply.log_result, .Payload = reply.body };
+}
+
+test "Lambda invocations are never repeated" {
+    try std.testing.expectEqual(1, api.Operation.Invoke.attempts());
+}
+test "Lambda qualifiers are escaped and limited" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const long: [129]u8 = @splat('a');
+    try std.testing.expectEqualStrings("", try invokeQuery(a, .{}));
+    try std.testing.expectEqualStrings("Qualifier=%24LATEST", try invokeQuery(a, .{ .Qualifier = "$LATEST" }));
+    _ = try invokeQuery(a, .{ .Qualifier = long[0..128] });
+    for ([_]S{ "", &long }) |bad| try std.testing.expectError(error.InvalidQualifier, invokeQuery(a, .{ .Qualifier = bad }));
 }
 
 test "Lambda aliases exclude numeric versions and path separators" {

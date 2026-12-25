@@ -25,7 +25,7 @@
 
 ## 재시도
 
-조회처럼 반복해도 안전한 작업만 재시도합니다. 쓰기, 삭제, `ReceiveMessage`, `AssumeRole`, Bedrock 추론, Cost Explorer 조회는 항상 한 번만 보냅니다. 응답을 받지 못했다고 해서 요청이 실패한 것은 아니기 때문입니다.
+조회처럼 반복해도 안전한 작업만 재시도합니다. 쓰기, 삭제, `ReceiveMessage`, `AssumeRole`, Bedrock 추론, Lambda `invoke`, Cost Explorer 조회는 항상 한 번만 보냅니다. 응답을 받지 못했다고 해서 요청이 실패한 것은 아니기 때문입니다.
 
 재시도할 수 있는 작업은 기본적으로 최대 3회 시도합니다. 다음 경우에 다시 보냅니다.
 
@@ -181,6 +181,7 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 - **EC2와 STS** 응답은 DTD가 없는 XML로 처리합니다. 깊이 48, 문서당 요소 200,000개, 요소당 속성 64개까지 허용합니다. EC2 응답이 너무 크면 `max_results`를 줄이세요.
 - **Cost Explorer**는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표는 `result.Total.map.get("UnblendedCost")`로 읽습니다. 조회할 때마다 요금이 발생합니다.
 - **Bedrock**은 인코딩하지 않은 모델 ID와 요청 구조체를 받아 `std.json.Value`를 반환합니다. 추론에는 요금이 발생합니다.
+- **Lambda** `invoke`는 함수가 실패해도 정상적으로 반환하므로 `Payload`를 쓰기 전에 `FunctionError`를 확인하세요. 동기 호출은 최대 30분까지 실행될 수 있지만 한 번의 시도는 기본적으로 30초 뒤에 중단되며, `error.AwsTimeout` 이후에도 함수는 계속 실행될 수 있습니다. `client.timeout_policy.attempt_ms`를 함수의 제한 시간보다 길게 설정하세요. 이 설정은 그 클라이언트의 모든 호출에 적용되므로 오래 걸리는 호출에는 클라이언트를 따로 두는 편이 좋습니다. 오래 걸리는 작업에는 이벤트가 대기열에 들어가면 바로 반환하는 `.InvocationType = .Event`를 권장합니다.
 - **KMS**의 `encrypt`는 1~4096바이트를 받아 원본 암호문을 반환합니다. `decrypt`에는 그 암호문, 암호화할 때 쓴 문맥 또는 `null`, 신뢰하는 키 ARN을 전달합니다. 문맥은 비밀이 아니므로 민감한 값을 넣지 마세요. 평문은 사용한 뒤 `std.crypto.secureZero`로 지우세요.
 - **SQS** FIFO 큐에는 `MessageGroupId`가 필요합니다. 큐가 콘텐츠 기반 중복 제거를 쓰지 않으면 `MessageDeduplicationId`도 지정하세요. 처리가 가시성 제한 시간보다 길어지면 최신 수신 핸들로 `changeMessageVisibility`를 호출해 늘리세요.
 - **BCM Data Exports**는 항상 `us-east-1` 전역 엔드포인트를 사용합니다.
