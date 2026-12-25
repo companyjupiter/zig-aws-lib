@@ -10,6 +10,7 @@
 - [제한 시간](#제한-시간)
 - [오류](#오류)
 - [페이지 처리](#페이지-처리)
+- [Bedrock 스트림](#bedrock-스트림)
 - [타입 지정 요청](#타입-지정-요청)
 - [저수준 요청](#저수준-요청)
 - [서비스별 참고 사항](#서비스별-참고-사항)
@@ -44,7 +45,7 @@ std.debug.print("{s}\n{s}\n", .{ try orders.await(io), try emails.await(io) });
 
 `last_aws_error`는 요청을 보낸 공유 클라이언트에서 `deinit` 전에 읽으세요.
 
-**동시 실행 제한.** 클라이언트와 공유 클라이언트를 합쳐 최대 32개의 시도를 동시에 실행하고 나머지는 기다립니다. 실패한 `uploadFile`을 중단하는 요청도 마찬가지입니다. 기다린 시간은 `total_ms`에는 포함되지만 `attempt_ms`에는 포함되지 않습니다. 재시도를 기다리는 요청은 자리를 차지하지 않습니다. 제한은 첫 요청 전에 1 이상으로 바꾸세요.
+**동시 실행 제한.** 클라이언트와 공유 클라이언트를 합쳐 최대 32개의 시도를 동시에 실행하고 나머지는 기다립니다. 실패한 `uploadFile`을 중단하는 요청도 마찬가지입니다. 열려 있는 [Bedrock 스트림](#bedrock-스트림)은 끝날 때까지 자리를 차지합니다. 기다린 시간은 `total_ms`에는 포함되지만 `attempt_ms`에는 포함되지 않습니다. 재시도를 기다리는 요청은 자리를 차지하지 않습니다. 제한은 첫 요청 전에 1 이상으로 바꾸세요.
 
 ```zig
 client.request_slots = .{ .permits = 64 };
@@ -109,7 +110,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 | `attempt_ms` | 30초, S3와 Bedrock은 130초. 멀티파트 업로드 완료는 10분, 중단은 30초 | `error.AwsTimeout`. 재시도할 수 있는 작업이면 다시 시도합니다 |
 | `total_ms` | 제한 없음 | `error.AwsDeadlineExceeded`. 재시도하지 않습니다 |
 
-전체 제한에는 자격 증명 조회, 모든 시도, 그 사이의 대기 시간이 포함됩니다. 호출한 작업을 취소하면 `error.Canceled`를 반환합니다.
+전체 제한에는 자격 증명 조회, 모든 시도, 그 사이의 대기 시간이 포함됩니다. Bedrock 스트림에서는 `attempt_ms`가 이벤트를 기다리는 시간을 매번 제한합니다. [Bedrock 스트림](#bedrock-스트림)을 참고하세요. 호출한 작업을 취소하면 `error.Canceled`를 반환합니다.
 
 예제: [client/timeouts.zig](../example/client/timeouts.zig)
 
@@ -224,6 +225,44 @@ if (tables.LastEvaluatedTableName) |name| {
 
 예제: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
+## Bedrock 스트림
+
+`bedrock.converseStream`과 `bedrock.invokeModelWithResponseStream`은 모델이 응답을 만드는 동안 받은 내용을 바로 돌려줍니다. `next`는 이벤트 하나를 기다립니다.
+
+```zig
+var stream = try aws.bedrock.converseStream(&client, a, "amazon.nova-lite-v1:0", .{
+    .messages = .{.{ .role = "user", .content = .{.{ .text = "Hello" }} }},
+});
+defer stream.deinit();
+var arena = std.heap.ArenaAllocator.init(gpa);
+defer arena.deinit();
+while (try stream.next(arena.allocator())) |event| {
+    std.debug.print("{s}: {f}\n", .{ event.type, std.json.fmt(event.data, .{}) });
+    _ = arena.reset(.retain_capacity);
+}
+```
+
+`event.type`은 `contentBlockDelta`, `messageStop`처럼 AWS가 정한 이벤트 이름이고 `event.data`는 이벤트의 JSON입니다. AWS가 이벤트를 추가할 수 있으므로 모르는 이름은 무시하세요. `invokeModelWithResponseStream`은 `chunk` 이벤트를 반환하며, JSON 형식은 모델마다 다릅니다.
+
+이벤트는 `next`에 전달한 할당자가 소유합니다. 이벤트마다 아레나를 초기화하면 메모리 사용량은 응답 길이가 아니라 가장 큰 이벤트에 따라 정해집니다.
+
+**끝과 오류.** `null`은 응답을 끝까지 받았다는 뜻입니다. 그 밖에는 모두 오류이며, 이후 호출도 같은 오류를 반환합니다.
+
+| 오류 | 원인 |
+| --- | --- |
+| `error.Aws` | AWS가 요청을 거부했거나 스트림 안에서 실패를 알렸습니다. `client.last_aws_error`를 확인하세요. 스트림 안의 실패라면 `status`는 AWS 문서에 나온 해당 예외의 상태 코드이며, 없으면 500입니다 |
+| `error.UnexpectedEndOfStream` | 스트림이 중간에 끊겼거나 마지막 이벤트 없이 끝났습니다 |
+| `error.EventChecksumMismatch`, `error.InvalidEventStream` | 데이터가 손상되었습니다 |
+| `error.AwsTimeout`, `error.AwsDeadlineExceeded` | 아래 제한 시간을 참고하세요 |
+
+이미 받은 이벤트는 계속 사용할 수 있습니다. AWS는 추론할 때마다 요금을 부과하므로 실패하더라도 스트림을 다시 요청하지 않습니다.
+
+**제한 시간.** `attempt_ms`는 응답이 시작되기를 기다리는 시간과 이후 이벤트를 하나씩 기다리는 시간을 각각 제한합니다. 따라서 긴 응답은 전체 시간이 `attempt_ms`를 넘을 수 있습니다. `next` 호출 사이에 쓴 시간은 포함되지 않습니다. `total_ms`는 스트림을 여는 호출부터 전체 시간을 제한하며, 이벤트 사이에 직접 처리한 시간도 포함합니다. 두 값은 스트림을 열 때 정해집니다.
+
+**클라이언트 사용.** 열린 스트림은 끝나거나 실패하거나 `deinit`할 때까지 연결 하나와 클라이언트의 [동시 실행 자리](#병렬-요청) 하나를 차지합니다. `deinit` 전에는 클라이언트를 옮기거나 다른 요청에 쓰지 마세요. 그동안 다른 요청은 `client.share()`로 보내세요. `deinit`은 언제든 호출할 수 있으며, 끝나지 않은 스트림이면 나머지를 기다리지 않고 연결을 닫습니다.
+
+예제: [bedrock/converse_stream.zig](../example/bedrock/converse_stream.zig), [bedrock/invoke_model_with_response_stream.zig](../example/bedrock/invoke_model_with_response_stream.zig)
+
 ## 타입 지정 요청
 
 `aws.typed`는 DynamoDB 항목 작업과 SQS 전송·수신·삭제의 요청과 응답 타입을 컴파일할 때 결정합니다. 필드 이름을 잘못 쓰면 컴파일 오류가 납니다.
@@ -295,7 +334,7 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 
 - **EC2와 STS** 응답은 DTD가 없는 XML로 처리합니다. 깊이 48, 문서당 요소 200,000개, 요소당 속성 64개까지 허용합니다. EC2 응답이 너무 크면 `max_results`를 줄이세요.
 - **Cost Explorer**는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표는 `result.Total.map.get("UnblendedCost")`로 읽습니다. 조회할 때마다 요금이 발생합니다.
-- **Bedrock**은 인코딩하지 않은 모델 ID와 요청 구조체를 받아 `std.json.Value`를 반환합니다. 추론에는 요금이 발생합니다.
+- **Bedrock**은 인코딩하지 않은 모델 ID와 요청 구조체를 받아 `std.json.Value`를 반환합니다. 응답을 생성되는 대로 읽으려면 [Bedrock 스트림](#bedrock-스트림)을 참고하세요. 추론에는 요금이 발생합니다.
 - **Lambda** `invoke`는 함수가 실패해도 정상적으로 반환하므로 `Payload`를 쓰기 전에 `FunctionError`를 확인하세요. 동기 호출은 최대 30분까지 실행될 수 있지만 한 번의 시도는 기본적으로 30초 뒤에 중단되며, `error.AwsTimeout` 이후에도 함수는 계속 실행될 수 있습니다. [공유 클라이언트](#병렬-요청)를 만들어 `timeout_policy.attempt_ms`를 함수의 제한 시간보다 길게 설정하고 호출하세요. 그러면 원래 클라이언트의 다른 호출은 기존 제한을 유지합니다. 오래 걸리는 작업에는 이벤트가 대기열에 들어가면 바로 반환하는 `.InvocationType = .Event`를 권장합니다.
 - **KMS**의 `encrypt`는 1~4096바이트를 받아 원본 암호문을 반환합니다. `decrypt`에는 그 암호문, 암호화할 때 쓴 문맥 또는 `null`, 신뢰하는 키 ARN을 전달합니다. 문맥은 비밀이 아니므로 민감한 값을 넣지 마세요. 평문은 사용한 뒤 `std.crypto.secureZero`로 지우세요.
 - **SQS** FIFO 큐에는 `MessageGroupId`가 필요합니다. 큐가 콘텐츠 기반 중복 제거를 쓰지 않으면 `MessageDeduplicationId`도 지정하세요. 처리가 가시성 제한 시간보다 길어지면 최신 수신 핸들로 `changeMessageVisibility`를 호출해 늘리세요.
