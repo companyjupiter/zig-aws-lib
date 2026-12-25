@@ -66,7 +66,7 @@ def check(mutation):
             path = base / "src/core/client.zig"
             source = path.read_text()
             before, after = {
-                "total": ("break :blk error.AwsDeadlineExceeded;", "break :blk error.AwsTimeout;"),
+                "total": ("deadline_at, error.AwsDeadlineExceeded)", "deadline_at, error.AwsTimeout)"),
                 "total-budget": ("durationMs(total), .clock = .awake", "durationMs(total + 1000), .clock = .awake"),
                 "attempt": ("c.timeout_policy.attemptDuration(attemptLimit(op))", "durationMs(attemptLimit(op))"),
                 "half-sent": ("errdefer if (req.connection) |conn| {", "errdefer if (if (expected == 206) req.connection else null) |conn| {"),

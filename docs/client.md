@@ -21,7 +21,7 @@ English · [한국어](client.ko.md)
 - Use a client value for one request at a time. For more, see [Parallel requests](#parallel-requests). It can be reused after a canceled request has finished.
 - The client borrows its region, credentials and provider. Keep them alive and unchanged until `deinit`.
 - Responses are allocated with the allocator you pass to each call. An arena per request or per page is the simplest choice. Copy anything you want to keep before resetting it.
-- Requests race against a timer, so the `std.Io` you pass must support concurrency. In a `-fsingle-threaded` build requests fail with `error.ConcurrencyUnavailable`.
+- Each request runs in its own task, so that it can be stopped at its time limit. The `std.Io` you pass must support concurrency. In a `-fsingle-threaded` build requests fail with `error.ConcurrencyUnavailable`.
 
 Keep secrets and response bodies in short-lived memory, and keep plaintext and presigned URLs out of logs.
 

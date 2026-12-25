@@ -153,7 +153,7 @@ def baseline_tables(results):
 
 def save(results, name=""):
     env = results["environment"]
-    path = HERE / "results" / f"{env['date']}-{sys.platform}-{env['machine']}{name}.json"
+    path = HERE / "results" / f"{env['date']}-{sys.platform}-{env['machine']}-{env['commit'][:8]}{name}.json"
     path.parent.mkdir(exist_ok=True)
     rows = {k: v for k, v in results.items() if isinstance(v, list)}
     head = json.dumps({k: v for k, v in results.items() if k not in rows}, indent=2)[:-2]
@@ -170,11 +170,13 @@ def check_docs():
         saved = [p for p in sorted((HERE / "results").glob("*.json")) if p.name in text]
         if not saved:
             sys.exit(f"docs/{page} names no saved results")
+        # A page can also link earlier results. The first one it names is current.
+        current = min(saved, key=lambda p: text.index(p.name))
         shown = set(text.splitlines())
-        for rows in tables(json.loads(saved[-1].read_text())).values():
+        for rows in tables(json.loads(current.read_text())).values():
             for row in rows:
                 if row not in shown:
-                    sys.exit(f"docs/{page} does not match {saved[-1].name}: missing\n{row}")
+                    sys.exit(f"docs/{page} does not match {current.name}: missing\n{row}")
 
 
 def main():

@@ -106,7 +106,7 @@ def run(tmp, mutation):
     elif mutation == "attempt-memory":
         replace(client, "c.bounded(Signed.run, .{ c, attempt_a,", "c.bounded(Signed.run, .{ c, blk: { _ = attempt_a; break :blk a; },")
     elif mutation == "deadline":
-        replace(client, "break :blk error.AwsTimeout;", "break :blk error.Aws;")
+        replace(client, ".clock = .awake }), error.AwsTimeout);\n    }\n\n    /// Runs", ".clock = .awake }), error.Aws);\n    }\n\n    /// Runs")
     elif mutation == "cycle":
         replace(src / "services/s3/bucket.zig", "return error.InvalidNextToken;\n            next = token;",
                 "return objects.items;\n            next = token;")
