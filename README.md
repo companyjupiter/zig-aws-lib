@@ -25,10 +25,10 @@ Zig 0.17.1. Other compiler versions are not verified.
 Add the package:
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.3.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.3.0` with a full commit ID.
+Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID.
 
 Then import the `aws` module in your `build.zig`:
 

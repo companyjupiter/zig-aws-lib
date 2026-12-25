@@ -25,10 +25,10 @@ Zig 0.17.1이 필요합니다. 다른 컴파일러 버전에서는 검증하지 
 패키지를 추가하세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.3.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.3.0`을 전체 커밋 ID로 바꾸세요.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.0`을 전체 커밋 ID로 바꾸세요.
 
 그다음 `build.zig`에서 `aws` 모듈을 연결합니다.
 
