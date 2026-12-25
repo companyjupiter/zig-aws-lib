@@ -46,9 +46,11 @@ def exercise(tmp, port, mutation, env):
         "-Mtransport=options.zig", "--dep", "aws", "-Mapp=operation.zig",
     ], cwd=tmp, env=env, capture_output=True, text=True, timeout=180)
     if mutation:
-        expected = {"flush": "AwsTimeout", "visibility": "NotRedelivered", "app": "BadAppTimeout"}[mutation]
-        if result.returncode == 0 or f"error: {expected}" not in result.stderr:
-            sys.exit(f"Expected {expected} for {mutation} mutation\n" + result.stderr)
+        # Without the flush nothing reaches the emulator, so it closes the idle connection.
+        # AwsTimeout means that the attempt's time limit ended first.
+        expected = {"flush": ("HttpConnectionClosing", "AwsTimeout"), "visibility": ("NotRedelivered",), "app": ("BadAppTimeout",)}[mutation]
+        if result.returncode == 0 or not any(f"error: {name}\n" in result.stderr for name in expected):
+            sys.exit(f"Expected {' or '.join(expected)} for {mutation} mutation\n" + result.stderr)
         print(f"Detected {mutation} mutation")
     elif result.returncode:
         sys.exit(result.stderr)
