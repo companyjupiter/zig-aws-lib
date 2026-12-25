@@ -2,6 +2,8 @@
 
 English · [한국어](README.ko.md)
 
+[![CI](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml)
+
 An AWS client library written in Zig, using only the standard library.
 
 - **100+ service modules**, including S3, DynamoDB, SQS, Lambda, EC2, KMS and Bedrock. See [supported services](docs/services.md).

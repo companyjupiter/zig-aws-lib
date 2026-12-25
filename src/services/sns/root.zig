@@ -1,6 +1,7 @@
 //! Standard SNS topics. All returned strings live in the caller's arena.
 const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
+const Pages = @import("../../core/pages.zig").Pages;
 const q = @import("../../protocol/query.zig");
 const S = []const u8;
 const Allocator = std.mem.Allocator;
@@ -50,6 +51,10 @@ pub fn listTopics(c: *Client, a: Allocator, token: ?S) !Page {
     const next = try q.text(a, result, "NextToken");
     if (next) |value| if (value.len == 0 or std.mem.eql(u8, value, token orelse "")) return error.InvalidNextToken;
     return .{ .arns = arns.items, .next_token = next };
+}
+/// Iterates over the pages of listTopics. `gpa` holds only the token. Call `deinit` when done.
+pub fn listTopicsPages(c: *Client, gpa: Allocator) Pages(listTopics, null, "next_token") {
+    return .init(c, gpa, .{null});
 }
 
 pub fn publish(c: *Client, a: Allocator, arn: S, message: S) !S {

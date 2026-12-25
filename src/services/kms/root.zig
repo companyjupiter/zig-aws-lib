@@ -1,6 +1,7 @@
 //! Symmetric KMS Encrypt and Decrypt. Pin a trusted key ARN independently of the input.
 const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
+const Pages = @import("../../core/pages.zig").Pages;
 const S = []const u8;
 
 pub const Options = struct { Limit: u32 = 100, Marker: ?S = null };
@@ -21,6 +22,10 @@ pub fn listKeys(c: *Client, a: std.mem.Allocator, options: Options) !Keys {
     const page = try c.json(a, .ListKeys, options, Keys);
     try checkMarker(page.Truncated, options.Marker, page.NextMarker);
     return page;
+}
+/// Iterates over the pages of listKeys. `gpa` holds only the marker. Call `deinit` when done.
+pub fn listKeysPages(c: *Client, gpa: std.mem.Allocator, options: Options) Pages(listKeys, "Marker", "NextMarker") {
+    return .init(c, gpa, .{options});
 }
 pub const Tag = struct { TagKey: S, TagValue: S };
 pub const TagPage = struct { Tags: []const Tag = &.{}, Truncated: bool, NextMarker: ?S = null };

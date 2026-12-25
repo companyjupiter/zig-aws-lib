@@ -2,6 +2,8 @@
 
 [English](README.md) · 한국어
 
+[![CI](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/companyjupiter/zig-aws-lib/actions/workflows/ci.yml)
+
 Zig 표준 라이브러리만으로 작성한 AWS 클라이언트 라이브러리입니다.
 
 - **100개가 넘는 서비스 모듈**을 제공합니다. S3, DynamoDB, SQS, Lambda, EC2, KMS, Bedrock 등이 있으며 전체 목록은 [지원 서비스](docs/services.ko.md)에 있습니다.
