@@ -5,10 +5,12 @@
 - Added dynamodb.waitForTable, ec2.waitForInstances and aws.wait.until for other states. Waits use growing random delays, limit the whole wait including a request in progress, and send nothing after cancellation.
 - Added dynamodb.TypedTable, which creates, reads, updates and deletes items as Zig structs. Key fields are checked at compile time, and a failed condition returns ConditionFailed.
 - Extended aws.typed.call to the main S3, STS and Lambda operations. They send the same requests as the service modules. The docs now list every call that takes untyped input.
+- Added a benchmark with a first baseline for S3, SQS and DynamoDB requests against a local server. zig build benchmark runs it.
 
 - dynamodb.waitForTable과 ec2.waitForInstances, 다른 상태를 기다리는 aws.wait.until을 추가했습니다. 간격을 늘려 가며 무작위로 조회하고, 진행 중인 요청까지 포함해 전체 시간을 제한하며, 취소한 뒤에는 요청을 보내지 않습니다.
 - 항목을 Zig 구조체로 생성, 조회, 수정, 삭제하는 dynamodb.TypedTable을 추가했습니다. 키 필드는 컴파일할 때 검증하고, 조건이 맞지 않으면 ConditionFailed를 반환합니다.
 - aws.typed.call에서 S3, STS, Lambda의 주요 작업을 사용할 수 있습니다. 서비스 모듈과 같은 요청을 보냅니다. 타입이 고정되지 않은 호출의 전체 목록도 문서에 추가했습니다.
+- 로컬 서버에서 S3, SQS, DynamoDB 요청을 재는 벤치마크와 첫 기준선을 추가했습니다. zig build benchmark로 실행합니다.
 
 ## 0.3.0
 

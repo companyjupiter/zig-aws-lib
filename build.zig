@@ -98,6 +98,15 @@ pub fn build(b: *std.Build) void {
     docs.addArg(b.graph.zig_exe);
     b.step("docs", "Compile the Zig code in the docs").dependOn(&docs.step);
     integration_step.dependOn(&docs.step);
+    for ([_][]const u8{ "benchmark", "benchmark-check" }) |name| {
+        const benchmark = b.addSystemCommand(&.{"python3"});
+        benchmark.addFileArg(b.path("tests/benchmark/run.py"));
+        benchmark.addArg(b.graph.zig_exe);
+        const checking = std.mem.eql(u8, name, "benchmark-check");
+        if (checking) benchmark.addArg("--check") else benchmark.has_side_effects = true;
+        b.step(name, if (checking) "Check the benchmark's answers and its published tables" else "Measure speed, memory and size against a local server").dependOn(&benchmark.step);
+        if (checking) integration_step.dependOn(&benchmark.step);
+    }
     const all_services = b.step("services", "Run all API examples with AWS Emulator and local checks");
     all_services.dependOn(integration_step);
     for ([_][]const u8{ "emulator", "localstack", "service-examples" }) |name| {
