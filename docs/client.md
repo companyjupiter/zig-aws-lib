@@ -306,7 +306,7 @@ Examples: [bedrock/converse_stream.zig](../example/bedrock/converse_stream.zig),
 
 ## Typed requests
 
-`aws.typed` selects request and response types at compile time for DynamoDB item operations and for SQS send, receive and delete. A misspelled field is a compile error.
+`aws.typed.call` takes an operation, which selects the request and response types at compile time. A misspelled, missing or badly typed field is a compile error.
 
 ```zig
 var key: aws.typed.AttributeMap = .{};
@@ -319,11 +319,49 @@ const result = try aws.typed.call(&client, a, .dynamo_get, .{
 std.debug.print("found: {}\n", .{result.Item != null});
 ```
 
-DynamoDB numbers stay strings and binary values stay base64 strings, as they are on the wire. The request borrows its maps and slices, and the response belongs to the allocator you pass.
+| Service | Operations |
+| --- | --- |
+| DynamoDB | `.dynamo_get`, `.dynamo_put`, `.dynamo_update`, `.dynamo_delete` |
+| SQS | `.sqs_send`, `.sqs_receive`, `.sqs_delete` |
+| S3 | `.s3_get`, `.s3_put`, `.s3_head`, `.s3_delete`, `.s3_list` |
+| STS | `.sts_get_caller_identity`, `.sts_assume_role` |
+| Lambda | `.lambda_invoke`, `.lambda_get_configuration`, `.lambda_list` |
 
-The `aws.dynamodb` and `aws.sqs` modules remain available. They accept any Zig struct with AWS field names, or a `std.json.Value`.
+Name the types with `aws.typed.Request` and `aws.typed.Response`, for example to build a request in one place and send it in another:
 
-Examples: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig)
+```zig
+const request: aws.typed.Request(.lambda_invoke) = .{
+    .FunctionName = "resize-image",
+    .Payload = "{\"key\":\"photo.jpg\"}",
+    .options = .{ .Qualifier = "live" },
+};
+const reply: aws.typed.Response(.lambda_invoke) = try aws.typed.call(&client, a, .lambda_invoke, request);
+if (reply.FunctionError) |kind| std.debug.print("{s}: {s}\n", .{ kind, reply.Payload });
+```
+
+The request borrows its maps and slices, and the response belongs to the allocator you pass. DynamoDB numbers stay strings and binary values stay base64 strings, as they are on the wire.
+
+Each operation sends the same request as the function in its service module, such as `aws.lambda.invoke`, with the same checks and [retries](#retries). Both ways remain available. For operations that are not in the table, call the service module.
+
+Examples: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig), [typed/s3.zig](../example/typed/s3.zig), [typed/sts.zig](../example/typed/sts.zig), [typed/lambda.zig](../example/typed/lambda.zig)
+
+### Calls without fixed types
+
+Most functions have fixed parameter types, so the compiler checks their arguments. These take `anytype`:
+
+| Functions | What you pass | What is checked |
+| --- | --- | --- |
+| `dynamodb.getItem`, `dynamodb.putItem`, `dynamodb.updateItem`, `dynamodb.deleteItem` | A struct with AWS field names, or a `std.json.Value` | Nothing. Use `aws.typed` or a [typed table](#typed-dynamodb-tables) instead for compile-time checks |
+| `dynamodb.query`, `dynamodb.scan`, `dynamodb.queryPages`, `dynamodb.scanPages`, `dynamodb.batchGetItem` | The same | Nothing. There is no typed version yet |
+| `bedrock.converse`, `bedrock.invokeModel`, `bedrock.converseStream`, `bedrock.invokeModelWithResponseStream` | The request that your model expects | Nothing. There is no typed version yet |
+| `Client.json`, `Client.jsonAt` | Your own request type | Nothing |
+| `kms.encrypt`, `kms.decrypt` | The encryption context as a struct of strings, or `null` | Nothing |
+| `dynamodb.mapper.marshal` | Your own struct | Field types and values, when it runs |
+| `TypedTable.update`, `TypedTable.delete` | Fields of your item | Names and types, at compile time |
+| `aws.Pages`, `aws.wait.until` | A function | Its signature, at compile time |
+| `sigv4.canonicalHeaders`, `sigv4.authorization` | Header names and values | Header names and values, when it runs |
+
+With an unchecked call, AWS rejects a misspelled required field, but it can ignore an optional one.
 
 ### Mapping structs to DynamoDB items
 

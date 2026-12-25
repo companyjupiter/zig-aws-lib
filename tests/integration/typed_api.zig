@@ -1,4 +1,4 @@
-//! Local typed DynamoDB and SQS transport checks.
+//! Local typed request checks.
 const std = @import("std");
 const aws = @import("aws");
 
@@ -49,4 +49,46 @@ pub fn main(init: std.process.Init) !void {
     const messages = try typed.call(&client, a, .sqs_receive, .{ .QueueUrl = "jobs", .MaxNumberOfMessages = 1 });
     if (messages.len != 1 or !std.mem.eql(u8, messages[0].Body, "hello")) return error.BadTypedReceive;
     try typed.call(&client, a, .sqs_delete, .{ .QueueUrl = "jobs", .ReceiptHandle = messages[0].ReceiptHandle });
+    try sameRequests(&client, a);
+}
+
+/// Sends each request twice, first typed and then through the service module. typed_api.py compares them.
+fn sameRequests(c: *aws.Client, a: std.mem.Allocator) !void {
+    const call = aws.typed.call;
+    const same = std.testing.expectEqualDeep;
+    const bucket = try aws.s3.Bucket.init(c, a, "example-bucket");
+    const put: aws.s3.Bucket.PutOptions = .{ .once = true, .encryption = .aes256 };
+    try call(c, a, .s3_put, .{ .bucket = "example-bucket", .key = "a b.txt", .bytes = "hello", .options = put });
+    try bucket.putBytes(a, "a b.txt", "hello", put);
+    const object = try call(c, a, .s3_get, .{ .bucket = "example-bucket", .key = "a b.txt" });
+    try same(try bucket.getObject(a, "a b.txt"), object);
+    try std.testing.expectEqualStrings("hello", object);
+    const info = try call(c, a, .s3_head, .{ .bucket = "example-bucket", .key = "a b.txt" });
+    try same(try bucket.headObject(a, "a b.txt"), info);
+    try std.testing.expectEqualStrings("FULL_OBJECT", info.kind.?);
+    const objects = try call(c, a, .s3_list, .{ .bucket = "example-bucket", .prefix = "a" });
+    try same(try bucket.listObjectsV2(a, "a"), objects);
+    try std.testing.expectEqual(5, objects[0].size);
+    try call(c, a, .s3_delete, .{ .bucket = "example-bucket", .key = "a b.txt" });
+    try bucket.deleteObject(a, "a b.txt");
+    const identity = try call(c, a, .sts_get_caller_identity, .{});
+    try same(try aws.sts.getCallerIdentity(c, a), identity);
+    try std.testing.expectEqualStrings("123456789012", identity.account);
+    const role: aws.sts.Role = .{ .arn = "arn:aws:iam::123456789012:role/demo", .session_name = "demo", .external_id = "x" };
+    const credentials = try call(c, a, .sts_assume_role, role);
+    try same(try aws.sts.assumeRole(c, a, role), credentials);
+    try std.testing.expectEqualStrings("token", credentials.session_token);
+    const options: aws.lambda.InvokeOptions = .{ .Qualifier = "live", .LogType = .Tail };
+    const reply = try call(c, a, .lambda_invoke, .{ .FunctionName = "demo", .Payload = "{\"n\":1}", .options = options });
+    try same(try aws.lambda.invoke(c, a, "demo", "{\"n\":1}", options), reply);
+    try std.testing.expectEqualStrings("Unhandled", reply.FunctionError.?);
+    const function = try call(c, a, .lambda_get_configuration, .{ .FunctionName = "demo" });
+    try same(try aws.lambda.getFunctionConfiguration(c, a, "demo"), function);
+    try std.testing.expectEqual(128, function.MemorySize.?);
+    const page = try call(c, a, .lambda_list, .{ .MaxItems = 5 });
+    try same(try aws.lambda.listFunctions(c, a, .{ .MaxItems = 5 }), page);
+    try std.testing.expectEqualStrings("next", page.NextMarker.?);
+    // The checks of the service functions apply before anything is sent.
+    if (call(c, a, .s3_get, .{ .bucket = "No", .key = "a" })) |_| return error.UnexpectedSuccess else |err| if (err != error.InvalidBucket) return err;
+    if (call(c, a, .sts_assume_role, .{ .arn = role.arn, .session_name = "demo", .duration_s = 1 })) |_| return error.UnexpectedSuccess else |err| if (err != error.InvalidDuration) return err;
 }

@@ -306,19 +306,17 @@ pub fn main(init: std.process.Init) !void {
         .secret = init.environ_map.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingTestSecret,
     };
     const cases = .{
-        "sts-get-caller-identity",         "sts-assume-role",                 "ec2-describe-instances",
-        "s3-put-bytes",                    "s3-put-object",                   "s3-head-object",
-        "s3-get-object",                   "s3-get-object-to-writer",         "s3-download-file",
-        "s3-list-objects-v2",              "s3-presign-download",             "s3-presign-upload",
-        "client-request",                  "s3-delete-object",                "dynamodb-list-tables",
-        "dynamodb-put-item",               "typed-dynamodb",                  "dynamodb-map-struct",
-        "dynamodb-get-item",               "dynamodb-update-item",            "dynamodb-query",
-        "dynamodb-scan",                   "dynamodb-delete-item",            "client-json",
-        "client-json-at",                  "ssm-get-parameter",               "ssm-get-parameters-by-path",
-        "secretsmanager-get-secret-value", "kms-decrypt",                     "bedrock-converse",
-        "bedrock-invoke-model",            "costexplorer-get-cost-and-usage", "iam-rds",
-        "iam-elasti-cache",                "iam-elasti-cache-serverless",     "credentials-provider",
-        "sigv4-sign",                      "bedrock-converse-stream",         "bedrock-invoke-model-with-response-stream",
+        "sts-get-caller-identity",                   "typed-sts",                       "sts-assume-role",    "ec2-describe-instances",
+        "s3-put-bytes",                              "s3-put-object",                   "s3-head-object",     "s3-get-object",
+        "s3-get-object-to-writer",                   "s3-download-file",                "s3-list-objects-v2", "s3-presign-download",
+        "s3-presign-upload",                         "client-request",                  "typed-s3",           "s3-delete-object",
+        "dynamodb-list-tables",                      "dynamodb-put-item",               "typed-dynamodb",     "dynamodb-map-struct",
+        "dynamodb-get-item",                         "dynamodb-update-item",            "dynamodb-query",     "dynamodb-scan",
+        "dynamodb-delete-item",                      "client-json",                     "client-json-at",     "ssm-get-parameter",
+        "ssm-get-parameters-by-path",                "secretsmanager-get-secret-value", "kms-decrypt",        "bedrock-converse",
+        "bedrock-invoke-model",                      "costexplorer-get-cost-and-usage", "iam-rds",            "iam-elasti-cache",
+        "iam-elasti-cache-serverless",               "credentials-provider",            "sigv4-sign",         "bedrock-converse-stream",
+        "bedrock-invoke-model-with-response-stream",
     };
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();
@@ -2045,6 +2043,7 @@ pub fn main(init: std.process.Init) !void {
             const dry = try aws.lambda.invoke(&client, a, "zig-demo", "{}", .{ .InvocationType = .DryRun });
             if (queued.StatusCode != 202 or dry.StatusCode != 204) return error.BadInvocationStatus;
             try @field(catalog, "lambda-invoke").run(&client, a);
+            try @field(catalog, "typed-lambda").run(&client, a);
             std.debug.print("PASS Lambda invocation and function error\n", .{});
         }
         std.debug.print("PASS Lambda pagination and configuration by name and ARN\n", .{});

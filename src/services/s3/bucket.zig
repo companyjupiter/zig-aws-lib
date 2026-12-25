@@ -15,6 +15,8 @@ fn verifyContents(expected: S, actual: S) !void {
     if (!eq(u8, expected, actual)) return error.ObjectMismatch;
 }
 pub const Object = struct { key: S, size: u64 };
+/// The checksum S3 stores for an object, and whether it covers the whole object or its parts.
+pub const ObjectInfo = struct { checksum: ?S, kind: ?S };
 pub const Encryption = union(enum) {
     bucket_default,
     aes256,
@@ -328,7 +330,7 @@ pub const Bucket = struct {
         return error.TooManyPages;
     }
 
-    pub fn headObject(b: Bucket, a: Allocator, key: S) !struct { checksum: ?S, kind: ?S } {
+    pub fn headObject(b: Bucket, a: Allocator, key: S) !ObjectInfo {
         const res = try b.client.request(a, .HeadObject, .{
             .host = b.host,
             .path = try b.path(a, key),

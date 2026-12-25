@@ -306,7 +306,7 @@ while (try stream.next(arena.allocator())) |event| {
 
 ## 타입 지정 요청
 
-`aws.typed`는 DynamoDB 항목 작업과 SQS 전송·수신·삭제의 요청과 응답 타입을 컴파일할 때 결정합니다. 필드 이름을 잘못 쓰면 컴파일 오류가 납니다.
+`aws.typed.call`에 작업을 지정하면 요청과 응답 타입이 컴파일할 때 정해집니다. 필드 이름이나 타입이 틀리거나 필요한 필드가 빠지면 컴파일 오류가 납니다.
 
 ```zig
 var key: aws.typed.AttributeMap = .{};
@@ -319,11 +319,49 @@ const result = try aws.typed.call(&client, a, .dynamo_get, .{
 std.debug.print("found: {}\n", .{result.Item != null});
 ```
 
-DynamoDB의 숫자는 문자열로, 바이너리는 base64 문자열로 전송 형식 그대로 유지합니다. 요청은 맵과 슬라이스를 참조만 하고, 응답은 전달한 할당자가 소유합니다.
+| 서비스 | 작업 |
+| --- | --- |
+| DynamoDB | `.dynamo_get`, `.dynamo_put`, `.dynamo_update`, `.dynamo_delete` |
+| SQS | `.sqs_send`, `.sqs_receive`, `.sqs_delete` |
+| S3 | `.s3_get`, `.s3_put`, `.s3_head`, `.s3_delete`, `.s3_list` |
+| STS | `.sts_get_caller_identity`, `.sts_assume_role` |
+| Lambda | `.lambda_invoke`, `.lambda_get_configuration`, `.lambda_list` |
 
-`aws.dynamodb`와 `aws.sqs` 모듈도 그대로 사용할 수 있습니다. AWS 필드 이름을 가진 Zig 구조체나 `std.json.Value`를 전달하면 됩니다.
+타입 이름은 `aws.typed.Request`와 `aws.typed.Response`로 얻습니다. 요청을 만드는 곳과 보내는 곳이 다를 때 유용합니다.
 
-예제: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig)
+```zig
+const request: aws.typed.Request(.lambda_invoke) = .{
+    .FunctionName = "resize-image",
+    .Payload = "{\"key\":\"photo.jpg\"}",
+    .options = .{ .Qualifier = "live" },
+};
+const reply: aws.typed.Response(.lambda_invoke) = try aws.typed.call(&client, a, .lambda_invoke, request);
+if (reply.FunctionError) |kind| std.debug.print("{s}: {s}\n", .{ kind, reply.Payload });
+```
+
+요청은 맵과 슬라이스를 참조만 하고, 응답은 전달한 할당자가 소유합니다. DynamoDB의 숫자는 문자열로, 바이너리는 base64 문자열로 전송 형식 그대로 유지합니다.
+
+각 작업은 `aws.lambda.invoke` 같은 서비스 모듈의 함수와 같은 요청을 보내며, 입력 검사와 [재시도](#재시도)도 같습니다. 두 방식 모두 계속 사용할 수 있습니다. 표에 없는 작업은 서비스 모듈을 호출하세요.
+
+예제: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig), [typed/s3.zig](../example/typed/s3.zig), [typed/sts.zig](../example/typed/sts.zig), [typed/lambda.zig](../example/typed/lambda.zig)
+
+### 타입이 고정되지 않은 호출
+
+대부분의 함수는 매개변수 타입이 정해져 있어 컴파일러가 인자를 검사합니다. 다음 함수는 `anytype`을 받습니다.
+
+| 함수 | 전달하는 값 | 검사 |
+| --- | --- | --- |
+| `dynamodb.getItem`, `dynamodb.putItem`, `dynamodb.updateItem`, `dynamodb.deleteItem` | AWS 필드 이름을 가진 구조체나 `std.json.Value` | 없음. 컴파일할 때 검사하려면 `aws.typed`나 [타입 기반 테이블](#타입-기반-dynamodb-테이블)을 사용하세요 |
+| `dynamodb.query`, `dynamodb.scan`, `dynamodb.queryPages`, `dynamodb.scanPages`, `dynamodb.batchGetItem` | 위와 같음 | 없음. 타입 지정 버전은 아직 없습니다 |
+| `bedrock.converse`, `bedrock.invokeModel`, `bedrock.converseStream`, `bedrock.invokeModelWithResponseStream` | 모델이 요구하는 요청 | 없음. 타입 지정 버전은 아직 없습니다 |
+| `Client.json`, `Client.jsonAt` | 직접 정의한 요청 타입 | 없음 |
+| `kms.encrypt`, `kms.decrypt` | 문자열 필드로 이루어진 암호화 컨텍스트 구조체나 `null` | 없음 |
+| `dynamodb.mapper.marshal` | 직접 정의한 구조체 | 실행할 때 필드 타입과 값을 검사 |
+| `TypedTable.update`, `TypedTable.delete` | 항목의 필드 | 컴파일할 때 이름과 타입을 검사 |
+| `aws.Pages`, `aws.wait.until` | 함수 | 컴파일할 때 함수 시그니처를 검사 |
+| `sigv4.canonicalHeaders`, `sigv4.authorization` | 헤더 이름과 값 | 실행할 때 헤더 이름과 값을 검사 |
+
+검사하지 않는 호출에서 필수 필드 이름을 틀리면 AWS가 거부하지만, 선택 필드는 무시될 수 있습니다.
 
 ### 구조체를 DynamoDB 항목으로 변환하기
 
