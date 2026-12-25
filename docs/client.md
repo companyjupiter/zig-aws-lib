@@ -65,7 +65,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 
 | Field | Default | When exceeded |
 | --- | --- | --- |
-| `attempt_ms` | 30 seconds, or 130 for S3 and Bedrock | `error.AwsTimeout`, retried when the operation allows it |
+| `attempt_ms` | 30 seconds, or 130 for S3 and Bedrock. 10 minutes to complete a multipart upload, 30 seconds to abort one | `error.AwsTimeout`, retried when the operation allows it |
 | `total_ms` | Unlimited | `error.AwsDeadlineExceeded`, never retried |
 
 The total covers credential lookup, every attempt and the backoff between them. Canceling the calling task returns `error.Canceled`.

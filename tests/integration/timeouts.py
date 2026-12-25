@@ -64,7 +64,7 @@ def check(mutation):
             before, after = {
                 "total": ("break :blk error.AwsDeadlineExceeded;", "break :blk error.AwsTimeout;"),
                 "total-budget": ("durationMs(total), .clock = .awake", "durationMs(total + 1000), .clock = .awake"),
-                "attempt": ("c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)", "durationMs(if (s3 or op.bedrock()) 130_000 else 30_000)"),
+                "attempt": ("c.timeout_policy.attemptDuration(attemptLimit(op))", "durationMs(attemptLimit(op))"),
                 "cancel": ("return err;\n        };\n        if (total == 0)", "return if (err == error.Canceled) error.Aws else err;\n        };\n        if (total == 0)"),
             }[mutation]
             if source.count(before) != 1:

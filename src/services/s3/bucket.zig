@@ -1,8 +1,11 @@
 //! Regional S3 general-purpose buckets. Upload bytes or stream an already-hashed, open file.
 const std = @import("std");
 const inventory = @import("inventory.zig");
+const multipart = @import("multipart.zig");
 const api = @import("../../core/client.zig");
 const sig = @import("../../core/sigv4.zig");
+const Part = multipart.Part;
+const CompletedUpload = multipart.CompletedUpload;
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 const fmt = std.fmt.allocPrint;
@@ -275,7 +278,148 @@ pub const Bucket = struct {
     pub fn deleteObject(b: Bucket, a: Allocator, key: S) !void {
         _ = try b.client.request(a, .DeleteObject, .{ .host = b.host, .path = try b.path(a, key) });
     }
+
+    pub const MultipartOptions = struct {
+        mtime: ?S = null,
+        encryption: Encryption = .bucket_default,
+    };
+    pub const CompleteOptions = struct {
+        /// Fail if the key already exists. S3 checks this on completion, not when the upload starts.
+        once: bool = false,
+    };
+
+    /// Start a multipart upload and return its ID. S3 bills for uploaded parts until the
+    /// upload is completed or aborted.
+    pub fn createMultipartUpload(b: Bucket, a: Allocator, key: S, options: MultipartOptions) !S {
+        var headers: std.ArrayList(std.http.Header) = .empty;
+        try headers.appendSlice(a, &.{
+            .{ .name = "x-amz-checksum-algorithm", .value = "SHA256" },
+            .{ .name = "x-amz-checksum-type", .value = "COMPOSITE" },
+        });
+        try options.encryption.add(a, &headers);
+        if (options.mtime) |date| try headers.append(a, .{ .name = "x-amz-meta-mtime", .value = date });
+        const reply = try b.client.request(a, .CreateMultipartUpload, .{ .host = b.host, .path = try b.path(a, key), .query = "uploads=", .extra = headers.items });
+        return multipart.parseUploadId(a, reply.body);
+    }
+
+    /// Upload one part, numbered from 1 to 10,000, with its SHA-256. Every part except the last
+    /// must be 5 MiB to 5 GiB. Retries resend only this part, and reusing a number replaces that part.
+    pub fn uploadPart(b: Bucket, a: Allocator, key: S, upload_id: S, number: u16, bytes: S) !Part {
+        try multipart.checkNumber(number);
+        try multipart.checkSize(bytes.len);
+        var digest: [32]u8 = undefined;
+        std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
+        const sha = std.fmt.bytesToHex(digest, .lower);
+        var checksum: [44]u8 = undefined;
+        const reply = try b.client.request(a, .UploadPart, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .query = try fmt(a, "partNumber={d}&{s}", .{ number, try uploadQuery(a, upload_id) }),
+            .body = bytes,
+            .hash = &sha,
+            .extra = &.{.{ .name = "x-amz-checksum-sha256", .value = std.base64.standard.Encoder.encode(&checksum, &digest) }},
+        });
+        return .{ .number = number, .size = bytes.len, .etag = reply.etag orelse return error.MissingETag, .sha256 = digest };
+    }
+
+    /// Assemble the object from every part, numbered consecutively from 1. A failure that S3
+    /// reports inside an HTTP 200 response is returned as error.Aws, with status 500 in the details.
+    pub fn completeMultipartUpload(b: Bucket, a: Allocator, key: S, upload_id: S, parts: []const Part, options: CompleteOptions) !CompletedUpload {
+        const once = [_]std.http.Header{.{ .name = "if-none-match", .value = "*" }};
+        const reply = try b.client.request(a, .CompleteMultipartUpload, .{
+            .host = b.host,
+            .path = try b.path(a, key),
+            .query = try uploadQuery(a, upload_id),
+            .body = try multipart.completion(a, parts),
+            .extra = if (options.once) &once else &.{},
+        });
+        return multipart.parseCompleted(a, reply.body);
+    }
+
+    /// Delete the parts of an unfinished upload. Wait for its uploadPart calls to finish first.
+    pub fn abortMultipartUpload(b: Bucket, a: Allocator, key: S, upload_id: S) !void {
+        _ = try b.client.request(a, .AbortMultipartUpload, .{ .host = b.host, .path = try b.path(a, key), .query = try uploadQuery(a, upload_id) });
+    }
+
+    pub const UploadFileOptions = struct {
+        /// 5 MiB to 5 GiB. One part is held in memory at a time. S3 allows at most 10,000 parts.
+        part_size: u64 = 8 * 1024 * 1024,
+        mtime: ?S = null,
+        once: bool = false,
+        encryption: Encryption = .bucket_default,
+        /// Receives the upload ID if a failed upload could not be aborted, and null otherwise.
+        /// Pass the ID to abortMultipartUpload to stop S3 billing for its parts.
+        leftover_upload_id: ?*?S = null,
+    };
+
+    /// Upload an open file in parts, one after another. Leave the file unchanged until the call returns.
+    /// On failure or cancellation the upload is aborted and the original error is returned.
+    pub fn uploadFile(b: Bucket, a: Allocator, key: S, file: std.Io.File, options: UploadFileOptions) !CompletedUpload {
+        if (options.leftover_upload_id) |out| out.* = null;
+        const size = (try file.stat(b.client.http.io)).size;
+        const count = try multipart.count(size, options.part_size);
+        const gpa = b.client.http.allocator;
+        // Outside the arena, which would reserve half as much again.
+        const buffer = try gpa.alloc(u8, std.math.cast(usize, @min(size, options.part_size)) orelse return error.InvalidPartSize);
+        defer gpa.free(buffer);
+        var arena = std.heap.ArenaAllocator.init(gpa);
+        defer arena.deinit();
+        const tmp = arena.allocator();
+        const parts = try tmp.alloc(Part, count);
+        const id = try b.createMultipartUpload(a, key, .{ .mtime = options.mtime, .encryption = options.encryption });
+        const done = b.uploadParts(tmp, key, id, file, size, buffer, parts, options.once) catch |err| {
+            if (!b.discard(key, id)) if (options.leftover_upload_id) |out| {
+                out.* = id;
+            };
+            return err;
+        };
+        return .{ .etag = try a.dupe(u8, done.etag) };
+    }
+
+    fn uploadParts(b: Bucket, a: Allocator, key: S, id: S, file: std.Io.File, size: u64, buffer: []u8, parts: []Part, once: bool) !CompletedUpload {
+        const io = b.client.http.io;
+        var scratch = std.heap.ArenaAllocator.init(b.client.http.allocator);
+        defer scratch.deinit();
+        for (parts, 0..) |*part, i| {
+            _ = scratch.reset(.retain_capacity);
+            const offset = @as(u64, i) * buffer.len;
+            const bytes = buffer[0..@intCast(@min(size - offset, buffer.len))];
+            if (try file.readPositionalAll(io, bytes, offset) != bytes.len) return error.FileChanged;
+            part.* = try b.uploadPart(scratch.allocator(), key, id, @intCast(i + 1), bytes);
+            part.etag = try a.dupe(u8, part.etag);
+        }
+        if ((try file.stat(io)).size != size) return error.FileChanged;
+        return b.completeMultipartUpload(a, key, id, parts, .{ .once = once });
+    }
+
+    /// Abort after a failure, even when the task is canceled, and keep the AWS details of that failure.
+    fn discard(b: Bucket, key: S, id: S) bool {
+        const c = b.client;
+        const previous = c.http.io.swapCancelProtection(.blocked);
+        defer _ = c.http.io.swapCancelProtection(previous);
+        const arena, const detail, const code = .{ c.error_arena, c.last_aws_error, c.last_error };
+        c.error_arena = null;
+        defer {
+            if (c.error_arena) |*own| own.deinit();
+            c.error_arena = arena;
+            c.last_aws_error = detail;
+            c.last_error = code;
+        }
+        var scratch = std.heap.ArenaAllocator.init(c.http.allocator);
+        defer scratch.deinit();
+        b.abortMultipartUpload(scratch.allocator(), key, id) catch |err| {
+            const reason = c.last_aws_error orelse return false;
+            // S3 no longer has the upload, so no parts remain.
+            return err == error.Aws and eq(u8, reason.code, "NoSuchUpload");
+        };
+        return true;
+    }
 };
+
+fn uploadQuery(a: Allocator, id: S) !S {
+    if (id.len == 0) return error.InvalidUploadId;
+    return fmt(a, "uploadId={s}", .{try sig.escape(a, id, false)});
+}
 
 fn verifySha256(actual: [32]u8, explicit: ?[32]u8, encoded: ?S, kind: ?S) !void {
     var expected: [32]u8 = undefined;

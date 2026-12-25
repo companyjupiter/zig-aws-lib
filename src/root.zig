@@ -185,6 +185,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = ses;
     _ = route53;
     _ = s3.listBuckets;
+    _ = s3.Part;
     _ = cloudfront;
     _ = apigatewayv2;
     _ = opensearch;
