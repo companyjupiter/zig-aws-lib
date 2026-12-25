@@ -15,13 +15,14 @@ pub const Credentials = struct {
 };
 
 /// A caller-owned source of temporary credentials. Keep the context alive for the client.
+/// A client and its shares call it one at a time and copy the keys before the next call.
 pub const Provider = struct {
     context: *anyopaque,
     resolve: *const fn (*anyopaque, Io, i64) anyerror!Credentials,
     invalidate: ?*const fn (*anyopaque) void = null,
 };
 
-/// Keep this chain, the providers and their contexts alive for the serial client.
+/// Keep this chain, the providers and their contexts alive for the client and its shares.
 /// Only MissingCredentials permits fallback. Other errors stop resolution.
 pub const Chain = struct {
     providers: []const Provider,

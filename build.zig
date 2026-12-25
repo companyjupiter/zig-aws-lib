@@ -53,6 +53,11 @@ pub fn build(b: *std.Build) void {
     timeouts.addArg(b.graph.zig_exe);
     b.step("timeouts", "Exercise request deadlines and cancellation locally").dependOn(&timeouts.step);
     integration_step.dependOn(&timeouts.step);
+    const concurrency = b.addSystemCommand(&.{"python3"});
+    concurrency.addFileArg(b.path("tests/integration/concurrency.py"));
+    concurrency.addArg(b.graph.zig_exe);
+    b.step("concurrency", "Run parallel requests through one client locally").dependOn(&concurrency.step);
+    integration_step.dependOn(&concurrency.step);
     const streaming = b.addSystemCommand(&.{"python3"});
     streaming.addFileArg(b.path("tests/integration/streaming.py"));
     streaming.addArg(b.graph.zig_exe);
@@ -105,6 +110,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "bedrock-invoke-model",
         "client-json",
         "client-json-at",
+        "client-parallel",
         "client-request",
         "client-pages",
         "client-retry-policy",

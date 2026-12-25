@@ -5,6 +5,7 @@
 `aws.Client`는 한 리전의 요청에 서명하고 전송합니다. 이 문서의 코드는 `client`와 아레나 할당자 `a`가 있다고 가정합니다.
 
 - [수명과 메모리](#수명과-메모리)
+- [병렬 요청](#병렬-요청)
 - [재시도](#재시도)
 - [제한 시간](#제한-시간)
 - [오류](#오류)
@@ -16,12 +17,52 @@
 ## 수명과 메모리
 
 - 초기화한 뒤 `defer client.deinit()`을 등록하세요.
-- 클라이언트는 한 번에 한 요청에만 사용하세요. 취소한 요청이 끝난 뒤에는 다시 사용할 수 있습니다.
+- 클라이언트 값 하나는 한 번에 한 요청에만 사용하세요. 여러 요청을 동시에 보내려면 [병렬 요청](#병렬-요청)을 참고하세요. 취소한 요청이 끝난 뒤에는 다시 사용할 수 있습니다.
 - 클라이언트는 리전, 자격 증명, 공급자를 참조만 합니다. `deinit`까지 유지하고 변경하지 마세요.
 - 응답은 호출할 때 전달한 할당자에 저장됩니다. 요청이나 페이지마다 아레나를 하나씩 쓰면 간단합니다. 계속 쓸 값은 초기화하기 전에 복사하세요.
 - 요청은 타이머와 동시에 실행되므로 동시성을 지원하는 `std.Io`가 필요합니다. `-fsingle-threaded` 빌드에서는 `error.ConcurrencyUnavailable`로 실패합니다.
 
 비밀 값과 응답 본문은 수명이 짧은 메모리에 두고, 평문과 임시 URL은 로그에 남기지 마세요.
+
+## 병렬 요청
+
+동시에 실행할 작업마다 `client.share()`를 하나씩 쓰세요. 반환값도 `aws.Client`이므로 모든 서비스 함수에 그대로 전달할 수 있습니다. 연결과 자격 증명 공급자는 첫 클라이언트의 것을 함께 쓰고, 오류 정보는 따로 보관합니다.
+
+```zig
+fn queueUrl(client: *aws.Client, a: std.mem.Allocator, name: []const u8) ![]const u8 {
+    var shared = client.share();
+    defer shared.deinit();
+    return aws.sqs.getQueueUrl(&shared, a, name);
+}
+
+var orders = try io.concurrent(queueUrl, .{ &client, a, "orders" });
+defer _ = orders.cancel(io) catch {};
+var emails = try io.concurrent(queueUrl, .{ &client, a, "emails" });
+defer _ = emails.cancel(io) catch {};
+std.debug.print("{s}\n{s}\n", .{ try orders.await(io), try emails.await(io) });
+```
+
+`last_aws_error`는 요청을 보낸 공유 클라이언트에서 `deinit` 전에 읽으세요.
+
+**동시 실행 제한.** 클라이언트와 공유 클라이언트를 합쳐 최대 32개의 시도를 동시에 실행하고 나머지는 기다립니다. 실패한 `uploadFile`을 중단하는 요청도 마찬가지입니다. 기다린 시간은 `total_ms`에는 포함되지만 `attempt_ms`에는 포함되지 않습니다. 재시도를 기다리는 요청은 자리를 차지하지 않습니다. 제한은 첫 요청 전에 1 이상으로 바꾸세요.
+
+```zig
+client.request_slots = .{ .permits = 64 };
+client.http.connection_pool.free_size = 64; // 유지할 유휴 연결 수. 기본값은 32입니다.
+```
+
+**수명**
+
+- 공유하기 전에 클라이언트 설정을 마치세요. 공유할 때 리전, 자격 증명, 공급자, 재시도와 제한 시간 설정을 복사하며, 이후 한쪽을 바꿔도 다른 쪽에는 반영되지 않습니다. 따라서 공유 클라이언트마다 제한 시간을 다르게 둘 수 있습니다.
+- 공유한 뒤에는 첫 클라이언트를 옮기거나 복사하지 마세요.
+- 첫 클라이언트를 `deinit`하기 전에 모든 요청을 기다리거나 취소하고, 공유 클라이언트를 모두 `deinit`하세요. Debug와 ReleaseSafe 빌드에서는 실행 중인 요청이 있으면 `deinit`이 패닉을 일으킵니다.
+- 클라이언트의 할당자, 호출마다 전달하는 할당자, 재시도 콜백은 여러 작업에서 동시에 써도 안전해야 합니다. `std.heap.ArenaAllocator`는 내부 할당자가 안전하면 안전합니다.
+
+**자격 증명.** 클라이언트와 공유 클라이언트는 공급자를 한 번에 하나씩 호출하고 요청마다 키를 복사합니다. 만료된 키 때문에 여러 요청이 동시에 거부되면 첫 거부만 공급자의 키를 비웁니다. 공유 클라이언트가 실행 중일 때 키를 직접 조회하려면 `client.resolve` 대신 `client.resolveOwned`를 쓰세요.
+
+**Debug 빌드에서의 취소.** Zig 0.17.1 표준 라이브러리는 연결을 여는 중에 요청을 취소하면 패닉을 일으킬 수 있습니다. 디버그 할당자가 스택 트레이스를 기록하는 동안 취소를 놓치기도 하며, 이때 요청은 끝나거나 제한 시간에 이를 때까지 계속됩니다.
+
+예제: [client/parallel.zig](../example/client/parallel.zig)
 
 ## 재시도
 
@@ -255,7 +296,7 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 - **EC2와 STS** 응답은 DTD가 없는 XML로 처리합니다. 깊이 48, 문서당 요소 200,000개, 요소당 속성 64개까지 허용합니다. EC2 응답이 너무 크면 `max_results`를 줄이세요.
 - **Cost Explorer**는 `us-east-1`에서 서명하며 종료일은 포함하지 않습니다. 지표는 `result.Total.map.get("UnblendedCost")`로 읽습니다. 조회할 때마다 요금이 발생합니다.
 - **Bedrock**은 인코딩하지 않은 모델 ID와 요청 구조체를 받아 `std.json.Value`를 반환합니다. 추론에는 요금이 발생합니다.
-- **Lambda** `invoke`는 함수가 실패해도 정상적으로 반환하므로 `Payload`를 쓰기 전에 `FunctionError`를 확인하세요. 동기 호출은 최대 30분까지 실행될 수 있지만 한 번의 시도는 기본적으로 30초 뒤에 중단되며, `error.AwsTimeout` 이후에도 함수는 계속 실행될 수 있습니다. `client.timeout_policy.attempt_ms`를 함수의 제한 시간보다 길게 설정하세요. 이 설정은 그 클라이언트의 모든 호출에 적용되므로 오래 걸리는 호출에는 클라이언트를 따로 두는 편이 좋습니다. 오래 걸리는 작업에는 이벤트가 대기열에 들어가면 바로 반환하는 `.InvocationType = .Event`를 권장합니다.
+- **Lambda** `invoke`는 함수가 실패해도 정상적으로 반환하므로 `Payload`를 쓰기 전에 `FunctionError`를 확인하세요. 동기 호출은 최대 30분까지 실행될 수 있지만 한 번의 시도는 기본적으로 30초 뒤에 중단되며, `error.AwsTimeout` 이후에도 함수는 계속 실행될 수 있습니다. [공유 클라이언트](#병렬-요청)를 만들어 `timeout_policy.attempt_ms`를 함수의 제한 시간보다 길게 설정하고 호출하세요. 그러면 원래 클라이언트의 다른 호출은 기존 제한을 유지합니다. 오래 걸리는 작업에는 이벤트가 대기열에 들어가면 바로 반환하는 `.InvocationType = .Event`를 권장합니다.
 - **KMS**의 `encrypt`는 1~4096바이트를 받아 원본 암호문을 반환합니다. `decrypt`에는 그 암호문, 암호화할 때 쓴 문맥 또는 `null`, 신뢰하는 키 ARN을 전달합니다. 문맥은 비밀이 아니므로 민감한 값을 넣지 마세요. 평문은 사용한 뒤 `std.crypto.secureZero`로 지우세요.
 - **SQS** FIFO 큐에는 `MessageGroupId`가 필요합니다. 큐가 콘텐츠 기반 중복 제거를 쓰지 않으면 `MessageDeduplicationId`도 지정하세요. 처리가 가시성 제한 시간보다 길어지면 최신 수신 핸들로 `changeMessageVisibility`를 호출해 늘리세요.
 - **BCM Data Exports**는 항상 `us-east-1` 전역 엔드포인트를 사용합니다.

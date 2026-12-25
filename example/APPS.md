@@ -13,7 +13,7 @@ for app in files worker items; do (cd ../"$app" && zig build run); done
 
 These commands only print usage. The commands below make live requests and can incur charges or delete data. Use disposable resources and review src/operation.zig first.
 
-**Ownership.** Client.initFromEnv(init) borrows environment strings. Use one client serially and defer client.deinit(). Strings, JSON and slices returned by service calls borrow the supplied arena. Copy retained values before resetting it. On error.Aws inspect client.last_error before another call. Never log secrets or message bodies.
+**Ownership.** Client.initFromEnv(init) borrows environment strings. Use a client for one request at a time, or give each concurrent task its own client.share(), and defer client.deinit(). Strings, JSON and slices returned by service calls borrow the supplied arena. Copy retained values before resetting it. On error.Aws inspect client.last_error before another call. Never log secrets or message bodies.
 
 ## [S3](s3/file_roundtrip.zig)
 

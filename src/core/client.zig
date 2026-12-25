@@ -1,4 +1,5 @@
-//! Serial, region-scoped AWS client. The caller owns each response arena.
+//! Region-scoped AWS client. Each concurrent task uses its own `Client.share`.
+//! The caller owns each response arena.
 const std = @import("std");
 const sig = @import("sigv4.zig");
 const S = []const u8;
@@ -12,6 +13,7 @@ const fixture = transport.loopback;
 const fixture_tls = fixture and @hasDecl(transport, "tls") and transport.tls;
 
 pub const Provider = @import("credentials.zig").Provider;
+const OwnedKeys = @import("cache.zig").Owned;
 const json_protocol = @import("../protocol/json.zig");
 
 pub const Operation = @import("operations.zig").Operation;
@@ -184,6 +186,16 @@ pub const Client = struct {
     last_aws_error: ?AwsError = null,
     error_arena: ?std.heap.ArenaAllocator = null,
     test_port: if (fixture) u16 else void = if (fixture) 0 else {},
+    /// Caps the attempts in progress across this client and its shares. Each idle
+    /// permit admits one attempt. Set at least one before the first request.
+    request_slots: Io.Semaphore = .{ .permits = 32 },
+    /// The client whose connections, slots and key lock a share uses.
+    owner: ?*Client = null,
+    in_flight: std.atomic.Value(usize) = .init(0),
+    key_lock: Io.Mutex = .init,
+    /// Fingerprints of the keys last resolved for the owner and last used here.
+    current_keys: ?[64]u8 = null,
+    signed_keys: ?[64]u8 = null,
 
     /// Explicit settings override the supplied environment. Provider lookup is lazy.
     /// Keep borrowed strings, environment and chain alive and unchanged until deinit.
@@ -227,12 +239,36 @@ pub const Client = struct {
         return .{ .region = region, .http = .{ .allocator = gpa, .io = io } };
     }
 
+    /// Returns a client for one concurrent task. It copies the settings, uses this
+    /// client's connections, request slots and credential provider, and keeps its own
+    /// error details. The allocator, provider context and retry hooks must be safe to
+    /// use from several tasks. Do not move this client once it has been shared.
+    pub fn share(c: *Client) Client {
+        return .{
+            .region = c.region,
+            .http = .{ .allocator = c.http.allocator, .io = c.http.io },
+            .retry_policy = c.retry_policy,
+            .timeout_policy = c.timeout_policy,
+            .provider = c.provider,
+            .credentials = c.credentials,
+            .test_port = c.test_port,
+            .owner = c.root(),
+        };
+    }
+
+    fn root(c: *Client) *Client {
+        return c.owner orelse c;
+    }
+
+    /// Await or cancel every request first, including those made through shares.
     pub fn deinit(c: *Client) void {
+        std.debug.assert(c.in_flight.load(.acquire) == 0);
         if (c.error_arena) |*arena| arena.deinit();
         c.http.deinit();
         c.* = undefined;
     }
 
+    /// The provider owns the result. While shares are running, use `resolveOwned`.
     pub fn resolve(c: *Client, now: i64) !sig.Credentials {
         const credentials = c.credentials orelse blk: {
             const p = c.provider orelse return error.MissingCredentials;
@@ -240,6 +276,33 @@ pub const Client = struct {
         };
         if (credentials.expiration_unix != 0 and credentials.expiration_unix <= now) return error.ExpiredCredentials;
         return credentials;
+    }
+
+    /// Resolves one caller at a time and copies the keys, so a refresh for another
+    /// share cannot free them. Release the result with the same allocator.
+    pub fn resolveOwned(c: *Client, a: Allocator, now: i64) !OwnedKeys {
+        if (c.credentials != null) return OwnedKeys.copy(a, try c.resolve(now));
+        const owner = c.root();
+        try owner.key_lock.lock(c.http.io);
+        defer owner.key_lock.unlock(c.http.io);
+        const owned = try OwnedKeys.copy(a, try c.resolve(now));
+        c.signed_keys = sig.sha256(owned.bytes);
+        owner.current_keys = c.signed_keys;
+        return owned;
+    }
+
+    /// Several requests can be rejected for the same expired keys. Only the first
+    /// clears the provider, so the others do not discard its replacement.
+    fn rejectKeys(c: *Client) !void {
+        const p = c.provider orelse return;
+        const invalidate = p.invalidate orelse return;
+        const owner = c.root();
+        try owner.key_lock.lock(c.http.io);
+        defer owner.key_lock.unlock(c.http.io);
+        const current = owner.current_keys orelse return;
+        if (!eq(u8, &current, &(c.signed_keys orelse return))) return;
+        owner.current_keys = null;
+        invalidate(p.context);
     }
 
     pub fn json(c: *Client, a: Allocator, comptime op: Operation, input: anytype, comptime Output: type) !Output {
@@ -257,6 +320,9 @@ pub const Client = struct {
     }
 
     pub fn request(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
+        const in_flight = &c.root().in_flight;
+        _ = in_flight.fetchAdd(1, .monotonic);
+        defer _ = in_flight.fetchSub(1, .release);
         const total = c.timeout_policy.total_ms orelse return c.requestInner(a, op, input) catch |err| {
             if (err == error.Canceled) c.clearError();
             return err;
@@ -378,7 +444,7 @@ pub const Client = struct {
             }
             try c.recordError(reply, attempt + 1);
             if (c.credentials == null and (eq(u8, c.last_error, "ExpiredToken") or eq(u8, c.last_error, "ExpiredTokenException"))) {
-                if (c.provider) |p| if (p.invalidate) |invalidate| invalidate(p.context);
+                try c.rejectKeys();
                 break;
             }
             if (attempt + 1 == attempts or !(reply.status == 429 or reply.status >= 500 or eq(u8, c.last_error, "ThrottlingException"))) break;
@@ -389,7 +455,9 @@ pub const Client = struct {
 
     fn signedExchange(c: *Client, a: Allocator, comptime op: Operation, input: Input, hash: S, url: S, output_started: *bool) anyerror!Reply {
         const now = Io.Timestamp.now(c.http.io, .real).toSeconds();
-        const creds = try c.resolve(now);
+        const owned = try c.resolveOwned(a, now);
+        defer owned.release(a);
+        const creds = owned.keys;
         const date = try sig.timestamp(now);
         const content_type = comptime op.contentType();
         var headers: std.ArrayList(Header) = .empty;
@@ -455,6 +523,10 @@ pub const Client = struct {
 
     fn bounded(c: *Client, comptime function: anytype, args: anytype, timeout: Io.Duration) !Reply {
         if (timeout.nanoseconds <= 0) return error.AwsTimeout;
+        // Waiting for a slot counts toward the total limit, not the attempt limit.
+        const slots = &c.root().request_slots;
+        try slots.wait(c.http.io);
+        defer slots.post(c.http.io);
         const Race = union(enum) { result: anyerror!Reply, deadline: Io.Cancelable!void };
         var buf: [2]Race = undefined;
         var race = Io.Select(Race).init(c.http.io, &buf);
@@ -476,7 +548,9 @@ pub const Client = struct {
     }
 
     fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, expected: u16, output_started: *bool) anyerror!Reply {
-        var req = try c.http.request(method, uri, opts);
+        const http = &c.root().http;
+        if (eq(u8, uri.scheme, "https")) try loadCertificates(http);
+        var req = try http.request(method, uri, opts);
         defer req.deinit();
         if (input.file) |file| {
             const length = (try file.stat(c.http.io)).size;
@@ -571,6 +645,21 @@ pub const Client = struct {
         return reply;
     }
 };
+
+/// std.http reads `now` without a lock once a request has set it, and every request
+/// that finds it unset scans the system certificates. Set it once, under the lock.
+fn loadCertificates(http: *std.http.Client) !void {
+    if (std.http.Client.disable_tls) return;
+    try http.ca_bundle_lock.lock(http.io);
+    defer http.ca_bundle_lock.unlock(http.io);
+    if (http.now != null) return;
+    const now = Io.Timestamp.now(http.io, .real);
+    http.ca_bundle.rescan(http.allocator, http.io, now) catch |err| switch (err) {
+        error.Canceled => |e| return e,
+        else => return error.CertificateBundleLoadFailure,
+    };
+    http.now = now;
+}
 
 /// Assembling a large upload can take S3 minutes. An abort is cleanup that the caller waits for.
 fn attemptLimit(comptime op: Operation) u64 {
@@ -1039,4 +1128,108 @@ test "Retry policy bounds backoff and recognizes transport failures" {
     client.retry_policy = .{ .max_elapsed_ms = 50, .base_delay_ms = 1, .context = &clock, .random = Hooks.random, .now_ms = Clock.now, .sleep_ms = Clock.sleep };
     try std.testing.expect(!try client.retryWait(0, 0));
     try std.testing.expectEqual(@as(usize, 1), clock.sleeps);
+}
+
+test "Shares keep separate error details and refer to the first client" {
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    client.timeout_policy.total_ms = 7;
+    var first = client.share();
+    defer first.deinit();
+    var second = first.share();
+    defer second.deinit();
+    try std.testing.expect(second.owner == &client);
+    try std.testing.expectEqual(@as(?u64, 7), second.timeout_policy.total_ms);
+    try first.recordError(.{ .status = 400, .error_type = "First" }, 1);
+    try second.recordError(.{ .status = 400, .error_type = "Second" }, 1);
+    try std.testing.expectEqualStrings("First", first.last_aws_error.?.code);
+    try std.testing.expectEqualStrings("Second", second.last_aws_error.?.code);
+    try std.testing.expect(client.last_aws_error == null);
+}
+
+test "Request slots cap attempts across shares and survive cancellation" {
+    // The debug allocator behind std.testing.io can swallow a cancellation while it records a stack trace.
+    var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    const Probe = struct {
+        active: std.atomic.Value(usize) = .init(0),
+        peak: std.atomic.Value(usize) = .init(0),
+        finished: std.atomic.Value(usize) = .init(0),
+        fn attempt(self: *@This(), attempt_io: Io, delay: Io.Duration) anyerror!Reply {
+            _ = self.peak.fetchMax(self.active.fetchAdd(1, .monotonic) + 1, .monotonic);
+            defer _ = self.active.fetchSub(1, .monotonic);
+            try attempt_io.sleep(delay, .awake);
+            _ = self.finished.fetchAdd(1, .monotonic);
+            return .{ .status = 200 };
+        }
+        fn run(self: *@This(), client: *Client, delay: Io.Duration) Io.Cancelable!void {
+            var worker = client.share();
+            defer worker.deinit();
+            _ = worker.bounded(attempt, .{ self, client.http.io, delay }, .fromSeconds(30)) catch |err| if (err == error.Canceled) return error.Canceled;
+        }
+    };
+    var client = try Client.init(std.testing.allocator, io, "us-east-1");
+    defer client.deinit();
+    client.request_slots = .{ .permits = 2 };
+    var probe: Probe = .{};
+    var group: Io.Group = .init;
+    defer group.cancel(io);
+    for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromMilliseconds(5) });
+    try group.await(io);
+    for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromSeconds(5) });
+    while (probe.active.load(.monotonic) < 2) try io.sleep(.fromMilliseconds(1), .awake);
+    group.cancel(io);
+    // An attempt that slept to its end missed its cancellation.
+    try std.testing.expectEqual(@as(usize, 8), probe.finished.load(.monotonic));
+    try std.testing.expectEqual(@as(usize, 2), probe.peak.load(.monotonic));
+    try std.testing.expectEqual(@as(usize, 2), client.request_slots.permits);
+}
+
+test "Rejected keys clear the provider once and leave their replacement" {
+    const Source = struct {
+        calls: usize = 0,
+        clears: usize = 0,
+        key: [1]u8 = undefined,
+        fn read(ctx: *anyopaque, _: Io, _: i64) anyerror!sig.Credentials {
+            const self: *@This() = @ptrCast(@alignCast(ctx));
+            self.calls += 1;
+            self.key[0] = 'A' + @as(u8, @intCast(self.clears));
+            return .{ .access_key = &self.key, .secret = "fixture" };
+        }
+        fn clear(ctx: *anyopaque) void {
+            const self: *@This() = @ptrCast(@alignCast(ctx));
+            self.clears += 1;
+        }
+    };
+    const a = std.testing.allocator;
+    var source: Source = .{};
+    var client = try Client.init(a, std.testing.io, "us-east-1");
+    defer client.deinit();
+    client.provider = .{ .context = &source, .resolve = Source.read, .invalidate = Source.clear };
+    var workers = [_]Client{ client.share(), client.share(), client.share() };
+    defer for (&workers) |*worker| worker.deinit();
+    const old = try workers[0].resolveOwned(a, 0);
+    defer old.release(a);
+    for (workers[1..]) |*worker| (try worker.resolveOwned(a, 0)).release(a);
+    try workers[0].rejectKeys();
+    try workers[1].rejectKeys();
+    (try workers[0].resolveOwned(a, 0)).release(a);
+    try workers[2].rejectKeys();
+    try std.testing.expectEqual(@as(usize, 1), source.clears);
+    try std.testing.expectEqualStrings("A", old.keys.access_key);
+    try workers[0].rejectKeys();
+    try std.testing.expectEqual(@as(usize, 2), source.clears);
+}
+
+test "Certificates load once and keep a caller's clock" {
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    const chosen = Io.Timestamp.now(std.testing.io, .real).addDuration(.fromSeconds(-60));
+    client.http.now = chosen;
+    try loadCertificates(&client.http);
+    try std.testing.expectEqual(chosen, client.http.now.?);
+    client.http.now = null;
+    try loadCertificates(&client.http);
+    try std.testing.expect(client.http.now != null);
 }

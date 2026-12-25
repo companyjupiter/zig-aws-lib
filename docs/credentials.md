@@ -42,7 +42,7 @@ var client = try aws.Client.initConfigured(gpa, io, .{
 defer client.deinit();
 ```
 
-Only `error.MissingCredentials` moves on to the next source. Any other failure is returned, and an incomplete key pair is rejected before a request is sent. Keep all inputs alive until `deinit` and use a separate chain for each client.
+Only `error.MissingCredentials` moves on to the next source. Any other failure is returned, and an incomplete key pair is rejected before a request is sent. Keep all inputs alive until `deinit` and use a separate chain for each client. A client and its [shares](client.md#parallel-requests) use the same one.
 
 Try it: `zig build example-credentials-provider`
 
@@ -63,7 +63,7 @@ var client = try aws.Client.initConfigured(gpa, io, .{ .region = "us-east-1", .c
 defer client.deinit();
 ```
 
-One cache can serve several clients if its allocator is thread-safe. Give each client its own `Binding`, and release clients and bindings before the cache. A failed refresh returns an error instead of stale keys.
+One cache can serve several clients if its allocator is thread-safe. Give each client its own `Binding`, which its shares also use, and release clients and bindings before the cache. A failed refresh returns an error instead of stale keys.
 
 Try it: `zig build example-credentials-cache`
 

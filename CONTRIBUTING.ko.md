@@ -45,6 +45,7 @@ zig build unit
 | `zig build mutation` | 일부러 넣은 버그를 단위 테스트가 잡아내는지 확인 |
 | `zig build resilience` | 재시도, 연결 끊김, 메모리 정리 |
 | `zig build timeouts` | 제한 시간, 취소, 클라이언트 재사용 |
+| `zig build concurrency` | 병렬 요청, 동시 실행 제한, 연결 재사용, 키 갱신. `CONCURRENCY_TSAN=1`을 지정하면 스레드 새니타이저를 사용 |
 | `zig build streaming` | 응답 스트리밍, 바이트 범위, 크기 제한 |
 | `zig build download` | 검증 다운로드와 정리 |
 | `zig build multipart` | 멀티파트 업로드, 파트 재시도, 정리, 메모리 사용량 |
