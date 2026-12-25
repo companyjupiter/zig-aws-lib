@@ -1,6 +1,7 @@
 //! SSM JSON 1.1. Caller owns the arena and all returned parameter strings.
 const std = @import("std");
 const api = @import("../../core/client.zig");
+const Pages = @import("../../core/pages.zig").Pages;
 const S = []const u8;
 pub const Parameter = struct { Name: S, Value: S, Type: S };
 
@@ -33,6 +34,10 @@ pub fn describeParameters(c: *api.Client, a: std.mem.Allocator, options: Invento
     const page = try c.json(a, .SsmDescribeParameters, options, Inventory);
     if (page.NextToken) |token| if (token.len == 0 or std.mem.eql(u8, token, options.NextToken orelse "")) return error.InvalidNextToken;
     return page;
+}
+/// Iterates over the pages of describeParameters. `gpa` holds only the token. Call `deinit` when done.
+pub fn describeParametersPages(c: *api.Client, gpa: std.mem.Allocator, options: InventoryOptions) Pages(describeParameters, "NextToken", "NextToken") {
+    return .init(c, gpa, .{options});
 }
 /// ListTagsForResource scoped to Parameter Store names.
 pub fn listParameterTags(c: *api.Client, a: std.mem.Allocator, name: S) ![]const Tag {
