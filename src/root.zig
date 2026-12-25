@@ -121,6 +121,7 @@ test "region and endpoint checks precede credentials and transport" {
     const std = @import("std");
     _ = typed;
     _ = @import("core/pages.zig");
+    _ = @import("protocol/eventstream.zig");
     _ = @import("services/s3/parallel.zig");
     _ = bcmdataexports;
     _ = sigv4;
@@ -253,6 +254,8 @@ test "region and endpoint checks precede credentials and transport" {
     try std.testing.expectError(error.MissingCredentials, dynamodb.listTables(&client, a, .{}));
     try std.testing.expectError(error.MissingCredentials, bedrock.converse(&client, a, "example:0", .{}));
     try std.testing.expectError(error.MissingCredentials, bedrock.invokeModel(&client, a, "example:0", .{}));
+    try std.testing.expectError(error.MissingCredentials, bedrock.converseStream(&client, a, "example:0", .{}));
+    try std.testing.expectError(error.MissingCredentials, bedrock.invokeModelWithResponseStream(&client, a, "example:0", .{}));
     try std.testing.expectError(error.InvalidPeriod, costexplorer.getCostAndUsage(&client, a, .{
         .TimePeriod = .{ .Start = "2026-03-01", .End = "2026-03-01" },
         .Metrics = &.{"UnblendedCost"},

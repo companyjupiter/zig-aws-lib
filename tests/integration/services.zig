@@ -320,7 +320,7 @@ pub fn main(init: std.process.Init) !void {
         "secretsmanager-get-secret-value", "kms-decrypt",                     "bedrock-converse",
         "bedrock-invoke-model",            "costexplorer-get-cost-and-usage", "iam-rds",
         "iam-elasti-cache",                "iam-elasti-cache-serverless",     "credentials-provider",
-        "sigv4-sign",
+        "sigv4-sign",                      "bedrock-converse-stream",         "bedrock-invoke-model-with-response-stream",
     };
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();

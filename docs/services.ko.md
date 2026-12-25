@@ -22,7 +22,7 @@
 | [backup](../src/services/backup/root.zig) | AWS Backup 저장소와 잠금 상태·복구 지점 조회 |
 | [batch](../src/services/batch/root.zig) | AWS Batch 대기열·컴퓨팅 환경·작업 정의 조회 |
 | [bcmdataexports](../src/services/bcmdataexports/root.zig) | Data Exports 테이블 목록과 열 스키마 및 테이블 속성을 조회합니다. AWS 전역 엔드포인트와 us-east-1 서명 리전을 사용합니다. |
-| [bedrock](../src/services/bedrock/root.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 `invokeModel`의 비스트리밍 JSON 요청과 응답 |
+| [bedrock](../src/services/bedrock/root.zig) | [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)와 InvokeModel JSON 요청. [ConverseStream](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html)과 InvokeModelWithResponseStream은 응답을 생성되는 대로 읽음 |
 | [budgets](../src/services/budgets/root.zig) | 월별 비용 예산 생성, 예산 한도와 실제 지출 조회, 목록 및 삭제 |
 | [cloudformation](../src/services/cloudformation/root.zig) | 스택 리소스별 상세 상태 및 사유 확인. 스택·리소스·배포 이벤트 페이지 조회 |
 | [cloudfront](../src/services/cloudfront/root.zig) | 캐시 무효화 이력 및 경로 조회. 배포와 기본 캐시 동작 및 캐시 정책 조회 |
