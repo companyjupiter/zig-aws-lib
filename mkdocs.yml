@@ -51,6 +51,7 @@ nav:
       - Credentials: credentials.md
       - S3: s3.md
       - Request signing: signing.md
+      - Benchmarks: benchmarks.md
   - API reference: []  # Filled in by .github/mkdocs_hook.py
   - Project:
       - Examples: https://github.com/companyjupiter/zig-aws-lib/tree/main/example
@@ -76,6 +77,7 @@ plugins:
             Client: 클라이언트
             Credentials: 자격 증명
             Request signing: 요청 서명
+            Benchmarks: 벤치마크
             API reference: API 목록
             Compute: 컴퓨팅
             Containers: 컨테이너

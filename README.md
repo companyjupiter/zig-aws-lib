@@ -118,6 +118,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | [S3](docs/s3.md) | Uploads, multipart uploads, streaming, verified and parallel downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
+| [Benchmarks](docs/benchmarks.md) | Throughput, latency, memory and binary size against a local server |
 | [Examples](example/README.md) | Example index and app generator |
 | [Changelog](CHANGELOG.md) | Changes and compatibility policy |
 
