@@ -49,7 +49,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build eventstream` | Bedrock event streams: delivery, in-stream errors, cut-off streams, limits, cancellation and memory use |
 | `zig build streaming` | Response streaming, byte ranges and size limits |
 | `zig build download` | Verified downloads and cleanup |
-| `zig build multipart` | Multipart uploads, part retries, cleanup and memory use |
+| `zig build multipart` | Multipart uploads, parallel parts, retries, cleanup and memory use |
 | `zig build typed-api` | Typed request contracts and compile errors |
 
 None of these contact AWS.

@@ -139,6 +139,5 @@ Each page lists the functions with their signatures, types and an example.
 
 - A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](client.md#parallel-requests).
 - Only commercial AWS regions are supported.
-- S3 multipart uploads send one part at a time.
 - Services are covered per operation. Check the [service list](services.md) for the calls you need.
 - Tests run against local servers and AWS Emulator, not live AWS accounts.

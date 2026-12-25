@@ -1381,14 +1381,16 @@ pub fn main(init: std.process.Init) !void {
                 const test_bucket = try aws.s3.Bucket.init(&client, a, paths[0]);
                 if ((try test_bucket.listObjectsV2(a, "zig-roundtrip/")).len != 0) return error.TemporaryObjectRemains;
 
-                const large = try a.alloc(u8, 5 * 1024 * 1024 + 4096);
+                const large = try a.alloc(u8, 2 * 5 * 1024 * 1024 + 4096);
                 init.io.random(large);
                 try cwd.writeFile(init.io, .{ .sub_path = "large.bin", .data = large });
                 const large_file = try cwd.openFile(init.io, "large.bin", .{});
                 defer large_file.close(init.io);
                 const upload_options: aws.s3.Bucket.UploadFileOptions = .{ .part_size = 5 * 1024 * 1024, .once = true, .encryption = .aes256 };
                 _ = try test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options);
-                _ = try test_bucket.getVerifiedObject(a, "multipart/large.bin", large);
+                var stored: std.Io.Writer.Allocating = .init(a);
+                try test_bucket.getObjectToWriter(a, "multipart/large.bin", &stored.writer, large.len);
+                if (!eq(u8, stored.written(), large)) return error.BadMultipartUpload;
                 if (!eq(u8, (try test_bucket.headObject(a, "multipart/large.bin")).kind orelse "", "COMPOSITE")) return error.WrongChecksumType;
                 if (test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options)) |_| return error.Overwritten else |err| if (err != error.Aws or !eq(u8, client.last_error, "PreconditionFailed")) return err;
                 try cwd.writeFile(init.io, .{ .sub_path = "empty.bin", .data = "" });

@@ -122,6 +122,7 @@ test "region and endpoint checks precede credentials and transport" {
     _ = typed;
     _ = @import("core/pages.zig");
     _ = @import("protocol/eventstream.zig");
+    _ = @import("services/s3/parallel.zig");
     _ = bcmdataexports;
     _ = sigv4;
     _ = lambda;

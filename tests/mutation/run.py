@@ -27,6 +27,8 @@ CASES = [
     ("S3 multipart part numbers", "services/s3/multipart", "number == 0 or number > max_parts", "number > max_parts"),
     ("S3 multipart completion lists", "services/s3/multipart", "part.number != number", "part.number < number"),
     ("S3 multipart responses need", "services/s3/multipart", '"UploadId"', '"Key"'),
+    ("S3 parallel transfers need", "services/s3/parallel", "parallel == 0", "parallel == 1"),
+    ("S3 parallel transfers stop", "services/s3/parallel", "failure = err;\n            next.store(pieces, .monotonic);", "failure = err;"),
     ("S3 multipart requests have", "core/client", 'doc.root.local, "Error"', 'doc.root.local, "Failure"'),
     ("S3 file downloads require", "services/s3/bucket", "!eq(u8, &actual, &expected)", "eq(u8, &actual, &expected)"),
     ("Streaming response honors", "core/client", "if (count == limit)", "if (count != limit)"),

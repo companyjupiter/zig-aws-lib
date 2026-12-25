@@ -49,7 +49,7 @@ zig build unit
 | `zig build eventstream` | Bedrock 이벤트 스트림의 전달 시점, 스트림 안의 오류, 끊긴 스트림, 제한 시간, 취소, 메모리 사용 |
 | `zig build streaming` | 응답 스트리밍, 바이트 범위, 크기 제한 |
 | `zig build download` | 검증 다운로드와 정리 |
-| `zig build multipart` | 멀티파트 업로드, 파트 재시도, 정리, 메모리 사용량 |
+| `zig build multipart` | 멀티파트 업로드, 파트 병렬 전송과 재시도, 정리, 메모리 사용량 |
 | `zig build typed-api` | 타입 지정 요청의 형식과 컴파일 오류 |
 
 모두 AWS에 연결하지 않습니다.
