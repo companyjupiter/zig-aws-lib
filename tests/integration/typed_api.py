@@ -1,8 +1,9 @@
-"""Verify typed DynamoDB/SQS JSON, compile errors and an action mutation."""
+"""Verify typed requests, their match with the service modules, compile errors and an action mutation."""
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -37,10 +38,47 @@ CASES = [
     ("AmazonSQS.DeleteMessage", {"QueueUrl": "jobs", "ReceiptHandle": "r1"}, {}),
 ]
 
+FUNCTION = {"FunctionName": "demo", "FunctionArn": "arn:aws:lambda:us-east-1:123456789012:function:demo", "MemorySize": 128}
+STS = "<{0}Response><{0}Result>{1}</{0}Result></{0}Response>".format
+KEYS = "<AccessKeyId>ASIA</AccessKeyId><SecretAccessKey>s</SecretAccessKey><SessionToken>token</SessionToken><Expiration>2099-01-01T00:00:00Z</Expiration>"
+# Method, path, part of the body, reply and its headers. Each request is sent typed, then through its service module.
+PAIRS = [
+    ("PUT", "/a%20b.txt", "hello", "", {}),
+    ("GET", "/a%20b.txt", "", "hello", {}),
+    ("HEAD", "/a%20b.txt", "", "", {"x-amz-checksum-sha256": "c2hh", "x-amz-checksum-type": "FULL_OBJECT"}),
+    ("GET", "/?encoding-type=url&list-type=2&prefix=a", "", "<ListBucketResult><Name>example-bucket</Name><Prefix>a</Prefix><EncodingType>url</EncodingType><KeyCount>1</KeyCount><IsTruncated>false</IsTruncated><Contents><Key>a%20b.txt</Key><Size>5</Size></Contents></ListBucketResult>", {}),
+    ("DELETE", "/a%20b.txt", "", "", {}),
+    ("POST", "/", "Action=GetCallerIdentity", STS("GetCallerIdentity", "<Account>123456789012</Account><Arn>arn</Arn><UserId>id</UserId>"), {}),
+    ("POST", "/", "ExternalId=x", STS("AssumeRole", f"<Credentials>{KEYS}</Credentials>"), {}),
+    ("POST", "/2015-03-31/functions/demo/invocations?Qualifier=live", '{"n":1}', '{"errorMessage":"boom"}', {"X-Amz-Function-Error": "Unhandled", "X-Amz-Log-Result": "bG9n"}),
+    ("GET", "/2015-03-31/functions/demo/configuration", "", json.dumps(FUNCTION), {}),
+    ("GET", "/2015-03-31/functions/?MaxItems=5", "", json.dumps({"Functions": [FUNCTION], "NextMarker": "next"}), {}),
+]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
+    def pair(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+        index = len(self.server.pairs)
+        # Only the date and the signature may differ between the two requests.
+        headers = {k.lower(): v for k, v in self.headers.items() if k.lower() != "x-amz-date"}
+        headers["authorization"] = re.sub(r"/\d{8}/|Signature=\w+", "", headers["authorization"])
+        self.server.pairs.append((self.command, self.path, body, headers))
+        method, path, part, reply, extra = PAIRS[min(index // 2, len(PAIRS) - 1)]
+        valid = (method, path) == (self.command, self.path) and part in body
+        self.send_response((204 if method == "DELETE" else 200) if valid else 400)
+        for name, value in extra.items():
+            self.send_header(name, value)
+        self.send_header("Content-Length", str(len(reply)))
+        self.end_headers()
+        if method != "HEAD":
+            self.wfile.write(reply.encode())
+    do_GET = do_PUT = do_HEAD = do_DELETE = pair
     def do_POST(self):
+        if "X-Amz-Target" not in self.headers:
+            return self.pair()
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         index = len(self.server.calls)
         target = self.headers.get("X-Amz-Target")
@@ -59,6 +97,12 @@ def compile_fail(base):
         ('const x: aws.typed.Request(.dynamo_get) = .{ .TableName = "x", .Key = .{}, .ConsistentRead = "yes" }; _ = x;', 'bool'),
         ('const x: aws.typed.Request(.dynamo_put) = .{ .TableName = "x", .Item = .{}, .ReturnValues = .UPDATED_NEW }; _ = x;', 'UPDATED_NEW'),
         ('const x: aws.typed.Response(.dynamo_get) = .{ .Attirbutes = null }; _ = x;', 'Attirbutes'),
+        ('const x: aws.typed.Request(.s3_get) = .{ .bucket = "x" }; _ = x;', 'missing struct field: key'),
+        ('const x: aws.typed.Request(.s3_put) = .{ .bucket = "x", .key = "x", .bytes = "x", .options = .{ .onc = true } }; _ = x;', "no field named 'onc'"),
+        ('const x: aws.typed.Response(.s3_list) = &.{.{ .key = "x", .size = "5" }}; _ = x;', "expected type 'u64'"),
+        ('const x: aws.typed.Request(.sts_assume_role) = .{ .arn = "x" }; _ = x;', 'missing struct field: session_name'),
+        ('const x: aws.typed.Request(.lambda_invoke) = .{ .FunctionName = "x", .Payload = "{}", .options = .{ .InvocationType = .Async } }; _ = x;', "no member named 'Async'"),
+        ('const x: aws.typed.Request(.lambda_list) = .{ .MaxItems = "5" }; _ = x;', "expected type 'u16'"),
     ]
     table = 'const T = struct { pk: []const u8, sk: u32, on: bool, note: ?[]const u8 = null }; const t: aws.dynamodb.TypedTable(T, .{ %s }) = undefined; const a: @import("std").mem.Allocator = undefined; %s'
     use = '_ = t.get(a, .{ .pk = "x", .sk = 1 }, .{}) catch {};'
@@ -100,7 +144,7 @@ def check(mutate):
                 sys.exit("Stale typed operation mutation")
             path.write_text(code.replace(old, ".dynamo_get => c.json(a, .PutItem, input, Response(op)),"))
         with HTTPServer(("127.0.0.1", 0), Handler) as server:
-            server.calls = []
+            server.calls, server.pairs = [], []
             (base / "options.zig").write_text(f"pub const loopback=true; pub const port:u16={server.server_port};")
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
@@ -114,7 +158,14 @@ def check(mutate):
                     sys.exit("Typed action mutation not detected\n" + result.stderr)
             elif result.returncode or len(server.calls) != len(CASES):
                 sys.exit(f"Typed fixture failed after {len(server.calls)} requests\n{result.stderr}")
+            else:
+                sent = server.pairs
+                if [(m, p) for m, p, *_ in sent] != [case[:2] for case in PAIRS for _ in range(2)]:
+                    sys.exit(f"Wrong typed requests: {[r[:2] for r in sent]}")
+                for typed, direct in zip(sent[::2], sent[1::2]):
+                    if typed != direct:
+                        sys.exit(f"Typed request differs from the service module\n{typed}\n{direct}")
 
 for mutation in (False, True):
     check(mutation)
-print("Typed DynamoDB/SQS and legacy calls passed; compile errors and action mutation detected")
+print("Typed calls passed and match the service modules; compile errors and action mutation detected")

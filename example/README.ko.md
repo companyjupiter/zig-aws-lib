@@ -170,7 +170,7 @@ AWS_REGION=us-east-1 zig build run -- --live
 | transcribe | [create_vocabulary](transcribe/create_vocabulary.zig), [delete_vocabulary](transcribe/delete_vocabulary.zig), [get_vocabulary](transcribe/get_vocabulary.zig), [list_vocabularies](transcribe/list_vocabularies.zig) |
 | transfer | [create_server](transfer/create_server.zig), [delete_server](transfer/delete_server.zig), [describe_server](transfer/describe_server.zig), [list_servers](transfer/list_servers.zig) |
 | translate | [list_languages](translate/list_languages.zig), [list_terminologies](translate/list_terminologies.zig), [translate_text](translate/translate_text.zig) |
-| typed | [dynamodb](typed/dynamodb.zig), [sqs](typed/sqs.zig) |
+| typed | [dynamodb](typed/dynamodb.zig), [lambda](typed/lambda.zig), [s3](typed/s3.zig), [sqs](typed/sqs.zig), [sts](typed/sts.zig) |
 | wafv2 | [create_ip_set](wafv2/create_ip_set.zig), [delete_ip_set](wafv2/delete_ip_set.zig), [get_ip_set](wafv2/get_ip_set.zig), [list_ip_sets](wafv2/list_ip_sets.zig), [update_ip_set](wafv2/update_ip_set.zig) |
 | workspaces | [create_ip_group](workspaces/create_ip_group.zig), [delete_ip_group](workspaces/delete_ip_group.zig), [describe_ip_groups](workspaces/describe_ip_groups.zig), [update_rules_of_ip_group](workspaces/update_rules_of_ip_group.zig) |
 | xray | [get_group](xray/get_group.zig), [get_groups](xray/get_groups.zig), [get_sampling_rules](xray/get_sampling_rules.zig) |

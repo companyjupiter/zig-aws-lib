@@ -52,9 +52,16 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build multipart` | Multipart uploads, parallel parts, retries, cleanup and memory use |
 | `zig build ranges` | Parallel range downloads, replaced objects, retries, cleanup and memory use |
 | `zig build waiters` | Waiting for tables and instances: states, time limits and cancellation |
-| `zig build typed-api` | Typed requests and tables, and their compile errors |
+| `zig build typed-api` | Typed requests and tables, their compile errors, and that typed calls send the same requests as the service modules |
+| `zig build docs` | That every Zig block in the docs compiles, matches in both languages, and that the list of untyped calls is complete |
 
 None of these contact AWS.
+
+### Zig code in the docs
+
+A block without a `main` function is compiled as the body of one. It can use names such as `client`, `a` and `io` without declaring them. To allow another name, add it to `NAMES` in [docs.py](tests/integration/docs.py). The English and Korean pages must show the same code, but comments can differ.
+
+A new public function that takes `anytype` also needs a row under [Calls without fixed types](docs/client.md#calls-without-fixed-types) in both languages.
 
 ### Mutation entries
 
