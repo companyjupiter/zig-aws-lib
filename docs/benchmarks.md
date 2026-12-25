@@ -23,7 +23,7 @@ A baseline for comparing later versions of the library. It measures the client's
 
 ## Results
 
-macOS 26.7.3, Apple M5 Pro with 15 logical CPUs, 48 GiB of memory, Zig 0.17.1, library commit `6f19bc19`. The [raw results](../tests/benchmark/results/2026-12-25-darwin-arm64.json) hold every round.
+macOS 26.7.3, Apple M5 Pro with 15 logical CPUs, 48 GiB of memory, Zig 0.17.1, library commit `8ad6ca22`. The [raw results](../tests/benchmark/results/2026-12-25-darwin-arm64-8ad6ca22.json) hold every round.
 
 ### Speed
 
@@ -31,30 +31,30 @@ Requests per second with the lowest and highest round in parentheses, and latenc
 
 | Scenario | Tasks | ReleaseFast req/s | p50 | p95 | ReleaseSmall req/s | p50 | p95 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `http_get_1k` | 1 | 21,972 (21,868–22,157) | 44 | 51 | 21,627 (21,465–21,678) | 45 | 51 |
-| `http_get_1k` | 4 | 47,493 (46,575–47,661) | 84 | 91 | 47,215 (46,815–47,311) | 84 | 92 |
-| `http_get_1k` | 16 | 48,599 (46,826–48,744) | 326 | 346 | 48,506 (48,463–48,597) | 327 | 347 |
-| `s3_get_1k` | 1 | 15,175 (14,861–15,248) | 64 | 73 | 13,642 (13,533–13,761) | 72 | 81 |
-| `s3_get_1k` | 4 | 36,474 (35,632–37,114) | 106 | 145 | 35,069 (34,323–35,647) | 110 | 149 |
-| `s3_get_1k` | 16 | 10,876 (9,896–11,316) | 1,267 | 3,228 | 10,292 (9,327–10,783) | 1,318 | 3,444 |
-| `s3_get_1m` | 1 | 1,635 (1,597–1,654) | 599 | 683 | 998 (939–1,053) | 988 | 1,082 |
-| `s3_get_1m` | 4 | 1,782 (1,773–1,796) | 2,234 | 2,420 | 2,355 (2,190–2,373) | 1,664 | 1,933 |
-| `s3_get_1m` | 16 | 1,693 (1,689–1,710) | 9,401 | 9,683 | 2,036 (2,031–2,059) | 7,666 | 8,564 |
-| `s3_put_1m` | 1 | 818 (812–819) | 1,229 | 1,256 | 580 (575–596) | 1,922 | 2,189 |
-| `s3_put_1m` | 4 | 1,624 (1,574–1,659) | 2,513 | 2,795 | 1,615 (1,529–1,776) | 2,533 | 2,892 |
-| `s3_put_1m` | 16 | 1,741 (1,715–1,749) | 9,137 | 9,525 | 1,763 (1,746–1,783) | 9,065 | 9,536 |
-| `sqs_send` | 1 | 10,395 (10,188–10,404) | 94 | 106 | 9,674 (9,599–9,789) | 101 | 114 |
-| `sqs_send` | 4 | 24,849 (24,680–24,988) | 157 | 196 | 24,463 (24,423–24,555) | 159 | 200 |
-| `sqs_send` | 16 | 25,859 (12,266–26,000) | 612 | 680 | 26,085 (25,997–26,178) | 608 | 658 |
-| `sqs_receive_10` | 1 | 9,944 (9,926–9,997) | 98 | 109 | 8,704 (8,629–8,798) | 114 | 124 |
-| `sqs_receive_10` | 4 | 24,616 (24,595–24,761) | 158 | 200 | 23,796 (23,533–23,925) | 164 | 205 |
-| `sqs_receive_10` | 16 | 25,791 (25,419–26,023) | 612 | 671 | 25,908 (25,604–25,944) | 613 | 653 |
-| `dynamodb_get` | 1 | 10,181 (10,129–10,224) | 97 | 106 | 9,569 (9,498–9,603) | 103 | 114 |
-| `dynamodb_get` | 4 | 24,807 (24,731–24,876) | 157 | 196 | 24,329 (24,271–24,729) | 160 | 202 |
-| `dynamodb_get` | 16 | 25,895 (16,171–25,981) | 612 | 670 | 25,990 (25,900–26,157) | 610 | 657 |
-| `dynamodb_put` | 1 | 10,289 (10,247–10,322) | 96 | 105 | 9,690 (9,653–9,728) | 101 | 113 |
-| `dynamodb_put` | 4 | 24,854 (24,795–24,956) | 157 | 195 | 24,533 (24,357–24,546) | 159 | 201 |
-| `dynamodb_put` | 16 | 25,965 (17,059–26,012) | 610 | 666 | 26,034 (22,326–26,175) | 610 | 656 |
+| `http_get_1k` | 1 | 21,995 (21,928–22,124) | 44 | 51 | 21,503 (21,264–21,604) | 45 | 52 |
+| `http_get_1k` | 4 | 47,378 (45,080–47,782) | 84 | 90 | 47,118 (46,936–47,423) | 84 | 92 |
+| `http_get_1k` | 16 | 48,414 (46,617–48,522) | 328 | 346 | 48,483 (47,508–48,707) | 327 | 346 |
+| `s3_get_1k` | 1 | 17,033 (16,457–17,212) | 58 | 64 | 15,656 (14,777–16,119) | 63 | 70 |
+| `s3_get_1k` | 4 | 44,504 (44,367–44,887) | 88 | 101 | 43,656 (42,904–44,456) | 89 | 106 |
+| `s3_get_1k` | 16 | 46,005 (45,763–46,538) | 343 | 376 | 45,954 (45,399–45,983) | 344 | 378 |
+| `s3_get_1m` | 1 | 1,659 (1,516–1,697) | 589 | 676 | 999 (902–1,023) | 998 | 1,109 |
+| `s3_get_1m` | 4 | 1,816 (1,774–1,852) | 2,197 | 2,394 | 2,414 (2,369–2,464) | 1,629 | 1,816 |
+| `s3_get_1m` | 16 | 1,705 (1,689–1,707) | 9,384 | 9,680 | 2,013 (1,989–2,044) | 7,727 | 8,654 |
+| `s3_put_1m` | 1 | 851 (833–853) | 1,175 | 1,213 | 607 (591–763) | 1,846 | 1,986 |
+| `s3_put_1m` | 4 | 1,664 (1,509–1,785) | 2,444 | 2,694 | 1,648 (1,509–1,842) | 2,475 | 2,745 |
+| `s3_put_1m` | 16 | 1,774 (1,743–1,788) | 9,001 | 9,459 | 1,775 (1,772–1,812) | 8,998 | 9,382 |
+| `sqs_send` | 1 | 16,556 (15,709–16,965) | 58 | 66 | 15,433 (14,819–15,631) | 64 | 71 |
+| `sqs_send` | 4 | 44,729 (43,794–44,902) | 88 | 101 | 43,589 (43,449–43,938) | 89 | 108 |
+| `sqs_send` | 16 | 46,321 (45,972–46,520) | 343 | 366 | 45,853 (45,164–46,196) | 344 | 376 |
+| `sqs_receive_10` | 1 | 15,458 (15,101–15,602) | 65 | 70 | 13,969 (13,526–13,993) | 72 | 78 |
+| `sqs_receive_10` | 4 | 43,897 (43,557–44,618) | 89 | 106 | 42,226 (41,941–42,710) | 93 | 110 |
+| `sqs_receive_10` | 16 | 46,019 (45,597–46,119) | 343 | 378 | 44,853 (44,366–45,713) | 350 | 384 |
+| `dynamodb_get` | 1 | 16,500 (16,332–17,054) | 60 | 66 | 14,828 (14,443–14,953) | 67 | 73 |
+| `dynamodb_get` | 4 | 44,344 (44,133–45,026) | 88 | 104 | 43,609 (43,337–43,680) | 90 | 106 |
+| `dynamodb_get` | 16 | 46,002 (45,861–46,355) | 343 | 377 | 45,675 (45,524–45,921) | 345 | 384 |
+| `dynamodb_put` | 1 | 16,808 (16,623–16,905) | 58 | 65 | 15,306 (14,911–15,400) | 65 | 71 |
+| `dynamodb_put` | 4 | 44,737 (42,671–44,772) | 87 | 101 | 43,319 (42,154–43,394) | 90 | 111 |
+| `dynamodb_put` | 16 | 46,103 (43,501–46,555) | 343 | 377 | 45,960 (44,912–46,181) | 344 | 374 |
 
 ### Memory
 
@@ -62,14 +62,14 @@ Peak resident memory of the whole process in MiB, and what one request allocates
 
 | Scenario | 1 task, Fast | 1 task, Small | 4 tasks, Fast | 4 tasks, Small | 16 tasks, Fast | 16 tasks, Small | Allocations | Allocated KiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `http_get_1k` | 2.3 | 2.2 | 3.0 | 3.0 | 3.8 | 3.8 | 2 | 9.6 |
-| `s3_get_1k` | 2.8 | 2.6 | 6.3 | 6.2 | 9.3 | 9.2 | 11 | 8.1 |
-| `s3_get_1m` | 5.9 | 5.8 | 17.4 | 15.6 | 32.8 | 32.1 | 15 | 5,862.0 |
-| `s3_put_1m` | 3.7 | 3.5 | 5.0 | 4.7 | 8.3 | 7.7 | 10 | 2.9 |
-| `sqs_send` | 2.8 | 2.5 | 4.4 | 4.3 | 8.1 | 7.3 | 10 | 3.9 |
-| `sqs_receive_10` | 2.8 | 2.6 | 6.6 | 6.4 | 10.5 | 9.6 | 12 | 18.2 |
-| `dynamodb_get` | 2.8 | 2.6 | 5.9 | 5.5 | 9.5 | 8.7 | 14 | 10.0 |
-| `dynamodb_put` | 2.9 | 2.7 | 4.9 | 4.5 | 8.4 | 7.8 | 10 | 4.5 |
+| `http_get_1k` | 2.3 | 2.3 | 3.0 | 3.0 | 3.8 | 3.7 | 2 | 9.6 |
+| `s3_get_1k` | 2.7 | 2.5 | 5.3 | 5.3 | 7.4 | 7.2 | 11 | 8.1 |
+| `s3_get_1m` | 5.9 | 5.7 | 17.2 | 15.9 | 30.2 | 32.3 | 15 | 5,861.5 |
+| `s3_put_1m` | 3.6 | 3.4 | 5.0 | 4.6 | 6.7 | 6.5 | 10 | 2.9 |
+| `sqs_send` | 2.7 | 2.5 | 4.4 | 4.0 | 6.1 | 5.9 | 10 | 3.9 |
+| `sqs_receive_10` | 2.7 | 2.5 | 6.5 | 6.3 | 7.4 | 8.2 | 12 | 18.2 |
+| `dynamodb_get` | 2.7 | 2.5 | 5.3 | 5.2 | 7.0 | 6.8 | 14 | 10.0 |
+| `dynamodb_put` | 2.7 | 2.5 | 4.9 | 4.3 | 6.5 | 6.3 | 10 | 4.5 |
 
 ### Binary size
 
@@ -77,14 +77,14 @@ Bytes of the stripped benchmark client, built for the real HTTPS endpoints.
 
 | ReleaseFast | ReleaseSmall |
 | ---: | ---: |
-| 1,110,472 | 720,328 |
+| 1,094,056 | 719,960 |
 
 ## Reading the numbers
 
-- **Small S3 downloads slow down with 16 tasks.** Each attempt starts a timer for its time limit and cancels it when the answer arrives. With many tasks, canceling uses most of the CPU time. In a test build without the timer, `s3_get_1k` came close to `http_get_1k`.
-- **SQS and DynamoDB requests stop at about 26,000 per second.** The library sends the headers and the body in two writes. In a test build that used one write and no timer, `dynamodb_get` reached about 45,000 with 16 tasks and 19,000 with one.
+- **Small requests with 4 or more tasks are close to the reference.** They reach 90% or more of `http_get_1k`, so the server and local networking set most of the limit. Use the rows with one task to compare versions.
+- **They were slower before.** The [first baseline](../tests/benchmark/results/2026-12-25-darwin-arm64.json), from commit `6f19bc19`, sent a request with a body in two writes, and it started and canceled a timer for every attempt. `dynamodb_get` then reached 10,181 requests per second with one task and 25,895 with 16, and `s3_get_1k` reached 10,876 with 16.
 - 1 MiB downloads gain little from more tasks. The [other SDKs](sdk-comparison.md) show the same.
-- A second full run on the same machine gave medians within 7% for throughput, 9% for latency and 10% for memory. Treat smaller differences as noise.
+- A second full run of the first baseline gave medians within 7% for throughput, 9% for latency and 10% for memory. Treat smaller differences as noise.
 - Not measured: live AWS, TLS and Linux. For cold starts and other SDKs, see the [SDK comparison](sdk-comparison.md).
 
 ## Run it again
