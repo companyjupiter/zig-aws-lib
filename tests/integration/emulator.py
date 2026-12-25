@@ -75,9 +75,10 @@ def services(base, port, cli, env):
         result = subprocess.run([*cli, service, operation, *args, "--output", "json"], env=env,
                                 text=True, capture_output=True, timeout=45)
         if result.returncode:
-            sys.exit(f"Emulator setup failed: {service} {operation}")
+            sys.exit(f"Emulator setup failed: {service} {operation}\n{result.stderr.strip()}")
         return json.loads(result.stdout or "{}")
 
+    call("organizations", "create-organization")
     # All database resources live inside this disposable emulator.
     credentials = ["--master-username", "zigadmin", "--master-user-password", "EmulatorOnly-12345"]
     call("ses", "verify-email-identity", "--email-address", "demo@example.com")
@@ -189,8 +190,10 @@ def services(base, port, cli, env):
     call("appconfig", "create-environment", "--application-id", app_id, "--name", "staging")
     call("appconfig", "create-configuration-profile", "--application-id", app_id, "--name", "settings",
          "--location-uri", "hosted", "--type", "AWS.Freeform")
+    # Auto Scaling rejects a launch template whose image does not exist.
+    image_id = call("ec2", "describe-images")["Images"][0]["ImageId"]
     call("ec2", "create-launch-template", "--launch-template-name", "zig-demo",
-         "--launch-template-data", "ImageId=ami-12345678,InstanceType=t3.micro")
+         "--launch-template-data", f"ImageId={image_id},InstanceType=t3.micro")
     call("autoscaling", "create-auto-scaling-group", "--auto-scaling-group-name", "zig-demo",
          "--launch-template", "LaunchTemplateName=zig-demo,Version=1", "--min-size", "0", "--max-size", "2",
          "--availability-zones", "us-east-1a")
