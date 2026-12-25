@@ -1,0 +1,98 @@
+# 기여하기
+
+[English](CONTRIBUTING.md) · 한국어
+
+도와주셔서 감사합니다. 작은 수정이 아니라면 먼저 이슈를 열어 방향을 논의하고, 커밋에 이슈 번호를 남겨 주세요.
+
+## 준비
+
+Zig 0.17.1이 필요합니다. 전체 테스트에는 Python 3.9 이상, 에뮬레이터 테스트에는 Docker와 AWS CLI v2도 필요합니다.
+
+```sh
+git clone https://github.com/companyjupiter/zig-aws-lib.git
+cd zig-aws-lib
+zig build unit
+```
+
+## 소스 구조
+
+| 경로 | 내용 |
+| --- | --- |
+| [src/root.zig](src/root.zig) | 공개 진입점 |
+| [src/core](src/core) | 클라이언트, 자격 증명, 서명 |
+| [src/protocol](src/protocol) | JSON, Query, XML 처리 |
+| [src/services](src/services) | 서비스별 디렉터리. 각 `root.zig`가 공개 API입니다 |
+| [example](example) | 작업별 예제 파일 |
+| [tests](tests) | 통합 테스트와 뮤테이션 테스트 |
+
+[operations.zig](src/core/operations.zig)는 작업마다 서명 이름, 프로토콜, 엔드포인트를 정의합니다. 작업을 추가하는 순서는 다음과 같습니다.
+
+1. `Operation` 끝에 ID를 추가하고 담당 서비스에 한 번 등록합니다. 누락되거나 중복되면 컴파일되지 않습니다.
+2. 기본값은 한 번만 보내는 POST입니다. 다른 HTTP 메서드는 `method`로, ID와 다른 AWS 작업 이름은 `action`으로 지정합니다.
+3. `retry`는 반복해도 안전한 호출에만 켭니다.
+4. 서비스의 `root.zig`에 공개 함수를 추가합니다.
+5. 예제를 만들고 [목록](example/catalog.zig)과 [build.zig](build.zig)에 등록합니다.
+
+## 테스트
+
+풀 리퀘스트를 열기 전에 `zig build test`를 실행하세요. 단위 테스트, 예제, 패키지 설치, 뮤테이션 검사를 모두 실행합니다. 개발 중에는 변경한 부분과 가까운 테스트만 실행해도 됩니다.
+
+| 명령 | 확인 내용 |
+| --- | --- |
+| `zig build unit` | 단위 테스트 |
+| `zig build examples` | 모든 예제의 오프라인 실행 |
+| `zig build integration` | 압축 파일 설치, 로컬 서버에서 요청 본문·대상·서명 범위 확인 |
+| `zig build mutation` | 일부러 넣은 버그를 단위 테스트가 잡아내는지 확인 |
+| `zig build resilience` | 재시도, 연결 끊김, 메모리 정리 |
+| `zig build timeouts` | 제한 시간, 취소, 클라이언트 재사용 |
+| `zig build streaming` | 응답 스트리밍, 바이트 범위, 크기 제한 |
+| `zig build download` | 검증 다운로드와 정리 |
+| `zig build typed-api` | 타입 지정 요청의 형식과 컴파일 오류 |
+
+모두 AWS에 연결하지 않습니다.
+
+### 뮤테이션 항목
+
+모든 단위 테스트는 [뮤테이션 실행기](tests/mutation/run.py)의 `CASES`에 항목이 있어야 합니다. 고유한 테스트 이름 접두사, 소스 모듈, 원래 코드, 잘못된 대체 코드를 적습니다. 실행기는 임시 복사본에 변경을 하나씩 적용하고 지정한 테스트가 실패하는지 확인합니다. 항목이 없거나 바꿀 위치가 분명하지 않으면 검사가 실패합니다.
+
+### AWS Emulator
+
+다음 테스트는 AWS 계정 없이 Docker에서 [AWS Emulator](https://github.com/aws/aws-emulator)를 실행합니다. [AWS 안내](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.html)에 따라 저장소 루트에서 이미지를 한 번 빌드하세요.
+
+```sh
+docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' | sed 's/arm64/aarch64/;s/amd64/x86_64/')" -t aws-emulator -f tests/integration/aws-emulator.Dockerfile tests/integration
+```
+
+| 명령 | 확인 내용 |
+| --- | --- |
+| `zig build emulator` | HTTPS와 SigV4를 사용한 [SQS](tests/integration/emulator.zig) 호출, 재전달과 FIFO 중복 제거 포함 |
+| `zig build services` | SQS와 [나머지 서비스](tests/integration/services.zig) |
+| `zig build localstack` | LocalStack 3의 SQS |
+
+다른 이미지를 쓰려면 `AWS_EMULATOR_IMAGE=my-image:tag`를 설정하세요. 1.0.385와 1.0.1295에서 검증했습니다. 실행기는 임의의 로컬 포트를 사용하고 텔레메트리를 끄며, 끝나면 컨테이너와 임시 자격 증명을 삭제합니다.
+
+에뮬레이터로 확인할 수 없는 부분도 있습니다.
+
+- 1.0.1295에서 Cost Explorer `GetCostAndUsage`와 Translate `ListLanguages`는 NotImplemented를 반환하므로 로컬 HTTP 테스트로 확인합니다.
+- IAM Identity Center 권한 세트에는 조직 인스턴스가 필요해 에뮬레이터에서는 건너뛰고 로컬 HTTP로 확인합니다.
+- Bedrock 응답은 모의 응답입니다.
+- 실제 AWS의 IAM 권한은 검증하지 않습니다.
+
+## 문서
+
+문서는 영어와 한국어(`*.ko.md`)로 관리합니다. 동작이 바뀌면 두 언어를 함께 고쳐 주세요.
+
+- 라이브러리의 동작은 [docs](docs)에 적습니다.
+- 새 작업은 [docs/services.ko.md](docs/services.ko.md)와 [예제 목록](example/README.ko.md#목록)에 추가합니다.
+- README는 설치, 빠른 시작, 제한 사항이 바뀔 때만 고칩니다.
+- 사용자가 알아야 할 변경은 [변경 이력](CHANGELOG.md)에 적습니다.
+
+## 릴리스
+
+```sh
+zig build release-check
+```
+
+커밋하지 않은 변경을 제외하고 HEAD 커밋을 패키징한 뒤, 로컬 서버를 통해 새 앱에 설치해 봅니다. 잘못된 해시를 거부하는지도 확인합니다. 외부에 게시하지는 않습니다. 압축 파일과 패키지 해시는 `zig-out/COMMIT/`에 저장됩니다.
+
+버전 정책은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.

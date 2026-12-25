@@ -149,7 +149,7 @@ fn durationMs(ms: u64) Io.Duration {
 
 fn retryTransport(err: anyerror) bool {
     return switch (err) {
-        error.ConnectionResetByPeer, error.ConnectionRefused, error.ConnectionTimedOut, error.BrokenPipe, error.EndOfStream, error.HttpConnectionClosing, error.UnexpectedReadFailure, error.UnexpectedWriteFailure, error.AwsTimeout => true,
+        error.ConnectionResetByPeer, error.ConnectionRefused, error.ConnectionTimedOut, error.BrokenPipe, error.EndOfStream, error.HttpConnectionClosing, error.ReadFailed, error.WriteFailed, error.AwsTimeout => true,
         else => false,
     };
 }
@@ -923,6 +923,8 @@ test "Retry policy bounds backoff and recognizes transport failures" {
     try std.testing.expectEqual(@as(u64, 99), policy.delay(std.testing.io, 0));
     try std.testing.expectEqual(@as(u64, 49), policy.delay(std.testing.io, 1));
     try std.testing.expect(retryTransport(error.ConnectionResetByPeer));
+    try std.testing.expect(retryTransport(error.ReadFailed));
+    try std.testing.expect(retryTransport(error.WriteFailed));
     try std.testing.expect(!retryTransport(error.OutOfMemory));
     const large: RetryPolicy = .{ .base_delay_ms = std.math.maxInt(u64), .max_delay_ms = 100, .random = Hooks.random };
     try std.testing.expectEqual(@as(u64, 99), large.delay(std.testing.io, 30));

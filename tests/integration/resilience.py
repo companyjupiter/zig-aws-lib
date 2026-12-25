@@ -4,6 +4,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 import shutil
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -54,6 +56,15 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.counts[name] == 1:
                 self.close_connection = True
                 self.connection.shutdown(2)
+                return
+            return self.reply(200, b'{"QueueUrl":"jobs"}')
+        if name == "reset":
+            if self.server.counts[name] == 1:
+                # Closing with zero linger sends RST. A plain shutdown sends FIN.
+                self.close_connection = True
+                self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                self.rfile.close()
+                self.connection.close()
                 return
             return self.reply(200, b'{"QueueUrl":"jobs"}')
         if name == "SendMessage":
@@ -120,7 +131,7 @@ def run(tmp, mutation):
             if result.returncode and "error: " + expected in result.stderr:
                 return
         else:
-            expected = Counter(busy=2 if mutation else 3, limited=2, budget=1, redirect=1, recover=2, recover503=2, largeFailure=2, disconnect=2, provider=2, providerFail=1, SendMessage=1, DeleteMessage=1, ReceiveMessage=32, slow=1)
+            expected = Counter(busy=2 if mutation else 3, limited=2, budget=1, redirect=1, recover=2, recover503=2, largeFailure=2, disconnect=2, reset=2, provider=2, providerFail=1, SendMessage=1, DeleteMessage=1, ReceiveMessage=32, slow=1)
             signatures = server.auth["provider"]
             if (not result.returncode and server.counts == expected and server.tokens == ["", "A", "B"]
                     and len(signatures) == 2 and "Credential=FIRST/" in signatures[0]

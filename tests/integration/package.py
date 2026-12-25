@@ -18,9 +18,9 @@ def check(directory, mutated):
     ignore = shutil.ignore_patterns(".zig-cache", "zig-out", "__pycache__")
     shutil.copytree(ROOT / "example", consumer, ignore=ignore)
     package.mkdir()
-    for name in ("build.zig", "build.zig.zon", "LICENSE", "CHANGELOG.md", "README.md", "README.ko.md", ".gitignore"):
+    for name in ("build.zig", "build.zig.zon", "LICENSE", "CHANGELOG.md", "README.md", "README.ko.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".gitignore"):
         shutil.copy2(ROOT / name, package)
-    for name in ("src", "example", "tests"):
+    for name in ("src", "example", "tests", "docs"):
         shutil.copytree(ROOT / name, package / name, ignore=ignore)
     app = directory / "sender"
     subprocess.run([sys.executable, package / "example/new_app.py", "sqs/send_message", app], check=True)
