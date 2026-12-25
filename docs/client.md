@@ -130,6 +130,40 @@ The `aws.dynamodb` and `aws.sqs` modules remain available. They accept any Zig s
 
 Examples: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig)
 
+### Mapping structs to DynamoDB items
+
+`aws.dynamodb.mapper` converts between Zig structs and typed attribute maps:
+
+```zig
+const User = struct { pk: []const u8, visits: u32, note: ?[]const u8 = null };
+
+const item = try aws.dynamodb.mapper.marshal(a, User{ .pk = "user-42", .visits = 7 });
+_ = try aws.typed.call(&client, a, .dynamo_put, .{ .TableName = "Example", .Item = item });
+
+const user = try aws.dynamodb.mapper.unmarshal(User, a, item, .{});
+std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
+```
+
+| Zig type | DynamoDB type |
+| --- | --- |
+| `[]const u8`, enums | String (UTF-8) |
+| Integers, finite floats | Number |
+| `mapper.Number` | Number, kept as an exact decimal string |
+| `mapper.Binary` | Binary |
+| `bool` | Boolean |
+| Optionals | Null, or the wrapped type |
+| Structs | Map |
+| Slices, fixed arrays | List |
+
+- When decoding, a missing field uses its default, or `null` if it is optional. Any other missing field returns `error.MissingField`.
+- Unknown attributes return `error.UnknownAttribute` unless you pass `.ignore_unknown_fields = true`.
+- Numbers must fit DynamoDB's 38-digit precision and range, and the target type when decoding.
+- Values can nest up to 32 levels. Other pointers and sentinel-terminated slices are not supported.
+
+Use an arena and keep it alive as long as the result. It owns every copied and decoded value, including partial data after a failure.
+
+Example: [dynamodb/map_struct.zig](../example/dynamodb/map_struct.zig)
+
 ## Low-level requests
 
 `client.json` calls an AWS JSON operation with your own input and output types. `client.request` gives access to the raw request and response, with these limits:

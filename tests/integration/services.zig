@@ -72,6 +72,20 @@ fn run(comptime name: S, client: *aws.Client, init: std.process.Init) !void {
         if (try bucket.downloadVerifiedFile(a, "demo/hello.txt", dir, "verified-download", .{}) != 11) return error.BadDownloadSize;
         const contents = try dir.readFileAlloc(init.io, "verified-download", a, .limited(64));
         if (!eq(u8, contents, "Hello, Zig!")) return error.BadDownload;
+    } else if (comptime eq(u8, name, "dynamodb-map-struct")) {
+        const Model = struct { pk: S, count: u32, payload: aws.dynamodb.mapper.Binary, note: ?S = null };
+        const Key = struct { pk: S };
+        const model: Model = .{ .pk = "mapper-demo", .count = 42, .payload = .{ .bytes = "\x00\xff" } };
+        const item = try aws.dynamodb.mapper.marshal(a, model);
+        const key = try aws.dynamodb.mapper.marshal(a, Key{ .pk = model.pk });
+        _ = try aws.typed.call(client, a, .dynamo_put, .{ .TableName = "Example", .Item = item, .ConditionExpression = "attribute_not_exists(pk)" });
+        errdefer {
+            if (aws.typed.call(client, a, .dynamo_delete, .{ .TableName = "Example", .Key = key })) |_| {} else |_| {}
+        }
+        const response = try aws.typed.call(client, a, .dynamo_get, .{ .TableName = "Example", .Key = key, .ConsistentRead = true });
+        const decoded = try aws.dynamodb.mapper.unmarshal(Model, a, response.Item orelse return error.MissingMappedItem, .{});
+        if (decoded.count != 42 or !eq(u8, decoded.pk, model.pk) or !eq(u8, decoded.payload.bytes, model.payload.bytes) or decoded.note != null) return error.BadMappedItem;
+        _ = try aws.typed.call(client, a, .dynamo_delete, .{ .TableName = "Example", .Key = key });
     } else if (comptime eq(u8, name, "kms-decrypt")) {
         const key_arn = init.environ_map.get("TEST_KEY") orelse return error.MissingKey;
         const info = try aws.kms.describeKey(client, a, "alias/zig-demo");
@@ -193,18 +207,19 @@ pub fn main(init: std.process.Init) !void {
         .secret = init.environ_map.get("AWS_SECRET_ACCESS_KEY") orelse return error.MissingTestSecret,
     };
     const cases = .{
-        "sts-get-caller-identity",         "sts-assume-role",            "ec2-describe-instances",
-        "s3-put-bytes",                    "s3-put-object",              "s3-head-object",
-        "s3-get-object",                   "s3-get-object-to-writer",    "s3-download-file",
-        "s3-list-objects-v2",              "s3-presign-download",        "s3-presign-upload",
-        "client-request",                  "s3-delete-object",           "dynamodb-list-tables",
-        "dynamodb-put-item",               "typed-dynamodb",             "dynamodb-get-item",
-        "dynamodb-update-item",            "dynamodb-query",             "dynamodb-scan",
-        "dynamodb-delete-item",            "client-json",                "client-json-at",
-        "ssm-get-parameter",               "ssm-get-parameters-by-path", "secretsmanager-get-secret-value",
-        "kms-decrypt",                     "bedrock-converse",           "bedrock-invoke-model",
-        "costexplorer-get-cost-and-usage", "iam-rds",                    "iam-elasti-cache",
-        "iam-elasti-cache-serverless",     "credentials-provider",       "sigv4-sign",
+        "sts-get-caller-identity",         "sts-assume-role",                 "ec2-describe-instances",
+        "s3-put-bytes",                    "s3-put-object",                   "s3-head-object",
+        "s3-get-object",                   "s3-get-object-to-writer",         "s3-download-file",
+        "s3-list-objects-v2",              "s3-presign-download",             "s3-presign-upload",
+        "client-request",                  "s3-delete-object",                "dynamodb-list-tables",
+        "dynamodb-put-item",               "typed-dynamodb",                  "dynamodb-map-struct",
+        "dynamodb-get-item",               "dynamodb-update-item",            "dynamodb-query",
+        "dynamodb-scan",                   "dynamodb-delete-item",            "client-json",
+        "client-json-at",                  "ssm-get-parameter",               "ssm-get-parameters-by-path",
+        "secretsmanager-get-secret-value", "kms-decrypt",                     "bedrock-converse",
+        "bedrock-invoke-model",            "costexplorer-get-cost-and-usage", "iam-rds",
+        "iam-elasti-cache",                "iam-elasti-cache-serverless",     "credentials-provider",
+        "sigv4-sign",
     };
     if (init.environ_map.get("TEST_MUTANT") == null) {
         const a = init.arena.allocator();

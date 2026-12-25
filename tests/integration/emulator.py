@@ -370,7 +370,15 @@ else:
 
 container = docker("run", "--rm", "-d", "-p", f"127.0.0.1::{internal}", *args)
 try:
-    port = int(docker("port", container, internal + "/tcp").removeprefix("127.0.0.1:"))
+    # Docker Desktop may report the mapping after detached startup returns.
+    for _ in range(50):
+        mapping = docker("port", container, internal + "/tcp")
+        if mapping.startswith("127.0.0.1:"):
+            port = int(mapping.split(":")[1])
+            break
+        time.sleep(0.1)
+    else:
+        sys.exit("Emulator loopback port was not published")
     for _ in range(30):
         if official:
             if subprocess.run(["docker", "exec", container, "sh", "-c",

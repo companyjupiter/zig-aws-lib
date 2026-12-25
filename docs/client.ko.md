@@ -130,6 +130,40 @@ DynamoDB의 숫자는 문자열로, 바이너리는 base64 문자열로 전송 �
 
 예제: [typed/dynamodb.zig](../example/typed/dynamodb.zig), [typed/sqs.zig](../example/typed/sqs.zig)
 
+### 구조체를 DynamoDB 항목으로 변환하기
+
+`aws.dynamodb.mapper`는 Zig 구조체와 타입이 지정된 속성 맵을 서로 변환합니다.
+
+```zig
+const User = struct { pk: []const u8, visits: u32, note: ?[]const u8 = null };
+
+const item = try aws.dynamodb.mapper.marshal(a, User{ .pk = "user-42", .visits = 7 });
+_ = try aws.typed.call(&client, a, .dynamo_put, .{ .TableName = "Example", .Item = item });
+
+const user = try aws.dynamodb.mapper.unmarshal(User, a, item, .{});
+std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
+```
+
+| Zig 타입 | DynamoDB 타입 |
+| --- | --- |
+| `[]const u8`, enum | 문자열(UTF-8) |
+| 정수, 유한 실수 | 숫자 |
+| `mapper.Number` | 숫자. 정확한 10진 문자열로 유지합니다 |
+| `mapper.Binary` | 바이너리 |
+| `bool` | 불리언 |
+| optional | Null 또는 감싼 타입 |
+| 구조체 | 맵 |
+| 슬라이스, 고정 배열 | 리스트 |
+
+- 디코딩할 때 없는 필드는 기본값을 쓰고, 기본값이 없는 optional은 `null`이 됩니다. 그 밖의 필드가 없으면 `error.MissingField`를 반환합니다.
+- 알 수 없는 속성은 `error.UnknownAttribute`를 반환합니다. `.ignore_unknown_fields = true`를 지정하면 무시합니다.
+- 숫자는 DynamoDB의 38자리 정밀도와 범위를 지켜야 하고, 디코딩할 때는 대상 타입의 범위에도 맞아야 합니다.
+- 최대 32단계까지 중첩할 수 있습니다. 일반 슬라이스가 아닌 포인터와 sentinel 슬라이스는 지원하지 않습니다.
+
+아레나를 사용하고 결과를 쓰는 동안 유지하세요. 복사하거나 디코딩한 값은 물론 실패했을 때 남은 중간 데이터도 아레나가 소유합니다.
+
+예제: [dynamodb/map_struct.zig](../example/dynamodb/map_struct.zig)
+
 ## 저수준 요청
 
 `client.json`은 직접 정의한 입출력 타입으로 AWS JSON 작업을 호출합니다. `client.request`는 원본 요청과 응답을 다루며 다음 값을 설정할 수 있습니다.
