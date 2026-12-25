@@ -44,7 +44,7 @@ std.debug.print("{s}\n{s}\n", .{ try orders.await(io), try emails.await(io) });
 
 Read `last_aws_error` from the share that made the request, before its `deinit`.
 
-**Limit.** At most 32 attempts run at once across a client and its shares. Others wait. Waiting counts toward `total_ms` but not `attempt_ms`, and a request waiting to retry does not hold a slot. Change the limit before the first request, to at least 1:
+**Limit.** At most 32 attempts run at once across a client and its shares. Others wait, including the request that aborts a failed `uploadFile`. Waiting counts toward `total_ms` but not `attempt_ms`, and a request waiting to retry does not hold a slot. Change the limit before the first request, to at least 1:
 
 ```zig
 client.request_slots = .{ .permits = 64 };
@@ -53,7 +53,7 @@ client.http.connection_pool.free_size = 64; // Idle connections to keep. The def
 
 **Lifetime**
 
-- Configure the client before sharing it. A share copies the region, credentials, provider, retry and timeout settings, and later changes to one do not affect the other.
+- Configure the client before sharing it. A share copies the region, credentials, provider, retry and timeout settings, and later changes to one do not affect the other. A share can therefore have its own time limits.
 - Do not move or copy the first client once it has been shared.
 - Await or cancel every request and `deinit` every share before you `deinit` the first client. In Debug and ReleaseSafe builds, `deinit` panics if a request is still running.
 - The client's allocator, the allocator passed to each call and any retry callbacks must be safe to use from several tasks. `std.heap.ArenaAllocator` is, if the allocator behind it is.
@@ -296,7 +296,7 @@ Examples: [client/json.zig](../example/client/json.zig), [client/request.zig](..
 - **EC2 and STS** responses are parsed as XML without DTDs, limited to depth 48, 200,000 elements per document and 64 attributes per element. Lower `max_results` if an EC2 response is too large.
 - **Cost Explorer** signs in `us-east-1` and excludes the end date. Read a metric with `result.Total.map.get("UnblendedCost")`. Each query is billed.
 - **Bedrock** takes an unescaped model ID and a request struct, and returns `std.json.Value`. Inference is billed.
-- **Lambda** `invoke` returns normally even when the function fails, so check `FunctionError` before using `Payload`. A synchronous call can run for up to 30 minutes, but an attempt stops after 30 seconds by default, and the function can keep running after `error.AwsTimeout`. Set `client.timeout_policy.attempt_ms` above the function's timeout. The policy covers every call on that client, so a separate client suits long invocations. For long jobs, prefer `.InvocationType = .Event`, which returns once the event is queued.
+- **Lambda** `invoke` returns normally even when the function fails, so check `FunctionError` before using `Payload`. A synchronous call can run for up to 30 minutes, but an attempt stops after 30 seconds by default, and the function can keep running after `error.AwsTimeout`. Call it through a [share](#parallel-requests) whose `timeout_policy.attempt_ms` is above the function's timeout, so the client's other calls keep their limits. For long jobs, prefer `.InvocationType = .Event`, which returns once the event is queued.
 - **KMS** `encrypt` accepts 1 to 4096 bytes and returns raw ciphertext. `decrypt` takes that ciphertext, the original encryption context or `null`, and the key ARN you trust. The context is not secret, so keep sensitive values out of it. Wipe plaintext with `std.crypto.secureZero` after use.
 - **SQS** FIFO queues need a `MessageGroupId`, and a `MessageDeduplicationId` unless the queue uses content-based deduplication. If processing takes longer than the visibility timeout, extend it with `changeMessageVisibility` and the latest receipt handle.
 - **BCM Data Exports** always uses the global endpoint in `us-east-1`.

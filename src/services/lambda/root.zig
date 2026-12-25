@@ -163,8 +163,8 @@ fn invokeQuery(a: Allocator, options: InvokeOptions) !S {
 }
 /// Runs a function by name or ARN with a JSON payload, and sends the request once.
 /// A function that fails still returns normally, so check `FunctionError`.
-/// Raise `client.timeout_policy.attempt_ms` above the function's timeout: the
-/// default is 30 seconds, and a function can keep running after `error.AwsTimeout`.
+/// Raise `timeout_policy.attempt_ms` on a `client.share()` above the function's timeout:
+/// the default is 30 seconds, and a function can keep running after `error.AwsTimeout`.
 pub fn invoke(c: *api.Client, a: Allocator, name: S, payload: S, options: InvokeOptions) !Invocation {
     const op = api.Operation.Invoke;
     const reply = try c.request(a, op, .{

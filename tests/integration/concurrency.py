@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 4
@@ -49,7 +50,34 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def s3(self, code, body):
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def do_PUT(self):
+        key = urlsplit(self.path).path[1:]
+        body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        if body != key or f"uploadId={key}" not in self.path:
+            return self.s3(400, "<Error><Code>MixedUpload</Code></Error>")
+        if key.startswith("denied"):
+            return self.s3(403, f"<Error><Code>{key}</Code></Error>")
+        self.send_response(200)
+        self.send_header("ETag", key)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_DELETE(self):
+        self.s3(403, "<Error><Code>AccessDenied</Code></Error>")
+
     def do_POST(self):
+        key = urlsplit(self.path).path[1:]
+        if key:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            if "uploads" in self.path:
+                return self.s3(200, f"<InitiateMultipartUploadResult><UploadId>{key}</UploadId></InitiateMultipartUploadResult>")
+            return self.s3(200, f"<CompleteMultipartUploadResult><ETag>{key}</ETag></CompleteMultipartUploadResult>")
         name = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["QueueName"]
         server = self.server
         if name.startswith("held-"):

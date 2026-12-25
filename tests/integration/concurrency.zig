@@ -66,6 +66,32 @@ fn mixed(parent: *aws.Client, gpa: std.mem.Allocator, task: usize) anyerror!void
     }
 }
 
+/// Uploads a file that names the task. S3 rejects every other part, and then the abort too,
+/// so each task must keep the error of its own part and the ID of its own upload.
+fn upload(parent: *aws.Client, gpa: std.mem.Allocator, task: usize) anyerror!void {
+    var client = parent.share();
+    defer client.deinit();
+    const io = client.http.io;
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const key = try std.fmt.allocPrint(a, "{s}-{d}", .{ if (task % 2 == 0) "stored" else "denied", task });
+    const file = try Io.Dir.cwd().createFile(io, key, .{ .read = true });
+    defer file.close(io);
+    try file.writePositionalAll(io, key, 0);
+    const bucket = try aws.s3.Bucket.init(&client, a, "examplebucket");
+    var leftover: ?[]const u8 = null;
+    if (bucket.uploadFile(a, key, file, .{ .leftover_upload_id = &leftover })) |done| {
+        if (task % 2 != 0) return error.UnexpectedSuccess;
+        if (!std.mem.eql(u8, done.etag, key)) return error.MixedResponse;
+    } else |err| {
+        if (err != error.Aws or task % 2 == 0) return err;
+        const detail = client.last_aws_error orelse return error.MissingErrorDetails;
+        if (!std.mem.eql(u8, detail.code, key) or !std.mem.eql(u8, client.last_error, "Forbidden")) return error.LeakedError;
+        if (!std.mem.eql(u8, leftover orelse return error.MissingLeftover, key)) return error.MixedResponse;
+    }
+}
+
 /// Starts with keys the service rejects, then expects the replacement to work.
 fn expired(parent: *aws.Client, gpa: std.mem.Allocator) anyerror!void {
     var client = parent.share();
@@ -120,6 +146,9 @@ const Failure = struct {
     fn mix(self: *Failure, client: *aws.Client, gpa: std.mem.Allocator, task: usize) void {
         self.run(client.http.io, mixed(client, gpa, task));
     }
+    fn send(self: *Failure, client: *aws.Client, gpa: std.mem.Allocator, task: usize) void {
+        self.run(client.http.io, upload(client, gpa, task));
+    }
     fn expire(self: *Failure, client: *aws.Client, gpa: std.mem.Allocator) void {
         self.run(client.http.io, expired(client, gpa));
     }
@@ -153,6 +182,11 @@ fn run(io: Io, gpa: std.mem.Allocator) !void {
     var failure: Failure = .{};
     for (0..config.rounds) |_| {
         for (0..tasks) |task| try group.concurrent(io, Failure.mix, .{ &failure, &client, gpa, task });
+        try group.await(io);
+        try failure.check();
+    }
+    for (0..config.rounds) |_| {
+        for (0..tasks) |task| try group.concurrent(io, Failure.send, .{ &failure, &client, gpa, task });
         try group.await(io);
         try failure.check();
     }
