@@ -1,0 +1,98 @@
+# Contributing
+
+English · [한국어](CONTRIBUTING.ko.md)
+
+Thank you for helping. For anything larger than a small fix, open an issue first so the approach can be discussed, and reference it in your commits.
+
+## Setup
+
+You need Zig 0.17.1. The full test suite also needs Python 3.9 or later. The emulator suites need Docker and AWS CLI v2.
+
+```sh
+git clone https://github.com/companyjupiter/zig-aws-lib.git
+cd zig-aws-lib
+zig build unit
+```
+
+## Source layout
+
+| Path | Contents |
+| --- | --- |
+| [src/root.zig](src/root.zig) | Public entry point |
+| [src/core](src/core) | Client, credentials and signing |
+| [src/protocol](src/protocol) | JSON, Query and XML encoding |
+| [src/services](src/services) | One directory per service. Each `root.zig` is that service's public API |
+| [example](example) | One file per operation |
+| [tests](tests) | Integration and mutation suites |
+
+[operations.zig](src/core/operations.zig) maps each operation to its signing name, protocol and endpoint. To add one:
+
+1. Append its ID to `Operation` and register it once under its service. Missing and duplicate entries fail to compile.
+2. The default is a POST sent once. Set `method` for another HTTP method, and `action` if the AWS name differs from the ID.
+3. Set `retry` only for calls that are safe to repeat.
+4. Add the public function to the service's `root.zig`.
+5. Add an example, and register it in the [catalog](example/catalog.zig) and [build.zig](build.zig).
+
+## Tests
+
+Run `zig build test` before opening a pull request. It covers the unit, example, package and mutation checks. While working, run the suite closest to your change:
+
+| Command | What it checks |
+| --- | --- |
+| `zig build unit` | Unit tests |
+| `zig build examples` | Every example, offline |
+| `zig build integration` | Installation from an archive, and request bodies, targets and signing scopes against a local server |
+| `zig build mutation` | That each unit test catches a deliberate bug |
+| `zig build resilience` | Retries, dropped connections and memory cleanup |
+| `zig build timeouts` | Deadlines, cancellation and client reuse |
+| `zig build streaming` | Response streaming, byte ranges and size limits |
+| `zig build download` | Verified downloads and cleanup |
+| `zig build typed-api` | Typed request contracts and compile errors |
+
+None of these contact AWS.
+
+### Mutation entries
+
+Every unit test needs an entry in `CASES` in the [mutation runner](tests/mutation/run.py): a unique test name prefix, the source module, the original code and a broken replacement. The runner applies each change to a temporary copy and expects that test to fail. A missing entry or an ambiguous replacement fails the suite.
+
+### AWS Emulator
+
+These suites run [AWS Emulator](https://github.com/aws/aws-emulator) in Docker, without an AWS account. Build the image once from the repository root, following [the AWS instructions](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.html):
+
+```sh
+docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' | sed 's/arm64/aarch64/;s/amd64/x86_64/')" -t aws-emulator -f tests/integration/aws-emulator.Dockerfile tests/integration
+```
+
+| Command | What it checks |
+| --- | --- |
+| `zig build emulator` | [SQS](tests/integration/emulator.zig) over HTTPS with SigV4, including redelivery and FIFO deduplication |
+| `zig build services` | SQS and [the remaining services](tests/integration/services.zig) |
+| `zig build localstack` | SQS on LocalStack 3 |
+
+Set `AWS_EMULATOR_IMAGE=my-image:tag` to use another image. Versions 1.0.385 and 1.0.1295 are verified. The runner uses a random loopback port, disables telemetry, and removes the container and its temporary credentials on exit.
+
+The emulator does not cover everything:
+
+- Cost Explorer `GetCostAndUsage` and Translate `ListLanguages` return NotImplemented in 1.0.1295. Local HTTP tests check them instead.
+- IAM Identity Center permission sets need an organization instance, so they are skipped there and checked over local HTTP.
+- Bedrock responses are simulated.
+- IAM permissions on live AWS are not validated.
+
+## Documentation
+
+Documentation is kept in English and Korean (`*.ko.md`). Update both when behavior changes:
+
+- [docs](docs) for how the library behaves
+- [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations
+- the README only when installation, the quick start or the limitations change
+- the [changelog](CHANGELOG.md) for anything users will notice
+
+## Releases
+
+```sh
+zig build release-check
+```
+
+This packages the HEAD commit, without uncommitted edits, and installs it into a clean app from a local server. It also confirms that a wrong hash is rejected. Nothing is published. The archive and its package hash are written under `zig-out/COMMIT/`.
+
+[CHANGELOG.md](CHANGELOG.md) describes the versioning policy.

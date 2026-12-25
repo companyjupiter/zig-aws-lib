@@ -10,6 +10,19 @@ pub fn main(init: std.process.Init) !void {
     buffered.test_port = @import("transport").port;
     buffered.credentials = .{ .access_key = "TEST", .secret = "fixture" };
     const host = "s3.us-east-1.amazonaws.com";
+    const bucket = try aws.s3.Bucket.init(&buffered, a, "examplebucket");
+    try std.testing.expectError(error.InvalidRange, bucket.getObjectRange(a, "invalid", 2, 0));
+    try std.testing.expectError(error.InvalidRange, bucket.getObjectRange(a, "overflow", std.math.maxInt(u64), 2));
+    const part = try bucket.getObjectRange(a, "range", 2, 3);
+    if (part.first != 2 or part.last != 4 or part.total != 20 or !std.mem.eql(u8, part.body, "cde")) return error.BadRange;
+    const tail = try bucket.getObjectRange(a, "range-eof", 2, 3);
+    if (tail.first != 2 or tail.last != 3 or tail.total != 4 or !std.mem.eql(u8, tail.body, "cd")) return error.BadRangeEnd;
+    for ([_][]const u8{ "range-other", "range-missing", "range-duplicate", "range-overflow", "range-short", "range-total", "range-malformed", "range-mismatch" }) |key| {
+        if (bucket.getObjectRange(a, key, 2, 3)) |_| return error.BadRangeAccepted else |err| if (err != error.InvalidContentRange) return err;
+    }
+    try std.testing.expectError(error.RangeNotHonored, bucket.getObjectRange(a, "range-ignored", 2, 3));
+    try std.testing.expectError(error.StreamTooLong, bucket.getObjectRange(a, "range-over", 2, 3));
+    try std.testing.expectError(error.Aws, bucket.getObject(a, "full-request"));
     const exact = try buffered.request(a, .GetObject, .{ .host = host, .path = "/exact" });
     if (exact.body.len != limit) return error.WrongBufferedLength;
     if (buffered.request(a, .GetObject, .{ .host = host, .path = "/over" })) |_| return error.LimitMissed else |err| if (err != error.StreamTooLong) return err;

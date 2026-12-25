@@ -13,6 +13,15 @@ import time
 HERE = Path(__file__).resolve().parent
 LIMIT = 8 * 1024 * 1024
 CHUNK = b'x' * 8192
+RANGES = {
+    "/range": "bytes 2-4/20", "/range-eof": "bytes 2-3/4",
+    "/range-ignored": None, "/range-missing": None,
+    "/range-duplicate": "bytes 2-4/20", "/range-overflow": "bytes 2-4/18446744073709551616",
+    "/range-other": "bytes 3-4/20", "/range-short": "bytes 2-3/20",
+    "/range-total": "bytes 2-4/4", "/range-malformed": "bytes 2-4/2_0",
+    "/range-mismatch": "bytes 2-4/20", "/range-over": "bytes 2-4/20",
+    "/full-request": "bytes 2-4/20",
+}
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -22,6 +31,22 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path
         self.server.counts[path] += 1
         try:
+            if path in RANGES:
+                if path != "/full-request":
+                    assert self.headers.get_all("Range") == ["bytes=2-4"]
+                    assert ";range;" in self.headers["Authorization"].split("SignedHeaders=")[1].split(",")[0]
+                else:
+                    assert not self.headers.get("Range")
+                body = {"/range-other": b"de", "/range-eof": b"cd", "/range-short": b"cd", "/range-mismatch": b"cd", "/range-over": b"cdef"}.get(path, b"cde")
+                self.send_response(200 if path == "/range-ignored" else 206)
+                if RANGES[path]:
+                    self.send_header("Content-Range", RANGES[path])
+                if path == "/range-duplicate":
+                    self.send_header("content-range", RANGES[path])
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if path == "/chunks":
                 self.send_response(200)
                 self.send_header("Transfer-Encoding", "chunked")
@@ -74,7 +99,9 @@ def check(mutation):
         base = Path(directory)
         shutil.copytree(HERE.parents[1] / "src", base / "src")
         path = base / "src/core/client.zig"
-        if mutation == "replay":
+        if mutation == "range":
+            replace(base / "src/services/s3/bucket.zig", "r.first != first or ", "")
+        elif mutation == "replay":
             replace(path, "if (output_started) return err;", "if (false and output_started) return err;")
         elif mutation == "error-limit":
             replace(path, "@min(input.error_limit, std.math.maxInt(usize) - 1)", "@min(input.response_limit, std.math.maxInt(usize) - 1)")
@@ -95,12 +122,14 @@ def check(mutation):
             finally:
                 server.shutdown()
             expected = Counter({p: 1 for p in ("/exact", "/over", "/truncated-buffered", "/stream", "/custom", "/chunks", "/stream-over", "/truncated", "/chunk-truncated", "/stalled", "/writer-fail", "/error-small", "/error")})
+            expected.update(RANGES.keys())
             if not mutation and (result.returncode or server.counts != expected):
                 sys.exit(f"Streaming fixture failed: {server.counts}\n{result.stderr}")
-            errors = {"replay": "StreamReplay", "error-limit": "Aws", "buffer": "OutOfMemory", "chunk-truncated": "ChunkTruncationMissed", "buffered-truncated": "BufferedTruncationMissed", "stream-errors": "ErrorBodyStreamed"}
+            errors = {"replay": "BadChunkTruncation", "error-limit": "Aws", "buffer": "OutOfMemory", "chunk-truncated": "ChunkTruncationMissed", "buffered-truncated": "BufferedTruncationMissed", "stream-errors": "ErrorBodyStreamed"}
+            errors["range"] = "BadRangeAccepted"
             if mutation and (not result.returncode or "error: " + errors[mutation] not in result.stderr):
                 sys.exit(f"Streaming mutation not detected: {mutation} {server.counts}\n{result.stderr}")
 
-for mutation in (None, "replay", "error-limit", "buffer", "chunk-truncated", "buffered-truncated", "stream-errors"):
+for mutation in (None, "range", "replay", "error-limit", "buffer", "chunk-truncated", "buffered-truncated", "stream-errors"):
     check(mutation)
     print("PASS streaming", mutation or "baseline", flush=True)

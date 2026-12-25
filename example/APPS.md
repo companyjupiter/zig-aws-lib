@@ -52,4 +52,4 @@ Run `zig build run -- --live Example demo-42` from items. Use a table with only 
 | updateItem | Key, owner and stage predicate, new stage → Write with ALL_NEW attributes | On ConditionalCheckFailedException re-read and reconcile |
 | deleteItem | Key, owner and final stage condition → Write | Never drop the condition to force cleanup |
 
-**Retry policy.** GetObject, GetQueueUrl and GetItem allow three total attempts for HTTP 429, 5xx or ThrottlingException. Transport failures and AwsTimeout propagate immediately. Avoid blindly repeating writes. If an update timed out, read demoOwner and demoStage consistently. Only continue cleanup for the same owner and completed stage.
+**Retry policy.** GetObject, GetQueueUrl and GetItem allow three total attempts for HTTP 429, 5xx, ThrottlingException, lost connections and AwsTimeout. Writes and deletes are sent once. Avoid blindly repeating them. See [retries](../docs/client.md#retries). If an update timed out, read demoOwner and demoStage consistently. Only continue cleanup for the same owner and completed stage.
