@@ -79,7 +79,7 @@ To run an example, join its service and name with hyphens. `dynamodb/get_item` b
 | backup | [describe_backup_vault](backup/describe_backup_vault.zig), [list_backup_vaults](backup/list_backup_vaults.zig), [list_recovery_points_by_backup_vault](backup/list_recovery_points_by_backup_vault.zig) |
 | batch | [describe_compute_environments](batch/describe_compute_environments.zig), [describe_job_definitions](batch/describe_job_definitions.zig), [describe_job_queues](batch/describe_job_queues.zig) |
 | bcmdataexports | [get_table](bcmdataexports/get_table.zig), [list_tables](bcmdataexports/list_tables.zig) |
-| bedrock | [converse](bedrock/converse.zig), [invoke_model](bedrock/invoke_model.zig) |
+| bedrock | [converse](bedrock/converse.zig), [converse_stream](bedrock/converse_stream.zig), [invoke_model](bedrock/invoke_model.zig), [invoke_model_with_response_stream](bedrock/invoke_model_with_response_stream.zig) |
 | budgets | [create_budget](budgets/create_budget.zig), [delete_budget](budgets/delete_budget.zig), [describe_budget](budgets/describe_budget.zig), [describe_budgets](budgets/describe_budgets.zig) |
 | client | [json](client/json.zig), [json_at](client/json_at.zig), [pages](client/pages.zig), [parallel](client/parallel.zig), [request](client/request.zig), [retry_policy](client/retry_policy.zig), [timeouts](client/timeouts.zig) |
 | cloudformation | [describe_stack_events](cloudformation/describe_stack_events.zig), [describe_stack_resource](cloudformation/describe_stack_resource.zig), [describe_stacks](cloudformation/describe_stacks.zig), [list_stack_resources](cloudformation/list_stack_resources.zig), [list_stacks](cloudformation/list_stacks.zig) |

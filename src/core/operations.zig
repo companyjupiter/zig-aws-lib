@@ -553,6 +553,8 @@ pub const Operation = enum {
     BcmDataExportsListTables,
     BcmDataExportsGetTable,
     Invoke,
+    ConverseStream,
+    InvokeModelWithResponseStream,
 
     pub fn method(comptime op: Operation) std.http.Method {
         return comptime route(op).binding.method;
@@ -1831,6 +1833,8 @@ const services = [_]Service{
         .operations = &.{
             .{ .id = .InvokeModel },
             .{ .id = .Converse },
+            .{ .id = .ConverseStream },
+            .{ .id = .InvokeModelWithResponseStream },
         },
     },
     .{

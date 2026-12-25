@@ -337,6 +337,14 @@ CASES = [
     ("EC2 reads", "services/ec2/root", '"nextToken"', '"NextToken"'),
     ("DynamoDB request", "services/dynamodb/root", "options.Limit > 100", "options.Limit > 101"),
     ("model ID", "services/bedrock/root", "model_id, false", "model_id, true"),
+    ("Bedrock chunks hold", "services/bedrock/root", 'event.type, "chunk"', 'event.type, "part"'),
+    ("Bedrock inference is", "core/operations", ".{ .id = .Converse }", ".{ .id = .Converse, .retry = true }"),
+    ("Event stream exceptions", "core/client", "if (name.len > 0) name[0] = std.ascii.toUpper(name[0]);", ""),
+    ("Event stream messages decode", "protocol/eventstream", ".int = try it.int(i32)", ".int = try it.int(i16)"),
+    ("Event stream checksums cover", "protocol/eventstream", "if (Crc32.hash(bytes[0..end])", "if (false and Crc32.hash(bytes[0..end])"),
+    ("Event stream lengths are", "protocol/eventstream", "headers > max_headers", "headers > max_headers + 1"),
+    ("Event stream headers reject", "protocol/eventstream", "if (name.len == 0)", "if (name.len == 255)"),
+    ("Event stream reads", "protocol/eventstream", "if (got < prelude.len) return error.UnexpectedEndOfStream;", "if (got < prelude.len) return null;"),
     ("exclusive calendar", "services/costexplorer/root", "day <= std.time", "day < std.time"),
 ]
 

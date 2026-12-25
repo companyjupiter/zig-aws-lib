@@ -15,6 +15,7 @@ const fixture_tls = fixture and @hasDecl(transport, "tls") and transport.tls;
 pub const Provider = @import("credentials.zig").Provider;
 const OwnedKeys = @import("cache.zig").Owned;
 const json_protocol = @import("../protocol/json.zig");
+const eventstream = @import("../protocol/eventstream.zig");
 
 pub const Operation = @import("operations.zig").Operation;
 
@@ -32,6 +33,8 @@ pub const Input = struct {
     response_limit: usize = 8 * 1024 * 1024,
     /// Maximum buffered error-body bytes.
     error_limit: usize = 8 * 1024 * 1024,
+    /// Set by `Client.stream`. Takes over the connection of a successful response.
+    stream: ?*EventStream = null,
 };
 
 pub const ContentRange = struct {
@@ -370,6 +373,26 @@ pub const Client = struct {
         };
     }
 
+    /// Opens a response that arrives as an event stream. `a` holds only temporary data.
+    /// Release the result with `EventStream.deinit`. The client is busy until then.
+    pub fn stream(c: *Client, a: Allocator, comptime op: Operation, input: Input) !*EventStream {
+        comptime std.debug.assert(op.attempts() == 1); // A stream cannot be opened twice.
+        const default_ms = attemptLimit(op);
+        const s = try c.http.allocator.create(EventStream);
+        s.* = .{
+            .client = c,
+            .wait_limit = c.timeout_policy.attemptDuration(default_ms),
+            .deadline = if (c.timeout_policy.total_ms) |ms| .fromNow(c.http.io, .{ .raw = durationMs(ms), .clock = .awake }) else null,
+        };
+        _ = c.root().in_flight.fetchAdd(1, .monotonic);
+        errdefer s.deinit();
+        var opening = input;
+        opening.stream = s;
+        const reply = try c.request(a, op, opening);
+        if (reply.request_id) |id| s.request_id = try c.http.allocator.dupe(u8, id);
+        return s;
+    }
+
     fn clearError(c: *Client) void {
         if (c.error_arena) |*arena| arena.deinit();
         c.error_arena = null;
@@ -396,7 +419,7 @@ pub const Client = struct {
                 .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
                 .redirect_behavior = .not_allowed,
             };
-            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input, @as(u16, 200), &output_started }, c.timeout_policy.attemptDuration(30_000));
+            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input, @as(u16, 200), &output_started }, c.timeout_policy.attemptDuration(30_000), null);
             if (reply.status == 200) {
                 c.last_error = "";
                 return reply;
@@ -429,7 +452,7 @@ pub const Client = struct {
                     return client.signedExchange(alloc, op, value, digest_value, target_url, written);
                 }
             };
-            var reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(attemptLimit(op))) catch |err| {
+            var reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(attemptLimit(op)), input.stream) catch |err| {
                 if (output_started) return err;
                 if (attempt + 1 == attempts or !retryTransport(err)) return err;
                 if (!try c.retryWait(started, attempt)) return err;
@@ -524,19 +547,24 @@ pub const Client = struct {
         c.last_aws_error = detail;
     }
 
-    fn bounded(c: *Client, comptime function: anytype, args: anytype, timeout: Io.Duration) !Reply {
+    fn bounded(c: *Client, comptime function: anytype, args: anytype, timeout: Io.Duration, opening: ?*EventStream) !Reply {
         if (timeout.nanoseconds <= 0) return error.AwsTimeout;
         // Waiting for a slot counts toward the total limit, not the attempt limit.
         const slots = &c.root().request_slots;
         try slots.wait(c.http.io);
-        defer slots.post(c.http.io);
-        const Race = union(enum) { result: anyerror!Reply, deadline: Io.Cancelable!void };
+        // An open stream keeps the slot, even if this attempt then fails, until it is closed.
+        defer if (opening == null or !opening.?.open) slots.post(c.http.io);
+        return timed(Reply, c.http.io, function, args, .fromNow(c.http.io, .{ .raw = timeout, .clock = .awake }));
+    }
+
+    /// Runs `function` until `deadline_at`. It has always finished when this returns.
+    fn timed(comptime T: type, io: Io, comptime function: anytype, args: anytype, deadline_at: Io.Clock.Timestamp) !T {
+        const Race = union(enum) { result: anyerror!T, deadline: Io.Cancelable!void };
         var buf: [2]Race = undefined;
-        var race = Io.Select(Race).init(c.http.io, &buf);
+        var race = Io.Select(Race).init(io, &buf);
         defer race.cancelDiscard();
-        const deadline_at = Io.Clock.Timestamp.fromNow(c.http.io, .{ .raw = timeout, .clock = .awake });
         try race.concurrent(.result, function, args);
-        try race.concurrent(.deadline, waitDeadline, .{ c.http.io, deadline_at });
+        try race.concurrent(.deadline, waitDeadline, .{ io, deadline_at });
         return switch (try race.await()) {
             .result => |value| value,
             .deadline => |value| blk: {
@@ -553,8 +581,11 @@ pub const Client = struct {
     fn exchange(c: *Client, a: Allocator, method: std.http.Method, uri: std.Uri, opts: std.http.Client.RequestOptions, input: Input, expected: u16, output_started: *bool) anyerror!Reply {
         const http = &c.root().http;
         if (eq(u8, uri.scheme, "https")) try loadCertificates(http);
-        var req = try http.request(method, uri, opts);
-        defer req.deinit();
+        var local: std.http.Client.Request = undefined;
+        const req = if (input.stream) |s| &s.req else &local;
+        req.* = try http.request(method, uri, opts);
+        // An open stream closes its own request.
+        defer if (input.stream == null or !input.stream.?.open) req.deinit();
         // std reuses a connection whose request was only partly sent, and drains unread replies.
         errdefer if (req.connection) |conn| {
             conn.closing = true;
@@ -585,7 +616,7 @@ pub const Client = struct {
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };
         if (expected == 206 and reply.status == 200) return error.RangeNotHonored;
-        if (reply.status >= 300) {
+        if (reply.status >= 300 or input.stream != null) {
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amzn-errortype")) {
@@ -630,6 +661,10 @@ pub const Client = struct {
             // S3 returns 204 without Content-Length on a persistent connection.
             req.response_content_length = 0;
             req.response_transfer_encoding = .none;
+        } else if (input.stream != null and reply.status == expected) {
+            const s = input.stream.?;
+            s.body = response.reader(&s.buffer);
+            s.open = true;
         } else {
             var buf: [8192]u8 = undefined;
             const declared = if (response.head.transfer_encoding == .none) response.head.content_length else null;
@@ -650,6 +685,125 @@ pub const Client = struct {
         return reply;
     }
 };
+
+/// A successful response that arrives as events. It holds a connection and a request slot
+/// until it ends, fails or is released, and stays at one address because std.http's body
+/// reader points into the request.
+pub const EventStream = struct {
+    client: *Client,
+    /// The longest wait for one event, and the end of the whole stream.
+    wait_limit: Io.Duration,
+    deadline: ?Io.Clock.Timestamp,
+    /// Whether the stream owns `req` and a slot. Set by `exchange`.
+    open: bool = false,
+    req: std.http.Client.Request = undefined,
+    body: *Io.Reader = undefined,
+    buffer: [4096]u8 = undefined,
+    message: std.ArrayList(u8) = .empty,
+    request_id: ?S = null,
+    ended: bool = false,
+    failure: ?anyerror = null,
+
+    pub const Event = struct { type: S, payload: S };
+
+    /// Waits for the next event, which is valid until the following call. Returns null after
+    /// a complete response. After an error, every later call returns the same error.
+    pub fn next(s: *EventStream) anyerror!?Event {
+        if (s.failure) |err| return err;
+        if (s.ended) return null;
+        const message = (s.receive() catch |err| return s.fail(err)) orelse {
+            // Only HTTP framing shows that the connection was not cut off between two messages.
+            if (s.req.reader.state != .ready) return s.fail(error.UnexpectedEndOfStream);
+            s.ended = true;
+            s.close();
+            return null;
+        };
+        return s.event(message) catch |err| return s.fail(err);
+    }
+
+    /// Ends the stream with an error and gives the connection and slot back.
+    pub fn fail(s: *EventStream, err: anyerror) anyerror {
+        if (err != error.Aws) s.client.clearError();
+        s.failure = err;
+        s.close();
+        return err;
+    }
+
+    /// Can be called at any time. An unfinished response is dropped, not read to its end.
+    pub fn deinit(s: *EventStream) void {
+        const gpa = s.client.http.allocator;
+        s.close();
+        s.message.deinit(gpa);
+        if (s.request_id) |id| gpa.free(id);
+        _ = s.client.root().in_flight.fetchSub(1, .release);
+        gpa.destroy(s);
+    }
+
+    fn close(s: *EventStream) void {
+        if (!s.open) return;
+        s.open = false;
+        // This reuses the connection only if the body was read to its end.
+        s.req.deinit();
+        s.client.root().request_slots.post(s.client.http.io);
+    }
+
+    fn receive(s: *EventStream) !?eventstream.Message {
+        const io = s.client.http.io;
+        var limit: Io.Clock.Timestamp = .fromNow(io, .{ .raw = s.wait_limit, .clock = .awake });
+        var late: anyerror = error.AwsTimeout;
+        if (s.deadline) |deadline| if (deadline.compare(.lt, limit)) {
+            limit = deadline;
+            late = error.AwsDeadlineExceeded;
+            // Events that have already arrived must not extend the total limit.
+            if (deadline.durationFromNow(io).raw.nanoseconds <= 0) return late;
+        };
+        return Client.timed(?eventstream.Message, io, read, .{s}, limit) catch |err| return if (err == error.AwsTimeout) late else err;
+    }
+
+    fn read(s: *EventStream) anyerror!?eventstream.Message {
+        return eventstream.read(s.client.http.allocator, &s.message, s.body) catch |err| {
+            if (err == error.ReadFailed) if (s.req.reader.body_err) |cause| if (cause == error.HttpChunkTruncated) return error.UnexpectedEndOfStream;
+            return err;
+        };
+    }
+
+    fn event(s: *EventStream, message: eventstream.Message) !Event {
+        const kind = try message.string(":message-type") orelse return error.InvalidEventStream;
+        if (eq(u8, kind, "event")) return .{
+            .type = try message.string(":event-type") orelse return error.InvalidEventStream,
+            .payload = message.payload,
+        };
+        var reply: Reply = .{ .status = 500, .request_id = s.request_id, .body = message.payload };
+        const gpa = s.client.http.allocator;
+        var name: []u8 = &.{};
+        defer gpa.free(name);
+        if (eq(u8, kind, "exception")) {
+            name = try gpa.dupe(u8, try message.string(":exception-type") orelse "");
+            // The header holds a member name such as throttlingException. The same error before
+            // the stream starts is ThrottlingException.
+            if (name.len > 0) name[0] = std.ascii.toUpper(name[0]);
+            reply.status = exceptionStatus(name);
+        } else if (eq(u8, kind, "error")) {
+            name = try gpa.dupe(u8, try message.string(":error-code") orelse "");
+        } else return error.InvalidEventStream;
+        if (name.len > 0) reply.error_type = name;
+        try s.client.recordError(reply, 1);
+        return error.Aws;
+    }
+};
+
+/// The status that AWS documents for an exception sent after HTTP 200. Others count as a server error.
+fn exceptionStatus(name: S) u16 {
+    const Known = enum(u16) {
+        ValidationException = 400,
+        ModelTimeoutException = 408,
+        ModelStreamErrorException = 424,
+        ThrottlingException = 429,
+        InternalServerException = 500,
+        ServiceUnavailableException = 503,
+    };
+    return if (std.meta.stringToEnum(Known, name)) |known| @backingInt(known) else 500;
+}
 
 /// std.http reads `now` without a lock once a request has set it, and every request
 /// that finds it unset scans the system certificates. Set it once, under the lock.
@@ -1135,6 +1289,31 @@ test "Retry policy bounds backoff and recognizes transport failures" {
     try std.testing.expectEqual(@as(usize, 1), clock.sleeps);
 }
 
+test "Event stream exceptions become errors with their details" {
+    var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
+    defer client.deinit();
+    var events: EventStream = .{ .client = &client, .wait_limit = .fromSeconds(1), .deadline = null, .request_id = "stream-id" };
+    const exception = "\x0d:message-type\x07\x00\x09exception\x0f:exception-type\x07\x00";
+    try std.testing.expectError(error.Aws, events.event(.{ .headers = exception ++ "\x13throttlingException", .payload = "{\"message\":\"secret\"}" }));
+    try std.testing.expectEqualStrings("ThrottlingException", client.last_aws_error.?.code);
+    try std.testing.expectEqualStrings("stream-id", client.last_aws_error.?.request_id.?);
+    try std.testing.expectEqual(429, client.last_aws_error.?.status);
+    try std.testing.expect(client.last_aws_error.?.retryable);
+    try std.testing.expectError(error.Aws, events.event(.{ .headers = exception ++ "\x19modelStreamErrorException", .payload = "" }));
+    try std.testing.expectEqual(424, client.last_aws_error.?.status);
+    try std.testing.expectError(error.Aws, events.event(.{ .headers = exception ++ "\x0cnewException", .payload = "" }));
+    try std.testing.expectEqual(500, client.last_aws_error.?.status);
+    try std.testing.expectError(error.Aws, events.event(.{ .headers = "\x0d:message-type\x07\x00\x05error", .payload = "" }));
+    try std.testing.expectEqualStrings("ServiceFailure", client.last_aws_error.?.code);
+    const event = try events.event(.{ .headers = "\x0d:message-type\x07\x00\x05event\x0b:event-type\x07\x00\x03new", .payload = "{}" });
+    try std.testing.expectEqualStrings("new", event.type);
+    for ([_]S{ "", "\x0d:message-type\x07\x00\x05event", "\x0d:message-type\x07\x00\x03new" }) |headers|
+        try std.testing.expectError(error.InvalidEventStream, events.event(.{ .headers = headers, .payload = "" }));
+    try std.testing.expectEqual(error.ReadFailed, events.fail(error.ReadFailed));
+    try std.testing.expectError(error.ReadFailed, events.next());
+    try std.testing.expect(client.last_aws_error == null);
+}
+
 test "Shares keep separate error details and refer to the first client" {
     var client = try Client.init(std.testing.allocator, std.testing.io, "us-east-1");
     defer client.deinit();
@@ -1171,7 +1350,7 @@ test "Request slots cap attempts across shares and survive cancellation" {
         fn run(self: *@This(), client: *Client, delay: Io.Duration) Io.Cancelable!void {
             var worker = client.share();
             defer worker.deinit();
-            _ = worker.bounded(attempt, .{ self, client.http.io, delay }, .fromSeconds(30)) catch |err| if (err == error.Canceled) return error.Canceled;
+            _ = worker.bounded(attempt, .{ self, client.http.io, delay }, .fromSeconds(30), null) catch |err| if (err == error.Canceled) return error.Canceled;
         }
     };
     var client = try Client.init(std.testing.allocator, io, "us-east-1");
