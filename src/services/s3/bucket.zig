@@ -2,6 +2,7 @@
 const std = @import("std");
 const inventory = @import("inventory.zig");
 const multipart = @import("multipart.zig");
+const parallel = @import("parallel.zig");
 const api = @import("../../core/client.zig");
 const sig = @import("../../core/sigv4.zig");
 const Part = multipart.Part;
@@ -344,8 +345,11 @@ pub const Bucket = struct {
     }
 
     pub const UploadFileOptions = struct {
-        /// 5 MiB to 5 GiB. One part is held in memory at a time. S3 allows at most 10,000 parts.
+        /// 5 MiB to 5 GiB. S3 allows at most 10,000 parts.
         part_size: u64 = 8 * 1024 * 1024,
+        /// Parts sent at once, at least 1. Each one holds `part_size` bytes in memory. With more
+        /// than 1, the client's allocator and retry hooks must be safe to use from several tasks.
+        parallel: usize = 4,
         mtime: ?S = null,
         once: bool = false,
         encryption: Encryption = .bucket_default,
@@ -354,22 +358,26 @@ pub const Bucket = struct {
         leftover_upload_id: ?*?S = null,
     };
 
-    /// Upload an open file in parts, one after another. Leave the file unchanged until the call returns.
-    /// On failure or cancellation the upload is aborted and the original error is returned.
+    /// Upload an open file in parts, several at a time. Leave the file unchanged until the call returns.
+    /// On failure or cancellation the parts in progress end first, then the upload is aborted and the
+    /// original error is returned.
     pub fn uploadFile(b: Bucket, a: Allocator, key: S, file: std.Io.File, options: UploadFileOptions) !CompletedUpload {
         if (options.leftover_upload_id) |out| out.* = null;
         const size = (try file.stat(b.client.http.io)).size;
         const count = try multipart.count(size, options.part_size);
+        const tasks = try parallel.width(options.parallel, count);
         const gpa = b.client.http.allocator;
+        const length = std.math.cast(usize, @min(size, options.part_size)) orelse return error.InvalidPartSize;
         // Outside the arena, which would reserve half as much again.
-        const buffer = try gpa.alloc(u8, std.math.cast(usize, @min(size, options.part_size)) orelse return error.InvalidPartSize);
+        const buffer = try gpa.alloc(u8, std.math.mul(usize, length, tasks) catch return error.OutOfMemory);
         defer gpa.free(buffer);
         var arena = std.heap.ArenaAllocator.init(gpa);
         defer arena.deinit();
         const tmp = arena.allocator();
         const parts = try tmp.alloc(Part, count);
         const id = try b.createMultipartUpload(a, key, .{ .mtime = options.mtime, .encryption = options.encryption });
-        const done = b.uploadParts(tmp, key, id, file, size, buffer, parts, options.once) catch |err| {
+        const job: PartJob = .{ .bucket = b, .a = tmp, .key = key, .id = id, .file = file, .size = size, .parts = parts };
+        const done = job.send(tasks, buffer, options.once) catch |err| {
             if (!b.discard(key, id)) if (options.leftover_upload_id) |out| {
                 out.* = id;
             };
@@ -378,21 +386,34 @@ pub const Bucket = struct {
         return .{ .etag = try a.dupe(u8, done.etag) };
     }
 
-    fn uploadParts(b: Bucket, a: Allocator, key: S, id: S, file: std.Io.File, size: u64, buffer: []u8, parts: []Part, once: bool) !CompletedUpload {
-        const io = b.client.http.io;
-        var scratch = std.heap.ArenaAllocator.init(b.client.http.allocator);
-        defer scratch.deinit();
-        for (parts, 0..) |*part, i| {
-            _ = scratch.reset(.retain_capacity);
-            const offset = @as(u64, i) * buffer.len;
-            const bytes = buffer[0..@intCast(@min(size - offset, buffer.len))];
-            if (try file.readPositionalAll(io, bytes, offset) != bytes.len) return error.FileChanged;
-            part.* = try b.uploadPart(scratch.allocator(), key, id, @intCast(i + 1), bytes);
-            part.etag = try a.dupe(u8, part.etag);
+    /// Tasks share this value. Each one writes only its own elements of `parts`.
+    const PartJob = struct {
+        bucket: Bucket,
+        /// Keeps the ETags until the upload completes.
+        a: Allocator,
+        key: S,
+        id: S,
+        file: std.Io.File,
+        size: u64,
+        parts: []Part,
+
+        fn send(job: PartJob, tasks: usize, buffer: []u8, once: bool) !CompletedUpload {
+            const b = job.bucket;
+            try parallel.run(b.client, job.parts.len, tasks, buffer, job);
+            if ((try job.file.stat(b.client.http.io)).size != job.size) return error.FileChanged;
+            return b.completeMultipartUpload(job.a, job.key, job.id, job.parts, .{ .once = once });
         }
-        if ((try file.stat(io)).size != size) return error.FileChanged;
-        return b.completeMultipartUpload(a, key, id, parts, .{ .once = once });
-    }
+
+        pub fn piece(job: PartJob, client: *api.Client, scratch: Allocator, buffer: []u8, index: usize) !void {
+            const b: Bucket = .{ .client = client, .host = job.bucket.host, .root = job.bucket.root };
+            const offset = @as(u64, index) * buffer.len;
+            const bytes = buffer[0..@intCast(@min(job.size - offset, buffer.len))];
+            if (try job.file.readPositionalAll(client.http.io, bytes, offset) != bytes.len) return error.FileChanged;
+            const part = &job.parts[index];
+            part.* = try b.uploadPart(scratch, job.key, job.id, @intCast(index + 1), bytes);
+            part.etag = try job.a.dupe(u8, part.etag);
+        }
+    };
 
     /// Abort after a failure, even when the task is canceled, and keep the AWS details of that failure.
     fn discard(b: Bucket, key: S, id: S) bool {

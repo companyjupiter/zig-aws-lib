@@ -89,7 +89,7 @@ Runnable examples for every call are in the [example index](../example/README.md
 | [resourcegroups](../src/services/resourcegroups/root.zig) | Count resources by group and resource type. |
 | [route53](../src/services/route53/root.zig) | Read hosted zone and health check tags. Read hosted zones, record sets and alias targets using compound cursors. |
 | [route53resolver](../src/services/route53resolver/root.zig) | Create SYSTEM rules and get, list and delete Route 53 Resolver rules. |
-| [s3](../src/services/s3/root.zig) | Try the [file round trip](../example/s3/file_roundtrip.zig) with a separate output path. Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Upload large files in parts, one after another. Supports SSE-S3 and SSE-KMS. |
+| [s3](../src/services/s3/root.zig) | Try the [file round trip](../example/s3/file_roundtrip.zig) with a separate output path. Inspect bucket and object tags. List buckets and inspect location and versioning. List, read, inspect checksums, upload bytes or files, delete and presign downloads or uploads for general-purpose buckets. Upload large files in parallel parts. Supports SSE-S3 and SSE-KMS. |
 | [sagemaker](../src/services/sagemaker/root.zig) | Create, describe, list and delete SageMaker models. |
 | [savingsplans](../src/services/savingsplans/root.zig) | List Savings Plans and match active plans to offerings. |
 | [scheduler](../src/services/scheduler/root.zig) | Read schedule timing and target metadata. Inspect EventBridge Scheduler groups and schedules. |

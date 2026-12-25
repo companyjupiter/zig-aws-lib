@@ -123,7 +123,6 @@ zig build example-s3-put-object
 
 - 클라이언트 하나는 한 리전만 사용합니다. 병렬로 요청하려면 작업마다 `client.share()`가 필요합니다. [병렬 요청](docs/client.ko.md#병렬-요청)을 참고하세요.
 - AWS 상용 리전만 지원합니다.
-- S3 멀티파트 업로드는 파트를 하나씩 차례로 보냅니다.
 - Bedrock 응답은 스트리밍하지 않습니다.
 - 서비스마다 일부 작업만 지원합니다. 필요한 호출이 있는지 [서비스 목록](docs/services.ko.md)에서 확인하세요.
 - 테스트는 로컬 HTTP 서버와 AWS Emulator에서 실행하며 실제 AWS 계정은 사용하지 않습니다.

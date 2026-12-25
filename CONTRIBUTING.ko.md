@@ -48,7 +48,7 @@ zig build unit
 | `zig build concurrency` | 병렬 요청, 동시 실행 제한, 연결 재사용, 키 갱신. `CONCURRENCY_TSAN=1`을 지정하면 스레드 새니타이저를 사용 |
 | `zig build streaming` | 응답 스트리밍, 바이트 범위, 크기 제한 |
 | `zig build download` | 검증 다운로드와 정리 |
-| `zig build multipart` | 멀티파트 업로드, 파트 재시도, 정리, 메모리 사용량 |
+| `zig build multipart` | 멀티파트 업로드, 파트 병렬 전송과 재시도, 정리, 메모리 사용량 |
 | `zig build typed-api` | 타입 지정 요청의 형식과 컴파일 오류 |
 
 모두 AWS에 연결하지 않습니다.

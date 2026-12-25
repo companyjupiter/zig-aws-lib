@@ -48,7 +48,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build concurrency` | Parallel requests, the request limit, connection reuse and key refresh. Set `CONCURRENCY_TSAN=1` to use the thread sanitizer |
 | `zig build streaming` | Response streaming, byte ranges and size limits |
 | `zig build download` | Verified downloads and cleanup |
-| `zig build multipart` | Multipart uploads, part retries, cleanup and memory use |
+| `zig build multipart` | Multipart uploads, parallel parts, retries, cleanup and memory use |
 | `zig build typed-api` | Typed request contracts and compile errors |
 
 None of these contact AWS.
