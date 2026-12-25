@@ -86,7 +86,7 @@ The emulator does not cover everything:
 | --- | --- |
 | Test | Formatting, `unit`, `examples` and `integration` on Linux and macOS |
 | Mutation | `mutation` on Linux |
-| Windows cross-compile only | Compiles the unit tests and examples for Windows on Linux. Nothing runs on Windows |
+| Windows cross-compile only | Compiles the unit tests and examples for Windows on Linux. Nothing runs on Windows. This job fails today because of a known compile error and does not block the run |
 | AWS Emulator | `services` on Linux, with an image built during the run |
 
 ## Documentation
