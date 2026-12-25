@@ -1,0 +1,54 @@
+:root {
+  --md-primary-fg-color: #14181f;
+  --md-primary-fg-color--light: #2a313d;
+  --md-primary-fg-color--dark: #0c0f14;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-md-color-scheme="default"] {
+  --md-typeset-a-color: #9a5700;
+  --md-accent-fg-color: #b86800;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 218;
+  --md-typeset-a-color: #f7a41d;
+  --md-accent-fg-color: #ffc35c;
+}
+
+.md-header__button.md-logo svg { fill: #f7a41d; }
+
+/* Korean text should break between words, not inside them. */
+:lang(ko) .md-typeset { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Landing page */
+.hero { padding: 1.2rem 0 .8rem; }
+.md-typeset .hero h1 {
+  margin: 0 0 .8rem;
+  color: var(--md-default-fg-color);
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+.md-typeset .hero h1 .headerlink { display: none; }
+.hero p { max-width: 34rem; font-size: .95rem; color: var(--md-default-fg-color--light); }
+.md-typeset .hero .md-button { margin: .3rem .4rem 0 0; }
+.md-typeset .md-button--primary,
+.md-typeset .md-button--primary:is(:focus, :hover) {
+  background-color: #f7a41d;
+  border-color: #f7a41d;
+  color: #14181f;
+}
+.md-content__inner:has(.hero) > .md-content__button { display: none; }
+
+.md-typeset :is(h1, h2, h3) { font-weight: 650; letter-spacing: -.015em; }
+.md-typeset h1 { color: var(--md-default-fg-color); }
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  border-color: var(--md-default-fg-color--light);
+  color: var(--md-default-fg-color);
+}

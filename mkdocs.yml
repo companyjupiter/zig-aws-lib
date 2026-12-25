@@ -1,0 +1,105 @@
+site_name: zig-aws-lib
+site_description: An AWS client library for Zig, using only the standard library
+site_url: https://companyjupiter.github.io/zig-aws-lib/
+repo_url: https://github.com/companyjupiter/zig-aws-lib
+repo_name: companyjupiter/zig-aws-lib
+edit_uri: edit/main/docs/
+copyright: Apache License 2.0. Not affiliated with or endorsed by Amazon Web Services.
+
+theme:
+  name: material
+  font: false
+  icon:
+    logo: material/cloud-braces
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+extra_css:
+  - assets/site.css
+
+nav:
+  - Home: index.md
+  - Guide:
+      - Client: client.md
+      - Credentials: credentials.md
+      - S3: s3.md
+      - Request signing: signing.md
+  - Supported services: services.md
+  - Project:
+      - Examples: https://github.com/companyjupiter/zig-aws-lib/tree/main/example
+      - Contributing: https://github.com/companyjupiter/zig-aws-lib/blob/main/CONTRIBUTING.md
+      - Changelog: https://github.com/companyjupiter/zig-aws-lib/blob/main/CHANGELOG.md
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: ko
+          name: 한국어
+          build: true
+          site_description: Zig 표준 라이브러리만으로 작성한 AWS 클라이언트 라이브러리
+          nav_translations:
+            Home: 홈
+            Guide: 가이드
+            Client: 클라이언트
+            Credentials: 자격 증명
+            Request signing: 요청 서명
+            Supported services: 지원 서비스
+            Project: 프로젝트
+            Examples: 예제
+            Contributing: 기여하기
+            Changelog: 변경 이력
+
+hooks:
+  - .github/mkdocs_hook.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # Match GitHub's heading anchors, including Korean ones.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
