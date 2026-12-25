@@ -49,6 +49,7 @@ pub fn main(init: std.process.Init) !void {
     var fixed = std.heap.FixedBufferAllocator.init(&small_buffer);
     if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, fixed.allocator(), "largeFailure"), "jobs")) return error.NoLargeFailureRecovery;
     if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, a, "disconnect"), "jobs")) return error.NoTransportRecovery;
+    if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, a, "reset"), "jobs")) return error.NoResetRecovery;
     if (client.last_aws_error != null or client.last_error.len != 0) return error.StaleError;
     var provider: RotatingProvider = .{};
     client.credentials = null;

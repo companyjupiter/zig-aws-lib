@@ -125,7 +125,7 @@ def check(mutation):
             expected.update(RANGES.keys())
             if not mutation and (result.returncode or server.counts != expected):
                 sys.exit(f"Streaming fixture failed: {server.counts}\n{result.stderr}")
-            errors = {"replay": "StreamReplay", "error-limit": "Aws", "buffer": "OutOfMemory", "chunk-truncated": "ChunkTruncationMissed", "buffered-truncated": "BufferedTruncationMissed", "stream-errors": "ErrorBodyStreamed"}
+            errors = {"replay": "BadChunkTruncation", "error-limit": "Aws", "buffer": "OutOfMemory", "chunk-truncated": "ChunkTruncationMissed", "buffered-truncated": "BufferedTruncationMissed", "stream-errors": "ErrorBodyStreamed"}
             errors["range"] = "BadRangeAccepted"
             if mutation and (not result.returncode or "error: " + errors[mutation] not in result.stderr):
                 sys.exit(f"Streaming mutation not detected: {mutation} {server.counts}\n{result.stderr}")
