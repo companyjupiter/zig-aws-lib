@@ -552,6 +552,10 @@ pub const Client = struct {
         if (eq(u8, uri.scheme, "https")) try loadCertificates(http);
         var req = try http.request(method, uri, opts);
         defer req.deinit();
+        // std reuses a connection whose request was only partly sent, and drains unread replies.
+        errdefer if (req.connection) |conn| {
+            conn.closing = true;
+        };
         if (input.file) |file| {
             const length = (try file.stat(c.http.io)).size;
             req.transfer_encoding = .{ .content_length = length };
@@ -577,10 +581,6 @@ pub const Client = struct {
         if (method.requestHasBody()) try req.connection.?.flush();
         var response = try req.receiveHead(&.{});
         var reply: Reply = .{ .status = @backingInt(response.head.status) };
-        // Do not drain a whole object when the server ignored a bounded range.
-        errdefer if (expected == 206) {
-            if (req.connection) |conn| conn.closing = true;
-        };
         if (expected == 206 and reply.status == 200) return error.RangeNotHonored;
         if (reply.status >= 300) {
             var it = response.head.iterateHeaders();

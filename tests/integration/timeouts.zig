@@ -95,4 +95,10 @@ fn run(init: std.process.Init, allocator: std.mem.Allocator) !void {
     try cancelAndCheck(&client, a, init.io, &state, "cancelTotal");
     client.retry_policy = .{ .max_attempts = 1 };
     if (!std.mem.eql(u8, try aws.sqs.getQueueUrl(&client, a, "healthy"), "jobs")) return error.ReuseFailed;
+    // The server stops reading, so this request ends halfway through its body.
+    client.timeout_policy = .{ .attempt_ms = 200 };
+    const bucket = try aws.s3.Bucket.init(&client, a, "examplebucket");
+    if (bucket.putBytes(a, "unread", try a.alloc(u8, 16 * 1024 * 1024), .{})) |_| return error.AttemptDeadlineMissed else |err| if (err != error.AwsTimeout) return err;
+    client.timeout_policy = .{ .attempt_ms = 2_000 };
+    _ = aws.sqs.getQueueUrl(&client, a, "healthy") catch return error.HalfSentConnectionReused;
 }
