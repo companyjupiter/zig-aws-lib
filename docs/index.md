@@ -11,11 +11,47 @@ Call more than 100 AWS services from Zig without the AWS CLI, a C SDK or any thi
 [Get started](#quick-start){ .md-button .md-button--primary }
 [View on GitHub](https://github.com/companyjupiter/zig-aws-lib){ .md-button }
 
+<p class="stats"><!-- stats --></p>
+
 </div>
 
 !!! note
 
     zig-aws-lib is in development (0.x), and its API can change between minor versions. It requires Zig 0.17.1.
+
+## What it looks like
+
+These are complete files from the [examples](https://github.com/companyjupiter/zig-aws-lib/tree/main/example). There is one for nearly every operation.
+
+=== "S3"
+
+    ```zig
+    --8<-- "example/s3/get_object_to_writer.zig"
+    ```
+
+=== "DynamoDB"
+
+    ```zig
+    --8<-- "example/dynamodb/query.zig"
+    ```
+
+=== "SQS"
+
+    ```zig
+    --8<-- "example/sqs/send_message.zig"
+    ```
+
+=== "Bedrock"
+
+    ```zig
+    --8<-- "example/bedrock/converse.zig"
+    ```
+
+=== "Secrets Manager"
+
+    ```zig
+    --8<-- "example/secretsmanager/get_secret_value.zig"
+    ```
 
 ## Quick start
 
@@ -90,6 +126,14 @@ Set `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` before you run
     [Typed requests](client.md#typed-requests)
 
 </div>
+
+## Supported services
+
+Each page lists the functions with their signatures, types and an example.
+
+<!-- services -->
+
+[Browse the full API](services.md){ .md-button }
 
 ## Limitations
 

@@ -52,3 +52,10 @@
   border-color: var(--md-default-fg-color--light);
   color: var(--md-default-fg-color);
 }
+
+/* API reference */
+.md-typeset .stats { margin-top: 1.4rem; font-size: .75rem; font-weight: 600; }
+.md-typeset .api-cards { font-size: .7rem; line-height: 1.8; }
+.md-typeset .api-list { line-height: 2; }
+.md-typeset .api-source { font-size: .65rem; }
+.md-typeset pre > code { max-height: 32rem; }
