@@ -1601,10 +1601,14 @@ pub fn main(init: std.process.Init) !void {
         {
             const asg = aws.autoscaling;
             const groups = try asg.describeAutoScalingGroups(&client, a, null);
-            if (groups.items.len != 1 or groups.items[0].desired != 0 or groups.items[0].max_size != 2) return error.WrongScalingGroup;
-            const policies = try asg.describePolicies(&client, a, groups.items[0].name, null);
+            // Elastic Beanstalk adds a group of its own.
+            const group = for (groups.items) |g| {
+                if (eq(u8, g.name, "zig-demo")) break g;
+            } else return error.MissingScalingGroup;
+            if (group.desired != 0 or group.max_size != 2) return error.WrongScalingGroup;
+            const policies = try asg.describePolicies(&client, a, group.name, null);
             if (policies.items.len != 1 or !eq(u8, policies.items[0].name, "grow")) return error.WrongScalingPolicy;
-            const scheduled = try asg.describeScheduledActions(&client, a, groups.items[0].name, null);
+            const scheduled = try asg.describeScheduledActions(&client, a, group.name, null);
             if (scheduled.items.len != 1 or scheduled.items[0].desired != 1 or !eq(u8, scheduled.items[0].recurrence orelse "", "0 9 * * 1-5")) return error.BadScalingSchedule;
             try @field(catalog, "autoscaling-describe-scheduled-actions").run(&client, a);
             std.debug.print("PASS Auto Scaling scheduled actions\n", .{});
