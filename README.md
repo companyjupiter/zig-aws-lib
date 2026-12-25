@@ -124,7 +124,6 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 - A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](docs/client.md#parallel-requests).
 - Only commercial AWS regions are supported.
 - S3 multipart uploads send one part at a time.
-- Bedrock responses are not streamed.
 - Services are covered per operation. Check the [service list](docs/services.md) for the calls you need.
 - Tests run against local HTTP servers and AWS Emulator, not live AWS accounts.
 

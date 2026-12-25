@@ -10,6 +10,7 @@ English · [한국어](client.ko.md)
 - [Timeouts](#timeouts)
 - [Errors](#errors)
 - [Pagination](#pagination)
+- [Bedrock streams](#bedrock-streams)
 - [Typed requests](#typed-requests)
 - [Low-level requests](#low-level-requests)
 - [Service notes](#service-notes)
@@ -44,7 +45,7 @@ std.debug.print("{s}\n{s}\n", .{ try orders.await(io), try emails.await(io) });
 
 Read `last_aws_error` from the share that made the request, before its `deinit`.
 
-**Limit.** At most 32 attempts run at once across a client and its shares. Others wait, including the request that aborts a failed `uploadFile`. Waiting counts toward `total_ms` but not `attempt_ms`, and a request waiting to retry does not hold a slot. Change the limit before the first request, to at least 1:
+**Limit.** At most 32 attempts run at once across a client and its shares. Others wait, including the request that aborts a failed `uploadFile`. An open [Bedrock stream](#bedrock-streams) holds its slot until it ends. Waiting counts toward `total_ms` but not `attempt_ms`, and a request waiting to retry does not hold a slot. Change the limit before the first request, to at least 1:
 
 ```zig
 client.request_slots = .{ .permits = 64 };
@@ -109,7 +110,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 | `attempt_ms` | 30 seconds, or 130 for S3 and Bedrock. 10 minutes to complete a multipart upload, 30 seconds to abort one | `error.AwsTimeout`, retried when the operation allows it |
 | `total_ms` | Unlimited | `error.AwsDeadlineExceeded`, never retried |
 
-The total covers credential lookup, every attempt and the backoff between them. Canceling the calling task returns `error.Canceled`.
+The total covers credential lookup, every attempt and the backoff between them. For a Bedrock stream, `attempt_ms` limits the wait for each event. See [Bedrock streams](#bedrock-streams). Canceling the calling task returns `error.Canceled`.
 
 Example: [client/timeouts.zig](../example/client/timeouts.zig)
 
@@ -224,6 +225,44 @@ Token names follow each service. DynamoDB Query and Scan take `LastEvaluatedKey`
 
 Examples: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
+## Bedrock streams
+
+`bedrock.converseStream` and `bedrock.invokeModelWithResponseStream` return the answer while the model is still writing it. `next` waits for one event:
+
+```zig
+var stream = try aws.bedrock.converseStream(&client, a, "amazon.nova-lite-v1:0", .{
+    .messages = .{.{ .role = "user", .content = .{.{ .text = "Hello" }} }},
+});
+defer stream.deinit();
+var arena = std.heap.ArenaAllocator.init(gpa);
+defer arena.deinit();
+while (try stream.next(arena.allocator())) |event| {
+    std.debug.print("{s}: {f}\n", .{ event.type, std.json.fmt(event.data, .{}) });
+    _ = arena.reset(.retain_capacity);
+}
+```
+
+`event.type` is the name AWS gives the event, such as `contentBlockDelta` or `messageStop`, and `event.data` is its JSON. Ignore names you do not know, because AWS can add some. `invokeModelWithResponseStream` returns `chunk` events, whose JSON has the model's own format.
+
+An event belongs to the allocator passed to `next`. With an arena reset per event, memory use depends on the largest event and not on the length of the answer.
+
+**End and errors.** `null` means that the whole answer arrived. Everything else is an error, and later calls repeat it:
+
+| Error | Cause |
+| --- | --- |
+| `error.Aws` | AWS rejected the request, or reported a failure inside the stream. See `client.last_aws_error`. For a failure inside the stream, `status` is the one AWS documents for that exception, or 500 |
+| `error.UnexpectedEndOfStream` | The stream was cut off, or ended without its last event |
+| `error.EventChecksumMismatch`, `error.InvalidEventStream` | The data was damaged |
+| `error.AwsTimeout`, `error.AwsDeadlineExceeded` | See the limits below |
+
+Events you already received stay valid. A stream is never sent again, not even after a failure, because AWS bills each inference.
+
+**Limits.** `attempt_ms` limits each wait: for the answer to start, and then for each event. A long answer can therefore take longer than `attempt_ms`. Time you spend between two calls to `next` does not count. `total_ms` limits the whole stream from the call that opens it, including your own work between events. Both are read when the stream opens.
+
+**Client use.** An open stream holds a connection and one of the client's [request slots](#parallel-requests) until it ends or fails, or until `deinit`. Do not move the client or use it for another request before `deinit`. Use a `client.share()` for requests in the meantime. `deinit` can be called at any time. It closes the connection of an unfinished stream, without waiting for the rest.
+
+Examples: [bedrock/converse_stream.zig](../example/bedrock/converse_stream.zig), [bedrock/invoke_model_with_response_stream.zig](../example/bedrock/invoke_model_with_response_stream.zig)
+
 ## Typed requests
 
 `aws.typed` selects request and response types at compile time for DynamoDB item operations and for SQS send, receive and delete. A misspelled field is a compile error.
@@ -295,7 +334,7 @@ Examples: [client/json.zig](../example/client/json.zig), [client/request.zig](..
 
 - **EC2 and STS** responses are parsed as XML without DTDs, limited to depth 48, 200,000 elements per document and 64 attributes per element. Lower `max_results` if an EC2 response is too large.
 - **Cost Explorer** signs in `us-east-1` and excludes the end date. Read a metric with `result.Total.map.get("UnblendedCost")`. Each query is billed.
-- **Bedrock** takes an unescaped model ID and a request struct, and returns `std.json.Value`. Inference is billed.
+- **Bedrock** takes an unescaped model ID and a request struct, and returns `std.json.Value`. To read the answer as it is generated, see [Bedrock streams](#bedrock-streams). Inference is billed.
 - **Lambda** `invoke` returns normally even when the function fails, so check `FunctionError` before using `Payload`. A synchronous call can run for up to 30 minutes, but an attempt stops after 30 seconds by default, and the function can keep running after `error.AwsTimeout`. Call it through a [share](#parallel-requests) whose `timeout_policy.attempt_ms` is above the function's timeout, so the client's other calls keep their limits. For long jobs, prefer `.InvocationType = .Event`, which returns once the event is queued.
 - **KMS** `encrypt` accepts 1 to 4096 bytes and returns raw ciphertext. `decrypt` takes that ciphertext, the original encryption context or `null`, and the key ARN you trust. The context is not secret, so keep sensitive values out of it. Wipe plaintext with `std.crypto.secureZero` after use.
 - **SQS** FIFO queues need a `MessageGroupId`, and a `MessageDeduplicationId` unless the queue uses content-based deduplication. If processing takes longer than the visibility timeout, extend it with `changeMessageVisibility` and the latest receipt handle.

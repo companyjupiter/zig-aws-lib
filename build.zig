@@ -58,6 +58,11 @@ pub fn build(b: *std.Build) void {
     concurrency.addArg(b.graph.zig_exe);
     b.step("concurrency", "Run parallel requests through one client locally").dependOn(&concurrency.step);
     integration_step.dependOn(&concurrency.step);
+    const event_stream = b.addSystemCommand(&.{"python3"});
+    event_stream.addFileArg(b.path("tests/integration/eventstream.py"));
+    event_stream.addArg(b.graph.zig_exe);
+    b.step("eventstream", "Check Bedrock event streams, limits and cancellation locally").dependOn(&event_stream.step);
+    integration_step.dependOn(&event_stream.step);
     const streaming = b.addSystemCommand(&.{"python3"});
     streaming.addFileArg(b.path("tests/integration/streaming.py"));
     streaming.addArg(b.graph.zig_exe);
@@ -108,6 +113,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "bcmdataexports-get-table",
         "bedrock-converse",
         "bedrock-invoke-model",
+        "bedrock-converse-stream",
+        "bedrock-invoke-model-with-response-stream",
         "client-json",
         "client-json-at",
         "client-parallel",

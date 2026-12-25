@@ -10,6 +10,7 @@
 - Added lambda.invoke for synchronous, asynchronous and dry-run calls. FunctionError reports a failure inside the function, and the request is never retried.
 - Added S3 multipart uploads. Bucket.uploadFile sends a file in parts, one after another, retries failed parts and aborts the upload on failure. The create, upload part, complete and abort calls are also available.
 - Added Client.share for parallel requests. Shares use one connection pool, credential provider and request limit, 32 by default, and keep separate error details.
+- Added bedrock.converseStream and bedrock.invokeModelWithResponseStream, which return events as they arrive. Errors inside the stream and streams that are cut off are reported as errors, and nothing is retried.
 
 - Client.initFromEnv에서 환경 변수의 인증 정보와 리전을 읽습니다. 기존 Client.init도 유지합니다.
 - S3 파일 앱은 다운로드 바이트를 비교하고 SQS 워커는 처리에 성공한 메시지만 삭제합니다. DynamoDB 앱은 조건부 쓰기를 사용합니다.
@@ -19,6 +20,7 @@
 - 함수를 동기, 비동기, 시험 실행으로 호출하는 lambda.invoke를 추가했습니다. 함수 내부의 실패는 FunctionError로 알리며 요청은 재시도하지 않습니다.
 - S3 멀티파트 업로드를 추가했습니다. Bucket.uploadFile은 파일을 파트로 나눠 차례로 보내고, 실패한 파트를 재시도하며, 업로드가 실패하면 중단합니다. 생성, 파트 전송, 완료, 중단 호출도 따로 쓸 수 있습니다.
 - 병렬 요청을 위한 Client.share를 추가했습니다. 연결 풀, 자격 증명 공급자, 요청 제한(기본 32개)을 함께 쓰고 오류 정보는 따로 보관합니다.
+- 이벤트를 도착하는 대로 돌려주는 bedrock.converseStream과 bedrock.invokeModelWithResponseStream을 추가했습니다. 스트림 안의 오류와 중간에 끊긴 스트림은 오류로 알리며, 재시도하지 않습니다.
 
 ## Compatibility / 호환성
 

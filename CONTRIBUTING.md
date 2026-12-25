@@ -46,6 +46,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build resilience` | Retries, dropped connections and memory cleanup |
 | `zig build timeouts` | Deadlines, cancellation and client reuse |
 | `zig build concurrency` | Parallel requests, the request limit, connection reuse and key refresh. Set `CONCURRENCY_TSAN=1` to use the thread sanitizer |
+| `zig build eventstream` | Bedrock event streams: delivery, in-stream errors, cut-off streams, limits, cancellation and memory use |
 | `zig build streaming` | Response streaming, byte ranges and size limits |
 | `zig build download` | Verified downloads and cleanup |
 | `zig build multipart` | Multipart uploads, part retries, cleanup and memory use |

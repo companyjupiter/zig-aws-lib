@@ -22,7 +22,7 @@ Runnable examples for every call are in the [example index](../example/README.md
 | [backup](../src/services/backup/root.zig) | Inspect AWS Backup vaults, locks and recovery points. |
 | [batch](../src/services/batch/root.zig) | Review AWS Batch queues, compute environments and job definitions. |
 | [bcmdataexports](../src/services/bcmdataexports/root.zig) | List Data Exports tables and inspect column schemas and table properties. Requests use the AWS global endpoint in us-east-1. |
-| [bedrock](../src/services/bedrock/root.zig) | Send non-streaming JSON requests with [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) and InvokeModel. |
+| [bedrock](../src/services/bedrock/root.zig) | Send JSON requests with [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) and InvokeModel, or read the answer as it is generated with [ConverseStream](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html) and InvokeModelWithResponseStream. |
 | [budgets](../src/services/budgets/root.zig) | Create monthly cost budgets, inspect limits and actual spend, list and delete budgets. |
 | [cloudformation](../src/services/cloudformation/root.zig) | Inspect individual stack resources and status reasons. Inspect stacks, resources and deployment events with pagination. |
 | [cloudfront](../src/services/cloudfront/root.zig) | Inspect invalidation history and paths. Inspect distributions, default cache behaviors and cache policies. |
