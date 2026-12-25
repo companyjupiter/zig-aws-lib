@@ -1083,7 +1083,7 @@ test "Request slots cap attempts across shares and survive cancellation" {
     for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromMilliseconds(5) });
     try group.await(io);
     for (0..8) |_| try group.concurrent(io, Probe.run, .{ &probe, &client, .fromSeconds(30) });
-    while (probe.active.load(.monotonic) != 2) try io.sleep(.fromMilliseconds(1), .awake);
+    while (probe.active.load(.monotonic) < 2) try io.sleep(.fromMilliseconds(1), .awake);
     group.cancel(io);
     try std.testing.expectEqual(@as(usize, 2), probe.peak.load(.monotonic));
     try std.testing.expectEqual(@as(usize, 2), client.request_slots.permits);
