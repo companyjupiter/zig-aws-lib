@@ -1,5 +1,13 @@
 # Changes / 변경 이력
 
+## 0.4.0-dev (unreleased / 미출시)
+
+- Added dynamodb.waitForTable, ec2.waitForInstances and aws.wait.until for other states. Waits use growing random delays, limit the whole wait including a request in progress, and send nothing after cancellation.
+- Added dynamodb.TypedTable, which creates, reads, updates and deletes items as Zig structs. Key fields are checked at compile time, and a failed condition returns ConditionFailed.
+
+- dynamodb.waitForTable과 ec2.waitForInstances, 다른 상태를 기다리는 aws.wait.until을 추가했습니다. 간격을 늘려 가며 무작위로 조회하고, 진행 중인 요청까지 포함해 전체 시간을 제한하며, 취소한 뒤에는 요청을 보내지 않습니다.
+- 항목을 Zig 구조체로 생성, 조회, 수정, 삭제하는 dynamodb.TypedTable을 추가했습니다. 키 필드는 컴파일할 때 검증하고, 조건이 맞지 않으면 ConditionFailed를 반환합니다.
+
 ## 0.3.0
 
 The first tagged release. The [service list](docs/services.md) shows every supported call.
@@ -44,6 +52,7 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
+| 0.4.0-dev | 0.17.1 | 0.17.1 | Development / 개발 중 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 
 No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.

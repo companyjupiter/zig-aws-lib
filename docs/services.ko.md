@@ -47,9 +47,9 @@
 | [directconnect](../src/services/directconnect/root.zig) | Direct Connect 게이트웨이 관리 및 위치·연결·가상 인터페이스 조회 |
 | [directoryservice](../src/services/directoryservice/root.zig) | 디렉터리 목록과 계정 한도 및 로그 구독 조회 |
 | [dms](../src/services/dms/root.zig) | S3 대상 엔드포인트 생성, 엔드포인트 조회·삭제 및 복제 인스턴스·작업 조회 |
-| [dynamodb](../src/services/dynamodb/root.zig) | 키를 지정하는 [조건부 CRUD 앱](../example/dynamodb/crud.zig)을 제공합니다. [Zig 구조체와 항목을 변환](client.ko.md#구조체를-dynamodb-항목으로-변환하기)합니다. 테이블별 미처리 키를 구분하는 일괄 조회. 온디맨드 백업 생성 및 조회. TTL 설정과 백업·시점 복구 상태 조회. 온디맨드 테이블 생성·조회·삭제. `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
+| [dynamodb](../src/services/dynamodb/root.zig) | 키를 지정하는 [조건부 CRUD 앱](../example/dynamodb/crud.zig)을 제공합니다. [Zig 구조체와 항목을 변환](client.ko.md#구조체를-dynamodb-항목으로-변환하기)하거나 [타입 기반 테이블](client.ko.md#타입-기반-dynamodb-테이블)을 사용합니다. 테이블이 활성화되거나 삭제될 때까지 [대기](client.ko.md#상태-대기). 테이블별 미처리 키를 구분하는 일괄 조회. 온디맨드 백업 생성 및 조회. TTL 설정과 백업·시점 복구 상태 조회. 온디맨드 테이블 생성·조회·삭제. `getItem`, `putItem`, `updateItem`, `deleteItem`, `listTables`, `query`, `scan` |
 | [dynamodbstreams](../src/services/dynamodbstreams/root.zig) | 체크포인트에서 샤드 이벤트 읽기. 테이블 변경 스트림 및 샤드 정보 조회. |
-| [ec2](../src/services/ec2/root.zig) | 기본 경로와 인터넷 게이트웨이 조회. 리전 및 가용 영역 상태 조회. VPC별 보안 그룹 조회. VPC와 서브넷별 가용 IPv4 수 조회. `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회 |
+| [ec2](../src/services/ec2/root.zig) | 기본 경로와 인터넷 게이트웨이 조회. 리전 및 가용 영역 상태 조회. VPC별 보안 그룹 조회. VPC와 서브넷별 가용 IPv4 수 조회. `describeInstances`로 한 페이지의 인스턴스 ID·상태·타입·소유자·이름·IP 조회. 인스턴스가 실행·중지·종료될 때까지 [대기](client.ko.md#상태-대기) |
 | [ecr](../src/services/ecr/root.zig) | 리소스 태그 관리. 이미지 태그 및 레지스트리 검사 규칙 조회. 저장소 생성·조회, 빈 저장소 삭제 및 이미지 ID 목록 조회 |
 | [ecrpublic](../src/services/ecrpublic/root.zig) | 공개 리포지토리 생성·조회, 이미지 목록 조회 및 빈 리포지토리 삭제 |
 | [ecs](../src/services/ecs/root.zig) | 리소스 태그 관리. 서비스별 태스크 실행 현황 조회. ECS 클러스터 생성·목록 조회·일괄 조회·삭제 |

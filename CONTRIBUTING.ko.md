@@ -51,7 +51,8 @@ zig build unit
 | `zig build download` | 검증 다운로드와 정리 |
 | `zig build multipart` | 멀티파트 업로드, 파트 병렬 전송과 재시도, 정리, 메모리 사용량 |
 | `zig build ranges` | 범위 병렬 다운로드, 바뀐 객체 감지, 재시도, 정리, 메모리 사용량 |
-| `zig build typed-api` | 타입 지정 요청의 형식과 컴파일 오류 |
+| `zig build waiters` | 테이블과 인스턴스 대기의 상태 판정, 제한 시간, 취소 |
+| `zig build typed-api` | 타입 지정 요청과 테이블의 형식, 컴파일 오류 |
 
 모두 AWS에 연결하지 않습니다.
 

@@ -46,10 +46,9 @@ items에서 `zig build run -- --live Example demo-42`를 실행합니다. 문자
 
 | 함수 | 입력과 반환값 | 오류 대응 |
 |---|---|---|
-| putItem | 테이블, 항목, 키 부재 조건 → Write | 앱에서 조건 실패를 KeyAlreadyExists로 변환하므로 다른 키 선택 |
-| getItem | 테이블, 키, ConsistentRead → Get의 선택적 Item | 쓰기 결과가 불확실하면 재시도 전 재조회 |
-| stringAttribute | 항목과 이름 → 참조 문자열 또는 null | ExpectedStringAttribute이면 저장된 자료형 확인 |
-| updateItem | 키, 소유자와 단계 조건, 새 단계 → ALL_NEW 속성을 담은 Write | ConditionalCheckFailedException이면 재조회 후 변경 내용 대조 |
-| deleteItem | 키, 소유자와 최종 단계 조건 → Write | 강제 삭제를 위해 조건을 제거하지 않도록 주의 |
+| create | 항목 → void | 앱에서 ConditionFailed를 KeyAlreadyExists로 변환하므로 다른 키 선택 |
+| get | 키, consistent → 선택적 Item | 쓰기 결과가 불확실하면 재시도 전 재조회 |
+| update | 키, 새 단계, 예상 소유자와 단계 → void | ConditionFailed이면 재조회 후 변경 내용 대조 |
+| delete | 키, 예상 소유자와 최종 단계 → void | 강제 삭제를 위해 조건을 제거하지 않도록 주의 |
 
 **재시도 정책** GetObject, GetQueueUrl, GetItem은 HTTP 429, 5xx, ThrottlingException, 연결 끊김, AwsTimeout에 대해 최초 요청을 포함해 최대 3회 시도합니다. 쓰기와 삭제는 한 번만 보냅니다. 자세한 조건은 [재시도](../docs/client.ko.md#재시도)를 참고하세요. 수정 요청이 시간 초과되면 다시 쓰기 전에 강력한 일관성으로 demoOwner와 demoStage를 조회하세요. 소유자가 같고 완료 단계인 경우에만 정리하세요.

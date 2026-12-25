@@ -51,7 +51,8 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build download` | Verified downloads and cleanup |
 | `zig build multipart` | Multipart uploads, parallel parts, retries, cleanup and memory use |
 | `zig build ranges` | Parallel range downloads, replaced objects, retries, cleanup and memory use |
-| `zig build typed-api` | Typed request contracts and compile errors |
+| `zig build waiters` | Waiting for tables and instances: states, time limits and cancellation |
+| `zig build typed-api` | Typed requests and tables, and their compile errors |
 
 None of these contact AWS.
 

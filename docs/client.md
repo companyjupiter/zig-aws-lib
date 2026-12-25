@@ -225,6 +225,47 @@ Token names follow each service. DynamoDB Query and Scan take `LastEvaluatedKey`
 
 Examples: [client/pages.zig](../example/client/pages.zig), [dynamodb/query_pages.zig](../example/dynamodb/query_pages.zig), [dynamodb/scan_pages.zig](../example/dynamodb/scan_pages.zig)
 
+## Waiting for a state
+
+Some calls return before AWS has finished, such as creating a table. These functions repeat a read until the state is reached:
+
+```zig
+try aws.dynamodb.waitForTable(&client, "Orders", .active, .{});
+try aws.ec2.waitForInstances(&client, &.{"i-0123456789abcdef0"}, .running, .{ .max_wait_ms = 120_000 });
+```
+
+`waitForTable` waits for `.active` or `.deleted`, and `waitForInstances` for `.running`, `.stopped` or `.terminated` in every instance.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `min_delay_ms` | 2 seconds | The first delay, and the shortest one |
+| `max_delay_ms` | 30 seconds | The longest delay. Delays are random, and their upper bound doubles after each check |
+| `max_wait_ms` | 5 minutes | The whole wait, including a request in progress. A check of your own should send one request, because each request may take all the time that is left |
+
+| Error | Cause |
+| --- | --- |
+| `error.WaitTimeout` | The limit was reached. This can come up to `min_delay_ms` early, when no further check fits |
+| `error.WaitFailed` | The resource moved to a state that does not lead to the target, such as `terminated` while waiting for `.running` |
+| `error.Canceled` | The task was canceled. No further request is sent |
+| `error.Aws` and others | A check failed after its usual [retries](#retries) |
+
+For anything else, write a check and pass it to `aws.wait.until`. It returns `!aws.wait.Status`, which is `.waiting`, `.ready` or `.failed`:
+
+```zig
+fn backupStatus(arn: []const u8, c: *aws.Client, arena: std.mem.Allocator) !aws.wait.Status {
+    const backup = try aws.dynamodb.describeBackup(c, arena, arn);
+    return if (std.mem.eql(u8, backup.BackupStatus, "AVAILABLE")) .ready else .waiting;
+}
+```
+
+```zig
+try aws.wait.until(&client, .{}, backup_arn, backupStatus);
+```
+
+The arena is freed after every check, so a wait keeps no memory from earlier ones. A wait uses its client until it returns. Use a `client.share()` for other requests in the meantime.
+
+Examples: [client/wait.zig](../example/client/wait.zig), [dynamodb/wait_for_table.zig](../example/dynamodb/wait_for_table.zig), [ec2/wait_for_instances.zig](../example/ec2/wait_for_instances.zig)
+
 ## Bedrock streams
 
 `bedrock.converseStream` and `bedrock.invokeModelWithResponseStream` return the answer while the model is still writing it. `next` waits for one event:
@@ -317,6 +358,48 @@ std.debug.print("{s}: {d} visits\n", .{ user.pk, user.visits });
 Use an arena and keep it alive as long as the result. It owns every copied and decoded value, including partial data after a failure.
 
 Example: [dynamodb/map_struct.zig](../example/dynamodb/map_struct.zig)
+
+### Typed DynamoDB tables
+
+`aws.dynamodb.TypedTable` reads and writes the items of one table as a struct. Name the fields that form its key:
+
+```zig
+const Order = struct {
+    customer: []const u8,
+    number: u32,
+    stage: enum { new, paid } = .new,
+    note: ?[]const u8 = null,
+};
+const Orders = aws.dynamodb.TypedTable(Order, .{ .partition_key = "customer", .sort_key = "number" });
+
+const orders: Orders = .{ .client = &client, .name = "Orders" };
+const key: Orders.Key = .{ .customer = "c-1", .number = 7 };
+
+try orders.create(a, .{ .customer = "c-1", .number = 7 });
+try orders.update(a, key, .{ .stage = .paid }, .{ .stage = .new });
+if (try orders.get(a, key, .{ .consistent = true })) |order| std.debug.print("{t}\n", .{order.stage});
+try orders.delete(a, key, .{});
+```
+
+| Call | Effect | `error.ConditionFailed` |
+| --- | --- | --- |
+| `get` | Returns the item, or `null` | Never |
+| `create` | Adds a new item | The key is taken |
+| `update` | Sets the given fields and keeps the others | The item is missing, or an expected value differs |
+| `delete` | Removes the item | The item is missing, or an expected value differs |
+
+The last argument of `update` and `delete` lists the values you expect the item to have. Pass `.{}` to require only that the item exists. A missing attribute counts as the value that `get` gives it, which is the default of its field or `null`.
+
+- A wrong field name or type, a missing key field and a change to a key field are compile errors. Keys can be strings, integers, enums, `mapper.Number` or `mapper.Binary`.
+- Values are converted [as described above](#mapping-structs-to-dynamodb-items), but `get` ignores attributes that the struct does not have.
+- A nested struct or list is written and compared as a whole. If the stored one has attributes that your struct lacks, changing it removes them, and expecting it returns `error.ConditionFailed`.
+- In `update` and `delete`, name the type of a struct value, such as `mapper.Number{ .text = "1.5" }`.
+- Every write is sent once. If its response is lost, read the item before you try again.
+- The arena passed to each call owns the request and the result. The client and the table name are borrowed.
+
+For queries, scans and other expressions, use `aws.dynamodb.query`, `scan` and `updateItem`.
+
+Example: [dynamodb/crud.zig](../example/dynamodb/crud.zig)
 
 ## Low-level requests
 

@@ -83,6 +83,11 @@ pub fn build(b: *std.Build) void {
     ranges.addArg(b.graph.zig_exe);
     b.step("ranges", "Check parallel range downloads and cleanup locally").dependOn(&ranges.step);
     integration_step.dependOn(&ranges.step);
+    const waiters = b.addSystemCommand(&.{"python3"});
+    waiters.addFileArg(b.path("tests/integration/waiters.py"));
+    waiters.addArg(b.graph.zig_exe);
+    b.step("waiters", "Check waiting for tables and instances locally").dependOn(&waiters.step);
+    integration_step.dependOn(&waiters.step);
     const typed_api = b.addSystemCommand(&.{"python3"});
     typed_api.addFileArg(b.path("tests/integration/typed_api.py"));
     typed_api.addArg(b.graph.zig_exe);
@@ -127,6 +132,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "client-pages",
         "client-retry-policy",
         "client-timeouts",
+        "client-wait",
         "costexplorer-get-cost-and-usage",
         "credentials-shared-profile",
         "credentials-cache",
@@ -156,6 +162,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "dynamodb-scan",
         "dynamodb-scan-pages",
         "dynamodb-update-item",
+        "dynamodb-wait-for-table",
         "ec2-describe-regions",
         "ec2-describe-availability-zones",
         "ec2-describe-internet-gateways",
@@ -164,6 +171,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "ec2-describe-security-groups",
         "ec2-describe-subnets",
         "ec2-describe-instances",
+        "ec2-wait-for-instances",
         "iam-elasti-cache",
         "iam-elasti-cache-serverless",
         "iam-rds",

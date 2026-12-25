@@ -136,7 +136,7 @@ pub const RetryPolicy = struct {
     sleep_ms: ?*const fn (?*anyopaque, Io, u64) anyerror!void = null,
     random: ?*const fn (?*anyopaque, Io) u64 = null,
 
-    fn now(p: RetryPolicy, io: Io) i64 {
+    pub fn now(p: RetryPolicy, io: Io) i64 {
         if (p.now_ms) |f| return f(p.context, io);
         return Io.Timestamp.now(io, .awake).toMilliseconds();
     }
@@ -144,14 +144,16 @@ pub const RetryPolicy = struct {
         const shift: u6 = @intCast(@min(attempt, 63));
         const ceiling = @min(p.max_delay_ms, if (p.base_delay_ms > (@as(u64, std.math.maxInt(u64)) >> shift)) std.math.maxInt(u64) else p.base_delay_ms << shift);
         if (ceiling == 0) return 0;
-        const sample = if (p.random) |f| f(p.context, io) else blk: {
-            var bytes: [8]u8 = undefined;
-            io.random(&bytes);
-            break :blk std.mem.readInt(u64, &bytes, .little);
-        };
+        const sample = p.randomValue(io);
         return sample % ceiling;
     }
-    fn sleep(p: RetryPolicy, io: Io, ms: u64) !void {
+    pub fn randomValue(p: RetryPolicy, io: Io) u64 {
+        if (p.random) |f| return f(p.context, io);
+        var bytes: [8]u8 = undefined;
+        io.random(&bytes);
+        return std.mem.readInt(u64, &bytes, .little);
+    }
+    pub fn sleep(p: RetryPolicy, io: Io, ms: u64) !void {
         if (p.sleep_ms) |f| return f(p.context, io, ms);
         return io.sleep(.fromMilliseconds(@intCast(@min(ms, std.math.maxInt(i64)))), .awake);
     }

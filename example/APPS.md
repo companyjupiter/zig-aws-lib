@@ -46,10 +46,9 @@ Run `zig build run -- --live Example demo-42` from items. Use a table with only 
 
 | Function | Inputs and result | Recovery |
 |---|---|---|
-| putItem | Table, item and absence condition → Write | The app maps a failed condition to KeyAlreadyExists. Choose another key |
-| getItem | Table, key and ConsistentRead → optional Item in Get | Re-read after an ambiguous write before retrying |
-| stringAttribute | Item and name → borrowed string or null | ExpectedStringAttribute means the stored type differs |
-| updateItem | Key, owner and stage predicate, new stage → Write with ALL_NEW attributes | On ConditionalCheckFailedException re-read and reconcile |
-| deleteItem | Key, owner and final stage condition → Write | Never drop the condition to force cleanup |
+| create | Item → void | The app maps ConditionFailed to KeyAlreadyExists. Choose another key |
+| get | Key and consistent → optional Item | Re-read after an ambiguous write before retrying |
+| update | Key, new stage, expected owner and stage → void | On ConditionFailed re-read and reconcile |
+| delete | Key, expected owner and final stage → void | Never drop the condition to force cleanup |
 
 **Retry policy.** GetObject, GetQueueUrl and GetItem allow three total attempts for HTTP 429, 5xx, ThrottlingException, lost connections and AwsTimeout. Writes and deletes are sent once. Avoid blindly repeating them. See [retries](../docs/client.md#retries). If an update timed out, read demoOwner and demoStage consistently. Only continue cleanup for the same owner and completed stage.
