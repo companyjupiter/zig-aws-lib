@@ -199,7 +199,7 @@ test "S3 GET test.txt with Range, AWS signing example" {
     var custom: [headers.len]Field = undefined;
     for (headers, 0..) |h, i| custom[headers.len - i - 1] = .{ .value = h.value, .name = h.name };
     try std.testing.expectEqualStrings(signed, try authorization(a, Method.GET, "/test.txt", "", &custom, &hash, date, "us-east-1", "s3", example));
-    try std.testing.expectEqualStrings("broken-on-purpose", custom[0].name);
+    try std.testing.expectEqualStrings("host", custom[0].name);
     try std.testing.expectEqualStrings("AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41", signed);
     headers[0].value = "host\r\nother:x";
     try std.testing.expectError(error.InvalidHeader, authorization(a, .GET, "/test.txt", "", &headers, &hash, date, "us-east-1", "s3", example));
