@@ -157,6 +157,97 @@ pub const Bucket = struct {
         return bytes;
     }
 
+    pub const ParallelDownloadOptions = struct {
+        /// Bytes per request, at least 1.
+        range_size: u64 = 8 * 1024 * 1024,
+        /// Ranges requested at once, at least 1. Memory use does not depend on `range_size`. With more
+        /// than 1, the client's allocator and retry hooks must be safe to use from several tasks.
+        parallel: usize = 4,
+        max_bytes: u64 = std.math.maxInt(u64),
+        /// Trusted SHA-256 of the whole object. The file is read again to check it.
+        expected_sha256: ?[32]u8 = null,
+    };
+
+    /// Downloads byte ranges in parallel into a temporary file, and links it only when it is complete.
+    /// Every range must come from the object version seen first, or the call fails with
+    /// error.ObjectChanged. Contents are checked only against `expected_sha256`, not against checksums
+    /// stored in S3. Existing destinations are never replaced. Returns the size.
+    pub fn downloadFile(b: Bucket, a: Allocator, key: S, dir: std.Io.Dir, destination: S, options: ParallelDownloadOptions) !u64 {
+        const io = b.client.http.io;
+        if (options.range_size == 0) return error.InvalidRange;
+        const limit = try parallel.width(options.parallel, std.math.maxInt(usize));
+        const head = try b.client.request(a, .HeadObject, .{ .host = b.host, .path = try b.path(a, key) });
+        const size = head.content_length orelse return error.MissingContentLength;
+        const etag = head.etag orelse return error.MissingETag;
+        if (size > options.max_bytes) return error.StreamTooLong;
+        const count = std.math.cast(usize, std.math.divCeil(u64, size, options.range_size) catch unreachable) orelse return error.InvalidRange;
+        const tasks = @min(limit, count);
+        const gpa = b.client.http.allocator;
+        const buffer = try gpa.alloc(u8, std.math.mul(usize, tasks, 64 * 1024) catch return error.OutOfMemory);
+        defer gpa.free(buffer);
+
+        var temporary = try dir.createFileAtomic(io, destination, .{});
+        defer {
+            const previous = io.swapCancelProtection(.blocked);
+            temporary.deinit(io);
+            _ = io.swapCancelProtection(previous);
+        }
+        const job: RangeJob = .{ .bucket = b, .key = key, .etag = etag, .size = size, .range_size = options.range_size, .file = temporary.file };
+        try parallel.run(b.client, count, tasks, buffer, job);
+        if (options.expected_sha256) |expected| try verifySha256(try hashTemporary(&temporary, io), expected, null, null);
+        try temporary.file.sync(io);
+        try temporary.link(io);
+        return size;
+    }
+
+    /// Tasks share this value. Each one writes only its own range of the file.
+    const RangeJob = struct {
+        bucket: Bucket,
+        key: S,
+        etag: S,
+        size: u64,
+        range_size: u64,
+        file: std.Io.File,
+
+        pub fn piece(job: RangeJob, client: *api.Client, scratch: Allocator, buffer: []u8, index: usize) !void {
+            var attempt: usize = 1;
+            while (true) : (attempt += 1) {
+                var out = job.file.writer(client.http.io, buffer);
+                const range = rangeAt(job.size, job.range_size, index);
+                out.pos = range.first;
+                job.fetch(client, scratch, range, &out) catch |err| {
+                    if (err == error.WriteFailed) return out.err orelse err;
+                    // The client does not repeat a request once output begins. Here it can start over,
+                    // because the range is written to the same place again.
+                    const started = err == error.UnexpectedEndOfStream or out.logicalPos() != range.first;
+                    if (!started or !interrupted(err) or attempt >= client.retry_policy.max_attempts) return err;
+                    continue;
+                };
+                return;
+            }
+        }
+
+        fn fetch(job: RangeJob, client: *api.Client, a: Allocator, range: Range, out: *std.Io.File.Writer) !void {
+            const b: Bucket = .{ .client = client, .host = job.bucket.host, .root = job.bucket.root };
+            const reply = client.request(a, .GetObject, .{
+                .host = b.host,
+                .path = try b.path(a, job.key),
+                .extra = &.{
+                    .{ .name = "range", .value = try fmt(a, "bytes={d}-{d}", .{ range.first, range.last }) },
+                    .{ .name = "if-match", .value = job.etag },
+                },
+                .response_writer = &out.interface,
+                .response_limit = std.math.cast(usize, range.last - range.first + 1) orelse return error.InvalidRange,
+            }) catch |err| {
+                if (err == error.Aws) if (client.last_aws_error) |detail| if (detail.status == 412) return error.ObjectChanged;
+                return err;
+            };
+            const r = reply.content_range orelse return error.InvalidContentRange;
+            if (r.total != job.size or !eq(u8, reply.etag orelse job.etag, job.etag)) return error.ObjectChanged;
+            if (r.first != range.first or r.last != range.last or out.pos != range.last + 1) return error.InvalidContentRange;
+        }
+    };
+
     pub const Download = struct { expires_s: u32, version_id: ?S = null };
     pub const Upload = struct {
         expires_s: u32,
@@ -439,6 +530,37 @@ pub const Bucket = struct {
     }
 };
 
+const Range = struct { first: u64, last: u64 };
+
+fn rangeAt(size: u64, range_size: u64, index: usize) Range {
+    const first = range_size * index;
+    return .{ .first = first, .last = first + @min(size - first, range_size) - 1 };
+}
+
+/// The response stopped partway through its body.
+fn interrupted(err: anyerror) bool {
+    return switch (err) {
+        error.UnexpectedEndOfStream, error.EndOfStream, error.ReadFailed, error.ConnectionResetByPeer, error.AwsTimeout => true,
+        else => false,
+    };
+}
+
+/// Reads the file back from disk. A named temporary file is open for writing only.
+fn hashTemporary(temporary: *std.Io.File.Atomic, io: std.Io) ![32]u8 {
+    const named = temporary.file_exists;
+    const file = if (named) try temporary.dir.openFile(io, &std.fmt.hex(temporary.file_basename_hex), .{}) else temporary.file;
+    defer if (named) file.close(io);
+    var hasher = std.crypto.hash.sha2.Sha256.init(.{});
+    var buffer: [64 * 1024]u8 = undefined;
+    var offset: u64 = 0;
+    while (true) {
+        const n = try file.readPositionalAll(io, &buffer, offset);
+        hasher.update(buffer[0..n]);
+        offset += n;
+        if (n < buffer.len) return hasher.finalResult();
+    }
+}
+
 fn uploadQuery(a: Allocator, id: S) !S {
     if (id.len == 0) return error.InvalidUploadId;
     return fmt(a, "uploadId={s}", .{try sig.escape(a, id, false)});
@@ -566,4 +688,18 @@ test "S3 file downloads require a matching full-object SHA256" {
     changed[0] ^= 1;
     try std.testing.expectError(error.ChecksumMismatch, verifySha256(changed, null, text, null));
     try std.testing.expectError(error.ChecksumMismatch, verifySha256(digest, changed, null, null));
+}
+
+test "S3 parallel downloads split an object without gaps or overlap" {
+    for ([_]u64{ 1, 9, 10, 11, 20, 25 }) |size| {
+        const count: usize = @intCast(try std.math.divCeil(u64, size, 10));
+        var next: u64 = 0;
+        for (0..count) |index| {
+            const range = rangeAt(size, 10, index);
+            try std.testing.expectEqual(next, range.first);
+            try std.testing.expect(range.last >= range.first and range.last - range.first < 10);
+            next = range.last + 1;
+        }
+        try std.testing.expectEqual(size, next);
+    }
 }

@@ -69,8 +69,9 @@ def check(mutation):
         if mutation == "checksum":
             replace(bucket, "if (!eq(u8, &actual, &expected))", "if (false and !eq(u8, &actual, &expected))")
         elif mutation == "existing":
-            replace(bucket, "dir.createFileAtomic(io, destination, .{})", "dir.createFileAtomic(io, destination, .{ .replace = true })")
-            replace(bucket, "try temporary.link(io);", "try temporary.replace(io);")
+            replace(bucket, "http.io;\n        var temporary = try dir.createFileAtomic(io, destination, .{})",
+                    "http.io;\n        var temporary = try dir.createFileAtomic(io, destination, .{ .replace = true })")
+            replace(bucket, "try temporary.link(io);\n        return bytes;", "try temporary.replace(io);\n        return bytes;")
         elif mutation == "header":
             replace(client, "method == .HEAD or (method == .GET and reply.status == expected)", "method == .HEAD")
         with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:

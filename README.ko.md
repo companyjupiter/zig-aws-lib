@@ -113,7 +113,7 @@ zig build example-s3-put-object
 | --- | --- |
 | [클라이언트](docs/client.ko.md) | 메모리 소유권, 병렬 요청, 재시도, 제한 시간, 오류, 페이지 처리, 타입 지정 요청 |
 | [자격 증명](docs/credentials.ko.md) | 환경 변수, 프로필, 역할, 컨테이너, EC2, SSO, 캐시 |
-| [S3](docs/s3.ko.md) | 업로드, 멀티파트 업로드, 스트리밍과 검증 다운로드, 바이트 범위, 임시 URL |
+| [S3](docs/s3.ko.md) | 업로드, 멀티파트 업로드, 스트리밍·검증·병렬 다운로드, 바이트 범위, 임시 URL |
 | [지원 서비스](docs/services.ko.md) | 모듈별 지원 범위 |
 | [요청 서명](docs/signing.ko.md) | 다른 HTTP 클라이언트에서 SigV4와 IAM 토큰 사용 |
 | [예제](example/README.ko.md) | 예제 목록과 앱 생성 도구 |

@@ -63,6 +63,8 @@ pub const ContentRange = struct {
 pub const Reply = struct {
     status: u16,
     content_range: ?ContentRange = null,
+    /// Object size from a HEAD response.
+    content_length: ?u64 = null,
     body: S = "",
     error_type: ?S = null,
     checksum: ?S = null,
@@ -104,6 +106,7 @@ fn copyReply(a: Allocator, reply: Reply) !Reply {
         .checksum_type = checksum_type,
         .etag = etag,
         .content_range = reply.content_range,
+        .content_length = reply.content_length,
         .request_id = request_id,
         .extended_request_id = extended_request_id,
         .function_error = function_error,
@@ -632,8 +635,10 @@ pub const Client = struct {
             }
         }
         if (method == .HEAD or (method == .GET and reply.status == expected)) {
+            if (method == .HEAD) reply.content_length = response.head.content_length;
             var it = response.head.iterateHeaders();
             while (it.next()) |h| {
+                if (std.ascii.eqlIgnoreCase(h.name, "etag")) reply.etag = try a.dupe(u8, h.value);
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-sha256")) reply.checksum = try a.dupe(u8, h.value);
                 if (std.ascii.eqlIgnoreCase(h.name, "x-amz-checksum-type")) reply.checksum_type = try a.dupe(u8, h.value);
                 if (expected == 206 and std.ascii.eqlIgnoreCase(h.name, "content-range")) {

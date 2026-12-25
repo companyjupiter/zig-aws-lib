@@ -113,7 +113,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | --- | --- |
 | [Client](docs/client.md) | Memory ownership, parallel requests, retries, timeouts, errors, pagination, typed requests |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
-| [S3](docs/s3.md) | Uploads, multipart uploads, streaming and verified downloads, byte ranges, presigned URLs |
+| [S3](docs/s3.md) | Uploads, multipart uploads, streaming, verified and parallel downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
 | [Examples](example/README.md) | Example index and app generator |

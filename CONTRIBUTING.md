@@ -50,6 +50,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build streaming` | Response streaming, byte ranges and size limits |
 | `zig build download` | Verified downloads and cleanup |
 | `zig build multipart` | Multipart uploads, parallel parts, retries, cleanup and memory use |
+| `zig build ranges` | Parallel range downloads, replaced objects, retries, cleanup and memory use |
 | `zig build typed-api` | Typed request contracts and compile errors |
 
 None of these contact AWS.

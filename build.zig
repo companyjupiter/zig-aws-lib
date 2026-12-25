@@ -78,6 +78,11 @@ pub fn build(b: *std.Build) void {
     multipart.addArg(b.graph.zig_exe);
     b.step("multipart", "Check multipart uploads, retries and cleanup locally").dependOn(&multipart.step);
     integration_step.dependOn(&multipart.step);
+    const ranges = b.addSystemCommand(&.{"python3"});
+    ranges.addFileArg(b.path("tests/integration/ranges.py"));
+    ranges.addArg(b.graph.zig_exe);
+    b.step("ranges", "Check parallel range downloads and cleanup locally").dependOn(&ranges.step);
+    integration_step.dependOn(&ranges.step);
     const typed_api = b.addSystemCommand(&.{"python3"});
     typed_api.addFileArg(b.path("tests/integration/typed_api.py"));
     typed_api.addArg(b.graph.zig_exe);
@@ -181,6 +186,7 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-get-object",
         "s3-get-object-to-writer",
         "s3-download-file",
+        "s3-download-parallel",
         "s3-head-object",
         "s3-list-objects-v2",
         "s3-presign-download",

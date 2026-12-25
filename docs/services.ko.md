@@ -89,7 +89,7 @@
 | [resourcegroups](../src/services/resourcegroups/root.zig) | 그룹별 리소스 유형과 수량 조회 |
 | [route53](../src/services/route53/root.zig) | 호스팅 영역과 상태 확인 리소스의 태그 조회. 호스팅 영역·레코드·별칭 대상 조회 및 복합 커서 페이지 처리 |
 | [route53resolver](../src/services/route53resolver/root.zig) | Route 53 Resolver SYSTEM 규칙 생성 및 규칙 조회·목록 조회·삭제 |
-| [s3](../src/services/s3/root.zig) | [파일 왕복 예제](../example/s3/file_roundtrip.zig)로 별도 경로에 내려받아 검증합니다. 버킷·객체 태그 조회. 버킷 목록·리전·버전 관리 상태 조회. 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, 파트를 동시에 보내는 멀티파트 업로드, SSE-S3와 SSE-KMS |
+| [s3](../src/services/s3/root.zig) | [파일 왕복 예제](../example/s3/file_roundtrip.zig)로 별도 경로에 내려받아 검증합니다. 버킷·객체 태그 조회. 버킷 목록·리전·버전 관리 상태 조회. 일반 버킷의 목록·조회·체크섬·메모리·파일 단일 PUT·삭제, 임시 다운로드 및 업로드 URL, 파트를 동시에 보내는 멀티파트 업로드, 여러 범위를 동시에 받는 다운로드, SSE-S3와 SSE-KMS |
 | [sagemaker](../src/services/sagemaker/root.zig) | SageMaker 모델 생성·상세 조회·목록 조회·삭제 |
 | [savingsplans](../src/services/savingsplans/root.zig) | Savings Plans 계약 목록 및 상품별 활성 계약 조회. |
 | [scheduler](../src/services/scheduler/root.zig) | 일정별 실행 시간과 대상 조회. EventBridge Scheduler 그룹과 일정 상태 조회 |
