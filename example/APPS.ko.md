@@ -52,4 +52,4 @@ items에서 `zig build run -- --live Example demo-42`를 실행합니다. 문자
 | updateItem | 키, 소유자와 단계 조건, 새 단계 → ALL_NEW 속성을 담은 Write | ConditionalCheckFailedException이면 재조회 후 변경 내용 대조 |
 | deleteItem | 키, 소유자와 최종 단계 조건 → Write | 강제 삭제를 위해 조건을 제거하지 않도록 주의 |
 
-**재시도 정책** GetObject, GetQueueUrl, GetItem은 HTTP 429, 5xx 또는 ThrottlingException에 대해 최초 요청을 포함해 최대 3회 시도합니다. 전송 오류와 AwsTimeout은 즉시 반환합니다. 수정 요청이 시간 초과되면 다시 쓰기 전에 강력한 일관성으로 demoOwner와 demoStage를 조회하세요. 소유자가 같고 완료 단계인 경우에만 정리하세요.
+**재시도 정책** GetObject, GetQueueUrl, GetItem은 HTTP 429, 5xx, ThrottlingException, 연결 끊김, AwsTimeout에 대해 최초 요청을 포함해 최대 3회 시도합니다. 쓰기와 삭제는 한 번만 보냅니다. 자세한 조건은 [재시도](../docs/client.ko.md#재시도)를 참고하세요. 수정 요청이 시간 초과되면 다시 쓰기 전에 강력한 일관성으로 demoOwner와 demoStage를 조회하세요. 소유자가 같고 완료 단계인 경우에만 정리하세요.
