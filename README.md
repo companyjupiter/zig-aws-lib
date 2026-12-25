@@ -109,7 +109,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 
 | Page | Contents |
 | --- | --- |
-| [Client](docs/client.md) | Memory ownership, retries, timeouts, errors, pagination, typed requests |
+| [Client](docs/client.md) | Memory ownership, parallel requests, retries, timeouts, errors, pagination, typed requests |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
 | [S3](docs/s3.md) | Uploads, streaming and verified downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
@@ -119,7 +119,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 
 ## Limitations
 
-- A client serves one region and one request at a time. Create one client per concurrent task.
+- A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](docs/client.md#parallel-requests).
 - Only commercial AWS regions are supported.
 - S3 uploads use a single PUT. Multipart uploads are not supported.
 - Bedrock responses are not streamed.

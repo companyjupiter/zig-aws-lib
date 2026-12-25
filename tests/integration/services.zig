@@ -186,6 +186,14 @@ fn topics(client: *aws.Client, a: std.mem.Allocator) !void {
         try aws.sqs.deleteQueue(client, a, url);
         std.debug.print("PASS SQS batch delivery\n", .{});
     }
+    {
+        const orders = try aws.sqs.createQueue(client, a, "orders");
+        const emails = try aws.sqs.createQueue(client, a, "emails");
+        try @field(catalog, "client-parallel").run(client, a);
+        try aws.sqs.deleteQueue(client, a, orders);
+        try aws.sqs.deleteQueue(client, a, emails);
+        std.debug.print("PASS parallel requests over TLS\n", .{});
+    }
     try aws.sns.unsubscribe(client, a, sub);
     if ((try aws.sns.listSubscriptionsByTopic(client, a, arn, null)).items.len != 0) return error.UnsubscribeFailed;
     std.debug.print("PASS SNS subscription, SQS delivery and unsubscribe\n", .{});

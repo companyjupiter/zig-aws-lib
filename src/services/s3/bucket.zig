@@ -197,7 +197,9 @@ pub const Bucket = struct {
         const block = try sig.canonicalHeaders(a, headers);
         const date = try sig.timestamp(now);
         const region = b.client.region;
-        const creds = try b.client.resolve(now);
+        const owned = try b.client.resolveOwned(a, now);
+        defer owned.release(a);
+        const creds = owned.keys;
         try creds.validate();
         if (creds.expiration_unix != 0 and now + ttl > creds.expiration_unix) return error.InvalidExpiry;
         const scope = try fmt(a, "{s}/{s}/s3/aws4_request", .{ date[0..8], region });

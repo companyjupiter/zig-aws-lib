@@ -42,7 +42,7 @@ var client = try aws.Client.initConfigured(gpa, io, .{
 defer client.deinit();
 ```
 
-`error.MissingCredentials`일 때만 다음 출처로 넘어갑니다. 다른 오류는 그대로 반환하며, 키가 한쪽만 있으면 요청을 보내기 전에 거부합니다. 입력은 모두 `deinit`까지 유지하고 클라이언트마다 별도의 체인을 사용하세요.
+`error.MissingCredentials`일 때만 다음 출처로 넘어갑니다. 다른 오류는 그대로 반환하며, 키가 한쪽만 있으면 요청을 보내기 전에 거부합니다. 입력은 모두 `deinit`까지 유지하고 클라이언트마다 별도의 체인을 사용하세요. `client.share()`로 만든 [공유 클라이언트](client.ko.md#병렬-요청)는 원래 클라이언트와 같은 체인을 씁니다.
 
 실행해 보기: `zig build example-credentials-provider`
 
@@ -63,7 +63,7 @@ var client = try aws.Client.initConfigured(gpa, io, .{ .region = "us-east-1", .c
 defer client.deinit();
 ```
 
-할당자가 스레드 안전하면 캐시 하나를 여러 클라이언트가 함께 쓸 수 있습니다. 클라이언트마다 `Binding`을 따로 두고, 클라이언트와 바인딩을 캐시보다 먼저 해제하세요. 갱신에 실패하면 만료된 키를 쓰지 않고 오류를 반환합니다.
+할당자가 스레드 안전하면 캐시 하나를 여러 클라이언트가 함께 쓸 수 있습니다. 클라이언트마다 `Binding`을 따로 두고(공유 클라이언트도 이를 함께 씁니다), 클라이언트와 바인딩을 캐시보다 먼저 해제하세요. 갱신에 실패하면 만료된 키를 쓰지 않고 오류를 반환합니다.
 
 실행해 보기: `zig build example-credentials-cache`
 

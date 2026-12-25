@@ -13,7 +13,7 @@ for app in files worker items; do (cd ../"$app" && zig build run); done
 
 위 명령은 사용법만 출력합니다. 아래 실행 명령은 실제 요청을 보내며 비용이 발생하거나 데이터가 삭제될 수 있습니다. 테스트 리소스를 사용하고 src/operation.zig를 먼저 확인하세요.
 
-**메모리 관리** Client.initFromEnv(init)은 환경 변수 문자열을 참조합니다. 클라이언트는 순차 사용하고 defer client.deinit()으로 해제하세요. 서비스가 반환한 문자열, JSON, 슬라이스는 전달한 아레나를 참조합니다. 유지할 값은 초기화 전에 복사하세요. error.Aws 발생 시 다음 호출 전에 client.last_error를 확인하세요. 비밀값과 메시지 본문은 기록하지 마세요.
+**메모리 관리** Client.initFromEnv(init)은 환경 변수 문자열을 참조합니다. 클라이언트로는 한 번에 한 요청만 보내거나 동시에 실행할 작업마다 client.share()를 따로 쓰고, defer client.deinit()으로 해제하세요. 서비스가 반환한 문자열, JSON, 슬라이스는 전달한 아레나를 참조합니다. 유지할 값은 초기화 전에 복사하세요. error.Aws 발생 시 다음 호출 전에 client.last_error를 확인하세요. 비밀값과 메시지 본문은 기록하지 마세요.
 
 ## [S3](s3/file_roundtrip.zig)
 

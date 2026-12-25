@@ -1,4 +1,5 @@
-//! Share the cache across serial clients, each with its own Binding.
+//! Share the cache across clients, each with its own Binding. A client and its
+//! `Client.share` copies use one Binding.
 //! The upstream source must not call back into this cache.
 const std = @import("std");
 const auth = @import("credentials.zig");
@@ -18,16 +19,16 @@ refreshed_at: ?i64 = null,
 failed_at: ?i64 = null,
 failure: anyerror = error.MissingCredentials,
 
-const Owned = struct {
+pub const Owned = struct {
     bytes: []u8,
     keys: Credentials,
-    fn copy(a: A, keys: Credentials) !Owned {
+    pub fn copy(a: A, keys: Credentials) !Owned {
         const bytes = try std.mem.concat(a, u8, &.{ keys.access_key, keys.secret, keys.session_token });
         const start = keys.access_key.len;
         const end = start + keys.secret.len;
         return .{ .bytes = bytes, .keys = .{ .access_key = bytes[0..start], .secret = bytes[start..end], .session_token = bytes[end..], .expiration_unix = keys.expiration_unix } };
     }
-    fn release(self: Owned, a: A) void {
+    pub fn release(self: Owned, a: A) void {
         std.crypto.secureZero(u8, self.bytes);
         a.free(self.bytes);
     }
@@ -76,7 +77,7 @@ fn get(self: *Cache, now: i64) !Credentials {
     self.generation +%= 1;
     return replacement.keys;
 }
-/// One binding per serial client. The returned strings remain valid until
+/// One binding per client and its shares. The returned strings remain valid until
 /// the next resolve on this binding or binding.deinit, even after invalidation.
 pub const Binding = struct {
     cache: *Cache,

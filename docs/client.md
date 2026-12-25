@@ -5,6 +5,7 @@ English · [한국어](client.ko.md)
 `aws.Client` signs and sends requests for one region. The snippets on this page assume a `client` and an arena allocator `a`.
 
 - [Lifetime and memory](#lifetime-and-memory)
+- [Parallel requests](#parallel-requests)
 - [Retries](#retries)
 - [Timeouts](#timeouts)
 - [Errors](#errors)
@@ -16,12 +17,52 @@ English · [한국어](client.ko.md)
 ## Lifetime and memory
 
 - Call `defer client.deinit()` after initialization.
-- Use a client for one request at a time. It can be reused after a canceled request has finished.
+- Use a client value for one request at a time. For more, see [Parallel requests](#parallel-requests). It can be reused after a canceled request has finished.
 - The client borrows its region, credentials and provider. Keep them alive and unchanged until `deinit`.
 - Responses are allocated with the allocator you pass to each call. An arena per request or per page is the simplest choice. Copy anything you want to keep before resetting it.
 - Requests race against a timer, so the `std.Io` you pass must support concurrency. In a `-fsingle-threaded` build requests fail with `error.ConcurrencyUnavailable`.
 
 Keep secrets and response bodies in short-lived memory, and keep plaintext and presigned URLs out of logs.
+
+## Parallel requests
+
+Give each concurrent task its own `client.share()`. A share is an `aws.Client` that works with every service function. It uses the first client's connections and credential provider, and keeps its own error details.
+
+```zig
+fn queueUrl(client: *aws.Client, a: std.mem.Allocator, name: []const u8) ![]const u8 {
+    var shared = client.share();
+    defer shared.deinit();
+    return aws.sqs.getQueueUrl(&shared, a, name);
+}
+
+var orders = try io.concurrent(queueUrl, .{ &client, a, "orders" });
+defer _ = orders.cancel(io) catch {};
+var emails = try io.concurrent(queueUrl, .{ &client, a, "emails" });
+defer _ = emails.cancel(io) catch {};
+std.debug.print("{s}\n{s}\n", .{ try orders.await(io), try emails.await(io) });
+```
+
+Read `last_aws_error` from the share that made the request, before its `deinit`.
+
+**Limit.** At most 32 attempts run at once across a client and its shares. Others wait. Waiting counts toward `total_ms` but not `attempt_ms`, and a request waiting to retry does not hold a slot. Change the limit before the first request, to at least 1:
+
+```zig
+client.request_slots = .{ .permits = 64 };
+client.http.connection_pool.free_size = 64; // Idle connections to keep. The default is 32.
+```
+
+**Lifetime**
+
+- Configure the client before sharing it. A share copies the region, credentials, provider, retry and timeout settings, and later changes to one do not affect the other.
+- Do not move or copy the first client once it has been shared.
+- Await or cancel every request and `deinit` every share before you `deinit` the first client. In Debug and ReleaseSafe builds, `deinit` panics if a request is still running.
+- The client's allocator, the allocator passed to each call and any retry callbacks must be safe to use from several tasks. `std.heap.ArenaAllocator` is, if the allocator behind it is.
+
+**Credentials.** A client and its shares call the provider one at a time and copy the keys for each request. When AWS rejects expired keys for several requests at once, only the first rejection clears the provider. If you call the provider yourself, use `client.resolveOwned` instead of `client.resolve` while shares are running.
+
+**Cancellation in Debug builds.** The Zig 0.17.1 standard library can panic if a request is canceled while its connection is opening. It can also lose a cancellation while a debug allocator records a stack trace, and the request then runs until it finishes or reaches its limit.
+
+Example: [client/parallel.zig](../example/client/parallel.zig)
 
 ## Retries
 

@@ -102,7 +102,7 @@ def run(tmp, mutation):
     if mutation == "attempts":
         replace(client, "@max(1, c.retry_policy.max_attempts)", "@min(2, @max(1, c.retry_policy.max_attempts))")
     elif mutation == "provider":
-        replace(client, "const creds = try c.resolve(now);", 'const creds = c.credentials orelse sig.Credentials{ .access_key = "TEST", .secret = "fixture" };')
+        replace(client, "const owned = try c.resolveOwned(a, now);", 'const owned = try OwnedKeys.copy(a, c.credentials orelse .{ .access_key = "TEST", .secret = "fixture" });')
     elif mutation == "attempt-memory":
         replace(client, "c.bounded(Signed.run, .{ c, attempt_a,", "c.bounded(Signed.run, .{ c, blk: { _ = attempt_a; break :blk a; },")
     elif mutation == "deadline":

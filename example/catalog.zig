@@ -6,6 +6,7 @@ pub const @"bedrock-converse" = @import("bedrock/converse.zig");
 pub const @"bedrock-invoke-model" = @import("bedrock/invoke_model.zig");
 pub const @"client-json" = @import("client/json.zig");
 pub const @"client-json-at" = @import("client/json_at.zig");
+pub const @"client-parallel" = @import("client/parallel.zig");
 pub const @"client-request" = @import("client/request.zig");
 pub const @"client-timeouts" = @import("client/timeouts.zig");
 pub const @"client-retry-policy" = @import("client/retry_policy.zig");
