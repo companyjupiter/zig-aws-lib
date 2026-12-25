@@ -111,7 +111,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | --- | --- |
 | [Client](docs/client.md) | Memory ownership, retries, timeouts, errors, pagination, typed requests |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
-| [S3](docs/s3.md) | Uploads, streaming and verified downloads, byte ranges, presigned URLs |
+| [S3](docs/s3.md) | Uploads, multipart uploads, streaming and verified downloads, byte ranges, presigned URLs |
 | [Supported services](docs/services.md) | Every module and what it covers |
 | [Request signing](docs/signing.md) | Using SigV4 and IAM tokens with your own HTTP client |
 | [Examples](example/README.md) | Example index and app generator |
@@ -121,7 +121,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 
 - A client serves one region and one request at a time. Create one client per concurrent task.
 - Only commercial AWS regions are supported.
-- S3 uploads use a single PUT. Multipart uploads are not supported.
+- S3 multipart uploads send one part at a time.
 - Bedrock responses are not streamed.
 - Services are covered per operation. Check the [service list](docs/services.md) for the calls you need.
 - Tests run against local HTTP servers and AWS Emulator, not live AWS accounts.

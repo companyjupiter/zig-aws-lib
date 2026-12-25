@@ -3,6 +3,10 @@ pub const Bucket = bucket.Bucket;
 pub const Encryption = bucket.Encryption;
 pub const Object = bucket.Object;
 
+const multipart = @import("multipart.zig");
+pub const Part = multipart.Part;
+pub const CompletedUpload = multipart.CompletedUpload;
+
 const inventory = @import("inventory.zig");
 pub const listBuckets = inventory.listBuckets;
 pub const BucketInfo = inventory.BucketInfo;

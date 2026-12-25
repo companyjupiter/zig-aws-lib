@@ -62,6 +62,7 @@ pub const Reply = struct {
     error_type: ?S = null,
     checksum: ?S = null,
     checksum_type: ?S = null,
+    etag: ?S = null,
     request_id: ?S = null,
     extended_request_id: ?S = null,
 };
@@ -75,6 +76,8 @@ fn copyReply(a: Allocator, reply: Reply) !Reply {
     errdefer if (checksum) |v| a.free(v);
     const checksum_type = if (reply.checksum_type) |v| try a.dupe(u8, v) else null;
     errdefer if (checksum_type) |v| a.free(v);
+    const etag = if (reply.etag) |v| try a.dupe(u8, v) else null;
+    errdefer if (etag) |v| a.free(v);
     const request_id = if (reply.request_id) |v| try a.dupe(u8, v) else null;
     errdefer if (request_id) |v| a.free(v);
     const extended_request_id = if (reply.extended_request_id) |v| try a.dupe(u8, v) else null;
@@ -84,6 +87,7 @@ fn copyReply(a: Allocator, reply: Reply) !Reply {
         .error_type = error_type,
         .checksum = checksum,
         .checksum_type = checksum_type,
+        .etag = etag,
         .content_range = reply.content_range,
         .request_id = request_id,
         .extended_request_id = extended_request_id,
@@ -343,13 +347,17 @@ pub const Client = struct {
                     return client.signedExchange(alloc, op, value, digest_value, target_url, written);
                 }
             };
-            const reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(if (s3 or op.bedrock()) 130_000 else 30_000)) catch |err| {
+            var reply = c.bounded(Signed.run, .{ c, attempt_a, input, hash, url, &output_started }, c.timeout_policy.attemptDuration(attemptLimit(op))) catch |err| {
                 if (output_started) return err;
                 if (attempt + 1 == attempts or !retryTransport(err)) return err;
                 if (!try c.retryWait(started, attempt)) return err;
                 continue;
             };
             const expected = expectedStatus(op, input);
+            // S3 answers 200 before it assembles the parts, so a failure can follow in the body.
+            if (comptime op == .CompleteMultipartUpload) if (reply.status == 200 and try embeddedError(attempt_arena.allocator(), reply.body)) {
+                reply.status = 500;
+            };
             if (reply.status == expected) {
                 c.last_aws_error = null;
                 c.last_error = "";
@@ -509,6 +517,12 @@ pub const Client = struct {
             }
             if (expected == 206 and reply.content_range == null) return error.InvalidContentRange;
         }
+        if (method == .PUT and reply.status == expected) {
+            var it = response.head.iterateHeaders();
+            while (it.next()) |h| if (std.ascii.eqlIgnoreCase(h.name, "etag")) {
+                reply.etag = try a.dupe(u8, h.value);
+            };
+        }
         if (method == .HEAD) {
             // HEAD has no response body.
         } else if (response.head.status == .no_content or response.head.status == .not_modified or response.head.status.class() == .informational) {
@@ -537,11 +551,26 @@ pub const Client = struct {
     }
 };
 
+/// Assembling a large upload can take S3 minutes. An abort is cleanup that the caller waits for.
+fn attemptLimit(comptime op: Operation) u64 {
+    if (op == .CompleteMultipartUpload) return 600_000;
+    if (op == .AbortMultipartUpload) return 30_000;
+    return if (comptime eq(u8, op.service(), "s3") or op.bedrock()) 130_000 else 30_000;
+}
+
+fn embeddedError(a: Allocator, body: S) !bool {
+    const doc = @import("../protocol/xml.zig").parse(a, body) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return false,
+    };
+    return eq(u8, doc.root.local, "Error");
+}
+
 fn expectedStatus(comptime op: Operation, input: Input) u16 {
     if (comptime op == .GetObject) {
         for (input.extra) |h| if (std.ascii.eqlIgnoreCase(h.name, "range")) return 206;
     }
-    return if (op == .DeleteObject or op == .TagResource or op == .UntagResource) 204 else 200;
+    return if (op == .DeleteObject or op == .AbortMultipartUpload or op == .TagResource or op == .UntagResource) 204 else 200;
 }
 
 fn streamBody(reader: *Io.Reader, writer: *Io.Writer, limit: usize, started: *bool) !usize {
@@ -895,6 +924,21 @@ test "Timeout policy preserves defaults and honors overrides" {
     const configured: TimeoutPolicy = .{ .attempt_ms = 25 };
     try std.testing.expectEqual(@as(i64, 25), configured.attemptDuration(30_000).toMilliseconds());
     try std.testing.expectEqual(std.math.maxInt(i64), durationMs(std.math.maxInt(u64)).toMilliseconds());
+}
+
+test "S3 multipart requests have their own limits, status and embedded errors" {
+    try std.testing.expectEqual(600_000, attemptLimit(.CompleteMultipartUpload));
+    try std.testing.expectEqual(30_000, attemptLimit(.AbortMultipartUpload));
+    try std.testing.expectEqual(130_000, attemptLimit(.UploadPart));
+    try std.testing.expectEqual(130_000, attemptLimit(.InvokeModel));
+    try std.testing.expectEqual(30_000, attemptLimit(.ListQueues));
+    try std.testing.expectEqual(204, expectedStatus(.AbortMultipartUpload, .{ .host = "" }));
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expect(try embeddedError(a, "\n <?xml version=\"1.0\"?>\n<Error><Code>InternalError</Code></Error>"));
+    try std.testing.expect(!try embeddedError(a, "<CompleteMultipartUploadResult><Key>Error</Key></CompleteMultipartUploadResult>"));
+    try std.testing.expect(!try embeddedError(a, ""));
 }
 
 test "Retry response copies survive attempt cleanup" {

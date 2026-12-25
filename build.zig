@@ -63,6 +63,11 @@ pub fn build(b: *std.Build) void {
     download.addArg(b.graph.zig_exe);
     b.step("download", "Check verified atomic downloads locally").dependOn(&download.step);
     integration_step.dependOn(&download.step);
+    const multipart = b.addSystemCommand(&.{"python3"});
+    multipart.addFileArg(b.path("tests/integration/multipart.py"));
+    multipart.addArg(b.graph.zig_exe);
+    b.step("multipart", "Check multipart uploads, retries and cleanup locally").dependOn(&multipart.step);
+    integration_step.dependOn(&multipart.step);
     const typed_api = b.addSystemCommand(&.{"python3"});
     typed_api.addFileArg(b.path("tests/integration/typed_api.py"));
     typed_api.addArg(b.graph.zig_exe);
@@ -166,6 +171,8 @@ pub fn addExampleSteps(b: *std.Build, exe: *std.Build.Step.Compile) void {
         "s3-file-roundtrip",
         "s3-put-bytes",
         "s3-put-object",
+        "s3-upload-file",
+        "s3-multipart-upload",
         "secretsmanager-list-secrets",
         "secretsmanager-tag-resource",
         "secretsmanager-untag-resource",

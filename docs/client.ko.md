@@ -65,7 +65,7 @@ client.timeout_policy = .{ .attempt_ms = 2_000, .total_ms = 5_000 };
 
 | 필드 | 기본값 | 초과했을 때 |
 | --- | --- | --- |
-| `attempt_ms` | 30초, S3와 Bedrock은 130초 | `error.AwsTimeout`. 재시도할 수 있는 작업이면 다시 시도합니다 |
+| `attempt_ms` | 30초, S3와 Bedrock은 130초. 멀티파트 업로드 완료는 10분, 중단은 30초 | `error.AwsTimeout`. 재시도할 수 있는 작업이면 다시 시도합니다 |
 | `total_ms` | 제한 없음 | `error.AwsDeadlineExceeded`. 재시도하지 않습니다 |
 
 전체 제한에는 자격 증명 조회, 모든 시도, 그 사이의 대기 시간이 포함됩니다. 호출한 작업을 취소하면 `error.Canceled`를 반환합니다.

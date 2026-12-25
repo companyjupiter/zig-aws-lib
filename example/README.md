@@ -51,7 +51,7 @@ Some points to check before you do:
 - `sqs/send_message` needs `sqs:GetQueueUrl` and `sqs:SendMessage`.
 - `sqs/create_queue` can return an existing queue with the same attributes, and `sqs/delete_queue` also deletes its remaining messages. Confirm that the queue is yours.
 - DynamoDB examples expect a string partition key named `pk`.
-- `s3/put_object` uploads the `build.zig` in the working directory.
+- `s3/put_object` and `s3/upload_file` upload the `build.zig` in the working directory.
 
 [application](application/src/main.zig) is a complete app that looks up a queue's URL and visibility timeout. It needs `sqs:GetQueueUrl` and `sqs:GetQueueAttributes`:
 
@@ -148,7 +148,7 @@ To run an example, join its service and name with hyphens. `dynamodb/get_item` b
 | resourcegroups | [get_group](resourcegroups/get_group.zig), [list_group_resources](resourcegroups/list_group_resources.zig), [list_groups](resourcegroups/list_groups.zig) |
 | route53 | [get_hosted_zone](route53/get_hosted_zone.zig), [list_hosted_zones](route53/list_hosted_zones.zig), [list_resource_record_sets](route53/list_resource_record_sets.zig), [list_tags_for_resource](route53/list_tags_for_resource.zig) |
 | route53resolver | [create_resolver_rule](route53resolver/create_resolver_rule.zig), [delete_resolver_rule](route53resolver/delete_resolver_rule.zig), [get_resolver_rule](route53resolver/get_resolver_rule.zig), [list_resolver_rules](route53resolver/list_resolver_rules.zig) |
-| s3 | [delete_object](s3/delete_object.zig), [download_file](s3/download_file.zig), [file_roundtrip](s3/file_roundtrip.zig), [get_bucket_location](s3/get_bucket_location.zig), [get_bucket_tagging](s3/get_bucket_tagging.zig), [get_bucket_versioning](s3/get_bucket_versioning.zig), [get_object](s3/get_object.zig), [get_object_tagging](s3/get_object_tagging.zig), [get_object_to_writer](s3/get_object_to_writer.zig), [head_object](s3/head_object.zig), [list_buckets](s3/list_buckets.zig), [list_objects_v2](s3/list_objects_v2.zig), [presign_download](s3/presign_download.zig), [presign_upload](s3/presign_upload.zig), [put_bytes](s3/put_bytes.zig), [put_object](s3/put_object.zig) |
+| s3 | [delete_object](s3/delete_object.zig), [download_file](s3/download_file.zig), [file_roundtrip](s3/file_roundtrip.zig), [get_bucket_location](s3/get_bucket_location.zig), [get_bucket_tagging](s3/get_bucket_tagging.zig), [get_bucket_versioning](s3/get_bucket_versioning.zig), [get_object](s3/get_object.zig), [get_object_tagging](s3/get_object_tagging.zig), [get_object_to_writer](s3/get_object_to_writer.zig), [head_object](s3/head_object.zig), [list_buckets](s3/list_buckets.zig), [list_objects_v2](s3/list_objects_v2.zig), [multipart_upload](s3/multipart_upload.zig), [presign_download](s3/presign_download.zig), [presign_upload](s3/presign_upload.zig), [put_bytes](s3/put_bytes.zig), [put_object](s3/put_object.zig), [upload_file](s3/upload_file.zig) |
 | sagemaker | [create_model](sagemaker/create_model.zig), [delete_model](sagemaker/delete_model.zig), [describe_model](sagemaker/describe_model.zig), [list_models](sagemaker/list_models.zig) |
 | savingsplans | [describe_savings_plans](savingsplans/describe_savings_plans.zig), [describe_savings_plans_offerings](savingsplans/describe_savings_plans_offerings.zig) |
 | scheduler | [get_schedule](scheduler/get_schedule.zig), [get_schedule_group](scheduler/get_schedule_group.zig), [list_schedule_groups](scheduler/list_schedule_groups.zig), [list_schedules](scheduler/list_schedules.zig) |

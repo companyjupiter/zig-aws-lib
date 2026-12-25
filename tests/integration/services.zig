@@ -1278,6 +1278,27 @@ pub fn main(init: std.process.Init) !void {
                 std.debug.print("PASS S3 binary round trip and exclusive destination\n", .{});
                 const test_bucket = try aws.s3.Bucket.init(&client, a, paths[0]);
                 if ((try test_bucket.listObjectsV2(a, "zig-roundtrip/")).len != 0) return error.TemporaryObjectRemains;
+
+                const large = try a.alloc(u8, 5 * 1024 * 1024 + 4096);
+                init.io.random(large);
+                try cwd.writeFile(init.io, .{ .sub_path = "large.bin", .data = large });
+                const large_file = try cwd.openFile(init.io, "large.bin", .{});
+                defer large_file.close(init.io);
+                const upload_options: aws.s3.Bucket.UploadFileOptions = .{ .part_size = 5 * 1024 * 1024, .once = true, .encryption = .aes256 };
+                _ = try test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options);
+                _ = try test_bucket.getVerifiedObject(a, "multipart/large.bin", large);
+                if (!eq(u8, (try test_bucket.headObject(a, "multipart/large.bin")).kind orelse "", "COMPOSITE")) return error.WrongChecksumType;
+                if (test_bucket.uploadFile(a, "multipart/large.bin", large_file, upload_options)) |_| return error.Overwritten else |err| if (err != error.Aws or !eq(u8, client.last_error, "PreconditionFailed")) return err;
+                try cwd.writeFile(init.io, .{ .sub_path = "empty.bin", .data = "" });
+                try @field(catalog, "s3-upload-file").runArgs(&client, a, &.{ paths[0], "multipart/empty.bin", "empty.bin" });
+                _ = try test_bucket.getVerifiedObject(a, "multipart/empty.bin", "");
+                try @field(catalog, "s3-multipart-upload").run(&client, a);
+                if ((try test_bucket.getObject(a, "demo/multipart.bin")).len != 5 * 1024 * 1024 + 38) return error.BadMultipartSize;
+                const aborted = try test_bucket.createMultipartUpload(a, "multipart/aborted.bin", .{});
+                _ = try test_bucket.uploadPart(a, "multipart/aborted.bin", aborted, 1, "x");
+                try test_bucket.abortMultipartUpload(a, "multipart/aborted.bin", aborted);
+                if (test_bucket.uploadPart(a, "multipart/aborted.bin", aborted, 1, "x")) |_| return error.UploadNotAborted else |err| if (err != error.Aws or !eq(u8, client.last_aws_error.?.code, "NoSuchUpload")) return err;
+                std.debug.print("PASS S3 multipart round trip, write-once and abort\n", .{});
             }
             {
                 const sqs_worker = @field(catalog, "sqs-worker");
