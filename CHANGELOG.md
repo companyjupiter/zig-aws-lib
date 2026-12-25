@@ -1,6 +1,10 @@
 # Changes / 변경 이력
 
-## 0.4.0-dev (unreleased / 미출시)
+## 0.4.0
+
+Adds waiting for AWS resources and typed DynamoDB tables, and makes small requests faster.
+
+AWS 리소스의 상태를 기다리는 기능과 타입 기반 DynamoDB 테이블을 추가하고, 작은 요청을 더 빠르게 처리합니다.
 
 - Added dynamodb.waitForTable, ec2.waitForInstances and aws.wait.until for other states. Waits use growing random delays, limit the whole wait including a request in progress, and send nothing after cancellation.
 - Added dynamodb.TypedTable, which creates, reads, updates and deletes items as Zig structs. Key fields are checked at compile time, and a failed condition returns ConditionFailed.
@@ -15,6 +19,18 @@
 - 로컬 서버에서 S3, SQS, DynamoDB 요청을 재는 벤치마크와 첫 기준선을 추가했습니다. zig build benchmark로 실행합니다.
 - AWS SDK for Go v2, AWS SDK for Java 2.x와 비교한 결과를 추가했습니다. 관련 코드와 고정한 버전은 벤치마크 폴더에만 있습니다.
 - 요청 비용을 줄였습니다. 본문이 있는 요청을 두 번이 아니라 한 번에 보내고, 제한 시간을 위해 시도마다 타이머를 시작하고 취소하지 않습니다. 작은 요청을 여러 작업에서 동시에 보낼 때 가장 크게 빨라집니다. 제한 시간과 취소는 전과 같이 동작합니다.
+
+### Upgrading from 0.3.0 / 0.3.0에서 올리기
+
+- No function was removed or renamed. The examples of 0.3.0 build without changes.
+- aws.typed.Operation has new values. A switch over it needs an else branch or the new cases.
+- A request that fails on a connection the server has already closed can return a different error name, such as HttpConnectionClosing instead of WriteFailed. It is retried as before.
+- The [known limitations](#known-limitations) of 0.3.0 still apply.
+
+- 제거하거나 이름을 바꾼 함수는 없습니다. 0.3.0의 예제를 고치지 않고 빌드할 수 있습니다.
+- aws.typed.Operation에 값이 추가되었습니다. 이 값을 switch로 나누는 코드에는 else나 새 항목이 필요합니다.
+- 서버가 이미 끊은 연결에서 요청이 실패하면 WriteFailed 대신 HttpConnectionClosing처럼 다른 이름의 오류가 나올 수 있습니다. 재시도는 전과 같습니다.
+- 0.3.0의 [알려진 제한](#known-limitations)은 그대로입니다.
 
 ## 0.3.0
 
@@ -46,6 +62,8 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 - 이벤트를 도착하는 대로 돌려주는 bedrock.converseStream과 bedrock.invokeModelWithResponseStream을 추가했습니다. 스트림 안의 오류와 중간에 끊긴 스트림은 오류로 알리며, 재시도하지 않습니다.
 - 본문을 보내는 중에 요청이 취소되거나 제한 시간을 넘기면 다음 요청이 멈출 수 있던 문제를 고쳤습니다. 끝나지 않은 연결을 다시 사용하지 않습니다.
 
+<a id="known-limitations"></a>
+
 ### Known limitations / 알려진 제한
 
 - The library does not compile for Windows.
@@ -60,7 +78,7 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
-| 0.4.0-dev | 0.17.1 | 0.17.1 | Development / 개발 중 |
+| 0.4.0 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 
 No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.
