@@ -53,7 +53,9 @@ zig build unit
 | `zig build ranges` | 범위 병렬 다운로드, 바뀐 객체 감지, 재시도, 정리, 메모리 사용량 |
 | `zig build waiters` | 테이블과 인스턴스 대기의 상태 판정, 제한 시간, 취소 |
 | `zig build typed-api` | 타입 지정 요청과 테이블의 형식, 컴파일 오류, 서비스 모듈과 같은 요청을 보내는지 확인 |
-| `zig build docs` | 문서의 모든 Zig 코드가 컴파일되는지, 한영 문서의 코드가 같은지, 타입이 고정되지 않은 호출 목록에 빠진 것이 없는지 확인 |
+| `zig build docs` | 문서의 모든 Zig 코드가 컴파일되는지, 한영 문서의 코드가 같은지, 타입이 고정되지 않은 호출 목록에 빠진 것이 없는지 확인. 링크, 설치 명령의 버전, 오류 이름도 확인 |
+| `zig build api` | 마지막 릴리스 이후 제거되거나 바뀐 공개 함수, 타입, 필드가 없는지 확인 |
+| `zig build quickstart` | README의 설치 순서와 빠른 시작이 빈 프로젝트에서 동작하는지 확인 |
 | `zig build benchmark-check` | [벤치마크](docs/benchmarks.ko.md)의 응답이 맞는지, 문서의 표가 저장된 결과와 같은지 확인. 다시 측정하려면 `zig build benchmark`를, [SDK 비교](docs/sdk-comparison.ko.md)는 [compare.py](tests/benchmark/compare.py)를 사용 |
 
 모두 AWS에 연결하지 않습니다.
@@ -63,6 +65,10 @@ zig build unit
 `main` 함수가 없는 코드 블록은 함수 본문으로 넣어 컴파일합니다. `client`, `a`, `io` 같은 이름은 선언하지 않고 쓸 수 있습니다. 다른 이름이 필요하면 [docs.py](tests/integration/docs.py)의 `NAMES`에 추가하세요. 한영 문서의 코드는 같아야 하며 주석은 달라도 됩니다.
 
 `anytype`을 받는 공개 함수를 새로 만들면 두 언어 문서의 [타입이 고정되지 않은 호출](docs/client.ko.md#타입이-고정되지-않은-호출) 표에도 추가해야 합니다.
+
+### 호환성
+
+`zig build api`는 공개 API를 [tests/api](tests/api)에 있는 마지막 릴리스의 목록과 비교합니다. 새 함수, enum 값, 기본값이 있는 필드처럼 추가만 하는 변경은 괜찮습니다. 기존 코드를 깨뜨릴 수밖에 없다면, 검사가 알려 주는 함수, 타입, 필드 이름을 두 언어의 [docs/upgrading.ko.md](docs/upgrading.ko.md)에 있는 다음 버전 항목에 백틱으로 적고 대처 방법을 설명하세요.
 
 ### 뮤테이션 항목
 
@@ -107,7 +113,8 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 문서는 영어와 한국어(`*.ko.md`)로 관리합니다. 동작이 바뀌면 두 언어를 함께 고쳐 주세요.
 
 - 라이브러리의 동작은 [docs](docs)에 적습니다. `main`에 반영되면 [문서 사이트](https://companyjupiter.github.io/zig-aws-lib/ko/)에도 게시됩니다.
-- 새 작업은 [docs/services.ko.md](docs/services.ko.md)와 [예제 목록](example/README.ko.md#목록)에 추가합니다. 사이트의 API 목록은 `src/services`와 `example`에서 자동으로 만들어집니다. 새 서비스를 추가할 때만 [.github/mkdocs_hook.py](.github/mkdocs_hook.py)의 `CATALOG`에 등록하세요.
+- 새 작업은 [docs/services.ko.md](docs/services.ko.md)와 [예제 목록](example/README.ko.md#목록)에 추가합니다. 사이트의 API 목록은 `src`와 `example`에서 자동으로 만들어집니다. 새 서비스는 [.github/mkdocs_hook.py](.github/mkdocs_hook.py)의 `CATALOG`에, `src/core`에서 새로 공개한 이름은 `SHARED`에 등록하세요.
+- 새로운 종류의 결과, 오류, 해제할 값이 생기면 [docs/memory-and-errors.ko.md](docs/memory-and-errors.ko.md)에 추가합니다.
 - README는 설치, 빠른 시작, 제한 사항이 바뀔 때만 고칩니다.
 - 사용자가 알아야 할 변경은 [변경 이력](CHANGELOG.md)에 적습니다.
 
@@ -129,7 +136,7 @@ zig build release-check
 
 새 버전을 발행하는 순서는 다음과 같습니다.
 
-1. `build.zig.zon`의 `.version`, `CHANGELOG.md`, 설치 명령의 버전을 고치고 CI가 통과하면 병합합니다.
+1. `build.zig.zon`의 `.version`, `CHANGELOG.md`, `docs/upgrading.ko.md`, 설치 명령의 버전을 고칩니다. `python3 tests/integration/api.py zig --save`로 이 버전의 공개 API를 저장하고, CI가 통과하면 병합합니다.
 2. 병합된 커밋에서 `zig build release-check`를 실행합니다.
 3. 그 커밋에 `v버전` 태그를 달고 태그로 GitHub 릴리스를 만듭니다.
 4. 빈 프로젝트에 태그를 설치하고 패키지 해시가 2단계와 같은지 비교합니다.

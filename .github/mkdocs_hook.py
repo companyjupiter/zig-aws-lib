@@ -53,13 +53,26 @@ CATALOG = {
                         "bcmdataexports": "Data Exports"},
     "Desktops and IoT": {"workspaces": "WorkSpaces", "appstream": "AppStream 2.0", "iot": "IoT Core"},
 }
+# Heading -> names in src/root.zig for the page about src/core. The build fails when a name is missing here.
+SHARED = {"Client": ["Client"], "Credentials": ["Provider", "CredentialChain", "CredentialCache", "SharedProfile", "RoleProvider",
+                                                "ContainerProvider", "ImdsProvider", "SsoProvider"],
+          "Pages and waiting": ["Pages", "wait"], "Typed requests": ["typed"], "Request signing": ["sigv4"]}
+# Types without a name of their own in src/root.zig: apps use them as fields, parameters and results of the first type.
+RELATED = {"Client": ("client", ["RetryPolicy", "TimeoutPolicy", "AwsError", "Input", "ContentRange", "Reply", "EventStream"]),
+           "Provider": ("credentials", ["Credentials", "Config"]), "SharedProfile": ("profile", ["Options"])}
+# Fields of the client that it manages itself.
+INTERNAL = "error_arena|test_port|test_transport|owner|in_flight|key_lock|current_keys|signed_keys"
 TEXT = {
     "en": {"ops": "Functions", "helpers": "Helpers", "types": "Types", "example": "Example", "source": "Source",
            "count": "{} functions", "one": "1 function",
-           "stats": "{} services · {} API functions · {} runnable examples"},
+           "stats": "{} services · {} API functions · {} runnable examples",
+           "shared": "What every service module shares: the client, credentials, pages, typed requests and signing. "
+                     "The [client guide](../client.md) explains how to use it, and [memory and errors](../memory-and-errors.md) who frees what."},
     "ko": {"ops": "함수", "helpers": "보조 함수", "types": "타입", "example": "예제", "source": "소스",
            "count": "함수 {}개", "one": "함수 1개",
-           "stats": "서비스 {}개 · API 함수 {}개 · 실행 가능한 예제 {}개"},
+           "stats": "서비스 {}개 · API 함수 {}개 · 실행 가능한 예제 {}개",
+           "shared": "모든 서비스 모듈이 함께 쓰는 클라이언트, 자격 증명, 페이지 처리, 타입 지정 요청, 서명입니다. "
+                     "사용법은 [클라이언트 안내](../client.md)에, 메모리를 해제하는 주체는 [메모리와 오류](../memory-and-errors.md)에 있습니다."},
 }
 
 
@@ -127,7 +140,7 @@ def outline(lines):
     """Drop private functions and the bodies of public ones from a type."""
     out, i = [], 0
     while i < len(lines):
-        match = re.match(r"( +)(pub )?(inline )?fn ", lines[i])
+        match = re.match(r"( *)(pub )?(inline )?fn ", lines[i])
         if not match:
             out.append(lines[i])
         else:
@@ -230,6 +243,44 @@ def service_page(module, name, lang):
     return "\n\n".join(out) + "\n"
 
 
+def shared_code(path, name):
+    """The public part of one type in src/core, or of the whole file when it has no name."""
+    if name:
+        kind, lines = next((kind, lines) for kind, found, lines, *_ in declarations(path) if found == name)
+        if kind == "fn":  # A generic type: its parameters, then the type it returns.
+            body = lines.index("    return struct {")
+            return "\n".join([signature(lines) + " {", outline(lines[body:])])
+        return outline(lines)
+    text = path.read_text().split('\ntest "')[0]
+    # Drop the file comment, which is shown as text, and everything private.
+    private = r"(?ms)^(?:///[^\n]*\n)*(?://![^\n]*|const \w+ = struct \{.*?^\};|const [^\n]*;)(?:\n|\Z)"
+    return outline(re.sub(private, "", text).strip().split("\n"))
+
+
+def shared_page(lang):
+    root = (ROOT / "src/root.zig").read_text()
+    exports = {name: (file, member) for name, file, member in re.findall(r'(?m)^pub const (\w+) = @import\("core/(\w+)\.zig"\)(?:\.(\w+))?;', root)}
+    assert sorted(exports) == sorted(sum(SHARED.values(), [])), f"Update SHARED in {__file__}: {set(exports) ^ set(sum(SHARED.values(), []))}"
+    out = [f"# {translate('Client and shared types', lang)}", TEXT[lang]["shared"]]
+    for heading, names in SHARED.items():
+        out.append(f"## {translate(heading, lang)}")
+        for name in names:
+            file, member = exports[name]
+            # Provider is declared in one file and exported through another.
+            file, others = RELATED.get(name, (file, []))
+            path = ROOT / f"src/core/{file}.zig"
+            out.append(f"### aws.{name} {{ #{name} }}")
+            about = "" if member else " ".join(re.findall(r"(?m)^//! ?(.*)$", path.read_text()))
+            about = about or next((doc for _, found, *_, doc in declarations(path) if found == member), "")
+            out += [about] * bool(about)
+            for item in [member, *others]:
+                code = re.sub(r'(?<!Credentials = )(\b(?:auth|sig)|@import\("credentials\.zig"\))\.(Provider|Credentials|Config)\b', r"\2", spell_out(shared_code(path, item), path))
+                code = re.sub(rf"(?m)^(    ///.*\n)*    (pub const )?({INTERNAL})\b.*\n", "", code) if item == "Client" else code
+                out.append(f"```zig\n{code}\n```")
+            out.append(f"[{TEXT[lang]['source']}]({REPO}src/core/{file}.zig){{ .api-source }}")
+    return "\n\n".join(out) + "\n"
+
+
 def service_tables(lang):
     about, out = descriptions(lang), []
     for category, modules in CATALOG.items():
@@ -264,17 +315,17 @@ def on_config(config):
     NAV_KO = korean.nav_translations
     for section in config.nav:
         if "API reference" in section:
-            section["API reference"] = ["services.md"] + [
+            section["API reference"] = ["services.md", {"Client and shared types": "services/shared.md"}] + [
                 {category: [f"services/{m}.md" for m in group]} for category, group in CATALOG.items()]
     # Written to docs/, ignored by git, because the i18n plugin only translates files on disk.
     out = ROOT / "docs/services"
     out.mkdir(exist_ok=True)
-    for modules in CATALOG.values():
-        for module, name in modules.items():
-            for lang, suffix in (("en", ""), ("ko", ".ko")):
-                path, text = out / f"{module}{suffix}.md", service_page(module, name, lang)
-                if not path.exists() or path.read_text() != text:  # Keep `mkdocs serve` from looping.
-                    path.write_text(text)
+    for lang, suffix in (("en", ""), ("ko", ".ko")):
+        written = {m: service_page(m, name, lang) for group in CATALOG.values() for m, name in group.items()}
+        for name, text in {"shared": shared_page(lang), **written}.items():
+            path = out / f"{name}{suffix}.md"
+            if not path.exists() or path.read_text() != text:  # Keep `mkdocs serve` from looping.
+                path.write_text(text)
     return config
 
 
@@ -292,4 +343,4 @@ def on_page_markdown(markdown, page, **_):
     elif page.file.src_uri.startswith("services/"):
         page.edit_url = None  # Generated from the source, so there is no page to edit.
     # Files outside docs/ are not part of the site, so link to them on GitHub.
-    return re.sub(r"\]\(\.\./(?!client)", "](" + REPO, markdown)
+    return re.sub(r"\]\(\.\./(?!client|memory-)", "](" + REPO, markdown)

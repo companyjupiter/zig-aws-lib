@@ -1,4 +1,4 @@
-"""Compile every Zig block in the docs, compare the two languages and check the list of untyped calls."""
+"""Compile every Zig block in the docs and compare the two languages. Check links, versions, error names and the list of untyped calls."""
 from pathlib import Path
 import re
 import subprocess
@@ -20,6 +20,9 @@ IMPORTS = 'const std = @import("std");\nconst aws = @import("aws");\n'
 # How the docs name the public functions of a source file. Files that apps cannot reach have no name.
 PREFIXES = {"core/client": "Client.", "core/pages": "aws.", "core/wait": "aws.wait.", "core/sigv4": "sigv4.", "services/dynamodb/mapper": "dynamodb.mapper.",
             "services/dynamodb/table": "TypedTable.", "protocol/json": None, "services/s3/parallel": None}
+REPO = "https://github.com/companyjupiter/zig-aws-lib"
+# Errors that only the standard library returns.
+STD_ERRORS = {"UnexpectedToken", "ConcurrencyUnavailable"}
 LISTS = {"docs/client.md": "### Calls without fixed types", "docs/client.ko.md": "### 타입이 고정되지 않은 호출"}
 
 
@@ -115,10 +118,69 @@ def check_list(texts, names):
             sys.exit(f"{page}, {heading}: missing {sorted(names - listed)}, outdated {sorted(listed - names)}")
 
 
+def anchors(text):
+    """The heading anchors GitHub and the site give a page."""
+    found = set(re.findall(r"(?:\{ #|<a id=\")([\w-]+)", text))
+    for heading in re.findall(r"^#+ (.+)$", re.sub(r"^```.*?^```", "", text, flags=re.M | re.S), re.M):
+        heading = re.sub(r"\[([^\]]*)\]\([^)]*\)|[`*]", r"\1", heading)
+        anchor = re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+        copies = sum(re.fullmatch(re.escape(anchor) + r"(-\d+)?", other) is not None for other in found)
+        found.add(f"{anchor}-{copies}" if anchor in found else anchor)
+    return found
+
+
+def broken_links(texts):
+    for page, text in texts.items():
+        text = re.sub(r"^( *)```.*?^\1```", "", text, flags=re.M | re.S)
+        for target in re.findall(r"\]\(([^)\s]+)\)", text):
+            target = re.sub(rf"^{REPO}/(blob|tree)/main/", "/", target)
+            if re.match(r"\w+:", target):
+                continue
+            name, _, anchor = target.partition("#")
+            path = (ROOT / name[1:] if name.startswith("/") else (ROOT / page).parent / name if name else ROOT / page).resolve()
+            if not path.exists():
+                yield f"{page}: {target} does not exist"
+            elif anchor and path.suffix == ".md" and anchor not in anchors(path.read_text(encoding="utf-8")):
+                yield f"{page}: {target} has no such heading"
+
+
+def wrong_versions(texts):
+    released = re.search(r"^## (\d+\.\d+\.\d+)$", texts["CHANGELOG.md"], re.M)[1]
+    for page, text in texts.items():
+        # The install command, and the sentence on using a commit ID in its place.
+        for version in re.findall(r"zig-aws-lib\.git#v(\d+\.\d+\.\d+)\b|`v(\d+\.\d+\.\d+)`(?=.*(?:commit|커밋) ID)", text):
+            version = "".join(version)
+            if version != released:
+                yield f"{page}: v{version} is not the latest release, v{released}"
+
+
+def wrong_errors(texts):
+    source = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "src").rglob("*.zig"))
+    for page, text in texts.items():
+        named = set(re.findall(r"`error\.(\w+)`", text))
+        yield from (f"{page}: error.{name} is not in src" for name in sorted(named - STD_ERRORS) if not re.search(rf"\b{name}\b", source))
+        korean = texts.get(page.replace(".md", ".ko.md"))
+        if korean and (differs := named ^ set(re.findall(r"`error\.(\w+)`", korean))):
+            yield f"{page}: only one language names {sorted(differs)}"
+
+
+def check_text(texts):
+    problems = [problem for check in (broken_links, wrong_versions, wrong_errors) for problem in check(texts)]
+    if problems:
+        sys.exit("\n".join(problems))
+    # Each check has to notice a mistake.
+    page = "docs/upgrading.md"
+    for check, before, after in ((broken_links, "client.md#errors", "client.md#mistakes"), (broken_links, "(credentials.md", "(credential.md"),
+                                 (wrong_versions, "lib.git#v", "lib.git#v9"), (wrong_errors, "`error.WriteFailed`", "`error.WriteFialed`")):
+        if before not in texts[page] or not list(check({**texts, page: texts[page].replace(before, after, 1)})):
+            sys.exit(f"A mistake in the docs was not detected: {after}")
+
+
 def main():
     texts, names = pages(), untyped()
     check_languages(texts)
     check_list(texts, names)
+    check_text(texts)
     count, result = build(sys.argv[1], texts)
     if result.returncode:
         sys.exit("A block in the docs does not compile. The file name gives its page and line.\n" + result.stderr)
@@ -127,7 +189,7 @@ def main():
     broken = texts[page].replace(".ConsistentRead = true", ".ConsistentRaed = true", 1)
     if broken == texts[page] or "ConsistentRaed" not in build(sys.argv[1], {page: broken})[1].stderr:
         sys.exit("A misspelled field in the docs was not detected")
-    print(f"{count} Zig blocks compiled, both languages match and {len(names)} untyped calls are listed")
+    print(f"{count} Zig blocks compiled, both languages match, links and versions are right and {len(names)} untyped calls are listed")
 
 
 main()

@@ -98,6 +98,16 @@ pub fn build(b: *std.Build) void {
     docs.addArg(b.graph.zig_exe);
     b.step("docs", "Compile the Zig code in the docs").dependOn(&docs.step);
     integration_step.dependOn(&docs.step);
+    const api = b.addSystemCommand(&.{"python3"});
+    api.addFileArg(b.path("tests/integration/api.py"));
+    api.addArg(b.graph.zig_exe);
+    b.step("api", "Compare the public API with the last release").dependOn(&api.step);
+    integration_step.dependOn(&api.step);
+    const quickstart = b.addSystemCommand(&.{"python3"});
+    quickstart.addFileArg(b.path("tests/integration/quickstart.py"));
+    quickstart.addArg(b.graph.zig_exe);
+    b.step("quickstart", "Follow the README in an empty project").dependOn(&quickstart.step);
+    integration_step.dependOn(&quickstart.step);
     for ([_][]const u8{ "benchmark", "benchmark-check" }) |name| {
         const benchmark = b.addSystemCommand(&.{"python3"});
         benchmark.addFileArg(b.path("tests/benchmark/run.py"));

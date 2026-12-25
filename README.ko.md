@@ -28,7 +28,7 @@ Zig 0.17.1이 필요합니다. 다른 컴파일러 버전에서는 검증하지 
 zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.0`을 전체 커밋 ID로 바꾸세요.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.0`을 전체 커밋 ID로 바꾸세요. 새 버전으로 올리는 방법은 [업그레이드](docs/upgrading.ko.md#업그레이드)에 있습니다.
 
 그다음 `build.zig`에서 `aws` 모듈을 연결합니다.
 
@@ -113,8 +113,10 @@ zig build example-s3-put-object
 
 | 문서 | 내용 |
 | --- | --- |
+| [설치와 업그레이드](docs/upgrading.ko.md) | 버전 고정, 업그레이드, 되돌리기, 버전마다 코드에서 달라지는 점 |
 | [클라이언트](docs/client.ko.md) | 메모리 소유권, 병렬 요청, 재시도, 제한 시간, 오류, 페이지 처리, 상태 대기, 타입 지정 요청과 테이블 |
 | [자격 증명](docs/credentials.ko.md) | 환경 변수, 프로필, 역할, 컨테이너, EC2, SSO, 캐시 |
+| [메모리와 오류](docs/memory-and-errors.ko.md) | 값마다 소유자와 해제 시점, 오류마다 복구 방법 |
 | [S3](docs/s3.ko.md) | 업로드, 멀티파트 업로드, 스트리밍·검증·병렬 다운로드, 바이트 범위, 임시 URL |
 | [지원 서비스](docs/services.ko.md) | 모듈별 지원 범위 |
 | [요청 서명](docs/signing.ko.md) | 다른 HTTP 클라이언트에서 SigV4와 IAM 토큰 사용 |
