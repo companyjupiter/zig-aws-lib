@@ -22,11 +22,13 @@ Zig 0.17.1이 필요합니다. 다른 컴파일러 버전에서는 검증하지 
 
 ## 설치
 
-`COMMIT`을 전체 커밋 ID로 바꿔 패키지를 추가하세요.
+패키지를 추가하세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#COMMIT"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.3.0"
 ```
+
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.3.0`을 전체 커밋 ID로 바꾸세요.
 
 그다음 `build.zig`에서 `aws` 모듈을 연결합니다.
 
@@ -122,6 +124,7 @@ zig build example-s3-put-object
 ## 제한 사항
 
 - 클라이언트 하나는 한 리전만 사용합니다. 병렬로 요청하려면 작업마다 `client.share()`가 필요합니다. [병렬 요청](docs/client.ko.md#병렬-요청)을 참고하세요.
+- macOS와 Linux에서 테스트합니다. Windows용으로는 아직 컴파일되지 않습니다.
 - AWS 상용 리전만 지원합니다.
 - 서비스마다 일부 작업만 지원합니다. 필요한 호출이 있는지 [서비스 목록](docs/services.ko.md)에서 확인하세요.
 - 테스트는 로컬 HTTP 서버와 AWS Emulator에서 실행하며 실제 AWS 계정은 사용하지 않습니다.

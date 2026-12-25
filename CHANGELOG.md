@@ -1,6 +1,10 @@
 # Changes / 변경 이력
 
-## 0.3.0-dev (unreleased / 미출시)
+## 0.3.0
+
+The first tagged release. The [service list](docs/services.md) shows every supported call.
+
+첫 번째 릴리스입니다. 지원하는 호출은 [서비스 목록](docs/services.ko.md)에 있습니다.
 
 - Client.initFromEnv reads credentials and region from the environment. Client.init remains available.
 - The S3 file CLI compares downloaded bytes, the SQS worker acknowledges successful jobs, and the DynamoDB CLI uses conditional writes.
@@ -26,12 +30,22 @@
 - 이벤트를 도착하는 대로 돌려주는 bedrock.converseStream과 bedrock.invokeModelWithResponseStream을 추가했습니다. 스트림 안의 오류와 중간에 끊긴 스트림은 오류로 알리며, 재시도하지 않습니다.
 - 본문을 보내는 중에 요청이 취소되거나 제한 시간을 넘기면 다음 요청이 멈출 수 있던 문제를 고쳤습니다. 끝나지 않은 연결을 다시 사용하지 않습니다.
 
+### Known limitations / 알려진 제한
+
+- The library does not compile for Windows.
+- Nothing was tested against live AWS accounts. Tests use local HTTP servers and AWS Emulator.
+- In Debug builds, canceling a request while it connects can panic in Zig 0.17.1's standard library. See [Parallel requests](docs/client.md#parallel-requests).
+
+- Windows용으로 컴파일되지 않습니다.
+- 실제 AWS 계정으로는 테스트하지 않았습니다. 로컬 HTTP 서버와 AWS Emulator를 사용합니다.
+- Debug 빌드에서 연결 중인 요청을 취소하면 Zig 0.17.1 표준 라이브러리에서 패닉이 날 수 있습니다. [병렬 요청](docs/client.ko.md#병렬-요청)을 참고하세요.
+
 ## Compatibility / 호환성
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
-| 0.3.0-dev | 0.17.1 | 0.17.1 | Development / 개발 중 |
+| 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 
-No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Development builds may share a version. Pin the full commit and Zig package hash.
+No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.
 
-다른 컴파일러 버전은 검증하지 않았습니다. 0.x에서는 호환성이 깨지거나 최소 Zig 버전이 바뀌면 마이너 버전을 올리고 이전 절차를 기록합니다. 패치에는 호환 가능한 수정만 포함합니다. 1.0부터는 SemVer에 따라 호환성 변경은 메이저, 호환 기능 추가는 마이너, 호환 수정은 패치 버전을 올립니다. 개발 빌드끼리는 버전이 같을 수 있으므로 전체 커밋과 Zig 패키지 해시를 고정하세요.
+다른 컴파일러 버전은 검증하지 않았습니다. 0.x에서는 호환성이 깨지거나 최소 Zig 버전이 바뀌면 마이너 버전을 올리고 이전 절차를 기록합니다. 패치에는 호환 가능한 수정만 포함합니다. 1.0부터는 SemVer에 따라 호환성 변경은 메이저, 호환 기능 추가는 마이너, 호환 수정은 패치 버전을 올립니다. 릴리스 사이의 커밋끼리는 버전이 같을 수 있으므로 릴리스 태그나 전체 커밋을 고정하세요. 패키지 해시는 Zig가 기록합니다.

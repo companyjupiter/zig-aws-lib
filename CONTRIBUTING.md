@@ -118,4 +118,13 @@ zig build release-check
 
 This packages the HEAD commit, without uncommitted edits, and installs it into a clean app from a local server. It also confirms that a wrong hash is rejected. Nothing is published. The archive and its package hash are written under `zig-out/COMMIT/`.
 
+To publish a version:
+
+1. Set `.version` in `build.zig.zon`, update `CHANGELOG.md` and the version in the install commands, and merge once CI passes.
+2. Run `zig build release-check` on the merged commit.
+3. Tag that commit `vVERSION` and create a GitHub release from the tag.
+4. Install the tag in an empty project and compare the package hash with the one from step 2.
+
+Never move or reuse a published tag, because users have pinned its hash. If a release is broken, mark it in the GitHub release notes and publish a new patch version. Users can go back by pinning the previous tag.
+
 [CHANGELOG.md](CHANGELOG.md) describes the versioning policy.
