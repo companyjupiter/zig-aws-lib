@@ -105,6 +105,8 @@ zig build example-s3-put-object
 
 ## Documentation
 
+Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyjupiter.github.io/zig-aws-lib/), or browse the pages here:
+
 | Page | Contents |
 | --- | --- |
 | [Client](docs/client.md) | Memory ownership, retries, timeouts, errors, pagination, typed requests |

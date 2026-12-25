@@ -82,10 +82,18 @@ The emulator does not cover everything:
 
 Documentation is kept in English and Korean (`*.ko.md`). Update both when behavior changes:
 
-- [docs](docs) for how the library behaves
+- [docs](docs) for how the library behaves. These pages are also published as [the documentation site](https://companyjupiter.github.io/zig-aws-lib/) when they reach `main`
 - [docs/services.md](docs/services.md) and the [example index](example/README.md#index) for new operations
 - the README only when installation, the quick start or the limitations change
 - the [changelog](CHANGELOG.md) for anything users will notice
+
+To preview the site:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r .github/requirements-docs.txt
+.venv/bin/mkdocs serve
+```
 
 ## Releases
 

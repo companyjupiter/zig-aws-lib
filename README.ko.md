@@ -105,6 +105,8 @@ zig build example-s3-put-object
 
 ## 문서
 
+[companyjupiter.github.io/zig-aws-lib](https://companyjupiter.github.io/zig-aws-lib/ko/)에서 웹사이트로 읽거나 아래 문서를 바로 볼 수 있습니다.
+
 | 문서 | 내용 |
 | --- | --- |
 | [클라이언트](docs/client.ko.md) | 메모리 소유권, 재시도, 제한 시간, 오류, 페이지 처리, 타입 지정 요청 |

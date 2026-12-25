@@ -82,10 +82,18 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 
 문서는 영어와 한국어(`*.ko.md`)로 관리합니다. 동작이 바뀌면 두 언어를 함께 고쳐 주세요.
 
-- 라이브러리의 동작은 [docs](docs)에 적습니다.
+- 라이브러리의 동작은 [docs](docs)에 적습니다. `main`에 반영되면 [문서 사이트](https://companyjupiter.github.io/zig-aws-lib/ko/)에도 게시됩니다.
 - 새 작업은 [docs/services.ko.md](docs/services.ko.md)와 [예제 목록](example/README.ko.md#목록)에 추가합니다.
 - README는 설치, 빠른 시작, 제한 사항이 바뀔 때만 고칩니다.
 - 사용자가 알아야 할 변경은 [변경 이력](CHANGELOG.md)에 적습니다.
+
+사이트를 미리 보려면 다음 명령을 실행하세요.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r .github/requirements-docs.txt
+.venv/bin/mkdocs serve
+```
 
 ## 릴리스
 
