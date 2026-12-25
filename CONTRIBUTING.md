@@ -54,7 +54,7 @@ Run `zig build test` before opening a pull request. It covers the unit, example,
 | `zig build waiters` | Waiting for tables and instances: states, time limits and cancellation |
 | `zig build typed-api` | Typed requests and tables, their compile errors, and that typed calls send the same requests as the service modules |
 | `zig build docs` | That every Zig block in the docs compiles, matches in both languages, and that the list of untyped calls is complete |
-| `zig build benchmark-check` | That the [benchmark](docs/benchmarks.md) gets correct answers and that its tables match the saved results. `zig build benchmark` measures again |
+| `zig build benchmark-check` | That the [benchmark](docs/benchmarks.md) gets correct answers and that its tables match the saved results. `zig build benchmark` measures again, and [compare.py](tests/benchmark/compare.py) repeats the [SDK comparison](docs/sdk-comparison.md) |
 
 None of these contact AWS.
 

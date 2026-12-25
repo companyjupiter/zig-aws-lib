@@ -119,6 +119,7 @@ zig build example-s3-put-object
 | [지원 서비스](docs/services.ko.md) | 모듈별 지원 범위 |
 | [요청 서명](docs/signing.ko.md) | 다른 HTTP 클라이언트에서 SigV4와 IAM 토큰 사용 |
 | [벤치마크](docs/benchmarks.ko.md) | 로컬 서버에서 잰 처리량, 지연 시간, 메모리, 바이너리 크기 |
+| [SDK 비교](docs/sdk-comparison.ko.md) | Go, Java SDK와 비교한 콜드 스타트, 속도, 메모리, 배포 크기 |
 | [예제](example/README.ko.md) | 예제 목록과 앱 생성 도구 |
 | [변경 이력](CHANGELOG.md) | 변경 사항과 호환성 정책 |
 

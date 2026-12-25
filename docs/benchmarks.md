@@ -82,9 +82,10 @@ Bytes of the stripped benchmark client, built for the real HTTPS endpoints.
 ## Reading the numbers
 
 - **Small S3 downloads slow down with 16 tasks.** Each attempt starts a timer for its time limit and cancels it when the answer arrives. With many tasks, canceling uses most of the CPU time. In a test build without the timer, `s3_get_1k` came close to `http_get_1k`.
-- With 4 or more tasks, most other rows are close to the limit of local networking on this machine. Several servers together were not faster than one. Use the rows with one task to compare versions.
+- **SQS and DynamoDB requests stop at about 26,000 per second.** The library sends the headers and the body in two writes. In a test build that used one write and no timer, `dynamodb_get` reached about 45,000 with 16 tasks and 19,000 with one.
+- 1 MiB downloads gain little from more tasks. The [other SDKs](sdk-comparison.md) show the same.
 - A second full run on the same machine gave medians within 7% for throughput, 9% for latency and 10% for memory. Treat smaller differences as noise.
-- Not measured: live AWS, TLS, cold starts, Linux and other SDKs.
+- Not measured: live AWS, TLS and Linux. For cold starts and other SDKs, see the [SDK comparison](sdk-comparison.md).
 
 ## Run it again
 

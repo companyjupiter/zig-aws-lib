@@ -54,7 +54,7 @@ zig build unit
 | `zig build waiters` | 테이블과 인스턴스 대기의 상태 판정, 제한 시간, 취소 |
 | `zig build typed-api` | 타입 지정 요청과 테이블의 형식, 컴파일 오류, 서비스 모듈과 같은 요청을 보내는지 확인 |
 | `zig build docs` | 문서의 모든 Zig 코드가 컴파일되는지, 한영 문서의 코드가 같은지, 타입이 고정되지 않은 호출 목록에 빠진 것이 없는지 확인 |
-| `zig build benchmark-check` | [벤치마크](docs/benchmarks.ko.md)의 응답이 맞는지, 문서의 표가 저장된 결과와 같은지 확인. 다시 측정하려면 `zig build benchmark` 사용 |
+| `zig build benchmark-check` | [벤치마크](docs/benchmarks.ko.md)의 응답이 맞는지, 문서의 표가 저장된 결과와 같은지 확인. 다시 측정하려면 `zig build benchmark`를, [SDK 비교](docs/sdk-comparison.ko.md)는 [compare.py](tests/benchmark/compare.py)를 사용 |
 
 모두 AWS에 연결하지 않습니다.
 
