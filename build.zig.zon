@@ -1,8 +1,8 @@
 .{
     .name = .zig_aws_lib,
-    .version = "0.3.0-dev",
+    .version = "0.3.0",
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0xae48843b43ffa9ca,
     .dependencies = .{},
-    .paths = .{ "build.zig", "tests", "build.zig.zon", "src", "example", "docs", "README.md", "README.ko.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".gitignore", "LICENSE", "CHANGELOG.md" },
+    .paths = .{ "build.zig", "tests", "build.zig.zon", "src", "example", "docs", "README.md", "README.ko.md", "CONTRIBUTING.md", "CONTRIBUTING.ko.md", ".gitignore", "LICENSE", "CHANGELOG.md", "SECURITY.md" },
 }

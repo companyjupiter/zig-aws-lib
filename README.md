@@ -22,11 +22,13 @@ Zig 0.17.1. Other compiler versions are not verified.
 
 ## Installation
 
-Add the package, replacing `COMMIT` with a full commit ID:
+Add the package:
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#COMMIT"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.3.0"
 ```
+
+Zig records the exact commit and a package hash in `build.zig.zon`, so later builds use the same code. To try unreleased changes, replace `v0.3.0` with a full commit ID.
 
 Then import the `aws` module in your `build.zig`:
 
@@ -122,6 +124,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 ## Limitations
 
 - A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](docs/client.md#parallel-requests).
+- macOS and Linux are tested. The library does not compile for Windows yet.
 - Only commercial AWS regions are supported.
 - Services are covered per operation. Check the [service list](docs/services.md) for the calls you need.
 - Tests run against local HTTP servers and AWS Emulator, not live AWS accounts.
