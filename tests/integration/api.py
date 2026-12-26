@@ -18,7 +18,7 @@ SAVED = ROOT / "tests/api"
 VERSION = re.search(r'\.version = "([^"]+)"', (ROOT / "build.zig.zon").read_text())[1]
 # Fields the library manages itself. Apps have no reason to use them.
 INTERNAL = {f"{owner}.{name}" for owner, names in {
-    "aws.Client": "error_arena test_port test_transport owner in_flight key_lock current_keys signed_keys",
+    "aws.Client": "error_arena test_port test_transport owner in_flight key_lock current_keys signed_keys endpointHost origin",
     "core.client.EventStream": "client wait_limit deadline open req body buffer message ended failure",
     "instance.Pages": "client gpa args token state seen",
     "aws.CredentialCache": "mutex current generation refreshed_at failed_at failure",

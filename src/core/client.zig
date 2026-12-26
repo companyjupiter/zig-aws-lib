@@ -189,6 +189,9 @@ pub const Client = struct {
     timeout_policy: TimeoutPolicy = .{},
     provider: ?Provider = null,
     credentials: ?sig.Credentials = null,
+    /// Sends every request here instead of to AWS, for example "http://localhost:4566".
+    /// Set it before creating an S3 bucket or a share. Borrowed until deinit.
+    endpoint: ?S = null,
     last_error: S = "",
     /// Error details remain valid until the next request or deinit.
     last_aws_error: ?AwsError = null,
@@ -210,6 +213,7 @@ pub const Client = struct {
     pub fn initConfigured(gpa: Allocator, io: Io, options: @import("credentials.zig").Config) !Client {
         var client = try Client.init(gpa, io, try options.regionName());
         errdefer client.deinit();
+        client.endpoint = options.endpointUrl();
         client.credentials = try options.staticKeys();
         if (client.credentials == null) {
             const chain = options.chain orelse return error.MissingCredentials;
@@ -218,7 +222,7 @@ pub const Client = struct {
         return client;
     }
 
-    /// Borrows region and credentials from the process environment until deinit.
+    /// Borrows region, credentials and endpoint from the process environment until deinit.
     /// No network, profile lookup or automatic credential refresh.
     pub fn initFromEnv(process: std.process.Init) !Client {
         return fromMap(process.gpa, process.io, process.environ_map);
@@ -234,7 +238,27 @@ pub const Client = struct {
         };
         try keys.validate();
         client.credentials = keys;
+        client.endpoint = (@import("credentials.zig").Config{ .env = env }).endpointUrl();
         return client;
+    }
+
+    /// The host and optional port of an endpoint, as sent in the Host header.
+    pub fn endpointHost(url: S) !S {
+        const start: usize = if (std.mem.startsWith(u8, url, "https://")) 8 else if (std.mem.startsWith(u8, url, "http://")) 7 else return error.InvalidEndpoint;
+        const host = trimSlash(url[start..]);
+        if (host.len == 0) return error.InvalidEndpoint;
+        for (host) |ch| if (!std.ascii.isAlphanumeric(ch) and std.mem.indexOfScalar(u8, ".-_:", ch) == null) return error.InvalidEndpoint;
+        return host;
+    }
+
+    /// Where requests for `host` go.
+    pub fn origin(c: *const Client, a: Allocator, host: S) !S {
+        if (c.endpoint) |url| return trimSlash(url);
+        return fmt(a, "https://{s}", .{host});
+    }
+
+    fn trimSlash(url: S) S {
+        return if (std.mem.endsWith(u8, url, "/")) url[0 .. url.len - 1] else url;
     }
 
     pub fn validateRegion(region: S) !void {
@@ -259,6 +283,7 @@ pub const Client = struct {
             .timeout_policy = c.timeout_policy,
             .provider = c.provider,
             .credentials = c.credentials,
+            .endpoint = c.endpoint,
             .test_port = c.test_port,
             .owner = c.root(),
         };
@@ -381,7 +406,7 @@ pub const Client = struct {
         c.last_error = "RequestFailed";
     }
 
-    fn requestInner(c: *Client, a: Allocator, comptime op: Operation, input: Input) !Reply {
+    fn requestInner(c: *Client, a: Allocator, comptime op: Operation, raw: Input) !Reply {
         if (c.error_arena) |*arena| arena.deinit();
         c.error_arena = null;
         c.last_aws_error = null;
@@ -390,17 +415,28 @@ pub const Client = struct {
         const base = try op.host(a, c.region);
         const s3 = comptime eq(u8, service, "s3");
         var output_started = false;
-        if (!eq(u8, input.host, base) and (!s3 or !std.mem.endsWith(u8, input.host, try std.mem.concat(a, u8, &.{ ".", base })))) return error.InvalidEndpoint;
-        for (input.host) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-') return error.InvalidEndpoint;
+        var input = raw;
+        if (c.endpoint) |url| {
+            input.host = try endpointHost(url);
+            // A bucket name in the host would be lost here. `Bucket` puts it in the path.
+            if (!eq(u8, raw.host, base) and !eq(u8, raw.host, input.host)) return error.InvalidEndpoint;
+        } else {
+            if (!eq(u8, input.host, base) and (!s3 or !std.mem.endsWith(u8, input.host, try std.mem.concat(a, u8, &.{ ".", base })))) return error.InvalidEndpoint;
+            for (input.host) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-') return error.InvalidEndpoint;
+        }
         if (!std.mem.startsWith(u8, input.path, "/") or std.mem.indexOfAny(u8, input.path, "?#\r\n") != null or std.mem.indexOfAny(u8, input.query, "#\r\n") != null) return error.InvalidTarget;
+        const server = if (fixture and c.endpoint == null)
+            try fmt(a, if (fixture_tls) "https://localhost:{d}" else "http://127.0.0.1:{d}", .{c.test_port})
+        else
+            try c.origin(a, input.host);
+        const url = try fmt(a, "{s}{s}{s}{s}", .{ server, input.path, if (input.query.len > 0) @as(S, "?") else "", input.query });
         // STS authenticates this action with the form token alone.
         if (comptime op == .AssumeRoleWithWebIdentity) {
-            const origin = if (fixture) try fmt(a, if (fixture_tls) "https://localhost:{d}/" else "http://127.0.0.1:{d}/", .{c.test_port}) else try fmt(a, "https://{s}/", .{base});
             const options: std.http.Client.RequestOptions = .{
-                .headers = .{ .host = .{ .override = base }, .content_type = .{ .override = op.contentType().? } },
+                .headers = .{ .host = .{ .override = input.host }, .content_type = .{ .override = op.contentType().? } },
                 .redirect_behavior = .not_allowed,
             };
-            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(origin), options, input, @as(u16, 200), &output_started }, c.timeout_policy.attemptDuration(30_000), null);
+            const reply = try c.bounded(exchange, .{ c, a, std.http.Method.POST, try std.Uri.parse(url), options, input, @as(u16, 200), &output_started }, c.timeout_policy.attemptDuration(30_000), null);
             if (reply.status == 200) {
                 c.last_error = "";
                 return reply;
@@ -413,11 +449,6 @@ pub const Client = struct {
             digest = sig.sha256(input.body);
             break :blk &digest;
         };
-        const origin = if (fixture)
-            try fmt(a, if (fixture_tls) "https://localhost:{d}" else "http://127.0.0.1:{d}", .{c.test_port})
-        else
-            try fmt(a, "https://{s}", .{input.host});
-        const url = try fmt(a, "{s}{s}{s}{s}", .{ origin, input.path, if (input.query.len > 0) @as(S, "?") else "", input.query });
         // No automatic replay of a write whose response may have been lost.
         const safe_attempts = comptime op.attempts();
         const attempts = if (safe_attempts == 1) 1 else @max(1, c.retry_policy.max_attempts);
@@ -1424,6 +1455,67 @@ test "Connections send small writes at once" {
     const result = std.posix.system.getsockopt(connection.stream_reader.stream.socket.handle, std.posix.IPPROTO.TCP, std.posix.TCP.NODELAY, @ptrCast(&on), &size);
     try std.testing.expectEqual(.SUCCESS, std.posix.errno(result));
     try std.testing.expect(on != 0);
+}
+
+test "A custom endpoint receives signed requests with bucket names in the path" {
+    var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    const address: Io.net.IpAddress = .{ .ip4 = .loopback(0) };
+    var listener = try address.listen(io, .{});
+    defer listener.deinit(io);
+    const Peer = struct {
+        const count = 3;
+        fn run(server: *Io.net.Server, peer_io: Io, seen: *[count][4096]u8) anyerror!void {
+            const connection = try server.accept(peer_io);
+            defer connection.close(peer_io);
+            var bytes: [4096]u8 = undefined;
+            var reader = connection.reader(peer_io, &bytes);
+            var writer = connection.writer(peer_io, &.{});
+            for (seen) |*copy| {
+                while (std.mem.indexOf(u8, reader.interface.buffered(), "\r\n\r\n") == null) try reader.interface.fillMore();
+                const head = reader.interface.buffered();
+                @memcpy(copy[0..head.len], head);
+                reader.interface.tossBuffered();
+                try writer.interface.writeAll("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n");
+            }
+        }
+    };
+    var seen: [Peer.count][4096]u8 = @splat(@splat(0));
+    var peer = try io.concurrent(Peer.run, .{ &listener, io, &seen });
+    defer _ = peer.cancel(io) catch {};
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const host = try fmt(a, "127.0.0.1:{d}", .{listener.socket.address.getPort()});
+    var env = std.process.Environ.Map.init(a);
+    try env.put("AWS_ENDPOINT_URL", try fmt(a, "http://{s}/", .{host}));
+    var client = try Client.initConfigured(std.testing.allocator, io, .{ .env = &env, .region = "eu-west-1", .credentials = .{ .access_key = "demo", .secret = "fixture" } });
+    defer client.deinit();
+    var other = client.share();
+    defer other.deinit();
+    const Bucket = @import("../services/s3/bucket.zig").Bucket;
+    const bucket = try Bucket.init(&other, a, "examplebucket");
+    try std.testing.expectError(error.Aws, bucket.getObject(a, "a b"));
+    try std.testing.expectError(error.Aws, client.request(a, .GetParameter, .{ .host = "ssm.eu-west-1.amazonaws.com", .body = "{}" }));
+    try std.testing.expectError(error.Aws, client.request(a, .AssumeRoleWithWebIdentity, .{ .host = "sts.eu-west-1.amazonaws.com", .body = "x=y" }));
+    try peer.await(io);
+    for (&seen, [_]S{ "GET /examplebucket/a%20b HTTP/1.1\r\n", "POST / HTTP/1.1\r\n", "POST / HTTP/1.1\r\n" }) |*head, line| {
+        try std.testing.expectStringStartsWith(head, line);
+        try std.testing.expect(std.mem.indexOf(u8, head, try fmt(a, "\r\nhost: {s}\r\n", .{host})) != null);
+    }
+    try std.testing.expect(std.mem.indexOf(u8, &seen[0], "/eu-west-1/s3/aws4_request, SignedHeaders=host;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, &seen[1], "/eu-west-1/ssm/aws4_request, SignedHeaders=") != null);
+    const link = try bucket.presignDownload(a, "k", .{ .expires_s = 60 });
+    try std.testing.expectStringStartsWith(link, try fmt(a, "http://{s}/examplebucket/k?", .{host}));
+
+    // The request would lose this bucket name.
+    try std.testing.expectError(error.InvalidEndpoint, client.request(a, .GetObject, .{ .host = "examplebucket.s3.eu-west-1.amazonaws.com", .path = "/k" }));
+    for ([_]S{ "", "localhost:4566", "ftp://localhost", "https://", "http://localhost/path", "http://user@localhost", "http://localhost?x", "http://localhost\r\n" }) |bad| {
+        client.endpoint = bad;
+        try std.testing.expectError(error.InvalidEndpoint, client.request(a, .GetParameter, .{ .host = "ssm.eu-west-1.amazonaws.com" }));
+        try std.testing.expectError(error.InvalidEndpoint, Bucket.init(&client, a, "examplebucket"));
+    }
 }
 
 test "Request slots cap attempts across shares and survive cancellation" {
