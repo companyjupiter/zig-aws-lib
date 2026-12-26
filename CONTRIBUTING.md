@@ -88,7 +88,7 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 | `zig build services` | SQS and [the remaining services](tests/integration/services.zig) |
 | `zig build localstack` | SQS on LocalStack 3 |
 
-Set `AWS_EMULATOR_IMAGE=my-image:tag` to use another image. Versions 1.0.385 and 1.0.1295 are verified. The runner uses a random loopback port, disables telemetry, and removes the container and its temporary credentials on exit.
+Set `AWS_EMULATOR_IMAGE=my-image:tag` to use another image. The Dockerfile pins the version that the tests pass with. To try a newer one, add `--build-arg EMULATOR_VERSION=VERSION`. The runner uses a random loopback port, disables telemetry, and removes the container and its temporary credentials on exit.
 
 The emulator does not cover everything:
 

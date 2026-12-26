@@ -88,7 +88,7 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 | `zig build services` | SQS와 [나머지 서비스](tests/integration/services.zig) |
 | `zig build localstack` | LocalStack 3의 SQS |
 
-다른 이미지를 쓰려면 `AWS_EMULATOR_IMAGE=my-image:tag`를 설정하세요. 1.0.385와 1.0.1295에서 검증했습니다. 실행기는 임의의 로컬 포트를 사용하고 텔레메트리를 끄며, 끝나면 컨테이너와 임시 자격 증명을 삭제합니다.
+다른 이미지를 쓰려면 `AWS_EMULATOR_IMAGE=my-image:tag`를 설정하세요. Dockerfile은 테스트가 통과하는 버전으로 고정되어 있습니다. 새 버전을 시험하려면 `--build-arg EMULATOR_VERSION=버전`을 추가하세요. 실행기는 임의의 로컬 포트를 사용하고 텔레메트리를 끄며, 끝나면 컨테이너와 임시 자격 증명을 삭제합니다.
 
 에뮬레이터로 확인할 수 없는 부분도 있습니다.
 
