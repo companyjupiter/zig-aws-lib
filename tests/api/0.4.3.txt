@@ -6,6 +6,7 @@ input	aws.Client input
 default	aws.Client.credentials	?aws.Credentials
 value	aws.Client.deinit	fn (*aws.Client) void
 default	aws.Client.endpoint	?[]const u8
+default	aws.Client.endpoint_env	?*const process.Environ.Map
 field	aws.Client.http	http.Client
 value	aws.Client.init	fn (mem.Allocator, Io, []const u8) !aws.Client
 value	aws.Client.initConfigured	fn (mem.Allocator, Io, core.credentials.Config) !aws.Client
@@ -4362,6 +4363,7 @@ value	core.credentials.Config.endpointUrl	fn (core.credentials.Config) ?[]const 
 default	core.credentials.Config.env	?*const process.Environ.Map
 default	core.credentials.Config.region	?[]const u8
 value	core.credentials.Config.regionName	fn (core.credentials.Config) ![]const u8
+value	core.credentials.Config.serviceEndpointUrl	fn (core.credentials.Config, comptime []const u8) ?[]const u8
 value	core.credentials.Config.staticKeys	fn (core.credentials.Config) !?aws.Credentials
 tag	core.operations.Operation.AbortMultipartUpload	
 tag	core.operations.Operation.AddTagsToCertificate	
@@ -4922,6 +4924,7 @@ value	core.operations.Operation.host	fn (comptime core.operations.Operation, mem
 value	core.operations.Operation.method	fn (comptime core.operations.Operation) http.Method
 value	core.operations.Operation.region	fn (comptime core.operations.Operation, []const u8) []const u8
 value	core.operations.Operation.service	fn (comptime core.operations.Operation) []const u8
+value	core.operations.Operation.serviceId	fn (comptime core.operations.Operation) []const u8
 value	core.operations.Operation.target	fn (comptime core.operations.Operation) ?[]const u8
 input	core.pages.Seen input	
 default	core.pages.Seen.anchor	u128

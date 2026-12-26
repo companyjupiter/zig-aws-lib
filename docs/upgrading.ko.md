@@ -9,10 +9,10 @@
 Zig 0.17.1이 필요합니다. `build.zig.zon`이 있는 폴더에서 다음 명령을 실행하세요. 아직 없다면 `zig init`으로 먼저 만드세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.2"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.3"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.2` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.3` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
 
 그런 다음 `build.zig`에서 모듈을 가져옵니다.
 
@@ -57,7 +57,7 @@ fn isRead(op: aws.typed.Operation) bool {
 
 ## 0.4.3
 
-아직 출시하지 않았습니다. 0.4.2에서 올릴 때의 설명입니다. 대부분의 코드는 고치지 않아도 됩니다.
+0.4.2에서 올릴 때의 설명입니다. 대부분의 코드는 고치지 않아도 됩니다.
 
 - `initFromEnv`와 환경을 전달한 `initConfigured`가 `AWS_ENDPOINT_URL_S3`처럼 서비스 하나에 적용되는 변수도 따릅니다. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true`이면 이 변수들도 무시합니다.
 - `client.endpoint`에는 이제 코드에서 설정한 주소만 들어 있습니다. 주소를 환경에서 읽으면 이 값은 null입니다. AWS로 되돌리려고 이 값을 null로 바꾸던 코드는 `client.endpoint_env`도 null로 바꾸세요.

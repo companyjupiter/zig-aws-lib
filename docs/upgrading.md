@@ -9,10 +9,10 @@ How to add zig-aws-lib to a project, move to a newer version and go back. For wh
 You need Zig 0.17.1. Run this in the folder that has your `build.zig.zon`, or run `zig init` first to create one:
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.2"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.3"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.2` with a full commit ID. Do not use a branch name, because its content changes.
+Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.3` with a full commit ID. Do not use a branch name, because its content changes.
 
 Then import the module in `build.zig`:
 
@@ -57,7 +57,7 @@ Fields that the client manages itself, such as `Client.owner` and `Client.in_fli
 
 ## 0.4.3
 
-Not released yet. From 0.4.2. Most code needs no change.
+From 0.4.2. Most code needs no change.
 
 - `initFromEnv`, and `initConfigured` with an environment, now also follow variables for one service, such as `AWS_ENDPOINT_URL_S3`. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` turns them off too.
 - `client.endpoint` now holds only an endpoint that your code sets, so it is null when the address comes from the environment. If you set it to null to go back to AWS, set `client.endpoint_env` to null as well.
