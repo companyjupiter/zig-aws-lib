@@ -55,6 +55,13 @@ fn isRead(op: aws.typed.Operation) bool {
 
 Fields that the client manages itself, such as `Client.owner` and `Client.in_flight`, can change in any version.
 
+## 0.4.4
+
+Not released yet. From 0.4.3. Nothing in your code needs to change.
+
+- Clients that use `aws.SharedProfile` now follow `endpoint_url` in the config file, and the endpoint variables such as `AWS_ENDPOINT_URL`. If either is set where your app runs, for example for the AWS CLI, requests go there. Set `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` to keep sending them to AWS.
+- `profile.config()` now sets `.env`. If your code replaces that field, the endpoints in the config file no longer apply.
+
 ## 0.4.3
 
 From 0.4.2. Most code needs no change.

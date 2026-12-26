@@ -87,6 +87,27 @@ defer client.deinit();
 
 실행해 보기: `zig build example-credentials-shared-profile`
 
+### config 파일로 주소 바꾸기
+
+`profile.config()`를 쓰는 클라이언트는 프로필의 `endpoint_url`도 따라 [다른 주소](client.ko.md#요청-주소-바꾸기)로 요청을 보냅니다. 서비스 하나의 주소는 `services` 섹션에서 정합니다. 아래 설정은 S3 요청을 MinIO로, 나머지는 LocalStack으로 보냅니다.
+
+```ini
+[profile local]
+region = us-east-1
+endpoint_url = http://localhost:4566
+services = local-services
+
+[services local-services]
+s3 =
+  endpoint_url = http://localhost:9000
+```
+
+- 서비스별 주소가 프로필 전체 주소보다 우선합니다. `AWS_ENDPOINT_URL_<서비스>`와 `AWS_ENDPOINT_URL` 변수는 이 둘보다 우선합니다.
+- 서비스 이름은 변수에 쓰는 이름을 소문자로 바꾼 것입니다. 예를 들면 `secrets_manager`입니다.
+- 프로필에 `ignore_configured_endpoint_urls = true`가 있으면 파일과 환경의 주소를 모두 무시합니다. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS`가 설정되어 있으면 그 값을 따릅니다.
+- `services`에 적은 섹션이 없으면 `load`가 `error.InvalidProfile`을 반환합니다.
+- 주소는 config 파일에서만 읽고 credentials 파일에서는 읽지 않습니다. `initFromEnv`, 역할, SSO처럼 다른 방법으로 키를 얻는 클라이언트는 파일의 주소를 읽지 않습니다.
+
 ## IAM 역할
 
 `aws.RoleProvider`는 해당 리전의 별도 STS 클라이언트로 역할을 위임받습니다. 다음 구성을 지원합니다.

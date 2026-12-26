@@ -42,6 +42,7 @@ client.endpoint = "http://localhost:4566";
 1. `client.endpoint` 또는 `initConfigured`의 `.endpoint` 옵션: 모든 서비스
 2. `AWS_ENDPOINT_URL_<서비스>`: 서비스 하나
 3. `AWS_ENDPOINT_URL`: 나머지 모든 서비스
+4. AWS config 파일의 `endpoint_url`: [공유 프로필](credentials.ko.md#config-파일로-주소-바꾸기)을 쓰는 클라이언트만
 
 다음과 같이 설정하면 S3 요청만 로컬로 보내고 나머지는 AWS로 보냅니다.
 
@@ -53,7 +54,6 @@ export AWS_ENDPOINT_URL_S3=http://localhost:4566
 
 - 값은 `http://` 또는 `https://`, 호스트 이름이나 IPv4 주소, 선택 사항인 포트로 이루어집니다. 경로를 포함해 다른 형식이면 `error.InvalidEndpoint`를 반환합니다.
 - VPC 엔드포인트는 서비스 하나만 처리합니다. 그 서비스의 변수를 설정하거나, 클라이언트를 따로 만들어 `client.endpoint`를 설정하세요.
-- AWS 공유 설정 파일의 `endpoint_url`은 읽지 않습니다.
 - S3 버킷 이름은 호스트 대신 경로에 들어가며, 임시 URL도 같습니다. `aws.s3.Bucket`이나 공유 클라이언트를 만들기 전에 주소를 설정하세요.
 - 요청에는 그대로 클라이언트의 리전으로 서명합니다. 서명은 내용을 숨기지 않으므로 `http://`는 자신의 컴퓨터나 신뢰하는 네트워크에서만 쓰세요.
 - `https://`에는 시스템이 신뢰하는 인증서가 필요합니다. 사설 인증서는 `client.http.ca_bundle.addCertsFromFilePath`로 추가하고 `client.http.now`를 현재 시각으로 설정하세요.
