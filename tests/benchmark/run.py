@@ -28,17 +28,17 @@ CONCURRENCY = [1, 4, 16]
 ROUNDS = 5
 
 
-def build_server(directory):
+def build_server(directory, *target):
     output = directory / "server"
-    subprocess.run([ZIG, "build-exe", "-OReleaseFast", f"-femit-bin={output}", HERE / "server.zig"], check=True, cwd=directory)
+    subprocess.run([ZIG, "build-exe", "-OReleaseFast", *target, f"-femit-bin={output}", HERE / "server.zig"], check=True, cwd=directory)
     return output
 
 
-def build(directory, mode, loopback):
-    options = directory / f"options-{loopback}.zig"
-    options.write_text(f"pub const loopback = {str(loopback).lower()};\n")
-    output = directory / f"client-{mode}-{'local' if loopback else 'https'}"
-    subprocess.run([ZIG, "build-exe", "-O" + mode, "-fstrip", f"-femit-bin={output}", "--dep", "aws", f"-Mroot={HERE / 'client.zig'}",
+def build(directory, mode, loopback, *target, tls=False):
+    options = directory / f"options-{loopback}-{tls}.zig"
+    options.write_text(f"pub const loopback = {str(loopback).lower()};\npub const tls = {str(tls).lower()};\n")
+    output = directory / "-".join(["client", mode, "tls" if tls else "local" if loopback else "https", *target])
+    subprocess.run([ZIG, "build-exe", "-O" + mode, "-fstrip", *target, f"-femit-bin={output}", "--dep", "aws", f"-Mroot={HERE / 'client.zig'}",
                     "--dep", "transport", f"-Maws={ROOT / 'src/root.zig'}", f"-Mtransport={options}"], check=True, cwd=directory)
     return output
 
@@ -55,11 +55,11 @@ class Server:
         self.process.kill()
         self.process.wait()
 
-    def run(self, client, mode, scenario, concurrency, warmup, requests):
-        """Run one client process. Return its result and its peak resident memory."""
-        command = [*client, mode, scenario, self.port, str(concurrency), str(warmup), str(requests)]
+    def run(self, client, mode, scenario, concurrency, warmup, requests, target=None, env=None):
+        """Run one client process. Return its result, its peak resident memory and its processor time."""
+        command = [*client, mode, scenario, target or self.port, str(concurrency), str(warmup), str(requests)]
         started = time.monotonic_ns()
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, env=env)
         output = process.stdout.read()
         _, status, usage = os.wait4(process.pid, 0)
         wall = time.monotonic_ns() - started
@@ -72,7 +72,7 @@ class Server:
         if stats != {"requests": warmup + requests, "rejected": 0}:
             sys.exit(f"{scenario}: unexpected requests {stats}")
         rss = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
-        return json.loads(output) | {"wall_ns": wall, "max_rss_bytes": rss}
+        return json.loads(output) | {"wall_ns": wall, "max_rss_bytes": rss, "cpu_ns": round((usage.ru_utime + usage.ru_stime) * 1e9)}
 
 
 def check_answers(server_binary, clients, scenarios=SCENARIOS):
@@ -151,9 +151,9 @@ def baseline_tables(results):
     return {"speed": speed, "memory": memory, "size": sizes}
 
 
-def save(results, name=""):
+def save(results, name="", system=sys.platform):
     env = results["environment"]
-    path = HERE / "results" / f"{env['date']}-{sys.platform}-{env['machine']}-{env['commit'][:8]}{name}.json"
+    path = HERE / "results" / f"{env['date']}-{system}-{env['machine']}-{env['commit'][:8]}{name}.json"
     path.parent.mkdir(exist_ok=True)
     rows = {k: v for k, v in results.items() if isinstance(v, list)}
     head = json.dumps({k: v for k, v in results.items() if k not in rows}, indent=2)[:-2]
@@ -164,12 +164,14 @@ def save(results, name=""):
 
 def check_docs():
     import compare
-    for page, tables in (("benchmarks.md", baseline_tables), ("benchmarks.ko.md", baseline_tables),
-                         ("sdk-comparison.md", compare.tables), ("sdk-comparison.ko.md", compare.tables)):
+    import linux
+    pages = (("benchmarks", "[0-9a-f]", baseline_tables), ("benchmarks", "-tls", linux.library_tables),
+             ("sdk-comparison", "-sdks", compare.tables), ("sdk-comparison", "-tls", linux.sdk_tables))
+    for page, kind, tables in [(name + end, *rest) for name, *rest in pages for end in (".md", ".ko.md")]:
         text = (ROOT / "docs" / page).read_text()
-        saved = [p for p in sorted((HERE / "results").glob("*.json")) if p.name in text]
+        saved = [p for p in sorted((HERE / "results").glob(f"*{kind}.json")) if p.name in text]
         if not saved:
-            sys.exit(f"docs/{page} names no saved results")
+            sys.exit(f"docs/{page} names no saved results ({kind})")
         # A page can also link earlier results. The first one it names is current.
         current = min(saved, key=lambda p: text.index(p.name))
         shown = set(text.splitlines())
