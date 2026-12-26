@@ -1,6 +1,10 @@
 # Changes / 변경 이력
 
-## 0.5.0-dev (unreleased / 미출시)
+## 0.4.2
+
+Sends requests to LocalStack, AWS Emulator, a VPC endpoint or another address of your choice. Code that uses 0.4.1 needs no change, but see [`AWS_ENDPOINT_URL`](docs/upgrading.md#042).
+
+LocalStack, AWS Emulator, VPC 엔드포인트 등 원하는 주소로 요청을 보낼 수 있습니다. 0.4.1을 쓰는 코드는 고치지 않아도 되지만 [`AWS_ENDPOINT_URL`](docs/upgrading.ko.md#042) 설명을 확인하세요.
 
 - Added `Client.endpoint` and support for `AWS_ENDPOINT_URL`, which send requests to LocalStack, AWS Emulator, a VPC endpoint or another [custom endpoint](docs/client.md#custom-endpoints).
 
@@ -110,11 +114,11 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
-| 0.5.0-dev | 0.17.1 | 0.17.1 | In development / 개발 중 |
-| 0.4.1 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.2 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.1 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.4.0 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 
-No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.
+No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes and additions. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.
 
-다른 컴파일러 버전은 검증하지 않았습니다. 0.x에서는 호환성이 깨지거나 최소 Zig 버전이 바뀌면 마이너 버전을 올리고 이전 절차를 기록합니다. 패치에는 호환 가능한 수정만 포함합니다. 1.0부터는 SemVer에 따라 호환성 변경은 메이저, 호환 기능 추가는 마이너, 호환 수정은 패치 버전을 올립니다. 릴리스 사이의 커밋끼리는 버전이 같을 수 있으므로 릴리스 태그나 전체 커밋을 고정하세요. 패키지 해시는 Zig가 기록합니다.
+다른 컴파일러 버전은 검증하지 않았습니다. 0.x에서는 호환성이 깨지거나 최소 Zig 버전이 바뀌면 마이너 버전을 올리고 이전 절차를 기록합니다. 패치에는 호환되는 수정과 추가만 포함합니다. 1.0부터는 SemVer에 따라 호환성 변경은 메이저, 호환 기능 추가는 마이너, 호환 수정은 패치 버전을 올립니다. 릴리스 사이의 커밋끼리는 버전이 같을 수 있으므로 릴리스 태그나 전체 커밋을 고정하세요. 패키지 해시는 Zig가 기록합니다.

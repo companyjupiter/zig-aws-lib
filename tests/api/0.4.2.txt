@@ -5,6 +5,7 @@ type	aws.Client	aws.Client
 input	aws.Client input	
 default	aws.Client.credentials	?aws.Credentials
 value	aws.Client.deinit	fn (*aws.Client) void
+default	aws.Client.endpoint	?[]const u8
 field	aws.Client.http	http.Client
 value	aws.Client.init	fn (mem.Allocator, Io, []const u8) !aws.Client
 value	aws.Client.initConfigured	fn (mem.Allocator, Io, core.credentials.Config) !aws.Client
@@ -4356,6 +4357,8 @@ default	core.client.TimeoutPolicy.total_ms	?u64
 input	core.credentials.Config input	
 default	core.credentials.Config.chain	?*aws.CredentialChain
 default	core.credentials.Config.credentials	?aws.Credentials
+default	core.credentials.Config.endpoint	?[]const u8
+value	core.credentials.Config.endpointUrl	fn (core.credentials.Config) ?[]const u8
 default	core.credentials.Config.env	?*const process.Environ.Map
 default	core.credentials.Config.region	?[]const u8
 value	core.credentials.Config.regionName	fn (core.credentials.Config) ![]const u8
