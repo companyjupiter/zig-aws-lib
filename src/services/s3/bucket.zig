@@ -44,7 +44,7 @@ pub const Bucket = struct {
         if (name.len < 3 or name.len > 63 or !std.ascii.isAlphanumeric(name[0]) or !std.ascii.isAlphanumeric(name[name.len - 1]) or std.mem.indexOf(u8, name, "..") != null)
             return error.InvalidBucket;
         for (name) |ch| if (!std.ascii.isLower(ch) and !std.ascii.isDigit(ch) and ch != '-' and ch != '.') return error.InvalidBucket;
-        if (c.endpoint) |url| return .{ .client = c, .host = try api.Client.endpointHost(url), .root = try fmt(a, "/{s}/", .{name}) };
+        if (c.endpointFor("S3")) |url| return .{ .client = c, .host = try api.Client.endpointHost(url), .root = try fmt(a, "/{s}/", .{name}) };
         // Dotted names do not match a single-label wildcard certificate.
         const dotted = std.mem.indexOfScalar(u8, name, '.') != null;
         return .{
@@ -310,7 +310,7 @@ pub const Bucket = struct {
         const request = try fmt(a, "{s}\n{s}\n{s}\n{s}\n{s}\nUNSIGNED-PAYLOAD", .{ @tagName(method), target, query.written(), block.fields, block.names });
         const message = try fmt(a, "AWS4-HMAC-SHA256\n{s}\n{s}\n{s}", .{ &date, scope, &sig.sha256(request) });
         const digest = try sig.signature(creds.secret, date[0..8], region, "s3", message);
-        return fmt(a, "{s}{s}?{s}&X-Amz-Signature={s}", .{ try b.client.origin(a, b.host), target, query.written(), &digest });
+        return fmt(a, "{s}{s}?{s}&X-Amz-Signature={s}", .{ try api.Client.origin(b.client.endpointFor("S3"), a, b.host), target, query.written(), &digest });
     }
 
     pub fn listObjectsV2(b: Bucket, a: Allocator, prefix: S) ![]const Object {

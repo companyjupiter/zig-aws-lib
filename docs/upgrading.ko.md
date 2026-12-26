@@ -55,6 +55,13 @@ fn isRead(op: aws.typed.Operation) bool {
 
 `Client.owner`, `Client.in_flight`처럼 클라이언트가 직접 관리하는 필드는 어느 버전에서든 바뀔 수 있습니다.
 
+## 0.4.3
+
+아직 출시하지 않았습니다. 0.4.2에서 올릴 때의 설명입니다. 대부분의 코드는 고치지 않아도 됩니다.
+
+- `initFromEnv`와 환경을 전달한 `initConfigured`가 `AWS_ENDPOINT_URL_S3`처럼 서비스 하나에 적용되는 변수도 따릅니다. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true`이면 이 변수들도 무시합니다.
+- `client.endpoint`에는 이제 코드에서 설정한 주소만 들어 있습니다. 주소를 환경에서 읽으면 이 값은 null입니다. AWS로 되돌리려고 이 값을 null로 바꾸던 코드는 `client.endpoint_env`도 null로 바꾸세요.
+
 ## 0.4.2
 
 0.4.1에서 올릴 때의 설명입니다. 고쳐야 할 코드는 없습니다.

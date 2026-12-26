@@ -50,6 +50,8 @@ CASES = [
     ("Request headers and body", "core/client", "sendBodyUnflushed(&.{});\n            try body", "sendBody(&.{});\n            try body"),
     ("Shares keep separate", "core/client", ".owner = c.root(),", ".owner = c,"),
     ("A custom endpoint", "services/s3/bucket", 'fmt(a, "/{s}/", .{name}) };', 'fmt(a, "/", .{}) };'),
+    ("A service's endpoint", "core/credentials", '"AWS_ENDPOINT_URL_" ++ id, "AWS_ENDPOINT_URL"', '"AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_" ++ id'),
+    ("Service IDs match", "core/operations", '.id = "APIGATEWAYV2"', '.id = "API_GATEWAY"'),
     ("The endpoint comes", "core/credentials", "if (options.endpoint) |url| return url;", ""),
     ("Connections send small", "core/metadata", "const on: c_int = 1;", "const on: c_int = 0;"),
     ("Request slots cap", "core/client", "try slots.wait(c.http.io);", ""),

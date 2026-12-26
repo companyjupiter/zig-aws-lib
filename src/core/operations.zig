@@ -564,6 +564,17 @@ pub const Operation = enum {
         return comptime route(op).service.name;
     }
 
+    /// The service's part of its AWS_ENDPOINT_URL_<id> variable.
+    pub fn serviceId(comptime op: Operation) S {
+        const svc = comptime route(op).service;
+        return comptime svc.id orelse blk: {
+            var id: [svc.name.len]u8 = undefined;
+            for (&id, svc.name) |*to, ch| to.* = if (ch == '-') '_' else std.ascii.toUpper(ch);
+            const final = id;
+            break :blk &final;
+        };
+    }
+
     /// Wire action names can differ from the unique Zig operation ID.
     pub fn action(comptime op: Operation) S {
         return comptime route(op).binding.action orelse @tagName(op);
@@ -622,6 +633,8 @@ const Binding = struct {
 
 const Service = struct {
     name: S,
+    /// As in AWS_ENDPOINT_URL_<id>, when it is not the name in upper case.
+    id: ?S = null,
     protocol: union(enum) { json10: S, json11: S, query, bedrock, rest_json, rest },
     endpoint: union(enum) {
         regional: ?S,
@@ -671,6 +684,7 @@ const services = [_]Service{
     },
     .{
         .name = "autoscaling-plans",
+        .id = "AUTO_SCALING_PLANS",
         .protocol = .{ .json11 = "AnyScaleScalingPlannerFrontendService" },
         .operations = &.{
             .{ .id = .CreateScalingPlan },
@@ -681,6 +695,7 @@ const services = [_]Service{
     },
     .{
         .name = "ds",
+        .id = "DIRECTORY_SERVICE",
         .protocol = .{ .json11 = "DirectoryService_20150416" },
         .operations = &.{
             .{ .id = .DescribeDirectories },
@@ -705,6 +720,7 @@ const services = [_]Service{
     },
     .{
         .name = "events",
+        .id = "EVENTBRIDGE",
         .protocol = .{ .json11 = "AWSEvents" },
         .operations = &.{
             .{ .id = .CreateEventBus },
@@ -722,6 +738,7 @@ const services = [_]Service{
     },
     .{
         .name = "logs",
+        .id = "CLOUDWATCH_LOGS",
         .protocol = .{ .json11 = "Logs_20140328" },
         .operations = &.{
             .{ .id = .CreateLogGroup },
@@ -765,6 +782,7 @@ const services = [_]Service{
     },
     .{
         .name = "states",
+        .id = "SFN",
         .protocol = .{ .json10 = "AWSStepFunctions" },
         .operations = &.{
             .{ .id = .CreateStateMachine },
@@ -820,6 +838,7 @@ const services = [_]Service{
     },
     .{
         .name = "cognito-idp",
+        .id = "COGNITO_IDENTITY_PROVIDER",
         .protocol = .{ .json11 = "AWSCognitoIdentityProviderService" },
         .operations = &.{
             .{ .id = .CreateUserPool },
@@ -942,6 +961,7 @@ const services = [_]Service{
     },
     .{
         .name = "tagging",
+        .id = "RESOURCE_GROUPS_TAGGING_API",
         .protocol = .{ .json11 = "ResourceGroupsTaggingAPI_20170126" },
         .operations = &.{
             .{ .id = .GetResources },
@@ -951,6 +971,7 @@ const services = [_]Service{
     },
     .{
         .name = "config",
+        .id = "CONFIG_SERVICE",
         .protocol = .{ .json11 = "StarlingDoveService" },
         .operations = &.{
             .{ .id = .PutConfigRule },
@@ -1037,6 +1058,7 @@ const services = [_]Service{
     },
     .{
         .name = "servicecatalog",
+        .id = "SERVICE_CATALOG",
         .protocol = .{ .json11 = "AWS242ServiceCatalogService" },
         .operations = &.{
             .{ .id = .CreatePortfolio },
@@ -1081,6 +1103,7 @@ const services = [_]Service{
     },
     .{
         .name = "route53",
+        .id = "ROUTE_53",
         .protocol = .rest,
         .endpoint = .{ .global = .{ .host = "route53.amazonaws.com", .region = "us-east-1" } },
         .operations = &.{
@@ -1147,6 +1170,7 @@ const services = [_]Service{
     },
     .{
         .name = "application-autoscaling",
+        .id = "APPLICATION_AUTO_SCALING",
         .protocol = .{ .json11 = "AnyScaleFrontendService" },
         .operations = &.{
             .{ .id = .RegisterScalableTarget },
@@ -1166,6 +1190,7 @@ const services = [_]Service{
     },
     .{
         .name = "elasticmapreduce",
+        .id = "EMR",
         .protocol = .{ .json11 = "ElasticMapReduce" },
         .operations = &.{
             .{ .id = .CreateSecurityConfiguration },
@@ -1176,6 +1201,7 @@ const services = [_]Service{
     },
     .{
         .name = "sso",
+        .id = "SSO_ADMIN",
         .protocol = .{ .json11 = "SWBExternalService" },
         .operations = &.{
             .{ .id = .ListInstances },
@@ -1207,6 +1233,7 @@ const services = [_]Service{
     },
     .{
         .name = "dms",
+        .id = "DATABASE_MIGRATION_SERVICE",
         .protocol = .{ .json11 = "AmazonDMSv20160101" },
         .operations = &.{
             .{ .id = .CreateEndpoint },
@@ -1218,6 +1245,7 @@ const services = [_]Service{
     },
     .{
         .name = "servicequotas",
+        .id = "SERVICE_QUOTAS",
         .protocol = .{ .json11 = "ServiceQuotasV20190624" },
         .operations = &.{
             .{ .id = .ListServices },
@@ -1290,6 +1318,7 @@ const services = [_]Service{
     },
     .{
         .name = "directconnect",
+        .id = "DIRECT_CONNECT",
         .protocol = .{ .json11 = "OvertureService" },
         .operations = &.{
             .{ .id = .CreateDirectConnectGateway },
@@ -1302,6 +1331,7 @@ const services = [_]Service{
     },
     .{
         .name = "globalaccelerator",
+        .id = "GLOBAL_ACCELERATOR",
         .protocol = .{ .json11 = "GlobalAccelerator_V20180706" },
         .endpoint = .{ .global = .{ .host = "globalaccelerator.amazonaws.com", .region = "us-west-2" } },
         .operations = &.{
@@ -1367,6 +1397,7 @@ const services = [_]Service{
     },
     .{
         .name = "monitoring",
+        .id = "CLOUDWATCH",
         .protocol = .{ .json10 = "GraniteServiceVersion20100801" },
         .operations = &.{
             .{ .id = .PutMetricAlarm },
@@ -1437,6 +1468,7 @@ const services = [_]Service{
     },
     .{
         .name = "access-analyzer",
+        .id = "ACCESSANALYZER",
         .protocol = .rest,
         .operations = &.{
             .{ .id = .ListAnalyzers, .method = .GET, .retry = true },
@@ -1454,11 +1486,19 @@ const services = [_]Service{
     },
     .{
         .name = "apigateway",
+        .id = "API_GATEWAY",
         .protocol = .rest,
         .operations = &.{
             .{ .id = .GetRestApis, .method = .GET, .retry = true },
             .{ .id = .GetRestApi, .method = .GET, .retry = true },
             .{ .id = .ApiGatewayGetResources, .action = "GetResources", .method = .GET, .retry = true },
+        },
+    },
+    .{
+        .name = "apigateway",
+        .id = "APIGATEWAYV2",
+        .protocol = .rest,
+        .operations = &.{
             .{ .id = .GetApis, .method = .GET, .retry = true },
             .{ .id = .GetApi, .method = .GET, .retry = true },
             .{ .id = .GetIntegrations, .method = .GET, .retry = true },
@@ -1469,6 +1509,7 @@ const services = [_]Service{
     },
     .{
         .name = "es",
+        .id = "OPENSEARCH",
         .protocol = .rest,
         .operations = &.{
             .{ .id = .ListDomainNames, .method = .GET, .retry = true },
@@ -1478,6 +1519,7 @@ const services = [_]Service{
     },
     .{
         .name = "kinesisvideo",
+        .id = "KINESIS_VIDEO",
         .protocol = .rest_json,
         .operations = &.{
             .{ .id = .VideoListTagsForStream, .action = "ListTagsForStream", .retry = true },
@@ -1499,6 +1541,7 @@ const services = [_]Service{
     },
     .{
         .name = "elasticfilesystem",
+        .id = "EFS",
         .protocol = .rest,
         .operations = &.{
             .{ .id = .EfsDescribeFileSystems, .method = .GET, .retry = true },
@@ -1583,6 +1626,7 @@ const services = [_]Service{
     },
     .{
         .name = "autoscaling",
+        .id = "AUTO_SCALING",
         .protocol = .query,
         .operations = &.{
             .{ .id = .DescribeAutoScalingGroups, .retry = true },
@@ -1593,6 +1637,7 @@ const services = [_]Service{
     },
     .{
         .name = "elasticloadbalancing",
+        .id = "ELASTIC_LOAD_BALANCING_V2",
         .protocol = .query,
         .operations = &.{
             .{ .id = .DescribeLoadBalancers, .retry = true },
@@ -1655,6 +1700,7 @@ const services = [_]Service{
     },
     .{
         .name = "secretsmanager",
+        .id = "SECRETS_MANAGER",
         .protocol = .{ .json11 = "secretsmanager" },
         .operations = &.{
             .{ .id = .ListSecrets, .retry = true },
@@ -1703,6 +1749,7 @@ const services = [_]Service{
     },
     .{
         .name = "dynamodb",
+        .id = "DYNAMODB_STREAMS",
         .endpoint = .{ .regional = "streams.dynamodb" },
         .protocol = .{ .json10 = "DynamoDBStreams_20120810" },
         .operations = &.{
@@ -1768,6 +1815,7 @@ const services = [_]Service{
     },
     .{
         .name = "elasticbeanstalk",
+        .id = "ELASTIC_BEANSTALK",
         .protocol = .query,
         .operations = &.{
             .{ .id = .ListAvailableSolutionStacks, .retry = true },
@@ -1828,6 +1876,7 @@ const services = [_]Service{
     },
     .{
         .name = "bedrock",
+        .id = "BEDROCK_RUNTIME",
         .protocol = .bedrock,
         .endpoint = .{ .regional = "bedrock-runtime" },
         .operations = &.{
@@ -1839,6 +1888,7 @@ const services = [_]Service{
     },
     .{
         .name = "ce",
+        .id = "COST_EXPLORER",
         .protocol = .{ .json11 = "AWSInsightsIndexService" },
         .endpoint = .{ .global = .{ .host = "ce.us-east-1.amazonaws.com", .region = "us-east-1" } },
         .operations = &.{
@@ -1846,3 +1896,15 @@ const services = [_]Service{
         },
     },
 };
+
+test "Service IDs match the names in AWS's endpoint variables" {
+    const eq = std.testing.expectEqualStrings;
+    try eq("S3", Operation.GetObject.serviceId());
+    try eq("REDSHIFT_DATA", Operation.ExecuteStatement.serviceId());
+    try eq("SECRETS_MANAGER", Operation.GetSecretValue.serviceId());
+    // One signing name, but separate services with their own variables.
+    try eq("DYNAMODB", Operation.DescribeTable.serviceId());
+    try eq("DYNAMODB_STREAMS", Operation.DynamoGetRecords.serviceId());
+    try eq("API_GATEWAY", Operation.GetRestApis.serviceId());
+    try eq("APIGATEWAYV2", Operation.GetApis.serviceId());
+}

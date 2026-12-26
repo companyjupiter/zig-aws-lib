@@ -37,10 +37,23 @@ Set `client.endpoint` to send requests somewhere other than AWS, such as LocalSt
 client.endpoint = "http://localhost:4566";
 ```
 
-`initFromEnv`, and `initConfigured` with an environment, read it from `AWS_ENDPOINT_URL`. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` turns that off, and the `.endpoint` option of `initConfigured` takes precedence over both.
+A client from `initFromEnv`, or from `initConfigured` with an environment, also follows these settings. The first one that is set applies:
+
+1. `client.endpoint`, or the `.endpoint` option of `initConfigured`, for all services
+2. `AWS_ENDPOINT_URL_<SERVICE>`, for one service
+3. `AWS_ENDPOINT_URL`, for all other services
+
+This keeps S3 local and sends everything else to AWS:
+
+```sh
+export AWS_ENDPOINT_URL_S3=http://localhost:4566
+```
+
+AWS lists the [name of each service](https://docs.aws.amazon.com/sdkref/latest/guide/ss-endpoints-table.html), such as `DYNAMODB`, `SECRETS_MANAGER`, `CLOUDWATCH_LOGS` or `BEDROCK_RUNTIME`. Load balancers use `ELASTIC_LOAD_BALANCING_V2`. To ignore the variables, set `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` or `client.endpoint_env = null`.
 
 - The value is `http://` or `https://`, a host name or IPv4 address, and an optional port. Anything else, including a path, returns `error.InvalidEndpoint`.
-- All services of the client use the endpoint. A VPC endpoint serves a single service, so give each one its own client. Variables for one service, such as `AWS_ENDPOINT_URL_S3`, are not read.
+- A VPC endpoint serves a single service. Set the variable for that service, or give it its own client with `client.endpoint`.
+- `endpoint_url` in the shared AWS config file is not read.
 - S3 bucket names move from the host to the path, also in presigned URLs. Set the endpoint before you create an `aws.s3.Bucket` or a share.
 - Requests are still signed for the client's region. The signature does not hide the content, so use `http://` only on your own computer or a network you trust.
 - `https://` needs a certificate that the system trusts. For a private one, add it with `client.http.ca_bundle.addCertsFromFilePath` and set `client.http.now` to the current time.
