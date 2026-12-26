@@ -43,7 +43,7 @@ jobs:
           esac
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 5 --retry-all-errors -o "zig.$ext" "https://ziglang.org/download/0.17.1/$name.$ext"
-          echo "$sha  zig.$ext" | shasum -a 256 -c -
+          echo "$sha  zig.$ext" | sha256sum -c -
           if [ "$ext" = zip ]; then unzip -q zig.zip; else tar -xf zig.tar.xz; fi
           echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
       - run: zig fmt --check build.zig src example tests
