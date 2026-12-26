@@ -4,9 +4,11 @@
 
 - Added an [installing and upgrading guide](docs/upgrading.md) and [tables of memory ownership and error recovery](docs/memory-and-errors.md). The site's API reference now includes the client, credentials, pagination, waiting, typed requests and signing.
 - Every change is now checked against the public API of the last release. A change that can break code has to be explained in the upgrade guide.
+- Fixed a pause of about 40 ms on Linux in the first request of a TLS connection and in larger uploads. Connections now set TCP_NODELAY, including those that fetch credentials. Windows keeps its default.
 
 - [설치와 업그레이드 안내](docs/upgrading.ko.md)와 [메모리 소유권과 오류 복구 표](docs/memory-and-errors.ko.md)를 추가했습니다. 사이트의 API 목록에 클라이언트, 자격 증명, 페이지 처리, 상태 대기, 타입 지정 요청, 서명도 나옵니다.
 - 모든 변경을 마지막 릴리스의 공개 API와 비교합니다. 기존 코드를 깨뜨릴 수 있는 변경은 업그레이드 안내에서 설명해야 합니다.
+- 리눅스에서 TLS 연결의 첫 요청과 큰 업로드가 약 40ms씩 멈추던 문제를 고쳤습니다. 자격 증명을 가져오는 연결을 포함해 모든 연결에 TCP_NODELAY를 설정합니다. Windows는 기본값을 유지합니다.
 
 ## 0.4.0
 

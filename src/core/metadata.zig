@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const Io = std.Io;
 const S = []const u8;
 const transport = @import("transport");
@@ -10,6 +11,20 @@ pub const Request = struct {
     body: S = "",
     method: std.http.Method = .GET,
 };
+
+/// Starts a request on a connection that sends small writes at once. Otherwise the end of a
+/// TLS handshake or upload waits until the server acknowledges the write before it, about
+/// 40 ms on Linux. std.http does not set this. On Windows the system default stays.
+pub fn open(http: *std.http.Client, method: std.http.Method, uri: std.Uri, options: std.http.Client.RequestOptions) !std.http.Client.Request {
+    const req = try http.request(method, uri, options);
+    if (builtin.os.tag != .windows) {
+        const on: c_int = 1;
+        // Not std.posix.setsockopt: macOS returns EINVAL if the server has already closed
+        // the connection, which std treats as unreachable. The request then reports the failure.
+        _ = std.posix.system.setsockopt(req.connection.?.stream_reader.stream.socket.handle, std.posix.IPPROTO.TCP, std.posix.TCP.NODELAY, std.mem.asBytes(&on), @sizeOf(c_int));
+    }
+    return req;
+}
 
 /// The caller owns the arena. Cancel and join the losing task before returning.
 pub fn fetch(a: std.mem.Allocator, io: Io, request: Request) !S {
@@ -32,7 +47,7 @@ fn exchange(a: std.mem.Allocator, io: Io, request: Request) anyerror!S {
     const uri = try std.Uri.parse(try std.mem.concat(a, u8, &.{ origin, request.path }));
     var http = std.http.Client{ .allocator = a, .io = io };
     defer http.deinit();
-    var req = try http.request(request.method, uri, .{
+    var req = try open(&http, request.method, uri, .{
         .redirect_behavior = .not_allowed,
         .keep_alive = false,
         .extra_headers = request.headers,

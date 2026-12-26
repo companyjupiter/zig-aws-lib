@@ -49,6 +49,7 @@ CASES = [
     ("Time limits need", "core/client", "if (err == error.Timeout) late else err;", "if (err == error.Canceled) late else err;"),
     ("Request headers and body", "core/client", "sendBodyUnflushed(&.{});\n            try body", "sendBody(&.{});\n            try body"),
     ("Shares keep separate", "core/client", ".owner = c.root(),", ".owner = c,"),
+    ("Connections send small", "core/metadata", "const on: c_int = 1;", "const on: c_int = 0;"),
     ("Request slots cap", "core/client", "try slots.wait(c.http.io);", ""),
     ("Rejected keys clear", "core/client", "if (!eq(u8, &current, &(c.signed_keys orelse return))) return;", "_ = current;"),
     ("Certificates load once", "core/client", "if (http.now != null) return;", ""),

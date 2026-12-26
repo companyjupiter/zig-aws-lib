@@ -562,7 +562,7 @@ pub const Client = struct {
         if (eq(u8, uri.scheme, "https")) try loadCertificates(http);
         var local: std.http.Client.Request = undefined;
         const req = if (input.stream) |s| &s.req else &local;
-        req.* = try http.request(method, uri, opts);
+        req.* = try @import("metadata.zig").open(http, method, uri, opts);
         // An open stream closes its own request.
         defer if (input.stream == null or !input.stream.?.open) req.deinit();
         // std reuses a connection whose request was only partly sent, and drains unread replies.
@@ -1343,27 +1343,68 @@ test "Request headers and body leave in one write" {
     const address: Io.net.IpAddress = .{ .ip4 = .loopback(0) };
     var listener = try address.listen(io, .{});
     defer listener.deinit(io);
-    const count = 20;
+    const count = 3;
     const Peer = struct {
-        /// Returns how many requests needed more than one read.
-        fn run(server: *Io.net.Server, peer_io: Io) anyerror!usize {
+        fn run(server: *Io.net.Server, peer_io: Io) anyerror!void {
             const connection = try server.accept(peer_io);
             defer connection.close(peer_io);
+            var bytes: [4096]u8 = undefined;
+            var reader = connection.reader(peer_io, &bytes);
             var writer = connection.writer(peer_io, &.{});
-            var split: usize = 0;
             for (0..count) |_| {
-                var bytes: [4096]u8 = undefined;
-                var len: usize = 0;
-                while (!std.mem.endsWith(u8, bytes[0..len], "\r\n\r\nbody")) {
-                    if (len != 0) split += 1;
-                    var rest = [_][]u8{bytes[len..]};
-                    const n = try connection.read(peer_io, &rest);
-                    if (n == 0) return error.EndOfStream;
-                    len += n;
-                }
+                while (!std.mem.endsWith(u8, reader.interface.buffered(), "\r\n\r\nbody")) try reader.interface.fillMore();
+                reader.interface.tossBuffered();
                 try writer.interface.writeAll("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
             }
-            return split;
+        }
+    };
+    // Counts the writes of the client. The peer cannot: it can read two of them at once.
+    const Writes = struct {
+        var operate: @FieldType(Io.VTable, "operate") = undefined;
+        var sent: usize = 0;
+        fn counted(userdata: ?*anyopaque, operation: Io.Operation) Io.Cancelable!Io.Operation.Result {
+            if (operation == .net_write) sent += 1;
+            return operate(userdata, operation);
+        }
+    };
+    Writes.operate = io.vtable.operate;
+    Writes.sent = 0;
+    var vtable = io.vtable.*;
+    vtable.operate = Writes.counted;
+    var peer = try io.concurrent(Peer.run, .{ &listener, io });
+    defer _ = peer.cancel(io) catch {};
+    var client = try Client.init(std.testing.allocator, .{ .userdata = io.userdata, .vtable = &vtable }, "us-east-1");
+    defer client.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const uri = try std.Uri.parse(try fmt(a, "http://127.0.0.1:{d}/", .{listener.socket.address.getPort()}));
+    var output_started = false;
+    for (0..count) |_| {
+        const reply = try client.exchange(a, .POST, uri, .{}, .{ .host = "", .body = "body" }, 200, &output_started);
+        try std.testing.expectEqualStrings("{}", reply.body);
+    }
+    try peer.await(io);
+    try std.testing.expectEqual(@as(usize, count), Writes.sent);
+}
+
+test "Connections send small writes at once" {
+    if (@import("builtin").os.tag == .windows) return error.SkipZigTest;
+    var threaded: Io.Threaded = .init(std.heap.smp_allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    const address: Io.net.IpAddress = .{ .ip4 = .loopback(0) };
+    var listener = try address.listen(io, .{});
+    defer listener.deinit(io);
+    const Peer = struct {
+        fn run(server: *Io.net.Server, peer_io: Io) anyerror!void {
+            const connection = try server.accept(peer_io);
+            defer connection.close(peer_io);
+            var bytes: [4096]u8 = undefined;
+            var reader = connection.reader(peer_io, &bytes);
+            while (!std.mem.endsWith(u8, reader.interface.buffered(), "\r\n\r\n")) try reader.interface.fillMore();
+            var writer = connection.writer(peer_io, &.{});
+            try writer.interface.writeAll("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
         }
     };
     var peer = try io.concurrent(Peer.run, .{ &listener, io });
@@ -1375,11 +1416,14 @@ test "Request headers and body leave in one write" {
     const a = arena.allocator();
     const uri = try std.Uri.parse(try fmt(a, "http://127.0.0.1:{d}/", .{listener.socket.address.getPort()}));
     var output_started = false;
-    for (0..count) |_| {
-        const reply = try client.exchange(a, .POST, uri, .{}, .{ .host = "", .body = "body" }, 200, &output_started);
-        try std.testing.expectEqualStrings("{}", reply.body);
-    }
-    try std.testing.expectEqual(@as(usize, 0), try peer.await(io));
+    _ = try client.exchange(a, .GET, uri, .{}, .{ .host = "" }, 200, &output_started);
+    // The connection waits in the pool for the next request.
+    const connection: *std.http.Client.Connection = @alignCast(@fieldParentPtr("pool_node", client.http.connection_pool.free.first.?));
+    var on: c_int = 0;
+    var size: std.posix.socklen_t = @sizeOf(c_int);
+    const result = std.posix.system.getsockopt(connection.stream_reader.stream.socket.handle, std.posix.IPPROTO.TCP, std.posix.TCP.NODELAY, @ptrCast(&on), &size);
+    try std.testing.expectEqual(.SUCCESS, std.posix.errno(result));
+    try std.testing.expect(on != 0);
 }
 
 test "Request slots cap attempts across shares and survive cancellation" {
