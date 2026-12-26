@@ -9,10 +9,10 @@ How to add zig-aws-lib to a project, move to a newer version and go back. For wh
 You need Zig 0.17.1. Run this in the folder that has your `build.zig.zon`, or run `zig init` first to create one:
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.2"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.1` with a full commit ID. Do not use a branch name, because its content changes.
+Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.2` with a full commit ID. Do not use a branch name, because its content changes.
 
 Then import the module in `build.zig`:
 
@@ -33,7 +33,7 @@ To go back, run `zig fetch` with the previous tag, or restore `build.zig.zon` fr
 
 ## What can change
 
-During 0.x, only a new minor version, such as 0.5.0, can break your code. Patch versions contain compatible fixes. Before each change is merged, a test compares the public functions, types and fields with those of the last release. A change that can stop your code from compiling is either undone or explained on this page.
+During 0.x, only a new minor version, such as 0.5.0, can break your code. Patch versions contain compatible fixes and additions. Before each change is merged, a test compares the public functions, types and fields with those of the last release. A change that can stop your code from compiling is either undone or explained on this page.
 
 These changes do not count as breaking, so write code that allows them:
 
@@ -55,9 +55,9 @@ fn isRead(op: aws.typed.Operation) bool {
 
 Fields that the client manages itself, such as `Client.owner` and `Client.in_flight`, can change in any version.
 
-## 0.5.0
+## 0.4.2
 
-Not released yet. Nothing in your code needs to change so far.
+From 0.4.1. Nothing in your code needs to change.
 
 - `initFromEnv`, and `initConfigured` with an environment, now follow `AWS_ENDPOINT_URL`. If that variable is set where your app runs, for example for the AWS CLI, requests go there. Set `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` to keep sending them to AWS.
 
