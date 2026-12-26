@@ -34,15 +34,17 @@ jobs:
       - &zig
         name: Install Zig 0.17.1
         run: |
+          ext=tar.xz tar=tar
           case "$RUNNER_OS-$RUNNER_ARCH" in
             Linux-X64) name=zig-x86_64-linux-0.17.1 sha=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a ;;
             macOS-ARM64) name=zig-aarch64-macos-0.17.1 sha=75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d ;;
+            Windows-X64) name=zig-x86_64-windows-0.17.1 sha=b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e ext=zip tar=/c/Windows/System32/tar.exe ;; # Reads zip files.
             *) echo "No pinned Zig for $RUNNER_OS-$RUNNER_ARCH" >&2; exit 1 ;;
           esac
           cd "$RUNNER_TEMP"
-          curl -fsSL --retry 5 --retry-all-errors -o zig.tar.xz "https://ziglang.org/download/0.17.1/$name.tar.xz"
-          echo "$sha  zig.tar.xz" | shasum -a 256 -c -
-          tar -xf zig.tar.xz
+          curl -fsSL --retry 5 --retry-all-errors -o "zig.$ext" "https://ziglang.org/download/0.17.1/$name.$ext"
+          echo "$sha  zig.$ext" | sha256sum -c -
+          "$tar" -xf "zig.$ext"
           echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
       - run: zig fmt --check build.zig src example tests
       - run: zig build unit
@@ -58,28 +60,16 @@ jobs:
       - *zig
       - run: zig build mutation
 
-  windows-compile:
-    name: Windows cross-compile only (no tests run)
-    # The library does not compile for Windows yet: `dir: Dir = .cwd()` defaults in
-    # src/core/profile.zig and container.zig cannot be evaluated at comptime there.
-    # Remove this line with the fix.
-    continue-on-error: true
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  windows:
+    name: Windows (unit tests and examples)
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - *checkout
       - *zig
-      - run: echo 'pub const loopback = false;' > "$RUNNER_TEMP/transport.zig"
-      - name: Compile the unit tests
-        run: >
-          zig test --test-no-exec -femit-bin="$RUNNER_TEMP/tests.exe" -target x86_64-windows
-          --dep transport -Mroot=src/root.zig "-Mtransport=$RUNNER_TEMP/transport.zig"
-      - name: Compile the examples
+      - run: zig build unit
+      - run: zig build examples
         if: ${{ !cancelled() }}
-        run: >
-          zig build-exe -femit-bin="$RUNNER_TEMP/examples.exe" -target x86_64-windows
-          --dep aws -Mroot=example/main.zig
-          --dep transport -Maws=src/root.zig "-Mtransport=$RUNNER_TEMP/transport.zig"
 
   emulator:
     name: AWS Emulator

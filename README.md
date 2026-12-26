@@ -128,7 +128,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 ## Limitations
 
 - A client serves one region. Parallel requests need one `client.share()` per task. See [Parallel requests](docs/client.md#parallel-requests).
-- macOS and Linux are tested. The library does not compile for Windows yet.
+- macOS and Linux are tested. On Windows, only the unit tests and offline examples run, so sending requests from there is untested.
 - Only commercial AWS regions are supported.
 - Services are covered per operation. Check the [service list](docs/services.md) for the calls you need.
 - Tests run against local HTTP servers and AWS Emulator, not live AWS accounts.
