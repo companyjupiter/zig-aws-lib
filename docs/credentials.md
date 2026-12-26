@@ -87,6 +87,27 @@ defer client.deinit();
 
 Try it: `zig build example-credentials-shared-profile`
 
+### Endpoints in the config file
+
+A client that uses `profile.config()` also follows the profile's `endpoint_url`, which sends requests to a [custom endpoint](client.md#custom-endpoints). A `services` section sets it for single services. Here S3 goes to MinIO and everything else to LocalStack:
+
+```ini
+[profile local]
+region = us-east-1
+endpoint_url = http://localhost:4566
+services = local-services
+
+[services local-services]
+s3 =
+  endpoint_url = http://localhost:9000
+```
+
+- A service's endpoint comes before the one for the whole profile. The variables `AWS_ENDPOINT_URL_<SERVICE>` and `AWS_ENDPOINT_URL` come before both.
+- Service names are the lowercase form of those in the variables, such as `secrets_manager`.
+- `ignore_configured_endpoint_urls = true` in the profile turns off the endpoints in the file and in the environment, unless `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS` is set.
+- If the `services` section is missing, `load` returns `error.InvalidProfile`.
+- Only the config file is read for endpoints, not the credentials file. Clients that get their keys another way, such as from `initFromEnv`, a role or SSO, do not read endpoints from it.
+
 ## IAM roles
 
 `aws.RoleProvider` assumes a role through a separate STS client for your region. It supports:

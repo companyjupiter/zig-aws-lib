@@ -42,6 +42,7 @@ A client from `initFromEnv`, or from `initConfigured` with an environment, also 
 1. `client.endpoint`, or the `.endpoint` option of `initConfigured`, for all services
 2. `AWS_ENDPOINT_URL_<SERVICE>`, for one service
 3. `AWS_ENDPOINT_URL`, for all other services
+4. `endpoint_url` in the AWS config file, only for a client that uses a [shared profile](credentials.md#endpoints-in-the-config-file)
 
 This keeps S3 local and sends everything else to AWS:
 
@@ -53,7 +54,6 @@ AWS lists the [name of each service](https://docs.aws.amazon.com/sdkref/latest/g
 
 - The value is `http://` or `https://`, a host name or IPv4 address, and an optional port. Anything else, including a path, returns `error.InvalidEndpoint`.
 - A VPC endpoint serves a single service. Set the variable for that service, or give it its own client with `client.endpoint`.
-- `endpoint_url` in the shared AWS config file is not read.
 - S3 bucket names move from the host to the path, also in presigned URLs. Set the endpoint before you create an `aws.s3.Bucket` or a share.
 - Requests are still signed for the client's region. The signature does not hide the content, so use `http://` only on your own computer or a network you trust.
 - `https://` needs a certificate that the system trusts. For a private one, add it with `client.http.ca_bundle.addCertsFromFilePath` and set `client.http.now` to the current time.

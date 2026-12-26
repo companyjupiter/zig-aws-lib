@@ -55,6 +55,13 @@ fn isRead(op: aws.typed.Operation) bool {
 
 `Client.owner`, `Client.in_flight`처럼 클라이언트가 직접 관리하는 필드는 어느 버전에서든 바뀔 수 있습니다.
 
+## 0.4.4
+
+아직 출시하지 않았습니다. 0.4.3에서 올릴 때의 설명입니다. 고쳐야 할 코드는 없습니다.
+
+- `aws.SharedProfile`을 쓰는 클라이언트가 이제 config 파일의 `endpoint_url`과 `AWS_ENDPOINT_URL` 같은 주소 변수를 따릅니다. AWS CLI 때문에 둘 중 하나를 설정해 둔 곳에서 앱을 실행하면 요청이 그 주소로 갑니다. 계속 AWS로 보내려면 `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true`를 설정하세요.
+- `profile.config()`가 이제 `.env`도 설정합니다. 코드에서 이 필드를 바꾸면 config 파일의 주소가 적용되지 않습니다.
+
 ## 0.4.3
 
 0.4.2에서 올릴 때의 설명입니다. 대부분의 코드는 고치지 않아도 됩니다.
