@@ -9,10 +9,10 @@
 Zig 0.17.1이 필요합니다. `build.zig.zon`이 있는 폴더에서 다음 명령을 실행하세요. 아직 없다면 `zig init`으로 먼저 만드세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.0` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.1` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
 
 그런 다음 `build.zig`에서 모듈을 가져옵니다.
 
@@ -55,9 +55,9 @@ fn isRead(op: aws.typed.Operation) bool {
 
 `Client.owner`, `Client.in_flight`처럼 클라이언트가 직접 관리하는 필드는 어느 버전에서든 바뀔 수 있습니다.
 
-## 0.5.0
+## 0.4.1
 
-아직 릴리스하지 않았습니다. 지금까지는 코드를 고쳐야 하는 변경이 없습니다.
+0.4.0에서 올릴 때의 설명입니다. 고쳐야 할 코드는 없습니다.
 
 ## 0.4.0
 

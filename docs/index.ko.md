@@ -58,10 +58,10 @@ AWS CLI, C SDK, 외부 패키지 없이 Zig에서 100개가 넘는 AWS 서비스
 패키지를 추가하세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.0`을 전체 커밋 ID로 바꾸세요. 새 버전으로 올리는 방법은 [업그레이드](upgrading.ko.md#업그레이드)에 있습니다.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.1`을 전체 커밋 ID로 바꾸세요. 새 버전으로 올리는 방법은 [업그레이드](upgrading.ko.md#업그레이드)에 있습니다.
 
 `build.zig`에서 모듈을 연결합니다.
 
