@@ -7,8 +7,10 @@ Sends requests to LocalStack, AWS Emulator, a VPC endpoint or another address of
 LocalStack, AWS Emulator, VPC 엔드포인트 등 원하는 주소로 요청을 보낼 수 있습니다. 0.4.1을 쓰는 코드는 고치지 않아도 되지만 [`AWS_ENDPOINT_URL`](docs/upgrading.ko.md#042) 설명을 확인하세요.
 
 - Added `Client.endpoint` and support for `AWS_ENDPOINT_URL`, which send requests to LocalStack, AWS Emulator, a VPC endpoint or another [custom endpoint](docs/client.md#custom-endpoints).
+- Added results for [Linux and TLS](docs/benchmarks.md#linux-and-tls) to the benchmarks and the comparison with Go. For arm64 Linux builds from another system, they show why to set `-mcpu`.
 
 - LocalStack, AWS Emulator, VPC 엔드포인트 등 [다른 주소](docs/client.ko.md#요청-주소-바꾸기)로 요청을 보내는 `Client.endpoint`와 `AWS_ENDPOINT_URL` 지원을 추가했습니다.
+- 벤치마크와 Go 비교에 [Linux와 TLS](docs/benchmarks.ko.md#linux와-tls) 결과를 추가했습니다. 다른 시스템에서 arm64용 Linux로 빌드할 때 `-mcpu`를 지정해야 하는 이유도 보여 줍니다.
 
 ## 0.4.1
 

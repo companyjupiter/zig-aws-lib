@@ -26,8 +26,10 @@ ROUNDS = 3
 MODULES = "java.base,java.security.jgss,java.xml,jdk.net"
 
 
-def check_tools():
+def check_tools(*only):
     for tool, version in TOOLS.items():
+        if only and tool not in only:
+            continue
         output = subprocess.run([tool, "version" if tool == "go" else "-version"], capture_output=True, text=True, check=True)
         if not re.search(rf"(?<![\d.]){re.escape(version)}(?![\d.])", output.stdout + output.stderr):
             sys.exit(f"Expected {tool} {version}")

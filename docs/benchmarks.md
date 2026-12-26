@@ -2,7 +2,7 @@
 
 English · [한국어](benchmarks.ko.md)
 
-A baseline for comparing later versions of the library. It measures the client's own cost against a local server. It does not show how fast AWS answers, and it does not include TLS.
+A baseline for comparing later versions of the library. It measures the client's own cost against a local server. It does not show how fast AWS answers. [Linux and TLS](#linux-and-tls) have their own section. The other tables use macOS and plain HTTP.
 
 ## What is measured
 
@@ -79,13 +79,66 @@ Bytes of the stripped benchmark client, built for the real HTTPS endpoints.
 | ---: | ---: |
 | 1,094,056 | 719,960 |
 
+## Linux and TLS
+
+A separate run on Linux 7.0.14 for arm64, in a container without a network on the same computer, with library commit `13e8398b`. The [raw results](../tests/benchmark/results/2026-12-26-linux-arm64-13e8398b-tls.json) hold every round.
+
+- Each case sends 4,800 warm-up requests and then 19,200 timed requests, or 480 and 960 for 1 MiB.
+- *Direct* is the setup of the tables above. For the other columns, a [proxy](../tests/benchmark/proxy/main.go) on the same machine forwards every byte. *HTTP* and *HTTPS* use the same proxy, so the difference between them is TLS 1.3.
+- The proxy encrypts too, and it limits the speed. Use the processor time of the client to judge the cost of TLS.
+
+### Speed on Linux
+
+Requests per second, latency as p50 / p95 in microseconds, and the client's processor time in microseconds for each request.
+
+| Scenario | Tasks | Direct req/s | Direct latency | HTTP req/s | HTTPS req/s | HTTP processor time | HTTPS processor time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `s3_get_1k` | 1 | 56,378 | 11 / 37 | 22,250 | 21,124 | 13 | 15 |
+| `s3_get_1k` | 16 | 152,153 | 84 / 247 | 80,015 | 75,901 | 34 | 38 |
+| `s3_get_1m` | 1 | 4,054 | 228 / 332 | 2,956 | 1,104 | 226 | 608 |
+| `s3_get_1m` | 16 | 4,101 | 3,918 / 6,400 | 3,664 | 4,565 | 514 | 877 |
+| `s3_put_1m` | 1 | 2,346 | 422 / 463 | 1,921 | 778 | 375 | 847 |
+| `s3_put_1m` | 16 | 10,533 | 1,234 / 2,977 | 9,774 | 4,814 | 467 | 1,065 |
+| `sqs_send` | 1 | 52,814 | 12 / 36 | 21,464 | 21,075 | 14 | 15 |
+| `sqs_send` | 16 | 144,437 | 86 / 262 | 79,476 | 75,761 | 34 | 37 |
+| `sqs_receive_10` | 1 | 43,959 | 16 / 41 | 19,440 | 18,391 | 18 | 20 |
+| `sqs_receive_10` | 16 | 116,018 | 99 / 345 | 73,134 | 69,640 | 41 | 45 |
+| `dynamodb_get` | 1 | 53,509 | 12 / 37 | 19,988 | 20,117 | 16 | 17 |
+| `dynamodb_get` | 16 | 137,427 | 89 / 279 | 77,095 | 73,623 | 37 | 40 |
+| `dynamodb_put` | 1 | 54,004 | 12 / 36 | 21,271 | 19,185 | 15 | 17 |
+| `dynamodb_put` | 16 | 141,702 | 86 / 273 | 77,601 | 73,700 | 36 | 38 |
+
+### First request
+
+Milliseconds for the first `dynamodb_get` of a new process, including the connection. HTTPS adds the handshake and reading the system certificates.
+
+| Direct | HTTP | HTTPS |
+| ---: | ---: | ---: |
+| 0.3 | 0.3 | 2.1 |
+
+### Choosing a processor
+
+Requests per second when the program is built for a known processor, here with `-mcpu=neoverse_n1`, and when only `-target aarch64-linux-musl` is given.
+
+| Scenario | Tasks | Direct, with `-mcpu` | Direct, without | HTTPS, with `-mcpu` | HTTPS, without |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `s3_get_1m` | 1 | 4,054 | 4,233 | 1,104 | 342 |
+| `s3_get_1m` | 16 | 4,101 | 4,109 | 4,565 | 2,135 |
+| `s3_put_1m` | 1 | 2,346 | 411 | 778 | 197 |
+| `s3_put_1m` | 16 | 10,533 | 3,276 | 4,814 | 1,488 |
+
 ## Reading the numbers
 
 - **Small requests with 4 or more tasks are close to the reference.** They reach 90% or more of `http_get_1k`, so the server and local networking set most of the limit. Use the rows with one task to compare versions.
 - **They were slower before.** The [first baseline](../tests/benchmark/results/2026-12-25-darwin-arm64.json), from commit `6f19bc19`, sent a request with a body in two writes, and it started and canceled a timer for every attempt. `dynamodb_get` then reached 10,181 requests per second with one task and 25,895 with 16, and `s3_get_1k` reached 10,876 with 16.
 - 1 MiB downloads gain little from more tasks. The [other SDKs](sdk-comparison.md) show the same.
 - A second full run of the first baseline gave medians within 7% for throughput, 9% for latency and 10% for memory. Treat smaller differences as noise.
-- Not measured: live AWS, TLS and Linux. For cold starts and other SDKs, see the [SDK comparison](sdk-comparison.md).
+- **The limit of about 48,000 requests per second belongs to macOS.** On Linux the same small requests reach more than 110,000 with 16 tasks.
+- TLS costs the client 1 to 4 microseconds for a small request. For 1 MiB it costs about 0.4 to 0.6 ms, which can double the processor time or more.
+- **Name the processor when you build for arm64 Linux on another system.** Without `-mcpu`, Zig leaves out the AES and SHA instructions. Uploads, which are hashed, and everything over TLS at 1 MiB are then two to six times slower.
+- Up to version 0.4.0, the first HTTPS request and 1 MiB uploads over HTTPS also waited about 40 ms on Linux. The [changelog](../CHANGELOG.md) describes the fix.
+- The Linux run used a virtual machine, so do not compare its numbers with those of macOS or a server. Its rounds differ by 9% in the middle case and by up to 35% for Zig.
+- Not measured: live AWS, TLS on macOS, memory on Linux and x86-64. For cold starts and other SDKs, see the [SDK comparison](sdk-comparison.md).
 
 ## Run it again
 
@@ -96,3 +149,9 @@ zig build benchmark
 It takes about two minutes, needs Python 3 and prints the rows of the tables. The raw results go to `tests/benchmark/results`, in a file named after the date, system and commit. Close other programs first, and compare only results from the same machine.
 
 `zig build benchmark-check` checks the answers without measuring, and that these tables match the saved results. CI runs it as part of `integration`.
+
+To repeat the Linux and TLS run, put Go 1.26.5 on your `PATH`, start Docker and replace IMAGE with an image for arm64 Linux that has Python 3 and CA certificates. It takes about 12 minutes.
+
+```bash
+python3 tests/benchmark/linux.py zig IMAGE
+```

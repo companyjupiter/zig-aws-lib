@@ -1,5 +1,5 @@
 // Runs one scenario with the AWS SDK for Go v2, like ../../client.zig.
-// client MODE SCENARIO PORT CONCURRENCY WARMUP REQUESTS
+// client MODE SCENARIO PORT CONCURRENCY WARMUP REQUESTS   PORT can also be a URL.
 package main
 
 import (
@@ -11,6 +11,7 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -113,10 +114,14 @@ func phase(send func(context.Context) error, concurrency, requests int, times []
 
 // Lengths and counts are always checked, contents only with verify.
 func scenario(name, port string) (func(context.Context) error, error) {
+	endpoint := port
+	if !strings.Contains(port, "://") {
+		endpoint = "http://127.0.0.1:" + port
+	}
 	config := aws.Config{
 		Region:           "us-east-1",
 		Credentials:      credentials.NewStaticCredentialsProvider("BENCHMARK", "not-a-secret", ""),
-		BaseEndpoint:     aws.String("http://127.0.0.1:" + port),
+		BaseEndpoint:     aws.String(endpoint),
 		RetryMaxAttempts: 3,
 		// Every client then hashes an upload once, with SHA-256, to sign it.
 		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
