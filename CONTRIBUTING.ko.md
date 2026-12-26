@@ -105,7 +105,7 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 | --- | --- |
 | Test | Linux와 macOS에서 형식 검사, `unit`, `examples`, `integration` |
 | Mutation | Linux에서 `mutation` |
-| Windows cross-compile only | Linux에서 단위 테스트와 예제를 Windows용으로 컴파일. Windows에서 실행하지는 않음. 지금은 알려진 컴파일 오류로 실패하며, 전체 결과에는 영향을 주지 않음 |
+| Windows | Windows에서 `unit`과 `examples`. 로컬 HTTP 테스트는 실행하지 않음 |
 | AWS Emulator | Linux에서 이미지를 새로 빌드해 `services` 실행 |
 
 ## 문서
