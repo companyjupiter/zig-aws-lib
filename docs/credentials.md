@@ -27,7 +27,7 @@ defer client.deinit();
 | `AWS_REGION` | Falls back to `AWS_DEFAULT_REGION`. `error.MissingRegion` if neither is set |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Required. `error.MissingCredentials` if either is missing |
 | `AWS_SESSION_TOKEN` | Required for temporary credentials |
-| `AWS_ENDPOINT_URL` | Optional. Sends requests to a [custom endpoint](client.md#custom-endpoints) |
+| `AWS_ENDPOINT_URL`, `AWS_ENDPOINT_URL_<SERVICE>` | Optional. Send requests to a [custom endpoint](client.md#custom-endpoints) |
 
 The client borrows these values until `deinit`, so leave the environment unchanged. This initializer does not read profiles or refresh credentials.
 

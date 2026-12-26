@@ -37,10 +37,23 @@ LocalStack, AWS Emulator, VPC 엔드포인트처럼 AWS가 아닌 주소로 요�
 client.endpoint = "http://localhost:4566";
 ```
 
-`initFromEnv`와 환경을 전달한 `initConfigured`는 `AWS_ENDPOINT_URL`에서 이 값을 읽습니다. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true`이면 읽지 않습니다. `initConfigured`의 `.endpoint` 옵션은 두 변수보다 우선합니다.
+`initFromEnv`로 만들었거나 `initConfigured`에 환경을 전달해 만든 클라이언트는 아래 설정도 따릅니다. 위에 있는 설정이 우선합니다.
+
+1. `client.endpoint` 또는 `initConfigured`의 `.endpoint` 옵션: 모든 서비스
+2. `AWS_ENDPOINT_URL_<서비스>`: 서비스 하나
+3. `AWS_ENDPOINT_URL`: 나머지 모든 서비스
+
+다음과 같이 설정하면 S3 요청만 로컬로 보내고 나머지는 AWS로 보냅니다.
+
+```sh
+export AWS_ENDPOINT_URL_S3=http://localhost:4566
+```
+
+`DYNAMODB`, `SECRETS_MANAGER`, `CLOUDWATCH_LOGS`, `BEDROCK_RUNTIME` 같은 [서비스 이름](https://docs.aws.amazon.com/sdkref/latest/guide/ss-endpoints-table.html)은 AWS 문서에 정리되어 있습니다. 로드 밸런서는 `ELASTIC_LOAD_BALANCING_V2`를 씁니다. 이 변수들을 무시하려면 `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` 또는 `client.endpoint_env = null`을 설정하세요.
 
 - 값은 `http://` 또는 `https://`, 호스트 이름이나 IPv4 주소, 선택 사항인 포트로 이루어집니다. 경로를 포함해 다른 형식이면 `error.InvalidEndpoint`를 반환합니다.
-- 클라이언트의 모든 서비스가 이 주소를 씁니다. VPC 엔드포인트는 서비스 하나만 처리하므로 엔드포인트마다 클라이언트를 따로 만드세요. `AWS_ENDPOINT_URL_S3`처럼 서비스별로 지정하는 변수는 읽지 않습니다.
+- VPC 엔드포인트는 서비스 하나만 처리합니다. 그 서비스의 변수를 설정하거나, 클라이언트를 따로 만들어 `client.endpoint`를 설정하세요.
+- AWS 공유 설정 파일의 `endpoint_url`은 읽지 않습니다.
 - S3 버킷 이름은 호스트 대신 경로에 들어가며, 임시 URL도 같습니다. `aws.s3.Bucket`이나 공유 클라이언트를 만들기 전에 주소를 설정하세요.
 - 요청에는 그대로 클라이언트의 리전으로 서명합니다. 서명은 내용을 숨기지 않으므로 `http://`는 자신의 컴퓨터나 신뢰하는 네트워크에서만 쓰세요.
 - `https://`에는 시스템이 신뢰하는 인증서가 필요합니다. 사설 인증서는 `client.http.ca_bundle.addCertsFromFilePath`로 추가하고 `client.http.now`를 현재 시각으로 설정하세요.

@@ -192,6 +192,9 @@ pub const Client = struct {
     /// Sends every request here instead of to AWS, for example "http://localhost:4566".
     /// Set it before creating an S3 bucket or a share. Borrowed until deinit.
     endpoint: ?S = null,
+    /// While `endpoint` is null, each service's endpoint comes from AWS_ENDPOINT_URL_<service>
+    /// or AWS_ENDPOINT_URL here. Set it to null to ignore them. Borrowed until deinit.
+    endpoint_env: ?*const std.process.Environ.Map = null,
     last_error: S = "",
     /// Error details remain valid until the next request or deinit.
     last_aws_error: ?AwsError = null,
@@ -213,7 +216,8 @@ pub const Client = struct {
     pub fn initConfigured(gpa: Allocator, io: Io, options: @import("credentials.zig").Config) !Client {
         var client = try Client.init(gpa, io, try options.regionName());
         errdefer client.deinit();
-        client.endpoint = options.endpointUrl();
+        client.endpoint = options.endpoint;
+        client.endpoint_env = options.env;
         client.credentials = try options.staticKeys();
         if (client.credentials == null) {
             const chain = options.chain orelse return error.MissingCredentials;
@@ -238,7 +242,7 @@ pub const Client = struct {
         };
         try keys.validate();
         client.credentials = keys;
-        client.endpoint = (@import("credentials.zig").Config{ .env = env }).endpointUrl();
+        client.endpoint_env = env;
         return client;
     }
 
@@ -251,9 +255,14 @@ pub const Client = struct {
         return host;
     }
 
+    /// The custom endpoint for a service, named as in `Operation.serviceId`.
+    pub fn endpointFor(c: *const Client, comptime id: S) ?S {
+        return (@import("credentials.zig").Config{ .endpoint = c.endpoint, .env = c.endpoint_env }).serviceEndpointUrl(id);
+    }
+
     /// Where requests for `host` go.
-    pub fn origin(c: *const Client, a: Allocator, host: S) !S {
-        if (c.endpoint) |url| return trimSlash(url);
+    pub fn origin(endpoint: ?S, a: Allocator, host: S) !S {
+        if (endpoint) |url| return trimSlash(url);
         return fmt(a, "https://{s}", .{host});
     }
 
@@ -284,6 +293,7 @@ pub const Client = struct {
             .provider = c.provider,
             .credentials = c.credentials,
             .endpoint = c.endpoint,
+            .endpoint_env = c.endpoint_env,
             .test_port = c.test_port,
             .owner = c.root(),
         };
@@ -416,7 +426,8 @@ pub const Client = struct {
         const s3 = comptime eq(u8, service, "s3");
         var output_started = false;
         var input = raw;
-        if (c.endpoint) |url| {
+        const endpoint = c.endpointFor(comptime op.serviceId());
+        if (endpoint) |url| {
             input.host = try endpointHost(url);
             // A bucket name in the host would be lost here. `Bucket` puts it in the path.
             if (!eq(u8, raw.host, base) and !eq(u8, raw.host, input.host)) return error.InvalidEndpoint;
@@ -425,10 +436,10 @@ pub const Client = struct {
             for (input.host) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-') return error.InvalidEndpoint;
         }
         if (!std.mem.startsWith(u8, input.path, "/") or std.mem.indexOfAny(u8, input.path, "?#\r\n") != null or std.mem.indexOfAny(u8, input.query, "#\r\n") != null) return error.InvalidTarget;
-        const server = if (fixture and c.endpoint == null)
+        const server = if (fixture and endpoint == null)
             try fmt(a, if (fixture_tls) "https://localhost:{d}" else "http://127.0.0.1:{d}", .{c.test_port})
         else
-            try c.origin(a, input.host);
+            try origin(endpoint, a, input.host);
         const url = try fmt(a, "{s}{s}{s}{s}", .{ server, input.path, if (input.query.len > 0) @as(S, "?") else "", input.query });
         // STS authenticates this action with the form token alone.
         if (comptime op == .AssumeRoleWithWebIdentity) {
@@ -1508,6 +1519,14 @@ test "A custom endpoint receives signed requests with bucket names in the path" 
     try std.testing.expect(std.mem.indexOf(u8, &seen[1], "/eu-west-1/ssm/aws4_request, SignedHeaders=") != null);
     const link = try bucket.presignDownload(a, "k", .{ .expires_s = 60 });
     try std.testing.expectStringStartsWith(link, try fmt(a, "http://{s}/examplebucket/k?", .{host}));
+
+    // A service's own variable comes before the general one, also in a share.
+    try env.put("AWS_ENDPOINT_URL_S3", "http://s3.test:9000");
+    try env.put("AWS_ENDPOINT_URL_SSM", "invalid");
+    const separate = try Bucket.init(&other, a, "examplebucket");
+    try std.testing.expectEqualStrings("s3.test:9000", separate.host);
+    try std.testing.expectStringStartsWith(try separate.presignDownload(a, "k", .{ .expires_s = 60 }), "http://s3.test:9000/examplebucket/k?");
+    try std.testing.expectError(error.InvalidEndpoint, client.request(a, .GetParameter, .{ .host = "ssm.eu-west-1.amazonaws.com" }));
 
     // The request would lose this bucket name.
     try std.testing.expectError(error.InvalidEndpoint, client.request(a, .GetObject, .{ .host = "examplebucket.s3.eu-west-1.amazonaws.com", .path = "/k" }));

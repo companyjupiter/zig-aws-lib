@@ -55,6 +55,13 @@ fn isRead(op: aws.typed.Operation) bool {
 
 Fields that the client manages itself, such as `Client.owner` and `Client.in_flight`, can change in any version.
 
+## 0.4.3
+
+Not released yet. From 0.4.2. Most code needs no change.
+
+- `initFromEnv`, and `initConfigured` with an environment, now also follow variables for one service, such as `AWS_ENDPOINT_URL_S3`. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` turns them off too.
+- `client.endpoint` now holds only an endpoint that your code sets, so it is null when the address comes from the environment. If you set it to null to go back to AWS, set `client.endpoint_env` to null as well.
+
 ## 0.4.2
 
 From 0.4.1. Nothing in your code needs to change.

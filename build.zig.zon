@@ -1,6 +1,6 @@
 .{
     .name = .zig_aws_lib,
-    .version = "0.4.2",
+    .version = "0.4.3-dev",
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0xae48843b43ffa9ca,
     .dependencies = .{},

@@ -61,11 +61,18 @@ pub const Config = struct {
 
     /// AWS_ENDPOINT_URL applies unless an endpoint is given or AWS_IGNORE_CONFIGURED_ENDPOINT_URLS is true.
     pub fn endpointUrl(options: Config) ?S {
+        return options.firstEndpoint(&.{"AWS_ENDPOINT_URL"});
+    }
+    /// Like `endpointUrl`, but AWS_ENDPOINT_URL_<id> comes before AWS_ENDPOINT_URL. The ID is AWS's, such as "S3" or "SECRETS_MANAGER".
+    pub fn serviceEndpointUrl(options: Config, comptime id: S) ?S {
+        return options.firstEndpoint(&.{ "AWS_ENDPOINT_URL_" ++ id, "AWS_ENDPOINT_URL" });
+    }
+    fn firstEndpoint(options: Config, variables: []const S) ?S {
         if (options.endpoint) |url| return url;
         const env = options.env orelse return null;
         if (env.get("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS")) |ignore| if (std.ascii.eqlIgnoreCase(ignore, "true")) return null;
-        const url = env.get("AWS_ENDPOINT_URL") orelse return null;
-        return if (url.len == 0) null else url;
+        for (variables) |name| if (env.get(name)) |url| if (url.len > 0) return url;
+        return null;
     }
 
     pub fn regionName(options: Config) !S {
@@ -126,6 +133,24 @@ test "The endpoint comes from the option, then the environment unless it is igno
     try env.put("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "false");
     try env.put("AWS_ENDPOINT_URL", "");
     try std.testing.expect((Config{ .env = &env }).endpointUrl() == null);
+}
+test "A service's endpoint variable comes before the general one and after the option" {
+    var env = std.process.Environ.Map.init(std.testing.allocator);
+    defer env.deinit();
+    const options = Config{ .env = &env };
+    try std.testing.expect(options.serviceEndpointUrl("S3") == null);
+    try env.put("AWS_ENDPOINT_URL_S3", "http://s3");
+    try std.testing.expectEqualStrings("http://s3", options.serviceEndpointUrl("S3").?);
+    try std.testing.expect(options.serviceEndpointUrl("STS") == null);
+    try env.put("AWS_ENDPOINT_URL", "http://all");
+    try std.testing.expectEqualStrings("http://s3", options.serviceEndpointUrl("S3").?);
+    try std.testing.expectEqualStrings("http://all", options.serviceEndpointUrl("STS").?);
+    try std.testing.expectEqualStrings("http://code", (Config{ .env = &env, .endpoint = "http://code" }).serviceEndpointUrl("S3").?);
+    try env.put("AWS_ENDPOINT_URL_S3", "");
+    try std.testing.expectEqualStrings("http://all", options.serviceEndpointUrl("S3").?);
+    try env.put("AWS_ENDPOINT_URL_S3", "http://s3");
+    try env.put("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "true");
+    try std.testing.expect(options.serviceEndpointUrl("S3") == null);
 }
 test "Credential settings prioritize explicit keys and reject incomplete environment" {
     var env = std.process.Environ.Map.init(std.testing.allocator);
