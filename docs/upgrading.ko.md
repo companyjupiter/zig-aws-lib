@@ -9,10 +9,10 @@
 Zig 0.17.1이 필요합니다. `build.zig.zon`이 있는 폴더에서 다음 명령을 실행하세요. 아직 없다면 `zig init`으로 먼저 만드세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.0` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록합니다. 이 파일을 커밋하면 언제 빌드해도 같은 코드를 씁니다. 아직 릴리스하지 않은 변경을 써 보려면 `v0.4.1` 대신 전체 커밋 ID를 넣으세요. 브랜치 이름은 가리키는 내용이 바뀌므로 쓰지 마세요.
 
 그런 다음 `build.zig`에서 모듈을 가져옵니다.
 
@@ -29,7 +29,7 @@ exe.root_module.addImport("aws", dep.module("aws"));
 2. 위의 `zig fetch` 명령을 새 태그로 실행합니다. 기존 항목이 바뀝니다.
 3. 빌드하고 테스트를 실행합니다. 제거되거나 바뀐 함수는 컴파일 오류로 드러나지만, 코드에서 호출하는 함수만 해당합니다.
 
-되돌리려면 이전 태그로 `zig fetch`를 실행하거나 버전 관리에서 `build.zig.zon`을 복원하세요. 발행한 태그는 옮기지 않습니다.
+되돌리려면 이전 태그로 `zig fetch`를 실행하거나 버전 관리에서 `build.zig.zon`을 복원하세요. 발행한 태그는 옮기지 않으며, 내용이 `build.zig.zon`의 해시와 다른 패키지는 Zig가 거부합니다.
 
 ## 바뀔 수 있는 부분
 
@@ -55,9 +55,9 @@ fn isRead(op: aws.typed.Operation) bool {
 
 `Client.owner`, `Client.in_flight`처럼 클라이언트가 직접 관리하는 필드는 어느 버전에서든 바뀔 수 있습니다.
 
-## 0.5.0
+## 0.4.1
 
-아직 릴리스하지 않았습니다. 지금까지는 코드를 고쳐야 하는 변경이 없습니다.
+0.4.0에서 올릴 때의 설명입니다. 고쳐야 할 코드는 없습니다.
 
 ## 0.4.0
 

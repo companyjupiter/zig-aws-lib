@@ -1,14 +1,30 @@
 # Changes / 변경 이력
 
-## 0.5.0-dev (unreleased / 미출시)
+## 0.4.1
 
-- Added an [installing and upgrading guide](docs/upgrading.md) and [tables of memory ownership and error recovery](docs/memory-and-errors.md). The site's API reference now includes the client, credentials, pagination, waiting, typed requests and signing.
-- Every change is now checked against the public API of the last release. A change that can break code has to be explained in the upgrade guide.
+Removes a pause from TLS requests on Linux and lets profile, role, SSO and container credentials compile for Windows. Code that uses 0.4.0 needs no change.
+
+리눅스에서 TLS 요청이 멈추던 시간을 없애고, 프로필, 역할, SSO, 컨테이너 자격 증명을 Windows용으로 컴파일할 수 있게 했습니다. 0.4.0을 쓰는 코드는 고치지 않아도 됩니다.
+
 - Fixed a pause of about 40 ms on Linux in the first request of a TLS connection and in larger uploads. Connections now set TCP_NODELAY, including those that fetch credentials. Windows keeps its default.
+- Fixed shared profiles, roles, SSO and container credentials, which did not compile for Windows. The unit tests and offline examples now run on Windows for every change.
+- Added an [installing and upgrading guide](docs/upgrading.md) and [tables of memory ownership and error recovery](docs/memory-and-errors.md). The site's API reference now includes the client, credentials, pagination, waiting, typed requests and signing.
+- Every change is now checked against the public API of the last release. A change that can break code has to be explained in the upgrade guide, and only a new minor version can contain one.
+- Every change is now packaged like a release and installed over the last one in a clean app. The check then goes back to the last release, and confirms that Zig rejects a changed package.
 
-- [설치와 업그레이드 안내](docs/upgrading.ko.md)와 [메모리 소유권과 오류 복구 표](docs/memory-and-errors.ko.md)를 추가했습니다. 사이트의 API 목록에 클라이언트, 자격 증명, 페이지 처리, 상태 대기, 타입 지정 요청, 서명도 나옵니다.
-- 모든 변경을 마지막 릴리스의 공개 API와 비교합니다. 기존 코드를 깨뜨릴 수 있는 변경은 업그레이드 안내에서 설명해야 합니다.
 - 리눅스에서 TLS 연결의 첫 요청과 큰 업로드가 약 40ms씩 멈추던 문제를 고쳤습니다. 자격 증명을 가져오는 연결을 포함해 모든 연결에 TCP_NODELAY를 설정합니다. Windows는 기본값을 유지합니다.
+- 공유 프로필, 역할, SSO, 컨테이너 자격 증명이 Windows용으로 컴파일되지 않던 문제를 고쳤습니다. 이제 변경마다 Windows에서 단위 테스트와 오프라인 예제를 실행합니다.
+- [설치와 업그레이드 안내](docs/upgrading.ko.md)와 [메모리 소유권과 오류 복구 표](docs/memory-and-errors.ko.md)를 추가했습니다. 사이트의 API 목록에 클라이언트, 자격 증명, 페이지 처리, 상태 대기, 타입 지정 요청, 서명도 나옵니다.
+- 모든 변경을 마지막 릴리스의 공개 API와 비교합니다. 기존 코드를 깨뜨릴 수 있는 변경은 업그레이드 안내에서 설명해야 하고, 새 마이너 버전에만 넣을 수 있습니다.
+- 변경마다 릴리스와 같은 방식으로 패키징해, 빈 앱에 설치된 마지막 릴리스를 새 패키지로 올려 봅니다. 이어서 마지막 릴리스로 되돌리고, 내용이 바뀐 패키지를 Zig가 거부하는지도 확인합니다.
+
+### Known limitations / 알려진 제한
+
+- On Windows only the unit tests and offline examples run. Sending requests from there is untested.
+- The other [known limitations](#known-limitations) of 0.3.0 still apply, except that the library now compiles for Windows.
+
+- Windows에서는 단위 테스트와 오프라인 예제만 실행합니다. 실제로 요청을 보내는 동작은 확인하지 않았습니다.
+- 이제 Windows용으로 컴파일된다는 점을 빼면 0.3.0의 [알려진 제한](#known-limitations)은 그대로입니다.
 
 ## 0.4.0
 
@@ -88,8 +104,8 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
-| 0.5.0-dev | 0.17.1 | 0.17.1 | In development / 개발 중 |
-| 0.4.0 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.1 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.0 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
 
 No other compiler versions are verified. During 0.x, breaking API changes or a new minimum Zig version require a minor bump and migration notes. Patch versions contain compatible fixes. From 1.0, use SemVer major for breaking changes, minor for compatible features and patch for compatible fixes. Commits between releases may share a version, so pin a release tag or a full commit. Zig records the package hash.

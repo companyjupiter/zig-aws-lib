@@ -297,6 +297,7 @@ pub fn main(init: std.process.Init) !void {
     if (!config.loopback or !config.tls) @compileError("requires AWS Emulator over local TLS");
     var client = try aws.Client.init(init.gpa, init.io, "us-east-1");
     defer client.deinit();
+    errdefer if (client.last_aws_error) |e| std.debug.print("Last AWS error: {d} {s}\n", .{ e.status, e.code });
     client.test_port = config.port;
     const now = std.Io.Clock.real.now(init.io);
     try client.http.ca_bundle.addCertsFromFilePath(init.gpa, init.io, now, .cwd(), "ca.pem");

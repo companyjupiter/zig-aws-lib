@@ -3,11 +3,13 @@
 const std = @import("std");
 const auth = @import("credentials.zig");
 const metadata = @import("metadata.zig");
+const profile = @import("profile.zig");
 const S = []const u8;
 const Self = @This();
 const ecs = "http://169.254.170.2";
 env: *const std.process.Environ.Map,
-dir: std.Io.Dir = .cwd(),
+/// Where the token file is read. The default is the current directory.
+dir: std.Io.Dir = profile.current,
 arena: std.heap.ArenaAllocator,
 
 pub fn init(a: std.mem.Allocator, env: *const std.process.Environ.Map) Self {
@@ -38,7 +40,7 @@ fn endpoint(self: *Self) !metadata.Request {
 }
 fn token(self: *Self, io: std.Io) !?S {
     const raw = if (self.env.get("AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE")) |file|
-        try self.dir.readFileAlloc(io, file, self.arena.allocator(), .limited(16384))
+        try profile.opened(self.dir).readFileAlloc(io, file, self.arena.allocator(), .limited(16384))
     else
         self.env.get("AWS_CONTAINER_AUTHORIZATION_TOKEN") orelse return null;
     const value = std.mem.trimEnd(u8, raw, "\r\n");
@@ -86,6 +88,11 @@ test "Container token reload and header validation" {
         try tmp.dir.writeFile(t.io, .{ .sub_path = "key", .data = v });
         try t.expectEqualStrings(v, (try self.token(t.io)).?);
     }
+    // Without `dir`, the path starts at the current directory.
+    self.dir = profile.current;
+    var buffer: [64]u8 = undefined;
+    try env.put("AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE", try std.fmt.bufPrint(&buffer, ".zig-cache/tmp/{s}/key", .{tmp.sub_path}));
+    try t.expectEqualStrings("second", (try self.token(t.io)).?);
     try tmp.dir.writeFile(t.io, .{ .sub_path = "key", .data = "bad\nheader" });
     try t.expectError(error.InvalidContainerToken, self.token(t.io));
 }

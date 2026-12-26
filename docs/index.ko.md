@@ -58,10 +58,10 @@ AWS CLI, C SDK, 외부 패키지 없이 Zig에서 100개가 넘는 AWS 서비스
 패키지를 추가하세요.
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
 ```
 
-Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.0`을 전체 커밋 ID로 바꾸세요. 새 버전으로 올리는 방법은 [업그레이드](upgrading.ko.md#업그레이드)에 있습니다.
+Zig가 정확한 커밋과 패키지 해시를 `build.zig.zon`에 기록하므로 다음 빌드에서도 같은 코드를 사용합니다. 아직 릴리스되지 않은 변경을 쓰려면 `v0.4.1`을 전체 커밋 ID로 바꾸세요. 새 버전으로 올리는 방법은 [업그레이드](upgrading.ko.md#업그레이드)에 있습니다.
 
 `build.zig`에서 모듈을 연결합니다.
 
@@ -140,7 +140,7 @@ pub fn main(init: std.process.Init) !void {
 ## 제한 사항
 
 - 클라이언트 하나는 한 리전만 사용합니다. 병렬로 요청하려면 작업마다 `client.share()`가 필요합니다. [병렬 요청](client.ko.md#병렬-요청)을 참고하세요.
-- macOS와 Linux에서 테스트합니다. Windows용으로는 아직 컴파일되지 않습니다.
+- macOS와 Linux에서 테스트합니다. Windows에서는 단위 테스트와 오프라인 예제만 실행하므로, 실제로 요청을 보내는 동작은 확인하지 않았습니다.
 - AWS 상용 리전만 지원합니다.
 - 서비스마다 일부 작업만 지원합니다. 필요한 호출이 있는지 [서비스 목록](services.ko.md)에서 확인하세요.
 - 테스트는 로컬 서버와 AWS Emulator에서 실행하며 실제 AWS 계정은 사용하지 않습니다.

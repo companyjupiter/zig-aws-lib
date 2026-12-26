@@ -5,10 +5,19 @@ const S = []const u8;
 const A = std.mem.Allocator;
 const Map = std.process.Environ.Map;
 const Dir = std.Io.Dir;
+const windows = @import("builtin").os.tag == .windows;
+
+/// The current directory, as a field default. Windows only knows it at run time,
+/// so the default there is an invalid handle that `opened` replaces.
+pub const current: Dir = if (windows) .{ .handle = std.os.windows.INVALID_HANDLE_VALUE } else .cwd();
+pub fn opened(dir: Dir) Dir {
+    return if (windows and dir.handle == current.handle) .cwd() else dir;
+}
 
 pub const Options = struct {
     env: *const Map,
-    dir: Dir = .cwd(),
+    /// Where relative paths start. The default is the current directory.
+    dir: Dir = current,
     name: ?S = null,
     region: ?S = null,
     config_path: ?S = null,
@@ -57,7 +66,7 @@ pub const Profile = struct {
 };
 pub fn read(a: A, io: std.Io, dir: Dir, path: ?S, home: ?S, file: S) !S {
     const resolved = path orelse try std.fs.path.join(a, &.{ home orelse return "", ".aws", file });
-    return dir.readFileAlloc(io, resolved, a, .limited(1024 * 1024)) catch |err| switch (err) {
+    return opened(dir).readFileAlloc(io, resolved, a, .limited(1024 * 1024)) catch |err| switch (err) {
         error.FileNotFound => "",
         else => return err,
     };
@@ -128,7 +137,7 @@ pub const RoleProvider = struct {
         return .{ .context = self, .resolve = resolve };
     }
     fn web(self: *RoleProvider, a: A, role: sts.Role, path: S) !auth.Credentials {
-        const bytes = try self.options.dir.readFileAlloc(self.client.http.io, path, a, .limited(20003));
+        const bytes = try opened(self.options.dir).readFileAlloc(self.client.http.io, path, a, .limited(20003));
         defer std.crypto.secureZero(u8, bytes);
         return sts.assumeRoleWithWebIdentity(self.client, a, role, std.mem.trim(u8, bytes, "\r\n"));
     }
@@ -230,6 +239,15 @@ test "Shared profiles own file data and honor region precedence" {
     var fallback = try Profile.load(std.testing.allocator, io, opts);
     defer fallback.deinit();
     try std.testing.expectEqualStrings("us-east-1", fallback.region);
+    // Without `dir`, paths start at the current directory.
+    var buffers: [2][64]u8 = undefined;
+    var from_cwd = try Profile.load(std.testing.allocator, io, .{
+        .env = &env,
+        .config_path = try std.fmt.bufPrint(&buffers[0], ".zig-cache/tmp/{s}/cfg", .{tmp.sub_path}),
+        .credentials_path = try std.fmt.bufPrint(&buffers[1], ".zig-cache/tmp/{s}/keys", .{tmp.sub_path}),
+    });
+    defer from_cwd.deinit();
+    try std.testing.expectEqualStrings("us-east-1", from_cwd.region);
     try env.put("AWS_PROFILE", "team");
     try env.put("AWS_REGION", "ap-northeast-2");
     const Check = struct {
