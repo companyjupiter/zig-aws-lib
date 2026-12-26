@@ -9,10 +9,10 @@ How to add zig-aws-lib to a project, move to a newer version and go back. For wh
 You need Zig 0.17.1. Run this in the folder that has your `build.zig.zon`, or run `zig init` first to create one:
 
 ```sh
-zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.0"
+zig fetch --save=zig_aws_lib "git+https://github.com/companyjupiter/zig-aws-lib.git#v0.4.1"
 ```
 
-Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.0` with a full commit ID. Do not use a branch name, because its content changes.
+Zig records the exact commit and a package hash in `build.zig.zon`. Commit that file, and every build uses the same code. To try unreleased changes, replace `v0.4.1` with a full commit ID. Do not use a branch name, because its content changes.
 
 Then import the module in `build.zig`:
 
@@ -55,9 +55,9 @@ fn isRead(op: aws.typed.Operation) bool {
 
 Fields that the client manages itself, such as `Client.owner` and `Client.in_flight`, can change in any version.
 
-## 0.5.0
+## 0.4.1
 
-Not released yet. No change so far needs a change in your code.
+From 0.4.0. Nothing in your code needs to change.
 
 ## 0.4.0
 
