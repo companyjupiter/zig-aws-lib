@@ -1,5 +1,11 @@
 # Changes / 변경 이력
 
+## 0.5.0-dev (unreleased / 미출시)
+
+- Added `Client.endpoint` and support for `AWS_ENDPOINT_URL`, which send requests to LocalStack, AWS Emulator, a VPC endpoint or another [custom endpoint](docs/client.md#custom-endpoints).
+
+- LocalStack, AWS Emulator, VPC 엔드포인트 등 [다른 주소](docs/client.ko.md#요청-주소-바꾸기)로 요청을 보내는 `Client.endpoint`와 `AWS_ENDPOINT_URL` 지원을 추가했습니다.
+
 ## 0.4.1
 
 Removes a pause from TLS requests on Linux and lets profile, role, SSO and container credentials compile for Windows. Code that uses 0.4.0 needs no change.
@@ -104,6 +110,7 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
+| 0.5.0-dev | 0.17.1 | 0.17.1 | In development / 개발 중 |
 | 0.4.1 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
 | 0.4.0 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |

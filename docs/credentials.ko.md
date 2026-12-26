@@ -27,6 +27,7 @@ defer client.deinit();
 | `AWS_REGION` | 없으면 `AWS_DEFAULT_REGION`을 사용합니다. 둘 다 없으면 `error.MissingRegion`을 반환합니다 |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | 필수입니다. 하나라도 없으면 `error.MissingCredentials`를 반환합니다 |
 | `AWS_SESSION_TOKEN` | 임시 자격 증명을 쓸 때 필요합니다 |
+| `AWS_ENDPOINT_URL` | 선택 사항입니다. 요청을 [다른 주소](client.ko.md#요청-주소-바꾸기)로 보냅니다 |
 
 클라이언트가 이 값을 참조하므로 `deinit`까지 환경을 변경하지 마세요. 이 초기화 함수는 프로필을 읽거나 자격 증명을 갱신하지 않습니다.
 

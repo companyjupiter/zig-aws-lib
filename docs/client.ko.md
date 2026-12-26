@@ -5,6 +5,7 @@
 `aws.Client`는 한 리전의 요청에 서명하고 전송합니다. 이 문서의 코드는 `client`와 아레나 할당자 `a`가 있다고 가정합니다.
 
 - [수명과 메모리](#수명과-메모리)
+- [요청 주소 바꾸기](#요청-주소-바꾸기)
 - [병렬 요청](#병렬-요청)
 - [재시도](#재시도)
 - [제한 시간](#제한-시간)
@@ -27,6 +28,23 @@
 값의 종류별 소유자는 [메모리와 오류](memory-and-errors.ko.md#메모리)에 정리되어 있습니다.
 
 비밀 값과 응답 본문은 수명이 짧은 메모리에 두고, 평문과 임시 URL은 로그에 남기지 마세요.
+
+## 요청 주소 바꾸기
+
+LocalStack, AWS Emulator, VPC 엔드포인트처럼 AWS가 아닌 주소로 요청을 보내려면 `client.endpoint`를 설정하세요.
+
+```zig
+client.endpoint = "http://localhost:4566";
+```
+
+`initFromEnv`와 환경을 전달한 `initConfigured`는 `AWS_ENDPOINT_URL`에서 이 값을 읽습니다. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true`이면 읽지 않습니다. `initConfigured`의 `.endpoint` 옵션은 두 변수보다 우선합니다.
+
+- 값은 `http://` 또는 `https://`, 호스트 이름이나 IPv4 주소, 선택 사항인 포트로 이루어집니다. 경로를 포함해 다른 형식이면 `error.InvalidEndpoint`를 반환합니다.
+- 클라이언트의 모든 서비스가 이 주소를 씁니다. VPC 엔드포인트는 서비스 하나만 처리하므로 엔드포인트마다 클라이언트를 따로 만드세요. `AWS_ENDPOINT_URL_S3`처럼 서비스별로 지정하는 변수는 읽지 않습니다.
+- S3 버킷 이름은 호스트 대신 경로에 들어가며, 임시 URL도 같습니다. `aws.s3.Bucket`이나 공유 클라이언트를 만들기 전에 주소를 설정하세요.
+- 요청에는 그대로 클라이언트의 리전으로 서명합니다. 서명은 내용을 숨기지 않으므로 `http://`는 자신의 컴퓨터나 신뢰하는 네트워크에서만 쓰세요.
+- `https://`에는 시스템이 신뢰하는 인증서가 필요합니다. 사설 인증서는 `client.http.ca_bundle.addCertsFromFilePath`로 추가하고 `client.http.now`를 현재 시각으로 설정하세요.
+- 역할은 `aws.RoleProvider`에 전달한 클라이언트의 주소로 요청합니다. SSO, 컨테이너, EC2 자격 증명은 원래 주소를 그대로 씁니다.
 
 ## 병렬 요청
 
