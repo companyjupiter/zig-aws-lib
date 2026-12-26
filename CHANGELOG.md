@@ -1,10 +1,16 @@
 # Changes / 변경 이력
 
-## 0.4.3-dev (unreleased / 미출시)
+## 0.4.3
 
-- Added support for `AWS_ENDPOINT_URL_<SERVICE>` variables, such as `AWS_ENDPOINT_URL_S3`, which set a [custom endpoint](docs/client.md#custom-endpoints) for one service. `Client.endpoint` no longer contains an address from the environment. See [upgrading](docs/upgrading.md#043).
+Sends requests for a single service, such as S3, to another address while the rest go to AWS. Most code that uses 0.4.2 needs no change, but see [what changed in `client.endpoint`](docs/upgrading.md#043).
 
-- `AWS_ENDPOINT_URL_S3`처럼 서비스 하나의 [요청 주소](docs/client.ko.md#요청-주소-바꾸기)를 정하는 `AWS_ENDPOINT_URL_<서비스>` 변수를 지원합니다. 환경에서 읽은 주소는 이제 `Client.endpoint`에 들어가지 않습니다. [업그레이드 안내](docs/upgrading.ko.md#043)를 확인하세요.
+S3처럼 서비스 하나의 요청만 다른 주소로 보내고 나머지는 AWS로 보낼 수 있습니다. 0.4.2를 쓰는 코드는 대부분 고치지 않아도 되지만 [`client.endpoint`에서 달라진 점](docs/upgrading.ko.md#043)을 확인하세요.
+
+- Added support for `AWS_ENDPOINT_URL_<SERVICE>` variables, such as `AWS_ENDPOINT_URL_S3`, which set a [custom endpoint](docs/client.md#custom-endpoints) for one service.
+- `Client.endpoint` no longer contains an address from the environment. Such an address is looked up in the environment in `Client.endpoint_env`.
+
+- `AWS_ENDPOINT_URL_S3`처럼 서비스 하나의 [요청 주소](docs/client.ko.md#요청-주소-바꾸기)를 정하는 `AWS_ENDPOINT_URL_<서비스>` 변수를 지원합니다.
+- 환경에서 읽은 주소는 이제 `Client.endpoint`에 들어가지 않습니다. 이런 주소는 `Client.endpoint_env`의 환경에서 찾습니다.
 
 ## 0.4.2
 
@@ -122,8 +128,8 @@ The first tagged release. The [service list](docs/services.md) shows every suppo
 
 | Package | Minimum Zig | Tested Zig | Status |
 |---|---|---|---|
-| 0.4.3-dev | 0.17.1 | 0.17.1 | In development / 개발 중 |
-| 0.4.2 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.3 | 0.17.1 | 0.17.1 | Current release / 현재 릴리스 |
+| 0.4.2 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.4.1 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.4.0 | 0.17.1 | 0.17.1 | Earlier release / 이전 릴리스 |
 | 0.3.0 | 0.17.1 | 0.17.1 | First release / 첫 릴리스 |
