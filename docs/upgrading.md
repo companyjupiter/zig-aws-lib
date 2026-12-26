@@ -29,7 +29,7 @@ The [quick start](../README.md#quick-start) has a first program.
 2. Run the `zig fetch` command above with the new tag. It replaces the old entry.
 3. Build and run your tests. A function that was removed or changed is a compile error, but only if your code calls it.
 
-To go back, run `zig fetch` with the previous tag, or restore `build.zig.zon` from version control. Published tags are never moved.
+To go back, run `zig fetch` with the previous tag, or restore `build.zig.zon` from version control. Published tags are never moved, and Zig refuses a package whose content does not match the hash in your `build.zig.zon`.
 
 ## What can change
 
