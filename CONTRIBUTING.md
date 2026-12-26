@@ -68,7 +68,7 @@ A new public function that takes `anytype` also needs a row under [Calls without
 
 ### Compatibility
 
-`zig build api` compares the public API with the list of the last release in [tests/api](tests/api). Additions are fine: new functions, enum values, and fields with a default value. If a change has to break code, name each function, type or field that the check reports, in backticks, under the next version in [docs/upgrading.md](docs/upgrading.md) in both languages, and say what to do.
+`zig build api` compares the public API with the list of the last release in [tests/api](tests/api). Additions are fine: new functions, enum values, and fields with a default value. If a change has to break code, it needs a new minor version, because the check refuses it in a patch. Name each function, type or field that the check reports, in backticks, under that version in [docs/upgrading.md](docs/upgrading.md) in both languages, and say what to do.
 
 ### Mutation entries
 
@@ -106,6 +106,7 @@ The emulator does not cover everything:
 | Test | Formatting, `unit`, `examples` and `integration` on Linux and macOS |
 | Mutation | `mutation` on Linux |
 | Windows | `unit` and `examples` on Windows. The local HTTP tests do not run there |
+| Release check | `release-check` on Linux |
 | AWS Emulator | `services` on Linux, with an image built during the run |
 
 ## Documentation
@@ -132,13 +133,19 @@ python3 -m venv .venv
 zig build release-check
 ```
 
-This packages the HEAD commit, without uncommitted edits, and installs it into a clean app from a local server. It also confirms that a wrong hash is rejected. Nothing is published. The archive and its package hash are written under `zig-out/COMMIT/`.
+This packages the HEAD commit, without uncommitted edits, and takes about a minute. It needs the release tags, which `git fetch --tags` downloads. In a clean app with an empty package cache, it:
+
+- installs the last release, upgrades to the new archive and goes back
+- confirms that Zig rejects a changed archive and a changed hash
+- for a version without `-dev`, confirms that the changelog, the upgrade guide and the API list include it, and that its tag does not belong to another commit
+
+It then prints the package hash and the SHA-256 of the archive, and saves the archive and a checksum file under `zig-out/COMMIT/`. Nothing is published. CI runs it for every change.
 
 To publish a version:
 
 1. Set `.version` in `build.zig.zon`, update `CHANGELOG.md`, `docs/upgrading.md` and the version in the install commands. Run `python3 tests/integration/api.py zig --save` to store the public API of this version. Merge once CI passes.
-2. Run `zig build release-check` on the merged commit.
-3. Tag that commit `vVERSION` and create a GitHub release from the tag.
+2. Run `zig build release-check` on the merged commit. If the code that sends requests changed since the last release, also run `zig build benchmark` and compare it with the [published results](docs/benchmarks.md).
+3. Tag that commit `vVERSION` and create a GitHub release from the tag. In the notes, give the package hash, a link to the CI run and the benchmark result, or say that no request code changed.
 4. Install the tag in an empty project and compare the package hash with the one from step 2.
 
 Never move or reuse a published tag, because users have pinned its hash. If a release is broken, mark it in the GitHub release notes and publish a new patch version. Users can go back by pinning the previous tag.

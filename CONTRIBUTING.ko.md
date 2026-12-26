@@ -68,7 +68,7 @@ zig build unit
 
 ### 호환성
 
-`zig build api`는 공개 API를 [tests/api](tests/api)에 있는 마지막 릴리스의 목록과 비교합니다. 새 함수, enum 값, 기본값이 있는 필드처럼 추가만 하는 변경은 괜찮습니다. 기존 코드를 깨뜨릴 수밖에 없다면, 검사가 알려 주는 함수, 타입, 필드 이름을 두 언어의 [docs/upgrading.ko.md](docs/upgrading.ko.md)에 있는 다음 버전 항목에 백틱으로 적고 대처 방법을 설명하세요.
+`zig build api`는 공개 API를 [tests/api](tests/api)에 있는 마지막 릴리스의 목록과 비교합니다. 새 함수, enum 값, 기본값이 있는 필드처럼 추가만 하는 변경은 괜찮습니다. 기존 코드를 깨뜨릴 수밖에 없다면 새 마이너 버전으로 내야 합니다. 패치 버전에서는 이 검사가 거부합니다. 검사가 알려 주는 함수, 타입, 필드 이름을 두 언어의 [docs/upgrading.ko.md](docs/upgrading.ko.md)에 있는 그 버전 항목에 백틱으로 적고 대처 방법을 설명하세요.
 
 ### 뮤테이션 항목
 
@@ -106,6 +106,7 @@ docker build --build-arg RPM_ARCH="$(docker version --format '{{.Server.Arch}}' 
 | Test | Linux와 macOS에서 형식 검사, `unit`, `examples`, `integration` |
 | Mutation | Linux에서 `mutation` |
 | Windows | Windows에서 `unit`과 `examples`. 로컬 HTTP 테스트는 실행하지 않음 |
+| Release check | Linux에서 `release-check` |
 | AWS Emulator | Linux에서 이미지를 새로 빌드해 `services` 실행 |
 
 ## 문서
@@ -132,13 +133,19 @@ python3 -m venv .venv
 zig build release-check
 ```
 
-커밋하지 않은 변경을 제외하고 HEAD 커밋을 패키징한 뒤, 로컬 서버를 통해 새 앱에 설치해 봅니다. 잘못된 해시를 거부하는지도 확인합니다. 외부에 게시하지는 않습니다. 압축 파일과 패키지 해시는 `zig-out/COMMIT/`에 저장됩니다.
+커밋하지 않은 변경을 제외하고 HEAD 커밋을 패키징하며, 1분쯤 걸립니다. 릴리스 태그가 필요하므로 없으면 `git fetch --tags`로 받으세요. 패키지 캐시가 비어 있는 새 앱에서 다음을 확인합니다.
+
+- 마지막 릴리스를 설치하고, 새 압축 파일로 올렸다가, 다시 되돌립니다.
+- 내용이 바뀐 압축 파일과 바뀐 해시를 Zig가 거부하는지 확인합니다.
+- `-dev`가 없는 버전이면 변경 이력, 업그레이드 안내, API 목록에 그 버전이 있는지, 태그가 다른 커밋에 달려 있지 않은지 확인합니다.
+
+그런 다음 패키지 해시와 압축 파일의 SHA-256을 출력하고, 압축 파일과 체크섬 파일을 `zig-out/COMMIT/`에 저장합니다. 외부에 게시하지는 않습니다. CI가 변경마다 실행합니다.
 
 새 버전을 발행하는 순서는 다음과 같습니다.
 
 1. `build.zig.zon`의 `.version`, `CHANGELOG.md`, `docs/upgrading.ko.md`, 설치 명령의 버전을 고칩니다. `python3 tests/integration/api.py zig --save`로 이 버전의 공개 API를 저장하고, CI가 통과하면 병합합니다.
-2. 병합된 커밋에서 `zig build release-check`를 실행합니다.
-3. 그 커밋에 `v버전` 태그를 달고 태그로 GitHub 릴리스를 만듭니다.
+2. 병합된 커밋에서 `zig build release-check`를 실행합니다. 마지막 릴리스 이후 요청을 보내는 코드가 바뀌었다면 `zig build benchmark`도 실행해 [공개한 결과](docs/benchmarks.ko.md)와 비교합니다.
+3. 그 커밋에 `v버전` 태그를 달고 태그로 GitHub 릴리스를 만듭니다. 릴리스 노트에 패키지 해시, CI 실행 링크, 벤치마크 결과를 적습니다. 요청 코드가 바뀌지 않았다면 그렇게 적습니다.
 4. 빈 프로젝트에 태그를 설치하고 패키지 해시가 2단계와 같은지 비교합니다.
 
 이미 발행한 태그는 옮기거나 다시 쓰지 않습니다. 사용자가 그 해시를 고정해 두었기 때문입니다. 릴리스에 문제가 있으면 GitHub 릴리스 노트에 표시하고 새 패치 버전을 발행합니다. 사용자는 이전 태그를 고정해 되돌릴 수 있습니다.

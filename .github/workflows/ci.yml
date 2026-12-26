@@ -67,9 +67,20 @@ jobs:
     steps:
       - *checkout
       - *zig
-      - run: zig build unit
+      - run: zig build unit --summary all
       - run: zig build examples
         if: ${{ !cancelled() }}
+
+  release:
+    name: Release check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *zig
+      # The check installs the last release first.
+      - run: git fetch --depth=1 origin "refs/tags/v*:refs/tags/v*"
+      - run: zig build release-check
 
   emulator:
     name: AWS Emulator

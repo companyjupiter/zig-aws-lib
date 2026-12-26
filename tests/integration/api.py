@@ -1,6 +1,7 @@
 """Compare the public API with the last release, so that a breaking change is noticed and documented.
 
-A change may break code only if docs/upgrading.md names it, in both languages, under the version in build.zig.zon.
+A change may break code only in a new minor version, and only if docs/upgrading.md names it, in both languages, under
+the version in build.zig.zon.
 With --save, write the list for that version instead. Do this when you prepare a release.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -108,7 +109,9 @@ def breaks(old, new):
 
 
 def documented(version):
-    """Names in the section about this version that both languages of the upgrade guide mention."""
+    """Names in the section about this version that both languages of the upgrade guide mention. None for a patch version."""
+    if not version.endswith(".0"):
+        return set()
     found = []
     for page in ("upgrading.md", "upgrading.ko.md"):
         section = re.search(rf"^## {re.escape(version)}$(.*?)(?=^## |\Z)", (ROOT / "docs" / page).read_text(encoding="utf-8"), re.M | re.S)
@@ -165,7 +168,8 @@ def main():
     old = load(saved)
     problems = [f"  {name} {reason}" for name, reason in breaks(old, api) if name not in documented(release)]
     if problems:
-        sys.exit(f"These changes since {saved.stem} can break code. Undo them, or explain them under {release} in docs/upgrading.md and docs/upgrading.ko.md:\n" + "\n".join(problems))
+        way = f"explain them under {release} in docs/upgrading.md and docs/upgrading.ko.md" if release.endswith(".0") else f"plan a new minor version, because {release} is a patch"
+        sys.exit(f"These changes since {saved.stem} can break code. Undo them, or {way}:\n" + "\n".join(problems))
     with ThreadPoolExecutor(2) as pool:
         wrong = list(filter(None, pool.map(lambda case: judge(zig, api, case), CASES)))
     if wrong:

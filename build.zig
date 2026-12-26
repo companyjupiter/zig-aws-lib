@@ -29,7 +29,7 @@ pub fn build(b: *std.Build) void {
     const release_check = b.addSystemCommand(&.{"python3"});
     release_check.addFileArg(b.path("tests/integration/release.py"));
     release_check.addArg(b.graph.zig_exe);
-    b.step("release-check", "Build and verify a committed archive in a clean app").dependOn(&release_check.step);
+    b.step("release-check", "Install, upgrade, roll back and tamper with the archive of the last commit").dependOn(&release_check.step);
     const integration = b.addSystemCommand(&.{"python3"});
     integration.addFileArg(b.path("tests/integration/package.py"));
     integration.addArg(b.graph.zig_exe);
