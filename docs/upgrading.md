@@ -55,6 +55,12 @@ fn isRead(op: aws.typed.Operation) bool {
 
 Fields that the client manages itself, such as `Client.owner` and `Client.in_flight`, can change in any version.
 
+## 0.5.0
+
+Not released yet. Nothing in your code needs to change so far.
+
+- `initFromEnv`, and `initConfigured` with an environment, now follow `AWS_ENDPOINT_URL`. If that variable is set where your app runs, for example for the AWS CLI, requests go there. Set `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` to keep sending them to AWS.
+
 ## 0.4.1
 
 From 0.4.0. Nothing in your code needs to change.

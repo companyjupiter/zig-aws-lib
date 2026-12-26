@@ -56,6 +56,17 @@ pub const Config = struct {
     credentials: ?Credentials = null,
     env: ?*const std.process.Environ.Map = null,
     chain: ?*Chain = null,
+    /// See `Client.endpoint`.
+    endpoint: ?S = null,
+
+    /// AWS_ENDPOINT_URL applies unless an endpoint is given or AWS_IGNORE_CONFIGURED_ENDPOINT_URLS is true.
+    pub fn endpointUrl(options: Config) ?S {
+        if (options.endpoint) |url| return url;
+        const env = options.env orelse return null;
+        if (env.get("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS")) |ignore| if (std.ascii.eqlIgnoreCase(ignore, "true")) return null;
+        const url = env.get("AWS_ENDPOINT_URL") orelse return null;
+        return if (url.len == 0) null else url;
+    }
 
     pub fn regionName(options: Config) !S {
         if (options.region) |region| return region;
@@ -102,6 +113,19 @@ test "Provider chain advances only on absence and invalidates selected source" {
     first.result = error.InvalidCredentials;
     try std.testing.expectError(error.InvalidCredentials, p.resolve(p.context, std.testing.io, 0));
     try std.testing.expect(second.calls == 0);
+}
+test "The endpoint comes from the option, then the environment unless it is ignored or empty" {
+    var env = std.process.Environ.Map.init(std.testing.allocator);
+    defer env.deinit();
+    try std.testing.expect((Config{ .env = &env }).endpointUrl() == null);
+    try env.put("AWS_ENDPOINT_URL", "http://localhost:4566");
+    try std.testing.expectEqualStrings("http://localhost:4566", (Config{ .env = &env }).endpointUrl().?);
+    try std.testing.expectEqualStrings("http://other", (Config{ .env = &env, .endpoint = "http://other" }).endpointUrl().?);
+    try env.put("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "True");
+    try std.testing.expect((Config{ .env = &env }).endpointUrl() == null);
+    try env.put("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "false");
+    try env.put("AWS_ENDPOINT_URL", "");
+    try std.testing.expect((Config{ .env = &env }).endpointUrl() == null);
 }
 test "Credential settings prioritize explicit keys and reject incomplete environment" {
     var env = std.process.Environ.Map.init(std.testing.allocator);

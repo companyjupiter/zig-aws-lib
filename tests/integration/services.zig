@@ -1271,6 +1271,19 @@ pub fn main(init: std.process.Init) !void {
             if ((try standard.getBucketVersioning(a)).status != .unversioned or (try versioned.getBucketVersioning(a)).status != .enabled) return error.WrongVersioning;
             try @field(catalog, "s3-list-buckets").run(&client, a);
             std.debug.print("PASS S3 bucket pagination, location and versioning\n", .{});
+            // The other calls reach the emulator through the test transport and keep the AWS host.
+            client.endpoint = try std.fmt.allocPrint(a, "https://localhost:{d}", .{config.port});
+            defer client.endpoint = null;
+            const direct = try aws.s3.Bucket.init(&client, a, buckets.items[0].name);
+            try direct.putBytes(a, "zig/endpoint test.txt", "hello", .{});
+            if (!eq(u8, try direct.getObject(a, "zig/endpoint test.txt"), "hello")) return error.WrongObject;
+            const signed = try direct.presignDownload(a, "zig/endpoint test.txt", .{ .expires_s = 60 });
+            var downloaded: std.Io.Writer.Allocating = .init(a);
+            const fetched = try client.http.fetch(.{ .location = .{ .url = signed }, .response_writer = &downloaded.writer });
+            if (fetched.status != .ok or !eq(u8, downloaded.written(), "hello")) return error.WrongSignedDownload;
+            try direct.deleteObject(a, "zig/endpoint test.txt");
+            _ = try aws.sts.getCallerIdentity(&client, a);
+            std.debug.print("PASS Custom endpoint for S3 and STS\n", .{});
         }
         {
             const cloudfront = aws.cloudfront;

@@ -114,7 +114,7 @@ Read it as a website at [companyjupiter.github.io/zig-aws-lib](https://companyju
 | Page | Contents |
 | --- | --- |
 | [Install and upgrade](docs/upgrading.md) | Pinning a version, upgrading, going back, and what changed for your code in each version |
-| [Client](docs/client.md) | Memory ownership, parallel requests, retries, timeouts, errors, pagination, waiting, typed requests and tables |
+| [Client](docs/client.md) | Memory ownership, custom endpoints, parallel requests, retries, timeouts, errors, pagination, waiting, typed requests and tables |
 | [Credentials](docs/credentials.md) | Environment, profiles, roles, containers, EC2, SSO, caching |
 | [Memory and errors](docs/memory-and-errors.md) | Who owns each value and when to free it, and how to recover from each error |
 | [S3](docs/s3.md) | Uploads, multipart uploads, streaming, verified and parallel downloads, byte ranges, presigned URLs |

@@ -5,6 +5,7 @@ English · [한국어](client.ko.md)
 `aws.Client` signs and sends requests for one region. The snippets on this page assume a `client` and an arena allocator `a`.
 
 - [Lifetime and memory](#lifetime-and-memory)
+- [Custom endpoints](#custom-endpoints)
 - [Parallel requests](#parallel-requests)
 - [Retries](#retries)
 - [Timeouts](#timeouts)
@@ -27,6 +28,23 @@ English · [한국어](client.ko.md)
 [Memory and errors](memory-and-errors.md#memory) lists the owner of every kind of value.
 
 Keep secrets and response bodies in short-lived memory, and keep plaintext and presigned URLs out of logs.
+
+## Custom endpoints
+
+Set `client.endpoint` to send requests somewhere other than AWS, such as LocalStack, AWS Emulator or a VPC endpoint:
+
+```zig
+client.endpoint = "http://localhost:4566";
+```
+
+`initFromEnv`, and `initConfigured` with an environment, read it from `AWS_ENDPOINT_URL`. `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` turns that off, and the `.endpoint` option of `initConfigured` takes precedence over both.
+
+- The value is `http://` or `https://`, a host name or IPv4 address, and an optional port. Anything else, including a path, returns `error.InvalidEndpoint`.
+- All services of the client use the endpoint. A VPC endpoint serves a single service, so give each one its own client. Variables for one service, such as `AWS_ENDPOINT_URL_S3`, are not read.
+- S3 bucket names move from the host to the path, also in presigned URLs. Set the endpoint before you create an `aws.s3.Bucket` or a share.
+- Requests are still signed for the client's region. The signature does not hide the content, so use `http://` only on your own computer or a network you trust.
+- `https://` needs a certificate that the system trusts. For a private one, add it with `client.http.ca_bundle.addCertsFromFilePath` and set `client.http.now` to the current time.
+- Roles are requested from the endpoint of the client you pass to `aws.RoleProvider`. SSO, container and EC2 credentials keep their own addresses.
 
 ## Parallel requests
 
