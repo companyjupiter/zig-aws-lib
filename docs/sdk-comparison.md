@@ -2,14 +2,86 @@
 
 English · [한국어](sdk-comparison.ko.md)
 
-This library next to the AWS SDK for Go v2 and the AWS SDK for Java 2.x, with the same requests against the same local server. It measures the cost of each client, not the speed of AWS. [Linux and TLS](#linux-and-tls) have their own section, without Java. The other tables use macOS and plain HTTP. The scenarios are those of the [benchmarks](benchmarks.md).
+This library next to the AWS SDKs for Python (boto3), Go v2 and Java 2.x, with the same requests against the same local server. It measures the cost of each client, not the speed of AWS. The scenarios are those of the [benchmarks](benchmarks.md). [Python](#python) comes first and was measured on another computer than [Go and Java](#go-and-java-setup), so each has its own tables, on macOS and with plain HTTP. [Linux and TLS](#linux-and-tls) cover Zig and Go only.
 
 - **Zig starts fastest, uses the least memory and has the smallest deployment.**
-- Zig also handles the most small S3, SQS and DynamoDB requests, even after a long warm-up of the other two.
-- Zig is fastest at 1 MiB uploads. At 1 MiB downloads, Go is fastest with one task and Java with 4 or 16.
+- Zig handles 11 to 30 times as many small requests as boto3 for Python.
+- Zig also handles more small S3, SQS and DynamoDB requests than Go and Java, even after a long warm-up of both.
+- Zig is faster than all three at 1 MiB uploads. At 1 MiB downloads it is faster than boto3, but Go is fastest with one task and Java with 4 or 16.
 - On Linux, Zig handles 1.7 to 3.6 times as many small requests as Go with `GOGC=400`, with and without TLS. Go with that setting is faster at 1 MiB uploads over TLS.
 
-## Setup
+## Python
+
+Zig next to the AWS SDK for Python (boto3), with the same kind of server and requests as for the other SDKs. This ran on another computer, so compare its rows with each other and not with those for Go and Java.
+
+- Zig handles 11 to 30 times as many small requests, and 1.6 to 4.2 times as many at 1 MiB.
+- A new process with boto3 takes about 370 ms for one request. Most of that is spent loading Python and boto3, not on the request.
+- More threads hardly help boto3, because Python runs the code of one thread at a time. Several processes can use more processors, but were not measured.
+
+Setup: macOS 26.5.2, Apple M4 Pro with 12 logical CPUs, 48 GiB of memory, Zig 0.17.1 ReleaseFast with library commit `10ef79f4`, Python 3.15.3 and boto3 1.45.8. The [raw results](../tests/benchmark/results/2026-12-27-darwin-arm64-10ef79f4-python.json) hold every run. boto3 shares one client between threads, with a connection for each. As with the other SDKs, its extra checksums and `Expect: 100-continue` are turned off.
+
+### Cold start with Python
+
+Medians of 20 runs.
+
+| Scenario | Total ms, Zig | Total ms, Python | First request ms, Zig | First request ms, Python | Memory MiB, Zig | Memory MiB, Python |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `s3_get_1k` | 5.2 | 378.0 | 1.3 | 6.5 | 2.5 | 71.6 |
+| `dynamodb_get` | 5.6 | 369.8 | 1.6 | 6.4 | 2.5 | 64.9 |
+
+### Steady state with Python
+
+Each case sends 480 warm-up requests and then 4,800 timed requests, or 48 and 480 for 1 MiB. The numbers are medians of three rounds. Latency is p50 / p95 in microseconds.
+
+| Scenario | Tasks | Zig req/s | Python req/s | Zig latency | Python latency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `s3_get_1k` | 1 | 31,378 | 2,576 | 28 / 56 | 365 / 527 |
+| `s3_get_1k` | 4 | 74,958 | 3,050 | 52 / 71 | 1,222 / 2,290 |
+| `s3_get_1k` | 16 | 94,568 | 3,239 | 152 / 236 | 4,393 / 9,760 |
+| `s3_get_1m` | 1 | 3,989 | 2,405 | 239 / 308 | 398 / 446 |
+| `s3_get_1m` | 4 | 9,522 | 2,840 | 364 / 597 | 1,358 / 1,920 |
+| `s3_get_1m` | 16 | 10,299 | 2,866 | 1,195 / 2,756 | 5,045 / 8,922 |
+| `s3_put_1m` | 1 | 1,950 | 1,197 | 512 / 539 | 825 / 854 |
+| `s3_put_1m` | 4 | 3,858 | 2,014 | 1,062 / 1,142 | 1,945 / 2,550 |
+| `s3_put_1m` | 16 | 8,574 | 2,051 | 1,438 / 3,194 | 7,497 / 10,660 |
+| `sqs_send` | 1 | 33,728 | 3,083 | 29 / 34 | 321 / 376 |
+| `sqs_send` | 4 | 74,050 | 3,326 | 53 / 73 | 1,146 / 1,913 |
+| `sqs_send` | 16 | 95,820 | 3,435 | 151 / 233 | 4,263 / 8,357 |
+| `sqs_receive_10` | 1 | 31,702 | 2,854 | 31 / 36 | 347 / 367 |
+| `sqs_receive_10` | 4 | 71,459 | 3,292 | 55 / 73 | 1,171 / 1,996 |
+| `sqs_receive_10` | 16 | 93,868 | 3,202 | 153 / 237 | 4,589 / 9,088 |
+| `dynamodb_get` | 1 | 34,206 | 2,919 | 29 / 33 | 337 / 370 |
+| `dynamodb_get` | 4 | 74,074 | 3,244 | 53 / 71 | 1,171 / 2,018 |
+| `dynamodb_get` | 16 | 92,849 | 3,160 | 155 / 239 | 4,658 / 9,138 |
+| `dynamodb_put` | 1 | 34,362 | 2,843 | 28 / 34 | 340 / 421 |
+| `dynamodb_put` | 4 | 72,488 | 3,131 | 54 / 74 | 1,217 / 2,104 |
+| `dynamodb_put` | 16 | 94,544 | 3,150 | 154 / 236 | 4,719 / 9,139 |
+
+In the middle case the rounds differ by 6% for Zig and 10% for Python, and by up to 53% in the worst one. Other programs were running on the computer. Three earlier runs were discarded because their rounds differed by more than 12% in the middle case.
+
+### Memory with Python
+
+Peak resident memory in MiB, in the steady-state runs.
+
+| Scenario | Zig, 1 task | Python, 1 task | Zig, 16 tasks | Python, 16 tasks |
+| --- | ---: | ---: | ---: | ---: |
+| `s3_get_1k` | 2.6 | 73.2 | 8.5 | 74.0 |
+| `s3_get_1m` | 5.8 | 72.2 | 49.5 | 89.0 |
+| `s3_put_1m` | 3.6 | 72.3 | 6.8 | 73.9 |
+| `sqs_send` | 2.6 | 63.5 | 7.5 | 65.0 |
+| `sqs_receive_10` | 2.7 | 64.1 | 9.6 | 65.3 |
+| `dynamodb_get` | 2.7 | 66.6 | 8.2 | 66.8 |
+| `dynamodb_put` | 2.7 | 65.1 | 7.0 | 66.4 |
+
+### Deployment size with Python
+
+Megabytes. The Python packages do not include Python itself.
+
+| Zig | Python packages |
+| ---: | ---: |
+| 1.1 | 25.2 |
+
+## Go and Java setup
 
 | | Version | HTTP client |
 | --- | --- | --- |
@@ -20,7 +92,7 @@ This library next to the AWS SDK for Go v2 and the AWS SDK for Java 2.x, with th
 - macOS 26.7.3, Apple M5 Pro with 15 logical CPUs, 48 GiB of memory. The [raw results](../tests/benchmark/results/2026-12-25-darwin-arm64-8ad6ca22-sdks.json) hold every run.
 - All clients use one shared client, up to three attempts and the same payloads. No request was retried. Before timing, every client's request bodies and answers are checked.
 - The extra checksums of the Go and Java SDKs are turned off, and so are chunked uploads and `Expect: 100-continue` in Java. Every client then hashes an upload once, with SHA-256. With their default settings, these SDKs do more work per upload.
-- The Go and Java clients are in [tests/benchmark/compare](../tests/benchmark/compare), with pinned versions. The library does not depend on them.
+- The Python, Go and Java clients are in [tests/benchmark/compare](../tests/benchmark/compare), with pinned versions. The library does not depend on them.
 
 ## Cold start
 
@@ -142,7 +214,7 @@ Milliseconds for the first `dynamodb_get` of a new process. Medians of 20 runs.
 
 ## Reading the numbers
 
-- With 4 or 16 tasks, Zig's small requests come close to the limit of the server and local networking, about 48,000 per second in the [benchmarks](benchmarks.md). The real distance to the other clients can be larger than these rows show.
+- With 4 or 16 tasks, Zig's small requests come close to the limit of the server and local networking, about 48,000 per second in the [benchmarks](benchmarks.md) on the computer used for Go and Java. The one used for Python reached more. The real distance to the other clients can be larger than these rows show.
 - **On Linux, compare Zig with the `GOGC=400` columns.** With its default setting, Go spends much of its time collecting garbage in a program this small, and 16 tasks are often slower than one. A larger program can behave differently.
 - Over TLS, 1 MiB costs Zig more processor time than Go with `GOGC=400`: more than twice as much for uploads. Go with that setting is also faster at 1 MiB downloads without TLS and with 16 tasks.
 - Zig allocates about 5.7 MiB for a 1 MiB download, because its buffer grows while it reads. How much time this takes was not measured.
@@ -158,6 +230,12 @@ python3 tests/benchmark/compare.py zig
 
 It takes about 14 minutes and downloads the two SDKs. CI does not run it. It only checks that these tables match the saved results.
 
+To repeat the Python run, use Python 3.15.3. It takes three to five minutes and downloads boto3:
+
+```bash
+python3 tests/benchmark/compare.py zig --python
+```
+
 The [benchmarks](benchmarks.md#run-it-again) show how to repeat the Linux and TLS run.
 
-Not measured: live AWS, TLS on macOS, Java on Linux, asynchronous clients, and allocations in Go and Java.
+Not measured: live AWS, TLS on macOS, Java and Python on Linux, asynchronous clients, and allocations in the other SDKs.

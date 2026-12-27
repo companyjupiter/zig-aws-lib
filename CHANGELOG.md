@@ -4,9 +4,11 @@
 
 - `aws.SharedProfile` now reads `endpoint_url` from the AWS config file, for all services or for [single services](docs/credentials.md#endpoints-in-the-config-file), and follows the endpoint variables. See [upgrading](docs/upgrading.md#044).
 - Fixed settings indented under another one in a profile, such as those under `s3 =`, being read as settings of the profile itself.
+- Added [Python (boto3)](docs/sdk-comparison.md#python) to the SDK comparison.
 
 - `aws.SharedProfile`이 AWS config 파일의 `endpoint_url`을 읽습니다. 모든 서비스나 [서비스 하나](docs/credentials.ko.md#config-파일로-주소-바꾸기)의 주소를 정할 수 있고, 주소 변수도 따릅니다. [업그레이드 안내](docs/upgrading.ko.md#044)를 확인하세요.
 - 프로필에서 `s3 =`처럼 다른 설정 아래에 들여쓴 설정을 프로필의 설정으로 읽던 문제를 고쳤습니다.
+- SDK 비교에 [Python(boto3)](docs/sdk-comparison.ko.md#python)을 추가했습니다.
 
 ## 0.4.3
 
