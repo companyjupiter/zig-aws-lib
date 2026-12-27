@@ -112,8 +112,15 @@ fn route(method: std.http.Method, path: []const u8, target: []const u8) ?Answer 
 }
 
 fn matches(body: *std.Io.Reader, expected: []const []const u8) !bool {
-    const bytes = try body.allocRemaining(std.heap.smp_allocator, .limited(2 * data.large_len));
-    defer std.heap.smp_allocator.free(bytes);
+    const all = try body.allocRemaining(std.heap.smp_allocator, .limited(2 * data.large_len));
+    defer std.heap.smp_allocator.free(all);
+    // Python puts spaces between the parts of its JSON. No expected content has any.
+    var len: usize = 0;
+    for (all) |byte| if (byte != ' ') {
+        all[len] = byte;
+        len += 1;
+    };
+    const bytes = all[0..len];
     for (expected) |part| if (std.mem.indexOf(u8, bytes, part) == null) return false;
     return true;
 }

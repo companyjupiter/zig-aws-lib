@@ -166,7 +166,8 @@ def check_docs():
     import compare
     import linux
     pages = (("benchmarks", "[0-9a-f]", baseline_tables), ("benchmarks", "-tls", linux.library_tables),
-             ("sdk-comparison", "-sdks", compare.tables), ("sdk-comparison", "-tls", linux.sdk_tables))
+             ("sdk-comparison", "-sdks", compare.tables), ("sdk-comparison", "-python", compare.tables),
+             ("sdk-comparison", "-tls", linux.sdk_tables))
     for page, kind, tables in [(name + end, *rest) for name, *rest in pages for end in (".md", ".ko.md")]:
         text = (ROOT / "docs" / page).read_text()
         saved = [p for p in sorted((HERE / "results").glob(f"*{kind}.json")) if p.name in text]
