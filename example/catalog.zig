@@ -570,6 +570,7 @@ pub const @"sqs-tag-queue" = @import("sqs/tag_queue.zig");
 pub const @"sqs-untag-queue" = @import("sqs/untag_queue.zig");
 pub const @"sqs-list-dead-letter-source-queues" = @import("sqs/list_dead_letter_source_queues.zig");
 pub const @"sqs-list-queues" = @import("sqs/list_queues.zig");
+pub const @"sqs-list-queues-pages" = @import("sqs/list_queues_pages.zig");
 pub const @"sqs-get-queue-attributes" = @import("sqs/get_queue_attributes.zig");
 pub const @"sqs-send-message-batch" = @import("sqs/send_message_batch.zig");
 pub const @"sqs-send-message" = @import("sqs/send_message.zig");

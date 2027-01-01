@@ -196,6 +196,7 @@ These functions return an iterator:
 | `dynamodb.queryPages`, `dynamodb.scanPages` | `LastEvaluatedKey`, sent as `ExclusiveStartKey` |
 | `kms.listKeysPages` | `NextMarker`, sent as `Marker` |
 | `sns.listTopicsPages` | `next_token`, a separate argument |
+| `sqs.listQueuesPages` | `NextToken`, a field of the options |
 | `ssm.describeParametersPages` | `NextToken`, a field of the options |
 
 For any other list function, name its token fields with `aws.Pages`. The first name is the field in the last argument, or `null` when that argument is the token itself. The second is the field in the result. `init` takes the arguments that follow the allocator:
