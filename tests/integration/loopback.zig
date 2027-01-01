@@ -41,8 +41,13 @@ pub fn main(init: std.process.Init) !void {
     });
     if (second.HasMoreShards or second.Shards.len != 1 or !std.mem.eql(u8, second.Shards[0].ShardId, "shard-B")) return error.BadSecondShard;
     const url = try sqs.getQueueUrl(&client, a, "jobs");
-    const page = try sqs.listQueues(&client, a, .{ .MaxResults = 1 });
-    if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], url)) return error.BadPage;
+    var pages = sqs.listQueuesPages(&client, init.gpa, .{ .QueueNamePrefix = "jobs", .MaxResults = 1 });
+    defer pages.deinit();
+    for ([_][]const u8{ url, try std.mem.concat(a, u8, &.{ url, "-dlq" }) }) |expected| {
+        const page = try pages.next(a) orelse return error.MissingPage;
+        if (page.QueueUrls.len != 1 or !std.mem.eql(u8, page.QueueUrls[0], expected)) return error.BadPage;
+    }
+    if (try pages.next(a) != null) return error.ExtraPage;
     const attrs = try sqs.getQueueAttributes(&client, a, url, &.{"VisibilityTimeout"});
     if (!std.mem.eql(u8, attrs.map.get("VisibilityTimeout") orelse return error.MissingAttribute, "30")) return error.BadAttribute;
     const sent = try sqs.sendMessage(&client, a, .{ .QueueUrl = url, .MessageBody = "demo" });

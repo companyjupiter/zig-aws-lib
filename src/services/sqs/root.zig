@@ -1,6 +1,7 @@
 //! Regional SQS JSON requests. Queue URLs travel in the body, never as HTTP endpoints.
 const std = @import("std");
 const Client = @import("../../core/client.zig").Client;
+const Pages = @import("../../core/pages.zig").Pages;
 const S = []const u8;
 const Allocator = std.mem.Allocator;
 
@@ -84,6 +85,11 @@ pub fn listQueues(client: *Client, a: Allocator, options: ListOptions) !Page {
         if (next.len == 0 or std.mem.eql(u8, next, options.NextToken orelse "")) return error.InvalidNextToken;
     }
     return page;
+}
+
+/// Iterates over the pages of listQueues. `gpa` holds only the token. Call `deinit` when done.
+pub fn listQueuesPages(client: *Client, gpa: Allocator, options: ListOptions) Pages(listQueues, "NextToken", "NextToken") {
+    return .init(client, gpa, .{options});
 }
 
 pub const SourceOptions = struct { QueueUrl: S, NextToken: ?S = null, MaxResults: u16 = 1000 };
